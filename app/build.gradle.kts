@@ -73,6 +73,8 @@ tasks.withType<Javadoc>().configureEach {
 
 // Tests share packages with the main code, so they are compiled and run patched into the application module.
 tasks.compileTestJava {
+    // Do not clear the classpath as the test tasks do: IntelliJ would then import the test dependencies with runtime
+    // scope only and could not resolve JUnit and the main classes in test sources.
     val moduleName = applicationModuleName
     val readModules = junitModuleNames
     val testCompileClasspath = sourceSets.test.get().compileClasspath

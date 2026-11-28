@@ -30,6 +30,9 @@ Other locations:
   is local and ignored. Update the tasks when the commands they call change (e.g., Gradle tasks, application
   arguments, or skill script paths).
 - `.claude/rules`: path-scoped coding rules; `.claude/skills`: agent skills.
+- `.github/copilot-instructions.md`: only points to `AGENTS.md`, because GitHub Copilot in IntelliJ does not load
+  `AGENTS.md` by itself; keep it minimal and put repository-wide rules into `AGENTS.md`. Copilot reads skills from
+  `.claude/skills` in IntelliJ and VS Code.
 - `.github/instructions`: GitHub Copilot reference files for IntelliJ that point to `.claude/rules`; when adding or
   renaming a rule, add or update its reference file with a matching `applyTo`.
 
@@ -74,6 +77,8 @@ update it when they change.
     - `app:build` for tests and distribution; `clean app:distZip` for a clean distribution ZIP.
     - `app:run` only when running the JavaFX application is necessary.
 - Run relevant checks when practical; if verification is skipped or blocked, say so briefly.
+- Prefer plain Gradle configuration over new Gradle plugins or build dependencies; propose one only when it is
+  necessary, and name its cost.
 - Read `docs/development/dependency-updates.md` before updating Gradle, Java, JavaFX, or other dependencies.
 
 ## Versioning and Releases
