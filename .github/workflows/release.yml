@@ -1,0 +1,91 @@
+# Builds and tests a pushed version tag on Windows x64 and creates a draft GitHub release with the distribution ZIP.
+# See "Creating a Release" in docs/development/versioning-and-releases.md.
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Release
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      # The full history with tags is required to derive the version with 'git describe' and to check that the tag
+      # is on 'main'. The build needs no authenticated Git commands, so the token is not stored in the Git config.
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check that the tag is on main
+        shell: pwsh
+        run: |
+          git merge-base --is-ancestor "$env:TAG" origin/main
+          if ($LASTEXITCODE -ne 0) {
+            Write-Output "::error::The tagged commit of '$env:TAG' is not on 'main'."
+            exit 1
+          }
+
+      - name: Set up JDK 27
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '27'
+
+      # Validates the Gradle Wrapper. The cache is disabled, so that the release is built and tested from the tagged
+      # commit only, without results from the build cache of earlier runs.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-disabled: true
+
+      # The property is quoted, because PowerShell may split unquoted native arguments at a dot.
+      - name: Build and test
+        shell: pwsh
+        run: >-
+          .\gradlew.bat --no-daemon "-Porg.gradle.java.installations.auto-download=false"
+          app:test app:skillTest app:distZip
+
+      # Also rejects '-SNAPSHOT' and '-dirty' versions, because they do not match the tag.
+      - name: Check distribution version
+        shell: pwsh
+        run: |
+          $expected = "ExtraterrestrialPetsSimulation-$($env:TAG.Substring(1)).zip"
+          $zips = @(Get-ChildItem -Path app/build/distributions -Filter *.zip)
+          if ($zips.Count -ne 1 -or $zips[0].Name -cne $expected) {
+            $found = ($zips | ForEach-Object Name) -join ', '
+            Write-Output "::error::Expected only '$expected' in app/build/distributions, found '$found'."
+            exit 1
+          }
+          Write-Output "Distribution: $expected"
+          Add-Content -Path $env:GITHUB_ENV -Value "ZIP=app/build/distributions/$expected"
+
+      # gh prepends the fixed note to the generated release notes; its help documents this only for '--notes'.
+      - name: Create draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = (Get-Content -Raw .github/release-notes-header.md).Replace('{tag}', $env:TAG)
+          $options = @('--draft', '--verify-tag', '--generate-notes', '--notes', $notes)
+          if ($env:TAG.Contains('-')) {
+            $options += '--prerelease'
+          }
+          gh release create "$env:TAG" "$env:ZIP" @options
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-reports
+          path: app/build/reports/tests
+          retention-days: 7

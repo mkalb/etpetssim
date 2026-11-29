@@ -4,9 +4,13 @@ The GitHub Actions workflow `.github/workflows/ci.yml` builds and tests the comm
 and Linux x64. It detects build and test failures independently of a local working tree, which may differ from the
 committed state.
 
+The release workflow `.github/workflows/release.yml` runs when a version tag is pushed and creates a draft release;
+it is described in "Creating a Release" in [Versioning and Releases](versioning-and-releases.md#creating-a-release).
+It uses the same setup steps as the CI workflow, except for the Gradle cache (see "Caches").
+
 ## Trigger
 
-The workflow runs only when started manually (`workflow_dispatch`); there are no automatic triggers on push or pull
+The CI workflow runs only when started manually (`workflow_dispatch`); there are no automatic triggers on push or pull
 request. It can be started for any branch, usually `main`. GitHub lists the workflow only while the file is on the
 default branch.
 
@@ -69,7 +73,8 @@ The summary of each job also lists the Gradle builds and their outcome.
 
 If a job fails, it uploads `app/build/reports/tests` (the HTML reports of `test` and `skillTest`) as the artifact
 `test-reports-<os>` (e.g., `test-reports-ubuntu-latest`), kept for 7 days. Download it from the run page in the web UI
-or with `gh run download <run-id> --name test-reports-<os>`.
+or with `gh run download <run-id> --name test-reports-<os>`. The release workflow uploads them in the same way as the
+artifact `test-reports`.
 
 ## Caches
 
@@ -89,6 +94,10 @@ because it is a proprietary component with separate terms of use.
 
 The settings of `gradle.properties` are not changed for the workflow.
 
+The release workflow does not use the Gradle cache (`cache-disabled: true`): it neither restores nor saves the Gradle
+User Home, so that its tests run and its results do not depend on a cache filled by earlier runs. It downloads all
+dependencies on every run.
+
 ## Updating the Actions
 
 Every action is pinned to the full-length commit SHA of a release, with the version as a comment, e.g.
@@ -100,8 +109,9 @@ To update a SHA manually:
    its release notes, especially for a new major version. `gradle/actions/setup-gradle` is released in the repository
    `gradle/actions`.
 2. Read the commit SHA of the release tag, e.g., `gh api repos/actions/checkout/commits/v7.0.1 --jq .sha`.
-3. Replace the SHA and the version comment in `.github/workflows/ci.yml`.
-4. Start a run and check that both jobs pass.
+3. Replace the SHA and the version comment in `.github/workflows/ci.yml` and `.github/workflows/release.yml`.
+4. Start a CI run and check that both jobs pass. It also covers the SHAs in `release.yml`, because both workflows use
+   the same actions. Errors in the release workflow itself only show up at the next tag, preferably a pre-release tag.
 
 The repository settings (Settings, Actions, General, "Actions permissions") restrict the actions that workflows may
 use: only actions owned by `mkalb` or created by GitHub, plus the explicitly allowed `gradle/actions/setup-gradle@*`,

@@ -1,0 +1,7 @@
+# Configures the generated release notes. See "Creating a Release" in docs/development/versioning-and-releases.md.
+changelog:
+  exclude:
+    labels:
+      - dependencies
+    authors:
+      - dependabot[bot]
