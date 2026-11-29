@@ -4,7 +4,7 @@ import de.mkalb.etpetssim.engine.neighborhood.CompassDirection;
 import de.mkalb.etpetssim.simulations.core.shared.SimulationUserActionContext;
 
 /**
- * Identifies which Langton edit action should be applied.
+ * Identifies which edit action of Langton's Ant should be applied.
  */
 public sealed interface LangtonUserActionContext extends SimulationUserActionContext
         permits LangtonUserActionContext.FixedAction, LangtonUserActionContext.AddAnt {

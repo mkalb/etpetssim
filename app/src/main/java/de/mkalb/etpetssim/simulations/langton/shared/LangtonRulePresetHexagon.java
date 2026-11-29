@@ -1,7 +1,7 @@
 package de.mkalb.etpetssim.simulations.langton.shared;
 
 /**
- * Preset rule sets for Langton-style ant simulations with hexagon cells.
+ * Preset rule sets of Langton's Ant for hexagon cells.
  *
  * <p>Each constant provides a compact turn-sequence rule string for hexagonal grids.
  * In hexagonal grids the ant can turn left, right, by double steps (L2, R2), not at all (N), or back (U).

@@ -10,7 +10,7 @@ import de.mkalb.etpetssim.simulations.langton.model.entity.TerrainConstant;
 import java.util.Locale;
 
 /**
- * Snapshot of all Langton layers for a single grid coordinate.
+ * Snapshot of all layers of Langton's Ant for a single grid coordinate.
  *
  * <p>The record stores both layer entities (terrain, ant) and exposes an effective top-most entity via
  * {@link #entity()}.

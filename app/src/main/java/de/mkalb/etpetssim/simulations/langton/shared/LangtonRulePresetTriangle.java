@@ -1,7 +1,7 @@
 package de.mkalb.etpetssim.simulations.langton.shared;
 
 /**
- * Preset rule sets for Langton-style ant simulations with triangle cells.
+ * Preset rule sets of Langton's Ant for triangle cells.
  *
  * <p>Each constant provides a compact turn-sequence rule string for triangular grids.
  * Only left ({@code L}), right ({@code R}), and U-turn ({@code U}) directions are valid
