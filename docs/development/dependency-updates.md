@@ -90,8 +90,8 @@ submitted dependencies.
 `.github/dependabot.yml` enables monthly version updates with the label `dependencies`:
 
 - `github-actions`: a pull request updates the commit SHA and the version comment of an action in
-  `.github/workflows`. Check the diff and the release notes of the action, start a CI run on the branch of the pull
-  request (`gh workflow run ci.yml --ref <branch>`), and merge the pull request when both jobs pass.
+  `.github/workflows`. Check the diff and the release notes of the action, and merge the pull request when both of its
+  CI checks pass.
 - `gradle`: a pull request reports a new version of Gradle, a plugin, or a library. Do not merge it as is: apply the
   update by the rules above and close the pull request, as for security updates.
 

@@ -170,19 +170,35 @@ sections apply as well.
 
 ### Commits and Branches
 
-- Do not commit, create branches, or run destructive git commands unless explicitly asked.
-- When asked to commit, commit on the current branch (usually `main`); do not create a branch first. Create a feature
-  branch only on request, and do not push short-lived branches to `origin`. This overrides any default to branch first.
+- Do not commit, create branches, or run destructive git commands unless explicitly asked; the exception for feature
+  branches is below.
+- When asked to commit, commit on the current branch (usually `main`); do not create a branch first. This overrides
+  any default to branch first.
+- Changes reach `main` in one of three ways:
+    - **Directly on `main`:** small changes, changes without an issue, and maintenance (e.g., typos, documentation,
+      agent configuration, build).
+    - **Feature branch with a pull request:** an issue with user-visible changes, so that the pull request appears in
+      the generated release notes.
+    - **Local feature branch:** experiments, or larger work that the maintainer wants without a pull request; do not
+      push it. Merge it with `git rebase main` on the branch and `git merge --ff-only <branch>` on `main`.
+- End the subject of each commit for an issue with `(#<number>)`.
+- When asked to implement an issue with user-visible changes or changes expected to span several commits, an agent
+  may create a feature branch `<number>-<slug>` (see the `issues-and-plans` skill) without being asked; if unsure
+  which way applies, ask. Otherwise, create a feature branch only on request.
+- Push a feature branch, open its pull request, and merge it only after confirmation by the maintainer and after its
+  CI checks pass. A pull request gets the kind label of its issue and the implementation notes in its description.
+  Merge with `gh pr merge <number> --rebase --delete-branch`, which keeps the commits on a linear history and also
+  deletes the local branch; squash only when the maintainer asks. Then update the local `main`.
 
 ### Releases
 
-- Create a release tag only on explicit request: annotated, on the merge commit in `main`, with a clean working tree.
+- Create a release tag only on explicit request: annotated, on the latest commit in `main`, with a clean working tree.
   Push it only after confirmation.
 - Read `docs/development/versioning-and-releases.md` before creating a release.
 
 ### Issues and Labels
 
-- Use the `issues-and-plans` skill when creating, editing, refining, or reviewing issues or plans.
+- Use the `issues-and-plans` skill when creating, editing, refining, implementing, or reviewing issues or plans.
 - Give each issue exactly one kind label: `bug`, `enhancement`, `refactoring`, or `documentation`.
 - Do not create, rename, or delete labels without confirmation by the maintainer.
 - Update issue bodies or labels, and create follow-up issues, only after confirmation by the maintainer.

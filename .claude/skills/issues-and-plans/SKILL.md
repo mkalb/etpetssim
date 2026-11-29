@@ -1,6 +1,6 @@
 ---
 name: issues-and-plans
-description: 'Create, edit, refine, link, and review GitHub issues of this repository and planning documents in docs/planning: labels, issue body structure, needs-refinement workflow, sub-issues and dependencies, gh commands, the periodic review of all open issues, and plan files. Use for any work on issues or plans.'
+description: 'Create, edit, refine, link, implement, and review GitHub issues of this repository and planning documents in docs/planning: labels, issue body structure, needs-refinement workflow, starting an implementation (assignee, status, branch name) and documenting it, sub-issues and dependencies, gh commands, the periodic review of all open issues, and plan files. Use for any work on issues or plans, including the start and end of implementing an issue.'
 ---
 
 # Issues and plans
@@ -44,10 +44,9 @@ Give each issue exactly one kind label and any number of area and process labels
     - `## Dependencies` (reasons and non-issue prerequisites, on the blocked issue only),
     - `## Related` (loose links, on the issue being created or edited only).
 - Open questions that may be decided during implementation go to `## Open questions (decide during implementation)`.
-- The issue body is the source of truth (for the details of an issue with a working plan, see "Planning documents"):
-  merge additions and decisions from comments into the body. Comments do not have to be deleted. Only when an issue
-  is reworked completely with the maintainer (usually during refinement), propose deleting the maintainer's comments
-  that are completely merged, and delete them only after confirmation. Never delete external comments.
+- Until implementation starts, the issue body is the source of truth (for the details of an issue with a working plan,
+  see "Planning documents"): merge additions and decisions from comments into the body. Comments stay; never delete
+  external comments. From the start of the implementation, "Implementation" applies.
 - Do not repeat labels in the body (e.g., no "Status: Needs refinement" line).
 - When the scope of an issue changes, update its title. When the title or labels of an issue you work on do not, or no
   longer, match its content, propose a change to the maintainer.
@@ -73,6 +72,53 @@ Structure its open questions as follows:
 
 When all questions are resolved, replace `## Open questions` with a `## Decisions` section that lists each answer and
 decision, and remove the `needs-refinement` label.
+
+## Implementation
+
+Implementation of an issue has probably started when any of these applies; a commit of a working plan during
+refinement, for example, does not start it:
+
+- a commit subject ends with `(#<number>)` (see "Commits and Branches" in `AGENTS.md`):
+  `git log --all --oneline -E --grep '\(#<number>\)$'`,
+- a local or remote branch is named `<number>-<slug>`: `git branch -a --list '<number>-*' '*/<number>-*'`,
+- its status is `In progress` or `In review`: `gh api 'repos/{owner}/{repo}/issues/<number>' --jq .status.name`.
+
+Name a feature branch for an issue `<number>-<slug>`, with a short lowercase kebab-case slug derived from the title
+(e.g., `73-grid-export`).
+
+When asked to implement an issue, first check its assignees (`gh issue view <number> --json assignees`) against the
+current user (`gh api user --jq .login`):
+
+- assigned to anyone other than the current user, alone or together with the current user: stop, inform the
+  maintainer, and ask how to proceed,
+- assigned only to the current user: continue,
+- not assigned: assign it to the current user with `gh issue edit <number> --add-assignee "@me"`.
+
+Then set its status to `In progress` unless it already is `In progress` or `In review`:
+`gh api -X PATCH 'repos/{owner}/{repo}/issues/<number>' -f status='In progress'`. Skip this when the repository has no
+issue statuses (`gh api 'repos/{owner}/{repo}/planning-statuses'` returns 404). Closing the issue sets its status
+automatically.
+
+From then on, the body keeps the agreed requirement, and the implementation notes document how the work turned out.
+
+- Do not rewrite `## Problem`, `## Goal`, `## Scope`, `## Tasks`, or `## Acceptance criteria` to match the
+  implementation. Edit the body only to fix errors or check off checkboxes; propose title changes as in "Issue body".
+- Write the implementation notes where the work is reviewed:
+    - **With a pull request:** in its description, which starts with `Closes #<number>`. The issue gets no extra
+      comment, because GitHub links the pull request and closes the issue on merge.
+    - **Without a pull request** (commits on `main`, or a feature branch merged locally): as one comment on the issue
+      when the work is done; then close the issue as completed.
+- Implementation notes contain, omitting empty parts:
+    - the commits (not for a pull request, which lists them),
+    - a short summary of what was implemented,
+    - deviations from the scope or the acceptance criteria, each with its reason,
+    - the answers to `## Open questions (decide during implementation)`,
+    - follow-up issues.
+- For an issue with a working plan, the plan holds the details; the notes summarize the result and link the plan.
+- Show the notes to the maintainer; post them, and close the issue, only after confirmation.
+- When the scope changes so much that the acceptance criteria no longer fit, stop and propose to the maintainer either
+  to refine the issue again (update the body and link the comment that explains the change) or to move the new part
+  into a follow-up issue.
 
 ## Links between issues
 
@@ -115,8 +161,8 @@ because PowerShell otherwise parses the braces; the commands below work in Power
   ```
 
   List them: `gh api 'repos/{owner}/{repo}/issues/<number>/dependencies/blocked_by' --jq '[.[].number]'`.
-- Delete a merged maintainer comment: `gh api -X DELETE 'repos/{owner}/{repo}/issues/comments/<comment-id>'`; get the
-  ID from `gh api 'repos/{owner}/{repo}/issues/<number>/comments' --jq '.[] | {id, user: .user.login}'`.
+- Post implementation notes and close: `gh issue comment <number> --body-file <file>`, then
+  `gh issue close <number> --reason completed`.
 
 ## Review of all open issues
 
@@ -126,7 +172,7 @@ chat before changing anything:
 - labels: exactly one kind label; area and process labels match the content,
 - titles: match the current scope,
 - body structure: sections as in "Issue body"; acceptance criteria unless `needs-refinement`; no status lines; no
-  decisions left only in comments,
+  decisions left only in comments, unless the implementation has started,
 - readiness: an issue without `needs-refinement` is complete enough to implement,
 - sub-issues and dependencies: used as in "Links between issues"; every issue number in `## Dependencies` has a
   matching native "blocked by" link; text links that the native links replace are removed,

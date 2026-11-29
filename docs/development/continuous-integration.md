@@ -10,9 +10,17 @@ It uses the same setup steps as the CI workflow, except for the Gradle cache (se
 
 ## Trigger
 
-The CI workflow runs only when started manually (`workflow_dispatch`); there are no automatic triggers on push or pull
-request. It can be started for any branch, usually `main`. GitHub lists the workflow only while the file is on the
-default branch.
+The CI workflow runs on every pull request to `main` (`pull_request`), including each new push to its branch and the
+pull requests of Dependabot; the result is shown as a check of the pull request. For a pull request, the checkout is the
+test merge of the branch into `main` (`refs/pull/<number>/merge`), not the branch itself. Pushes to `main` do not
+trigger the workflow, because small changes are often committed there directly.
+
+It can also be started manually for any branch (`workflow_dispatch`), usually `main`. GitHub lists the workflow only
+while the file is on the default branch.
+
+Workflows of pull requests from forks run with a read-only token and without secrets. Because they still execute
+external code, the repository setting "Approval for running fork pull request workflows from contributors" (Settings,
+Actions, General) is set to "Require approval for all external contributors".
 
 ## Jobs
 
