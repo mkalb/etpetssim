@@ -19,7 +19,8 @@ public enum LangtonRulePresetSquare implements LangtonRulePreset {
     RNNU("RNNU"),
     RRLL("RRLL"),
     RLLLLLRRL("RLLLLLRRL"),
-    RRLLLRLLLRRR("RRLLLRLLLRRR");
+    RRLLLRLLLRRR("RRLLLRLLLRRR"),
+    RRLLLRLRLRRL("RRLLLRLRLRRL");
 
     private final String ruleString;
 
