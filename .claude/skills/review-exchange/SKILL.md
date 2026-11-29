@@ -1,22 +1,15 @@
 ---
 name: review-exchange
-description: 'Exchange code reviews between agents through .review/review.md: append a review block to the file, or process the file by assessing all findings, asking the maintainer, and then fixing or rejecting each finding. Use when asked to write a review to the review file or to process, work through, or apply the review file.'
+description: 'Exchange code reviews between agents of different tools on the same machine (e.g., Claude Code and GitHub Copilot) through .review/review.md: append a review block to the file, or process the file by assessing all findings, asking the maintainer, and then fixing or rejecting each finding. Use when asked to write a review to the review file or to process, work through, or apply the review file.'
 ---
 
 # Review exchange
 
-Agents exchange reviews through `.review/review.md`. The skill is part of the maintainer workflow. The `.review/`
+Agents of different tools on the same machine (e.g., Claude Code and GitHub Copilot) exchange reviews through
+`.review/review.md`. The skill is part of the maintainer workflow; reviews within one tool (e.g., the reviewer
+subagent or `/code-review` in Claude Code) use the other tiers in "Review Tiers" of `AGENTS.md` instead. The `.review/`
 folder is ignored by Git; create the folder and file if they are missing. The sections "Reviews" and "Maintainer
-Workflow" in `AGENTS.md` always apply.
-
-## Severity
-
-Use exactly one of these severities for each finding:
-
-- **High:** a bug, regression, data loss, or security risk; or a broken build, test, or documented contract.
-- **Medium:** a likely defect in an edge case, a missing test for changed behavior, a rule violation, or misleading
-  documentation.
-- **Low:** naming, style, simplification, or other improvements without a functional effect.
+Workflow" in `AGENTS.md` always apply; "Reviews" defines the severities.
 
 ## Write a review to the file
 

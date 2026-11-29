@@ -29,7 +29,7 @@ Other locations:
 - `.vscode/tasks.json`: committed VS Code tasks that mirror the run configurations in `.run`; the rest of `.vscode`
   is local and ignored. Update the tasks when the commands they call change (e.g., Gradle tasks, application
   arguments, or skill script paths).
-- `.claude/rules`: path-scoped coding rules; `.claude/skills`: agent skills.
+- `.claude/rules`: path-scoped coding rules; `.claude/skills`: agent skills; `.claude/agents`: Claude Code subagents.
 - `.github/copilot-instructions.md`: only points to `AGENTS.md`, because GitHub Copilot in IntelliJ does not load
   `AGENTS.md` by itself; keep it minimal and put repository-wide rules into `AGENTS.md`. Copilot reads skills from
   `.claude/skills` in IntelliJ and VS Code.
@@ -155,7 +155,13 @@ maintainer (GitHub login `mkalb`), including bots, are external contributions.
 ## Reviews
 
 - For code reviews, lead with bugs, regressions, risks, and missing tests before summaries.
-- Do not run Gradle during a review unless explicitly asked; a review without code changes needs no build or test run.
+- Do not run Gradle when reviewing changes you did not make, unless explicitly asked; a review without code changes
+  needs no build or test run.
+- Except for `/code-review`, which uses its own format, give each finding exactly one of these severities:
+    - **High:** a bug, regression, data loss, or security risk; or a broken build, test, or documented contract.
+    - **Medium:** a likely defect in an edge case, a missing test for changed behavior, a rule violation, or misleading
+      documentation.
+    - **Low:** naming, style, simplification, or other improvements without a functional effect.
 
 ## Maintainer Workflow
 
@@ -189,8 +195,29 @@ sections apply as well.
 - Do not reply to, label, hide, or close external contributions without confirmation by the maintainer. Do not
   reply to spam, advertising, abusive, or suspicious content.
 
-### Review Exchange
+### Review Tiers
 
-- When the user asks the editing agent to review its own changes directly, report the result in the chat, not in
-  `.review/review.md`.
-- Use the `review-exchange` skill when asked to write a review to `.review/review.md` or to process that file.
+Changes are reviewed in tiers.
+
+- **Self-polish:** before reporting a task with file changes as done, the editing agent:
+    1. reads its own changes (in `git diff HEAD` and new files from `git status`; changes that were there before
+       the task are not its own) once completely, as if they were someone else's,
+    2. runs the relevant checks from "Platform Baseline",
+    3. checks the changed files against `.claude/rules` and "Encoding and File Conventions",
+    4. removes debug leftovers, dead code, and outdated comments, and updates affected documentation,
+    5. reports in the chat what was checked, and what was skipped and why.
+
+  For changes to Markdown files only, step 2 does not apply, and step 4 is limited to affected documentation and
+  outdated text. When asked directly to review its own changes, the editing agent reports the result in the chat,
+  not in `.review/review.md`.
+- **Reviewer subagent** (Claude Code, `.claude/agents/reviewer.md`): after a larger change, the editing agent proposes
+  a review by the subagent in one line and starts it only after the maintainer agrees. A larger change is any of: a
+  public API in `core` or `engine`; new or changed behavior with tests; more than about three Java source files;
+  changes to the build or the agent configuration (`AGENTS.md`, `.claude/`, `.github/`). Typo fixes and changes to
+  documentation outside the agent configuration get no proposal. The editing agent lists every finding of the subagent
+  in the chat with its severity and its own assessment (valid, partly valid, or rejected, with a short reason), and
+  fixes findings only after the maintainer has answered.
+- **`/code-review` and `/simplify`** (Claude Code): only on request; the `max` and `ultra` levels of `/code-review`
+  only when explicitly asked. `/simplify` applies its changes itself.
+- **Another tool on the same machine** (e.g., GitHub Copilot): use the `review-exchange` skill when asked to write a
+  review to `.review/review.md` or to process that file.

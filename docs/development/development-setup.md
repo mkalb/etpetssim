@@ -112,6 +112,7 @@ The repository provides the configuration for Claude Code:
 - `AGENTS.md`: project instructions for all agents.
 - `.claude/rules`: path-scoped coding rules.
 - `.claude/skills`: agent skills; their scripts need Java 27 as `java` on the `PATH`.
+- `.claude/agents`: subagents, e.g., `reviewer` for reviews in a fresh context.
 - `.claude/settings.json`: shared permissions.
 - `.claude/settings.local.json`: personal settings; ignored by `.gitignore`.
 
