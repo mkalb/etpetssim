@@ -95,9 +95,10 @@ current user (`gh api user --jq .login`):
 - not assigned: assign it to the current user with `gh issue edit <number> --add-assignee "@me"`.
 
 Then set its status to `In progress` unless it already is `In progress` or `In review`:
-`gh api -X PATCH 'repos/{owner}/{repo}/issues/<number>' -f status='In progress'`. Skip this when the repository has no
-issue statuses (`gh api 'repos/{owner}/{repo}/planning-statuses'` returns 404). Closing the issue sets its status
-automatically.
+`gh api -X PATCH 'repos/{owner}/{repo}/issues/<number>' -f status='In progress'`. After the maintainer has confirmed
+the pull request of the issue, set its status to `In review` in the same way (`-f status='In review'`) before opening
+the pull request. Skip both when the repository has no issue statuses
+(`gh api 'repos/{owner}/{repo}/planning-statuses'` returns 404). Closing the issue sets its status automatically.
 
 From then on, the body keeps the agreed requirement, and the implementation notes document how the work turned out.
 

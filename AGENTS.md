@@ -185,10 +185,17 @@ sections apply as well.
 - When asked to implement an issue with user-visible changes or changes expected to span several commits, an agent
   may create a feature branch `<number>-<slug>` (see the `issues-and-plans` skill) without being asked; if unsure
   which way applies, ask. Otherwise, create a feature branch only on request.
-- Push a feature branch, open its pull request, and merge it only after confirmation by the maintainer and after its
-  CI checks pass. A pull request gets the kind label of its issue and the implementation notes in its description.
-  Merge with `gh pr merge <number> --rebase --delete-branch`, which keeps the commits on a linear history and also
-  deletes the local branch; squash only when the maintainer asks. Then update the local `main`.
+- A feature branch with a pull request needs only a few commits, or a single one, because the title of the pull
+  request sums up the change in the release notes. Usually do not split the pending changes within one file into
+  several commits (e.g., by partial staging); do so only for a good reason.
+- A pull request gets a title that describes the user-visible change for the release notes, not the review or
+  implementation task; the kind label of its issue; the current user as assignee (`--assignee "@me"`); and the
+  implementation notes in its description.
+- After self-polish and the agreed reviews, ask the maintainer to confirm the pull request with its proposed title,
+  label, and description. This one confirmation covers pushing the feature branch, opening the pull request, and
+  merging it once the CI checks pass; if a check or the merge fails, stop and report it. Merge with
+  `gh pr merge <number> --rebase --delete-branch`, which keeps the commits on a linear history and also deletes the
+  local branch; squash only when the maintainer asks. Then update the local `main`.
 
 ### Releases
 
