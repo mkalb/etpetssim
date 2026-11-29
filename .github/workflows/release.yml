@@ -70,15 +70,27 @@ jobs:
           Add-Content -Path $env:GITHUB_ENV -Value "ZIP=app/build/distributions/$expected"
 
       # gh prepends the fixed note to the generated release notes; its help documents this only for '--notes'.
+      # The notes start at the previous tag, because earlier tags have no release: for a release, the previous
+      # release tag; for a pre-release, the previous tag of any kind.
       - name: Create draft release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          $prerelease = $env:TAG.Contains('-')
           $notes = (Get-Content -Raw .github/release-notes-header.md).Replace('{tag}', $env:TAG)
           $options = @('--draft', '--verify-tag', '--generate-notes', '--notes', $notes)
-          if ($env:TAG.Contains('-')) {
+          if ($prerelease) {
             $options += '--prerelease'
+          }
+          $describe = @('describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*')
+          if (-not $prerelease) {
+            $describe += @('--exclude', 'v*-*')
+          }
+          $startTag = git @describe "$env:TAG^" 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            Write-Output "Release notes start at: $startTag"
+            $options += @('--notes-start-tag', $startTag)
           }
           gh release create "$env:TAG" "$env:ZIP" @options
 
