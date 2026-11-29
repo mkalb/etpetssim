@@ -47,9 +47,10 @@ supported. The commands use PowerShell on Windows.
    commit is not on `main`, a test fails, or the ZIP name does not match the tag. If it fails for a transient reason
    (e.g., a network error or a flaky test), rerun it with `gh run rerun <run-id>`, after deleting a draft release it
    may have created; if the tagged code is faulty, fix it and create a new tag with a higher version.
-8. Check the draft release in the GitHub web UI (tab "Releases"): the notes, the ZIP name, and the version in the
-   About dialog of the application from the ZIP. Add the highlights as a list under the heading `## Highlights` at
-   the top of the notes, before the fixed note, and publish the release.
+8. Open the draft release from the link in the summary of the workflow run, or from the tab "Releases" in the GitHub
+   web UI, and check the notes, the ZIP name, and the version in the About dialog of the application from the ZIP.
+   Add the highlights as a list under the heading `## Highlights` at the top of the notes, before the fixed note, and
+   publish the release.
 
 The release workflow runs on Windows x64 and stops after 30 minutes:
 
@@ -62,7 +63,8 @@ The release workflow runs on Windows x64 and stops after 30 minutes:
 4. Fail unless `app/build/distributions` contains exactly one ZIP named `ExtraterrestrialPetsSimulation-<version>.zip`,
    where `<version>` is the tag without `v`. This also rejects `-SNAPSHOT` and `-dirty` versions.
 5. Create a draft release with the GitHub CLI (`gh release create --draft --verify-tag`) and attach the ZIP. A tag with
-   a pre-release suffix (containing `-`, e.g., `v1.0.0-rc.1`) marks the draft as a pre-release.
+   a pre-release suffix (containing `-`, e.g., `v1.0.0-rc.1`) marks the draft as a pre-release. The link to the draft
+   is written to the log and to the summary of the run.
 6. Only if the job fails: upload the test reports as the artifact `test-reports` (see "Test Reports" in
    [Continuous Integration](continuous-integration.md#test-reports)).
 

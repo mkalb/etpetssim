@@ -92,7 +92,12 @@ jobs:
             Write-Output "Release notes start at: $startTag"
             $options += @('--notes-start-tag', $startTag)
           }
-          gh release create "$env:TAG" "$env:ZIP" @options
+          $url = gh release create "$env:TAG" "$env:ZIP" @options
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+          Write-Output $url
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "Draft release for ${env:TAG}: $url"
 
       - name: Upload test reports
         if: failure()
