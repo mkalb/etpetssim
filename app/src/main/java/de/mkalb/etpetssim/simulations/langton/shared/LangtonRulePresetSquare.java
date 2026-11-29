@@ -1,7 +1,7 @@
 package de.mkalb.etpetssim.simulations.langton.shared;
 
 /**
- * Preset rule sets for Langton-style ant simulations with square cells.
+ * Preset rule sets of Langton's Ant for square cells.
  *
  * <p>Each constant provides a compact turn-sequence rule string for square grids.
  * {@link #EMPTY} represents no preset selection.

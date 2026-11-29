@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Initial directions of a new ant per cell shape.
+ * Initial directions of a new ant of Langton's Ant per cell shape.
  *
  * <p>On square and hexagon grids, the user selects the initial direction from the edge directions of the cell. On
  * triangle grids, the direction follows from the selected cell: north for a cell pointing down, south for a cell
