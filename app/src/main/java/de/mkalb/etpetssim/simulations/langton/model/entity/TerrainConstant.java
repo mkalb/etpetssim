@@ -15,6 +15,12 @@ import java.util.Map;
  * not yet been visited by any ant. Constants {@link #COLOR_0} through {@link #COLOR_15}
  * represent the 16 color states used by Langton's Ant rule sets.
  *
+ * <p>The colors are chosen by brightness: {@link #COLOR_0} is light, {@link #COLOR_1} is black, {@link #COLOR_2}
+ * has a medium brightness, and from {@link #COLOR_3} on, light and dark colors alternate. Neighboring states up to
+ * {@link #COLOR_11} and the pair {@link #COLOR_2}/{@link #COLOR_0} have a contrast ratio of at least 3:1, so that
+ * they differ also with color vision deficiencies. In rules with an even number of colors, the last state and
+ * {@link #COLOR_0} are both light and differ mainly by hue.
+ *
  * <p>Every constant carries a {@link GridEntityDescriptorSpec}
  * for descriptor-registry registration and rendering.
  */
@@ -23,19 +29,19 @@ public enum TerrainConstant implements LangtonEntity, ConstantGridEntityDescript
     UNVISITED(-1, Color.WHITE),
     COLOR_0(0, Color.LIGHTGRAY),
     COLOR_1(1, Color.BLACK),
-    COLOR_2(2, Color.ORANGE),
+    COLOR_2(2, Color.ROYALBLUE),
     COLOR_3(3, Color.YELLOW),
-    COLOR_4(4, Color.GREEN),
-    COLOR_5(5, Color.DARKGREEN),
-    COLOR_6(6, Color.BLUE),
-    COLOR_7(7, Color.DARKBLUE),
-    COLOR_8(8, Color.PURPLE),
-    COLOR_9(9, Color.VIOLET),
-    COLOR_10(10, Color.PINK),
-    COLOR_11(11, Color.BROWN),
-    COLOR_12(12, Color.CYAN),
-    COLOR_13(13, Color.MAGENTA),
-    COLOR_14(14, Color.DEEPPINK),
+    COLOR_4(4, Color.DARKGREEN),
+    COLOR_5(5, Color.PINK),
+    COLOR_6(6, Color.PURPLE),
+    COLOR_7(7, Color.CYAN),
+    COLOR_8(8, Color.SADDLEBROWN),
+    COLOR_9(9, Color.PALEGREEN),
+    COLOR_10(10, Color.NAVY),
+    COLOR_11(11, Color.LIGHTSKYBLUE),
+    COLOR_12(12, Color.INDIGO),
+    COLOR_13(13, Color.VIOLET),
+    COLOR_14(14, Color.DARKSLATEGRAY),
     COLOR_15(15, Color.GOLD);
 
     private static final Map<Integer, TerrainConstant> BY_RULE_INDEX = HashMap.newHashMap(values().length);

@@ -41,8 +41,8 @@ is listed here with the movement-based models because its ants move across the g
 - **Unvisited terrain:** a cell that no ant has entered yet; drawn as the white background of the grid.
 - **Terrain 0** to **Terrain 15:** visited cells, numbered by their position in the turn rule; only as many colors
   appear as the rule has turns. With **Shape**, they fill the whole cell; with **Bordered shape**, the cell also has a
-  white border. Their colors in order are light gray, black, orange, yellow, green, dark green, blue, dark blue,
-  purple, violet, pink, brown, cyan, magenta, deep pink, and gold.
+  white border. Their colors in order are light gray, black, blue, yellow, dark green, pink, purple, cyan, brown,
+  light green, navy blue, light blue, indigo, violet, dark slate gray, and gold.
 
 An ant and a terrain color can share a cell; the ant is drawn on top of the terrain.
 
