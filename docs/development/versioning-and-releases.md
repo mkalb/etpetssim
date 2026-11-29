@@ -48,7 +48,8 @@ supported. The commands use PowerShell on Windows.
    (e.g., a network error or a flaky test), rerun it with `gh run rerun <run-id>`, after deleting a draft release it
    may have created; if the tagged code is faulty, fix it and create a new tag with a higher version.
 8. Check the draft release in the GitHub web UI (tab "Releases"): the notes, the ZIP name, and the version in the
-   About dialog of the application from the ZIP. Add the highlights to the notes and publish the release.
+   About dialog of the application from the ZIP. Add the highlights as a list under the heading `## Highlights` at
+   the top of the notes, before the fixed note, and publish the release.
 
 The release workflow runs on Windows x64 and stops after 30 minutes:
 
