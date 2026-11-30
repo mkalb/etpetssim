@@ -12,7 +12,8 @@ background: false
 
 Produce a single user-facing Markdown document for **one** simulation, written
 for end users of the application (not developers). The document is derived from
-the simulation's Java package and the English localization bundle.
+the simulation's Java package, the English localization bundle, and the
+simulation's optional knowledge file.
 
 The generated or updated Markdown document, including all headings and prose,
 must be written in **English (en_US)**, regardless of the language of the
@@ -140,13 +141,13 @@ many files in one shell command.
        from `messages_en_US.properties` are authoritative. A tooltip that
        describes behavior more loosely than the code is not a conflict;
        describe the behavior from the code.
-    5. Javadoc, the knowledge file, and, in update mode, the existing
-       `docs/simulations/<package>.md` document are supporting context only;
-       they must not override the current authoritative source for the
-       subject. In regenerate mode, the existing document is not read at all
-       (see "Modes"). Do not use a knowledge entry that contradicts the current
-       sources; report it as outdated (see "Report"). Do not edit the knowledge
-       file.
+    5. Javadoc, the knowledge file (see "Knowledge file" below), and, in
+       update mode, the existing `docs/simulations/<package>.md` document are
+       supporting context only; they must not override the current
+       authoritative source for the subject. In regenerate mode, the existing
+       document is not read at all (see "Modes"). Do not use a knowledge entry
+       that contradicts the current sources; report it as outdated (see
+       "Report"). Do not edit the knowledge file.
 
   If authoritative sources for the same subject still conflict, stop and
   report the conflict instead of guessing or silently choosing one.
@@ -179,10 +180,20 @@ many files in one shell command.
   is not an error. It holds simulation-specific knowledge that the code does
   not contain (e.g. how the literature classifies the reference model), and
   its `README.md` in the same directory describes the format. Each H2 heading
-  names the top-level template section that its entries belong to. Phrase the
-  facts of list items yourself; take over the text of a blockquote verbatim,
-  without the quote markers. Check every entry against the current sources as
-  described in the conflict rules above.
+  names the top-level template section that its entries belong to:
+    - Work the fact of a list item into the existing prose or bullets of the
+      section in your own words, within the rules of that section (e.g. at
+      most 10 rule bullets, no introductory sentence in "Interactive
+      editing").
+    - Add the text of a blockquote as a paragraph of its own at the end of
+      the section, verbatim in its words but without the quote markers and
+      rewrapped to the line width of the document.
+    - Do not use an entry under a heading that is not a top-level section of
+      the template or that names a conditional section omitted for this
+      simulation; report it as unusable (see "Report").
+
+  Check every entry against the current sources as described in the conflict
+  rules above.
 - **Category:** use exactly one of the two fixed categories of
   `SimulationCategory`, written in sentence case and plural:
   **Agent- and movement-based models** (moving agents or entities are in the
@@ -195,9 +206,10 @@ many files in one shell command.
 - **Category note:** when the reference model of a simulation is commonly
   classified in the literature under the other category, add a short paragraph
   after the "Category and grid" list that names the usual classification and
-  why the simulation is listed in its category here. Take its wording from the
-  `## Category and grid` section of the knowledge file. Omit the paragraph
-  when the knowledge file contains no such note.
+  why the simulation is listed in its category here. Take its wording from a
+  blockquote in the `## Category and grid` section of the knowledge file; a
+  list item there is not a category note. Omit the paragraph when the
+  knowledge file contains no such blockquote.
 - **Screenshot:** look for the file `assets/screenshots/screenshot_<package>_01.png`
   (always the `_01` variant, e.g. `screenshot_wator_01.png`). If it does not
   exist, omit the Screenshot section rather than linking a missing file. Do not
@@ -258,6 +270,9 @@ prose**:
   unnecessarily. A conditional template section may be added or removed when
   its current inclusion rule requires it; this is not considered deletion of a
   human-authored section.
+- Treat the current entries of the knowledge file as current sources: add a
+  fact that the document lacks, and replace a paragraph whose wording differs
+  from a blockquote with the fixed wording. Report both changes as drift.
 
 ## 4. Conventions
 
@@ -416,7 +431,7 @@ Before reporting completion, validate the finished document:
   the current sources, and every local image link points to an existing file,
 - every entry of the knowledge file, if it exists, was checked against the
   current sources: current entries are used, with fixed wording taken over
-  verbatim, and every outdated entry is collected for the report,
+  verbatim, and every outdated or unusable entry is collected for the report,
 - the `README.md` simulation table contains a row for the simulation whose Docs
   link targets `docs/simulations/<package>.md`; if the row or link is missing
   or incorrect, report it without modifying the README unless the user
@@ -438,7 +453,8 @@ After validation, report completion:
   do not report drift; point the maintainer to the Git diff instead.
 - In both modes, list every outdated entry of the knowledge file with the
   file, the entry, and the conflicting fact from the current sources, and
-  recommend updating the entry.
+  recommend updating the entry. List every unusable entry with the file, the
+  entry, and its heading.
 - Report a missing README simulation-table row or an incorrect or missing Docs
   link.
 - If a screenshot was missing, note that the Screenshot section was omitted.
