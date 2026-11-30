@@ -96,8 +96,8 @@ update it when these rules change.
   allowed, but the same seed must still produce identical runs; update the affected golden values (e.g., in
   `SimulationManagerTest`) and name the change in the commit message.
 - Before a random draw or shuffle from a collection whose order is unspecified (e.g., `nonDefaultCells()` of a
-  `SparseGridModel`), sort the collection or build it in a defined order, so that the result of a seed does not depend
-  on `hashCode()` or the JDK.
+  `SparseGridModel`), or before random draws while iterating such a collection, sort the collection or build it in a
+  defined order, so that the result of a seed does not depend on `hashCode()` or the JDK.
 
 ### View
 

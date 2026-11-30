@@ -248,7 +248,9 @@ public final class CellNeighborhoods {
      * mapped coordinate, only the best result (preferably with action {@code VALID}) is included.
      *
      * <p>The results follow the clockwise order of {@link #cellNeighborsIgnoringEdgeBehavior}. If several neighbors
-     * share a mapped coordinate, their result takes the position of the first of them.
+     * share a mapped coordinate, their result takes the position of the first of them. For grids of at least
+     * {@link GridSize#MIN_SIZE} cells per side, every mapped coordinate occurs only once; the duplicate check only
+     * guards against shared mapped coordinates.
      *
      * @param startCoordinate  the coordinate of the cell whose neighbors are to be determined
      * @param neighborhoodMode the neighborhood mode (edges only or edges and vertices)

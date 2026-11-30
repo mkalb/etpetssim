@@ -609,6 +609,17 @@ final class CellNeighborhoodsTest {
     }
 
     @Test
+    void testNeighborCoordinatesWithinRadiusReturnsBreadthFirstOrderWithinRing() {
+        List<GridCoordinate> radiusTwo = List.copyOf(CellNeighborhoods.neighborCoordinatesWithinRadius(
+                coordinate(0, 0), NeighborhoodMode.EDGES_ONLY, CellShape.SQUARE, 2));
+
+        assertEquals(List.of(
+                        coordinate(0, -2), coordinate(1, -1), coordinate(-1, -1), coordinate(2, 0),
+                        coordinate(1, 1), coordinate(0, 2), coordinate(-1, 1), coordinate(-2, 0)),
+                radiusTwo.subList(4, radiusTwo.size()));
+    }
+
+    @Test
     void testNeighborCoordinatesWithinRadiusRejectsInvalidRadius() {
         GridCoordinate origin = coordinate(0, 0);
 
