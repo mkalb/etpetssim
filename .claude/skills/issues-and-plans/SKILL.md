@@ -53,10 +53,7 @@ Give each issue exactly one kind label and any number of area and process labels
 
 ## Refinement
 
-An issue labeled `needs-refinement` is not implemented. Analyze it, answer the agent questions, and present the results
-and the open decisions to the maintainer in the chat.
-
-Structure its open questions as follows:
+For an issue labeled `needs-refinement`, answer the agent questions and structure its open questions as follows:
 
 ```markdown
 ## Open questions
@@ -96,9 +93,10 @@ current user (`gh api user --jq .login`):
 
 Then set its status to `In progress` unless it already is `In progress` or `In review`:
 `gh api -X PATCH 'repos/{owner}/{repo}/issues/<number>' -f status='In progress'`. After the maintainer has confirmed
-the pull request of the issue, set its status to `In review` in the same way (`-f status='In review'`) before opening
-the pull request. Skip both when the repository has no issue statuses
-(`gh api 'repos/{owner}/{repo}/planning-statuses'` returns 404). Closing the issue sets its status automatically.
+the pull request or the local merge of the issue, set its status to `In review` in the same way
+(`-f status='In review'`) before opening the pull request or merging the branch. Skip both when the repository has no
+issue statuses (`gh api 'repos/{owner}/{repo}/planning-statuses'` returns 404). Closing the issue sets its status
+automatically.
 
 From then on, the body keeps the agreed requirement, and the implementation notes document how the work turned out.
 
@@ -108,7 +106,7 @@ From then on, the body keeps the agreed requirement, and the implementation note
     - **With a pull request:** in its description, which starts with `Closes #<number>`. The issue gets no extra
       comment, because GitHub links the pull request and closes the issue on merge.
     - **Without a pull request** (commits on `main`, or a feature branch merged locally): as one comment on the issue
-      when the work is done; then close the issue as completed.
+      when the work is done and pushed to `main`; then close the issue as completed.
 - Implementation notes contain, omitting empty parts:
     - the commits (not for a pull request, which lists them),
     - a short summary of what was implemented,
@@ -183,8 +181,6 @@ chat before changing anything:
 
 ## Planning documents
 
-- Track concrete, bounded work as a GitHub issue. Write a plan in `docs/planning` for work that needs research or
-  design before issues can be created, or as a working document for a large issue.
 - A plan has one of two purposes:
     - **Preliminary plan:** research, design, or collected ideas before issues exist; it leads to one or more issues.
     - **Working plan:** a working document for one existing issue whose work is too large for the issue body, e.g.,

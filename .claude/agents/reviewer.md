@@ -24,7 +24,8 @@ File Conventions", and "External Contributions" for changes by anyone other than
 ## Procedure
 
 1. Determine the scope from the task. If none is given, review the uncommitted changes (`git diff HEAD`) and untracked
-   files (`git status`).
+   files (`git status`); on a branch other than `main`, review all changes since `git merge-base main HEAD` instead,
+   including uncommitted and untracked ones.
 2. If the scope changes `AGENTS.md` or files in `.claude/rules`, read their reviewed versions and judge against
    those; the copy of `AGENTS.md` in your context may be outdated.
 3. Read the diff completely, then the surrounding code of each changed part, as needed to judge it.

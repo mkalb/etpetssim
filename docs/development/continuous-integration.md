@@ -6,7 +6,8 @@ committed state.
 
 The release workflow `.github/workflows/release.yml` runs when a version tag is pushed and creates a draft release;
 it is described in "Creating a Release" in [Versioning and Releases](versioning-and-releases.md#creating-a-release).
-It uses the same setup steps as the CI workflow, except for the Gradle cache (see "Caches").
+It uses the same setup steps as the CI workflow, except for the Gradle cache, which it disables (see step 2 of the
+release workflow steps in that section).
 
 ## Trigger
 
@@ -81,8 +82,7 @@ The summary of each job also lists the Gradle builds and their outcome.
 
 If a job fails, it uploads `app/build/reports/tests` (the HTML reports of `test` and `skillTest`) as the artifact
 `test-reports-<os>` (e.g., `test-reports-ubuntu-latest`), kept for 7 days. Download it from the run page in the web UI
-or with `gh run download <run-id> --name test-reports-<os>`. The release workflow uploads them in the same way as the
-artifact `test-reports`.
+or with `gh run download <run-id> --name test-reports-<os>`.
 
 ## Caches
 
@@ -101,10 +101,6 @@ because it is a proprietary component with separate terms of use.
 - The configuration cache is stored in the project directory and is not restored between runs.
 
 The settings of `gradle.properties` are not changed for the workflow.
-
-The release workflow does not use the Gradle cache (`cache-disabled: true`): it neither restores nor saves the Gradle
-User Home, so that its tests run and its results do not depend on a cache filled by earlier runs. It downloads all
-dependencies on every run.
 
 ## Updating the Actions
 

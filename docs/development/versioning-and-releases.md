@@ -29,9 +29,9 @@ with `git fetch --tags`), or the latest matching tag is not valid SemVer. Only t
 
 ## Pull Requests
 
-Changes reach `main` directly or through a pull request ("Commits and Branches" in `AGENTS.md`). Only merged pull
-requests appear in the generated release notes (see "Creating a Release"), so user-visible changes of an issue go
-through a pull request.
+Changes reach `main` directly, through a pull request, or by a local merge of a feature branch ("Commits and Branches"
+and "Feature Branches" in `AGENTS.md`). Only merged pull requests appear in the generated release notes (see
+"Creating a Release"), so user-visible changes of an issue go through a pull request.
 
 The repository settings (Settings, General, "Pull Requests") keep the history of `main` linear:
 
@@ -71,15 +71,15 @@ The release workflow runs on Windows x64 and stops after 30 minutes:
    `origin/main`.
 2. Set up the JDK and Gradle as in the CI workflow, but without the Gradle cache (`cache-disabled: true`), so that the
    release is built and tested from the tagged commit only; no task result is taken from a build cache of earlier
-   runs.
+   runs. The workflow downloads all dependencies on every run.
 3. Run `app:test`, `app:skillTest`, and `app:distZip`.
 4. Fail unless `app/build/distributions` contains exactly one ZIP named `ExtraterrestrialPetsSimulation-<version>.zip`,
    where `<version>` is the tag without `v`. This also rejects `-SNAPSHOT` and `-dirty` versions.
 5. Create a draft release with the GitHub CLI (`gh release create --draft --verify-tag`) and attach the ZIP. A tag with
    a pre-release suffix (containing `-`, e.g., `v1.0.0-rc.1`) marks the draft as a pre-release. The link to the draft
    is written to the log and to the summary of the run.
-6. Only if the job fails: upload the test reports as the artifact `test-reports` (see "Test Reports" in
-   [Continuous Integration](continuous-integration.md#test-reports)).
+6. Only if the job fails: upload the test reports as the artifact `test-reports`, kept for 7 days (see "Test Reports"
+   in [Continuous Integration](continuous-integration.md#test-reports)).
 
 The workflow token has only the permission `contents: write`, which is required to create the release. A tag push
 runs the workflow file of the tagged commit, so tags created before the workflow existed (`v0.1.0`, `v0.2.0`) have no

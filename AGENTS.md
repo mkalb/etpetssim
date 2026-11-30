@@ -127,8 +127,8 @@ update it when they change.
 
 - Track concrete, bounded work as a GitHub issue. Write a plan in `docs/planning` for work that needs research or
   design before issues can be created, or as a working document for a large issue.
-- Do not implement an issue labeled `needs-refinement`; analyze it and present the open decisions to the maintainer
-  in the chat.
+- Do not implement an issue labeled `needs-refinement`; analyze it and present the results and the open decisions to
+  the maintainer in the chat.
 
 ## External Contributions
 
@@ -170,37 +170,60 @@ sections apply as well.
 
 ### Commits and Branches
 
-- Do not commit, create branches, or run destructive git commands unless explicitly asked; the exception for feature
-  branches is below.
-- When asked to commit, commit on the current branch (usually `main`); do not create a branch first. This overrides
-  any default to branch first.
-- Changes reach `main` in one of three ways:
+- Do not commit, create branches, or run destructive git commands unless explicitly asked; the exceptions for feature
+  branches are in "Feature Branches".
+- When asked to commit outside a feature branch, commit on the current branch (usually `main`); do not create a
+  branch first. This overrides any default to branch first.
+- Changes reach `main` in one of two ways:
     - **Directly on `main`:** small changes, changes without an issue, and maintenance (e.g., typos, documentation,
       agent configuration, build).
-    - **Feature branch with a pull request:** an issue with user-visible changes, so that the pull request appears in
-      the generated release notes.
-    - **Local feature branch:** experiments, or larger work that the maintainer wants without a pull request; do not
-      push it. Merge it with `git rebase main` on the branch and `git merge --ff-only <branch>` on `main`.
+    - **Feature branch:** issues with user-visible changes or changes expected to span several commits, and other
+      work on request; see "Feature Branches".
 - End the subject of each commit for an issue with `(#<number>)`.
-- When asked to implement an issue with user-visible changes or changes expected to span several commits, an agent
-  may create a feature branch `<number>-<slug>` (see the `issues-and-plans` skill) without being asked; if unsure
-  which way applies, ask. Otherwise, create a feature branch only on request.
-- A feature branch with a pull request needs only a few commits, or a single one, because the title of the pull
-  request sums up the change in the release notes. Usually do not split the pending changes within one file into
-  several commits (e.g., by partial staging); do so only for a good reason.
-- A pull request gets a title that describes the user-visible change for the release notes, not the review or
-  implementation task; the kind label of its issue; the current user as assignee (`--assignee "@me"`); and the
-  implementation notes in its description.
-- After self-polish and the agreed reviews, ask the maintainer to confirm the pull request with its proposed title,
-  label, and description. This one confirmation covers pushing the feature branch, opening the pull request, and
-  merging it once the CI checks pass; if a check or the merge fails, stop and report it. Merge with
-  `gh pr merge <number> --rebase --delete-branch`, which keeps the commits on a linear history and also deletes the
-  local branch; squash only when the maintainer asks. Then update the local `main`.
+- Push `main` only on explicit request by the maintainer, which a release request also covers (see "Releases").
+  Before the push, run `git fetch` and collect the issues named in the subjects of `git log origin/main..main`; if
+  the push fails, stop and report it. After the push, propose the implementation notes for each finished one and close
+  it once the maintainer confirms (see the `issues-and-plans` skill).
+
+### Feature Branches
+
+- **Start:** When asked to implement an issue with user-visible changes or changes expected to span several commits,
+  create a local feature branch `<number>-<slug>` (see the `issues-and-plans` skill) without being asked; if unsure,
+  ask. Otherwise, create a feature branch only on request. Run `git fetch` first and create the branch from a local
+  `main` that matches `origin/main` or is ahead of it; if it is behind or has diverged, ask first. If it is ahead and
+  the branch will end in a pull request (user-visible changes), propose pushing `main` first. A branch without an
+  issue gets a name agreed with the maintainer; deleting a branch needs confirmation.
+- **Work:** Commit on the feature branch without being asked; do not push it. Keep the commits few and meaningful,
+  because a pull request sums up the change in its title; usually do not split the pending changes within one file
+  into several commits (e.g., by partial staging).
+- **Finish:** On a feature branch, the agent's own changes are those since `git merge-base main HEAD`, including
+  uncommitted changes and new files from `git status`; self-polish reads them, and a reviewer gets this scope
+  explicitly. After self-polish and the agreed reviews, run `git fetch` and compare `main` with `origin/main`
+  (`git rev-list --left-right --count main...origin/main` prints the commits ahead and behind): if `main` is only
+  behind, fast-forward it with `git fetch . origin/main:main`; if it has diverged, stop and ask. Then choose the way
+  into `main` from the changes and the issue, propose it to the maintainer, and wait for confirmation; if unsure which
+  way applies, ask:
+    - **Pull request:** always for user-visible changes, so that the pull request appears in the generated release
+      notes; optionally for other changes (e.g., for the CI checks). If local `main` is ahead of `origin/main`, ask
+      the maintainer to push `main` before proposing the pull request. Propose its title (the user-visible change,
+      not the review or implementation task), the kind label of its issue, and its description with the implementation
+      notes; the assignee is the current user (`--assignee "@me"`). The confirmation covers rebasing the branch onto
+      `main`, pushing the branch, opening the pull request, and merging it once the CI checks pass; if the rebase, a
+      push, a check, or the merge fails, stop and report it, and abort a conflicting rebase with `git rebase --abort`.
+      Merge with `gh pr merge <number> --rebase --delete-branch`, which keeps the commits on a linear history and also
+      deletes the local branch; squash only when the maintainer asks. Then update the local `main` with
+      `git pull --ff-only`; if that fails, stop and report it.
+    - **Local merge:** for changes without user-visible effect. The confirmation covers `git rebase main` on the
+      branch, `git merge --ff-only <branch>` on `main`, and deleting the branch with `git branch -d <branch>`; if the
+      rebase or the merge fails, stop and report it, and abort a conflicting rebase with `git rebase --abort`. `main`
+      is pushed as described in "Commits and Branches".
 
 ### Releases
 
 - Create a release tag only on explicit request: annotated, on the latest commit in `main`, with a clean working tree.
-  Push it only after confirmation.
+  The request covers pushing `main` and starting the CI run (steps 2 and 3 of "Creating a Release" in
+  `docs/development/versioning-and-releases.md`); if a push, the CI run, or the release workflow fails, stop and
+  report it. Push the tag only after confirmation.
 - Read `docs/development/versioning-and-releases.md` before creating a release.
 
 ### Issues and Labels
@@ -223,8 +246,9 @@ sections apply as well.
 Changes are reviewed in tiers.
 
 - **Self-polish:** before reporting a task with file changes as done, the editing agent:
-    1. reads its own changes (in `git diff HEAD` and new files from `git status`; changes that were there before
-       the task are not its own) once completely, as if they were someone else's,
+    1. reads its own changes once completely, as if they were someone else's: on a feature branch, the changes defined
+       in "Finish"; otherwise, `git diff HEAD` and new files from `git status`, without changes that were there before
+       the task,
     2. runs the relevant checks from "Platform Baseline",
     3. checks the changed files against `.claude/rules` and "Encoding and File Conventions",
     4. removes debug leftovers, dead code, and outdated comments, and updates affected documentation,
