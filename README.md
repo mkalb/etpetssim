@@ -191,13 +191,18 @@ The distribution ZIP built by `.\gradlew.bat :app:distZip` can be run without Gr
 
 Artificial intelligence (AI) tools are used during development to improve productivity and support code quality. In
 particular, Microsoft Copilot, GitHub Copilot, and Claude Code are used for code generation, documentation support,
-refactoring and optimization tasks, the application icon (SVG), and as a practical aid while learning and applying
-JavaFX and MVVM concepts. These tools also help accelerate exploration of implementation variants and architecture
-options during day-to-day development.
+refactoring and optimization tasks, graphics such as the application icon, and as a practical aid while learning and
+applying JavaFX and MVVM concepts. These tools also help accelerate exploration of implementation variants and
+architecture options during day-to-day development.
 
-At the same time, all generated content is reviewed and adapted in the context of the project goals, codebase
-consistency, and long-term maintainability. AI support is therefore treated as development assistance, while final
-technical decisions remain project-driven and under maintainer control.
+All generated content is reviewed and adapted in the context of the project goals, codebase consistency, and long-term
+maintainability. AI tools are treated as development assistance, not as licensors: the maintainer is responsible for all
+adopted content, and recognizable reproductions of third-party work are not adopted without checking their license.
+Final technical decisions remain project-driven and under maintainer control.
+
+Graphics such as the application icon were created by the maintainer together with Claude Code. The SVG sources in
+`assets` name Claude Code as AI-assisted contributor in their metadata; their PNG exports (e.g., in
+`app/src/main/resources/images`) carry no metadata and are covered by this statement.
 
 ## Feedback and Issues
 

@@ -112,6 +112,8 @@ update it when they change.
   `core` and `engine` are an exception (`.claude/rules/core.md` and `.claude/rules/engine.md`).
 - Use meaningful domain names and keep classes cohesive, with a single responsibility (SRP).
 - Remove dead code and outdated comments.
+- Do not reproduce recognizable third-party code, text, or graphics; when a solution follows a known third-party
+  implementation, name the source so that the maintainer can check its license.
 
 ## Localization and Text
 

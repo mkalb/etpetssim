@@ -50,7 +50,11 @@ project's style and conventions.
 
 The section "Maintainer Workflow" in `AGENTS.md` does not apply to contributors.
 
-You remain responsible for every change you submit: review it and make sure that you understand it.
+AI tools are development tools, not licensors: you contribute every change yourself and license it under the project's
+license (see "License"). You remain responsible for every change you submit: review it, make sure that you understand
+it, and make sure that you have the right to contribute it. If a change recognizably reproduces third-party code, text,
+or graphics, name the source and its license in the pull request, so that the maintainer can check them; do not submit
+it otherwise.
 
 ## Build and Test
 
