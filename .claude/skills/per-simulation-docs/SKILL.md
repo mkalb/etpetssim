@@ -41,9 +41,11 @@ the existing `docs/simulations/<package>.md` and the documents of other
 simulations, and do not read their earlier versions through Git history (e.g.,
 `git show`, `git log -p`, `git diff`, or `git blame`). Searches must exclude
 `docs/simulations` as well. Use only [`template.md`](./template.md) of this
-skill as the structure. All other steps (name resolution, fact gathering,
-conventions, validation, and the README check) apply unchanged unless a step
-says otherwise.
+skill as the structure. The knowledge file
+`docs/development/simulation-docs/<package>.md` lies outside
+`docs/simulations` and may be read (see step 2). All other steps (name
+resolution, fact gathering, conventions, validation, and the README check)
+apply unchanged unless a step says otherwise.
 
 ## 1. Require and resolve the simulation name
 
@@ -138,10 +140,13 @@ many files in one shell command.
        from `messages_en_US.properties` are authoritative. A tooltip that
        describes behavior more loosely than the code is not a conflict;
        describe the behavior from the code.
-    5. Javadoc and, in update mode, the existing `docs/simulations/<package>.md`
-       document are supporting context only; they must not override the current
-       authoritative source for the subject. In regenerate mode, the existing
-       document is not read at all (see "Modes").
+    5. Javadoc, the knowledge file, and, in update mode, the existing
+       `docs/simulations/<package>.md` document are supporting context only;
+       they must not override the current authoritative source for the
+       subject. In regenerate mode, the existing document is not read at all
+       (see "Modes"). Do not use a knowledge entry that contradicts the current
+       sources; report it as outdated (see "Report"). Do not edit the knowledge
+       file.
 
   If authoritative sources for the same subject still conflict, stop and
   report the conflict instead of guessing or silently choosing one.
@@ -169,12 +174,20 @@ many files in one shell command.
       interactive-edit option to its actual source, or to find how one control
       changes another (e.g. a preset that fills a rule field). Do not treat it
       as the authority for option meaning or run-time behavior.
+- **Knowledge file:** in both modes, read
+  `docs/development/simulation-docs/<package>.md` if it exists; a missing file
+  is not an error. It holds simulation-specific knowledge that the code does
+  not contain (e.g. how the literature classifies the reference model), and
+  its `README.md` in the same directory describes the format. Each H2 heading
+  names the top-level template section that its entries belong to. Phrase the
+  facts of list items yourself; take over the text of a blockquote verbatim,
+  without the quote markers. Check every entry against the current sources as
+  described in the conflict rules above.
 - **Category:** use exactly one of the two fixed categories of
   `SimulationCategory`, written in sentence case and plural:
   **Agent- and movement-based models** (moving agents or entities are in the
-  foreground: `etpets`, `wator`, `sugar`, `langton`, `snake`, `rebounding`) or
-  **Cellular automata** (cell states are updated by local rules: `conway`,
-  `forest`). Take the category from `SimulationType` and map its constant to
+  foreground) or **Cellular automata** (cell states are updated by local
+  rules). Take the category from `SimulationType` and map its constant to
   this wording (`AGENT_AND_MOVEMENT_BASED_MODEL` and `CELLULAR_AUTOMATON`); do
   not introduce other categories. Cross-check the `README.md` simulation
   table, ignoring capitalization, and report a clear conflict instead of
@@ -182,12 +195,9 @@ many files in one shell command.
 - **Category note:** when the reference model of a simulation is commonly
   classified in the literature under the other category, add a short paragraph
   after the "Category and grid" list that names the usual classification and
-  why the simulation is listed in its category here. Currently this applies
-  only to `langton`; keep its note in this wording:
-  "Langton's ant is a borderline case: it is often described as a cellular
-  automaton (a Turing machine on a grid), but it is listed here with the
-  movement-based models because its ants move across the grid." Omit the
-  paragraph for all other simulations.
+  why the simulation is listed in its category here. Take its wording from the
+  `## Category and grid` section of the knowledge file. Omit the paragraph
+  when the knowledge file contains no such note.
 - **Screenshot:** look for the file `assets/screenshots/screenshot_<package>_01.png`
   (always the `_01` variant, e.g. `screenshot_wator_01.png`). If it does not
   exist, omit the Screenshot section rather than linking a missing file. Do not
@@ -404,6 +414,9 @@ Before reporting completion, validate the finished document:
 - conditional sections and paragraphs (category note, display paragraph,
   layer paragraph) match
   the current sources, and every local image link points to an existing file,
+- every entry of the knowledge file, if it exists, was checked against the
+  current sources: current entries are used, with fixed wording taken over
+  verbatim, and every outdated entry is collected for the report,
 - the `README.md` simulation table contains a row for the simulation whose Docs
   link targets `docs/simulations/<package>.md`; if the row or link is missing
   or incorrect, report it without modifying the README unless the user
@@ -423,6 +436,9 @@ After validation, report completion:
   regenerated.
 - In update mode, list any drift you flagged and corrected. In regenerate mode,
   do not report drift; point the maintainer to the Git diff instead.
+- In both modes, list every outdated entry of the knowledge file with the
+  file, the entry, and the conflicting fact from the current sources, and
+  recommend updating the entry.
 - Report a missing README simulation-table row or an incorrect or missing Docs
   link.
 - If a screenshot was missing, note that the Screenshot section was omitted.

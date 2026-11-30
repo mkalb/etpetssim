@@ -35,8 +35,8 @@ idea, and what a user sees happening on the grid. Avoid implementation detail.>
 - **Neighborhood:** <e.g. Edges only (fixed)>
 
 <Optional category note: include it only for a borderline case as described
-under "Category note" in SKILL.md (currently only Langton's ant); otherwise
-delete this paragraph.>
+under "Category note" in SKILL.md, with the wording from the knowledge file;
+otherwise delete this paragraph.>
 
 <!--
   Follow "Conventions" in SKILL.md: list the default value of a configuration
