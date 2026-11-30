@@ -20,6 +20,11 @@ import java.util.function.Supplier;
  * An implementation of {@link WritableGridModel} that stores only non-default entities in a map.
  * Efficient for sparse grids where most cells contain the default entity.
  *
+ * <p>{@link #allCells()} is in row-major order. The order of {@link #nonDefaultCoordinates()},
+ * {@link #nonDefaultCells()}, {@link #filteredCoordinates(Predicate)}, and {@link #filteredCells(Predicate)} is
+ * unspecified and may change with the hash code of {@link GridCoordinate}; sort the result before a random draw
+ * from it.
+ *
  * @param <ENT> the type of entities stored in the grid, must implement {@link GridEntity}
  */
 public final class SparseGridModel<ENT extends GridEntity> implements WritableGridModel<ENT> {

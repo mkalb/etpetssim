@@ -8,6 +8,8 @@ import de.mkalb.etpetssim.engine.GridStructure;
 import de.mkalb.etpetssim.engine.GridTopology;
 import de.mkalb.etpetssim.engine.neighborhood.CellNeighborhoods.CellNeighborConnection;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -36,9 +38,23 @@ final class CellNeighborhoodsTest {
     private static final List<GridCoordinate> OUTSIDE_COORDINATES = List.of(
             coordinate(-1, -1), coordinate(-1, 5), coordinate(5, -1),
             coordinate(20, 10), coordinate(20, 9), coordinate(19, 10));
+    private static final List<GridCoordinate> ORDER_START_COORDINATES =
+            List.of(coordinate(0, 0), coordinate(1, 0), coordinate(5, 5), coordinate(19, 9));
+    private static final List<GridEdgeBehavior> ORDER_EDGE_BEHAVIORS =
+            List.of(GridEdgeBehavior.WRAP_XY, GridEdgeBehavior.BLOCK_XY);
 
     private static GridCoordinate coordinate(int x, int y) {
         return new GridCoordinate(x, y);
+    }
+
+    private static List<EdgeBehaviorResult> computeClockwiseEdgeBehaviorResults(GridCoordinate startCoordinate,
+                                                                                 NeighborhoodMode neighborhoodMode,
+                                                                                 GridStructure structure) {
+        return CellNeighborhoods.cellNeighborsIgnoringEdgeBehavior(startCoordinate, neighborhoodMode,
+                        structure.cellShape())
+                .map(neighbor -> CellNeighborhoods.applyEdgeBehaviorToCoordinate(neighbor.neighborCoordinate(),
+                        structure))
+                .toList();
     }
 
     private static GridStructure createStructure(CellShape cellShape, GridEdgeBehavior edgeBehavior) {
@@ -339,6 +355,22 @@ final class CellNeighborhoodsTest {
         );
     }
 
+    @ParameterizedTest
+    @EnumSource(CellShape.class)
+    void testNeighborEdgeBehaviorResultsReturnsClockwiseOrder(CellShape cellShape) {
+        for (GridEdgeBehavior edgeBehavior : ORDER_EDGE_BEHAVIORS) {
+            GridStructure structure = createStructure(cellShape, edgeBehavior);
+            for (NeighborhoodMode neighborhoodMode : NeighborhoodMode.values()) {
+                for (GridCoordinate startCoordinate : ORDER_START_COORDINATES) {
+                    assertEquals(computeClockwiseEdgeBehaviorResults(startCoordinate, neighborhoodMode, structure),
+                            List.copyOf(CellNeighborhoods.neighborEdgeBehaviorResults(startCoordinate,
+                                    neighborhoodMode, structure)),
+                            edgeBehavior + " " + neighborhoodMode + " " + startCoordinate.toDisplayString());
+                }
+            }
+        }
+    }
+
     @Test
     void testCellNeighborsIgnoringEdgeBehavior() {
         GridCoordinate origin = coordinate(0, 0);
@@ -393,6 +425,25 @@ final class CellNeighborhoodsTest {
                 () -> assertTrue(CellNeighborhoods.cellNeighborsWithEdgeBehavior(
                         coordinate(8, 0), NeighborhoodMode.EDGES_ONLY, structure).isEmpty())
         );
+    }
+
+    @ParameterizedTest
+    @EnumSource(CellShape.class)
+    void testCellNeighborsWithEdgeBehaviorReturnsClockwiseOrder(CellShape cellShape) {
+        for (GridEdgeBehavior edgeBehavior : ORDER_EDGE_BEHAVIORS) {
+            GridStructure structure = createStructure(cellShape, edgeBehavior);
+            for (NeighborhoodMode neighborhoodMode : NeighborhoodMode.values()) {
+                for (GridCoordinate startCoordinate : ORDER_START_COORDINATES) {
+                    assertEquals(computeClockwiseEdgeBehaviorResults(startCoordinate, neighborhoodMode, structure)
+                                    .stream()
+                                    .map(EdgeBehaviorResult::mapped)
+                                    .toList(),
+                            List.copyOf(CellNeighborhoods.cellNeighborsWithEdgeBehavior(startCoordinate,
+                                    neighborhoodMode, structure).keySet()),
+                            edgeBehavior + " " + neighborhoodMode + " " + startCoordinate.toDisplayString());
+                }
+            }
+        }
     }
 
     @Test
@@ -531,6 +582,30 @@ final class CellNeighborhoodsTest {
                 () -> assertTrue(CellNeighborhoods.neighborCoordinatesWithinRadius(
                         origin, NeighborhoodMode.EDGES_ONLY, CellShape.SQUARE, 0).isEmpty())
         );
+    }
+
+    @ParameterizedTest
+    @EnumSource(CellShape.class)
+    void testNeighborCoordinatesWithinRadiusReturnsIncreasingRadiusOrder(CellShape cellShape) {
+        GridCoordinate origin = coordinate(5, 5);
+
+        for (NeighborhoodMode neighborhoodMode : NeighborhoodMode.values()) {
+            List<GridCoordinate> radiusThree = List.copyOf(CellNeighborhoods.neighborCoordinatesWithinRadius(
+                    origin, neighborhoodMode, cellShape, 3));
+            List<GridCoordinate> radiusOne = List.copyOf(CellNeighborhoods.neighborCoordinatesWithinRadius(
+                    origin, neighborhoodMode, cellShape, 1));
+            Set<GridCoordinate> radiusTwo = CellNeighborhoods.neighborCoordinatesWithinRadius(
+                    origin, neighborhoodMode, cellShape, 2);
+
+            assertAll(
+                    () -> assertEquals(CellNeighborhoods.cellNeighborsIgnoringEdgeBehavior(origin, neighborhoodMode,
+                                    cellShape).map(CellNeighbor::neighborCoordinate).toList(),
+                            radiusOne, neighborhoodMode.name()),
+                    () -> assertEquals(radiusOne, radiusThree.subList(0, radiusOne.size()), neighborhoodMode.name()),
+                    () -> assertEquals(radiusTwo, Set.copyOf(radiusThree.subList(0, radiusTwo.size())),
+                            neighborhoodMode.name())
+            );
+        }
     }
 
     @Test

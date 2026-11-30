@@ -48,6 +48,8 @@ public interface GridPattern<ENT extends GridEntity> {
     /**
      * Returns the entities of this pattern by offset.
      *
+     * <p>The iteration order of the map is unspecified and may differ between runs of the JVM.
+     *
      * @return the entities by offset
      */
     Map<GridOffset, ENT> offsetMap();

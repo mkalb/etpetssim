@@ -19,6 +19,9 @@ import java.util.function.Supplier;
  * An implementation of {@link WritableGridModel} that stores grid entities in a two-dimensional array.
  * Efficient for dense grids with mostly non-default entities.
  *
+ * <p>The lists of coordinates and cells are in row-major order; the order of {@link #nonDefaultCoordinates()} is
+ * unspecified.
+ *
  * @param <ENT> the type of entities stored in the grid, must implement {@link GridEntity}
  */
 public final class ArrayGridModel<ENT extends GridEntity> implements WritableGridModel<ENT> {

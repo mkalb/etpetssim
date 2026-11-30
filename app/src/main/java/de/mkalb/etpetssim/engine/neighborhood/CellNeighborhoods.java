@@ -8,11 +8,13 @@ import de.mkalb.etpetssim.engine.GridSize;
 import de.mkalb.etpetssim.engine.GridStructure;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -245,10 +247,14 @@ public final class CellNeighborhoods {
      * neighbors (ignoring boundaries), applies edge behavior to each, and collects the results such that for each
      * mapped coordinate, only the best result (preferably with action {@code VALID}) is included.
      *
+     * <p>The results follow the clockwise order of {@link #cellNeighborsIgnoringEdgeBehavior}. If several neighbors
+     * share a mapped coordinate, their result takes the position of the first of them.
+     *
      * @param startCoordinate  the coordinate of the cell whose neighbors are to be determined
      * @param neighborhoodMode the neighborhood mode (edges only or edges and vertices)
      * @param structure        the grid structure defining size and topology
-     * @return an unmodifiable collection of {@link EdgeBehaviorResult} for all unique mapped neighbor coordinates
+     * @return an unmodifiable collection of {@link EdgeBehaviorResult} for all unique mapped neighbor coordinates, in
+     * clockwise order
      */
     public static Collection<EdgeBehaviorResult> neighborEdgeBehaviorResults(
             GridCoordinate startCoordinate,
@@ -257,18 +263,21 @@ public final class CellNeighborhoods {
         if (!structure.isCoordinateValid(startCoordinate)) {
             return Collections.emptyList();
         }
-        List<CellNeighbor> neighbors =
-                cellNeighborsIgnoringEdgeBehavior(startCoordinate, neighborhoodMode, structure.cellShape()).toList();
-        Map<GridCoordinate, EdgeBehaviorResult> bestResults = new HashMap<>();
-        for (CellNeighbor neighbor : neighbors) {
-            EdgeBehaviorResult result = applyEdgeBehaviorToCoordinate(neighbor.neighborCoordinate(), structure);
-            bestResults.merge(
-                    result.mapped(),
-                    result,
-                    (existing, candidate) -> (candidate.action() == EdgeBehaviorAction.VALID) ? candidate : existing
-            );
+        List<CellNeighborConnection> cellNeighborConnections =
+                cellNeighborConnections(startCoordinate, neighborhoodMode, structure.cellShape());
+        // A list with a linear search is cheaper than a map for at most 12 neighbors and keeps the clockwise order.
+        List<EdgeBehaviorResult> bestResults = new ArrayList<>(cellNeighborConnections.size());
+        for (CellNeighborConnection neighborConnection : cellNeighborConnections) {
+            EdgeBehaviorResult result =
+                    applyEdgeBehaviorToCoordinate(startCoordinate.offset(neighborConnection.offset()), structure);
+            int existingIndex = indexOfMappedCoordinate(bestResults, result.mapped());
+            if (existingIndex < 0) {
+                bestResults.add(result);
+            } else if (result.action() == EdgeBehaviorAction.VALID) {
+                bestResults.set(existingIndex, result);
+            }
         }
-        return Collections.unmodifiableCollection(bestResults.values());
+        return Collections.unmodifiableList(bestResults);
     }
 
     /**
@@ -349,12 +358,15 @@ public final class CellNeighborhoods {
      * least {@link GridSize#MIN_SIZE} cells per side, every list contains exactly one entry; the grouping only guards
      * against shared mapped coordinates.
      *
+     * <p>The map iterates in the clockwise order of {@link #cellNeighborsIgnoringEdgeBehavior}, each mapped coordinate
+     * at the position of its first neighbor; each list keeps the clockwise order of its neighbors.
+     *
      * @param startCoordinate  the coordinate of the cell whose neighbors are to be determined
      * @param neighborhoodMode the neighborhood mode (edges only or edges and vertices)
      * @param structure        the grid structure defining size, boundaries, and edge behavior
-     * @return an unmodifiable map from the mapped neighbor coordinates to unmodifiable lists of their
-     * {@link CellNeighborWithEdgeBehavior} records, or an empty map if the start coordinate is not valid within the grid
-     * structure
+     * @return an unmodifiable map in clockwise order from the mapped neighbor coordinates to unmodifiable lists of
+     * their {@link CellNeighborWithEdgeBehavior} records, or an empty map if the start coordinate is not valid within
+     * the grid structure
      */
     public static Map<GridCoordinate, List<CellNeighborWithEdgeBehavior>> cellNeighborsWithEdgeBehavior(
             GridCoordinate startCoordinate,
@@ -368,6 +380,7 @@ public final class CellNeighborhoods {
                         applyEdgeBehaviorToCoordinate(neighbor.neighborCoordinate(), structure)))
                 .collect(Collectors.collectingAndThen(
                         Collectors.groupingBy(CellNeighborWithEdgeBehavior::mappedNeighborCoordinate,
+                                LinkedHashMap::new,
                                 Collectors.toUnmodifiableList()),
                         Collections::unmodifiableMap));
     }
@@ -467,11 +480,15 @@ public final class CellNeighborhoods {
      * based on the specified neighborhood mode and cell shape, ignoring grid boundaries.
      * The start coordinate itself is not included.
      *
+     * <p>The set iterates by increasing radius; within a radius, in the order in which a breadth-first search in the
+     * clockwise order of {@link #cellNeighborsIgnoringEdgeBehavior} reaches the coordinates.
+     *
      * @param startCoordinate  the coordinate of the cell whose neighbors are to be determined
      * @param neighborhoodMode the neighborhood mode (edges only or edges and vertices)
      * @param cellShape        the shape of the cell (triangle, square, hexagon)
      * @param radius           the neighborhood radius (non-negative and less than or equal to {@link #MAX_RADIUS})
-     * @return a new modifiable set of all neighbor coordinates within the given radius, empty for radius {@code 0}
+     * @return a new modifiable set of all neighbor coordinates within the given radius, ordered by increasing radius,
+     * empty for radius {@code 0}
      * @throws IllegalArgumentException if the radius is negative or greater than {@link #MAX_RADIUS}
      */
     public static Set<GridCoordinate> neighborCoordinatesWithinRadius(GridCoordinate startCoordinate,
@@ -482,7 +499,7 @@ public final class CellNeighborhoods {
 
         int maxNeighbors = maxNeighborCount(neighborhoodMode, cellShape, radius);
         Set<GridCoordinate> visited = HashSet.newHashSet(1 + maxNeighbors);
-        Set<GridCoordinate> result = HashSet.newHashSet(maxNeighbors);
+        Set<GridCoordinate> result = LinkedHashSet.newLinkedHashSet(maxNeighbors);
         Queue<GridCoordinate> queue = new ArrayDeque<>();
 
         visited.add(startCoordinate);
@@ -731,6 +748,15 @@ public final class CellNeighborhoods {
                     CellNeighborConnection.ofEdge(-1, -1, CompassDirection.NW)
             );
         }
+    }
+
+    private static int indexOfMappedCoordinate(List<EdgeBehaviorResult> results, GridCoordinate mappedCoordinate) {
+        for (int i = 0; i < results.size(); i++) {
+            if (results.get(i).mapped().equals(mappedCoordinate)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private static void checkRadius(int radius) {
