@@ -38,7 +38,7 @@ final class LangtonStatisticsTest {
     void testMetrics() {
         LangtonStatistics statistics = createStatistics();
         statistics.initializeStartupCellCounts(2);
-        statistics.adjustCellCounts(0, 3);
+        statistics.adjustVisitedCells(3);
 
         List<StatisticsMetric<LangtonStatistics>> metrics = LangtonStatistics.metrics();
 
@@ -63,16 +63,30 @@ final class LangtonStatisticsTest {
     }
 
     @Test
-    void testAdjustCellCounts() {
+    void testAdjustAntCells() {
         LangtonStatistics statistics = createStatistics();
         statistics.initializeStartupCellCounts(3);
 
-        statistics.adjustCellCounts(-1, 0);
-        statistics.adjustCellCounts(0, 4);
+        statistics.adjustAntCells(2);
+        statistics.adjustAntCells(-1);
 
         assertAll(
-                () -> assertEquals(2, statistics.antCells()),
-                () -> assertEquals(7, statistics.visitedCells())
+                () -> assertEquals(4, statistics.antCells()),
+                () -> assertEquals(3, statistics.visitedCells())
+        );
+    }
+
+    @Test
+    void testAdjustVisitedCells() {
+        LangtonStatistics statistics = createStatistics();
+        statistics.initializeStartupCellCounts(3);
+
+        statistics.adjustVisitedCells(4);
+        statistics.adjustVisitedCells(-1);
+
+        assertAll(
+                () -> assertEquals(3, statistics.antCells()),
+                () -> assertEquals(6, statistics.visitedCells())
         );
     }
 
@@ -80,7 +94,7 @@ final class LangtonStatisticsTest {
     void testToString() {
         LangtonStatistics statistics = createStatistics();
         statistics.initializeStartupCellCounts(2);
-        statistics.adjustCellCounts(0, 3);
+        statistics.adjustVisitedCells(3);
 
         String text = statistics.toString();
 

@@ -51,9 +51,11 @@ public final class LangtonStatistics extends BaseSimulationStatistics {
         visitedCells = antCellsInitial;
     }
 
-    void adjustCellCounts(int antCellsDelta,
-                          int visitedCellsDelta) {
+    void adjustAntCells(int antCellsDelta) {
         antCells += antCellsDelta;
+    }
+
+    void adjustVisitedCells(int visitedCellsDelta) {
         visitedCells += visitedCellsDelta;
     }
 

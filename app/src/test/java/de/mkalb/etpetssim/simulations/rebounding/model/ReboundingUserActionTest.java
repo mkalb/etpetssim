@@ -137,7 +137,7 @@ final class ReboundingUserActionTest {
         ReboundingUserAction userAction = new ReboundingUserAction();
         GridCoordinate rebounderCoordinate = new GridCoordinate(0, 0);
         manager.currentGridModel().setEntity(rebounderCoordinate, new Rebounder(CompassDirection.N));
-        manager.statistics().incrementRebounderCells();
+        manager.statistics().adjustRebounderCells(1);
         int totalCells = manager.currentGridModel().allCells().size();
 
         userAction.apply(

@@ -59,7 +59,8 @@ public final class ConwayUserAction
                 var entity = model.getEntity(coordinate);
                 ConwayEntity newEntity = entity.isDead() ? ConwayEntity.ALIVE : ConwayEntity.DEAD;
                 model.setEntity(coordinate, newEntity);
-                statistics.adjustCellCounts(entity.isDead() ? 1 : -1, 1);
+                statistics.adjustAliveCells(entity.isDead() ? 1 : -1);
+                statistics.adjustChangedCells(1);
             }
         }
     }
@@ -71,7 +72,8 @@ public final class ConwayUserAction
             return;
         }
         model.clear();
-        statistics.adjustCellCounts(-clearedAliveCells, clearedAliveCells);
+        statistics.adjustAliveCells(-clearedAliveCells);
+        statistics.adjustChangedCells(clearedAliveCells);
     }
 
     private void applyPattern(WritableGridModel<ConwayEntity> model,
@@ -100,7 +102,8 @@ public final class ConwayUserAction
         }
 
         if (changedCellsDelta > 0) {
-            statistics.adjustCellCounts(aliveDelta, changedCellsDelta);
+            statistics.adjustAliveCells(aliveDelta);
+            statistics.adjustChangedCells(changedCellsDelta);
         }
     }
 

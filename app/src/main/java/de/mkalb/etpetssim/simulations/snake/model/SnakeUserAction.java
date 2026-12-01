@@ -46,8 +46,8 @@ public final class SnakeUserAction
                             new SnakeHead(nextSnakeId, addSnake.strategy(), manager.config().initialPendingGrowth(),
                                     stepIndexOfSpawn));
                     manager.incrementNextSnakeId();
-                    statistics.incrementSnakeHeadCells();
-                    statistics.incrementLivingSnakeHeadCells();
+                    statistics.adjustSnakeHeadCells(1);
+                    statistics.adjustLivingSnakeHeadCells(1);
                 }
             }
         }
@@ -110,9 +110,9 @@ public final class SnakeUserAction
                              SnakeHead head) {
         model.setEntityToDefault(headCoordinate);
         head.currentSegments().forEach(model::setEntityToDefault);
-        statistics.decrementSnakeHeadCells();
+        statistics.adjustSnakeHeadCells(-1);
         if (!head.isDead()) {
-            statistics.decrementLivingSnakeHeadCells();
+            statistics.adjustLivingSnakeHeadCells(-1);
         }
     }
 

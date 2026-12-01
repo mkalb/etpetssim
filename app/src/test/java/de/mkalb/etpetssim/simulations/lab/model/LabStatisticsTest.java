@@ -51,14 +51,41 @@ final class LabStatisticsTest {
     }
 
     @Test
+    void testInitializeStartupCellCounts() {
+        LabStatistics statistics = createStatistics();
+
+        statistics.initializeStartupCellCounts(5);
+
+        assertAll(
+                () -> assertEquals(5, statistics.highlightedCells()),
+                () -> assertEquals(statistics.totalCells() - 5, statistics.normalCells())
+        );
+    }
+
+    @Test
     void testSetCellCounts() {
         LabStatistics statistics = createStatistics();
+        statistics.setCellCounts(9);
 
         statistics.setCellCounts(5);
 
         assertAll(
                 () -> assertEquals(5, statistics.highlightedCells()),
                 () -> assertEquals(statistics.totalCells() - 5, statistics.normalCells())
+        );
+    }
+
+    @Test
+    void testAdjustHighlightedCells() {
+        LabStatistics statistics = createStatistics();
+        statistics.setCellCounts(5);
+
+        statistics.adjustHighlightedCells(3);
+        statistics.adjustHighlightedCells(-1);
+
+        assertAll(
+                () -> assertEquals(7, statistics.highlightedCells()),
+                () -> assertEquals(statistics.totalCells() - 7, statistics.normalCells())
         );
     }
 

@@ -30,21 +30,20 @@ public final class ForestUserAction
         var model = manager.currentGridModel();
         var statistics = manager.statistics();
         var coordinate = selectedCell.coordinate();
-        int treeCells = statistics.treeCells();
-        int burningCells = statistics.burningCells();
 
         switch (model.getEntity(coordinate)) {
             case EMPTY -> {
                 model.setEntity(coordinate, ForestEntity.TREE);
-                statistics.setCellCounts(treeCells + 1, burningCells);
+                statistics.adjustTreeCells(1);
             }
             case TREE -> {
                 model.setEntity(coordinate, ForestEntity.BURNING);
-                statistics.setCellCounts(treeCells - 1, burningCells + 1);
+                statistics.adjustTreeCells(-1);
+                statistics.adjustBurningCells(1);
             }
             case BURNING -> {
                 model.setEntity(coordinate, ForestEntity.EMPTY);
-                statistics.setCellCounts(treeCells, burningCells - 1);
+                statistics.adjustBurningCells(-1);
             }
         }
     }

@@ -49,9 +49,19 @@ public final class LabStatistics extends BaseSimulationStatistics {
         return normalCells;
     }
 
+    void initializeStartupCellCounts(int highlightedCellsInitial) {
+        highlightedCells = highlightedCellsInitial;
+        normalCells = totalCells() - highlightedCellsInitial;
+    }
+
     void setCellCounts(int newHighlightedCells) {
         highlightedCells = newHighlightedCells;
         normalCells = totalCells() - newHighlightedCells;
+    }
+
+    void adjustHighlightedCells(int highlightedCellsDelta) {
+        highlightedCells += highlightedCellsDelta;
+        normalCells -= highlightedCellsDelta;
     }
 
     @Override

@@ -40,12 +40,6 @@ public final class WatorStatistics extends BaseSimulationStatistics {
         return METRICS;
     }
 
-    public void adjustCellCounts(int fishCellsDelta,
-                                 int sharkCellsDelta) {
-        fishCells += fishCellsDelta;
-        sharkCells += sharkCellsDelta;
-    }
-
     public int fishCells() {
         return fishCells;
     }
@@ -60,20 +54,12 @@ public final class WatorStatistics extends BaseSimulationStatistics {
         sharkCells = sharkCellsInitial;
     }
 
-    void incrementFishCells() {
-        fishCells++;
+    void adjustFishCells(int fishCellsDelta) {
+        fishCells += fishCellsDelta;
     }
 
-    void decrementFishCells() {
-        fishCells--;
-    }
-
-    void incrementSharkCells() {
-        sharkCells++;
-    }
-
-    void decrementSharkCells() {
-        sharkCells--;
+    void adjustSharkCells(int sharkCellsDelta) {
+        sharkCells += sharkCellsDelta;
     }
 
     @Override

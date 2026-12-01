@@ -35,7 +35,7 @@ final class ForestUserActionTest {
     private static ForestSimulationManager createManagerWithEntity(ForestEntity entity) {
         ForestSimulationManager manager = new ForestSimulationManager(createConfig());
         manager.currentGridModel().setEntity(COORDINATE, entity);
-        manager.statistics().setCellCounts(entity.isTree() ? 1 : 0, entity.isBurning() ? 1 : 0);
+        manager.statistics().setCellCounts(entity.isTree() ? 1 : 0, entity.isBurning() ? 1 : 0, 0, 0);
         return manager;
     }
 

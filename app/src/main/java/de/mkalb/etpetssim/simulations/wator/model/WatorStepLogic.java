@@ -85,7 +85,7 @@ public final class WatorStepLogic implements AgentStepLogic<WatorEntity, WatorSt
             if ((fish.ageAtStepIndex(stepIndex) >= config.fishMinReproductionAge())
                     && hasReproductionIntervalPassed(fish, stepIndex, config.fishMinReproductionInterval())) {
                 Fish childFish = creatureFactory.createFish(stepIndex);
-                statistics.incrementFishCells();
+                statistics.adjustFishCells(1);
                 fish.reproduce(childFish);
                 model.setEntity(fishOriginalCoordinate, childFish);
             }
@@ -94,7 +94,7 @@ public final class WatorStepLogic implements AgentStepLogic<WatorEntity, WatorSt
         // Remove fish if it is too old
         if (fish.ageAtStepIndex(stepIndex) >= config.fishMaxAge()) {
             model.setEntityToDefault(fishNewCoordinate);
-            statistics.decrementFishCells();
+            statistics.adjustFishCells(-1);
         }
     }
 
@@ -114,7 +114,7 @@ public final class WatorStepLogic implements AgentStepLogic<WatorEntity, WatorSt
             model.setEntityToDefault(sharkOriginalCoordinate);
             sharkNewCoordinate = fishCell.coordinate();
             shark.adjustEnergy(config.sharkEnergyGainPerFish());
-            statistics.decrementFishCells();
+            statistics.adjustFishCells(-1);
         } else if (!waterCells.isEmpty()) {
             GridCell<WatorEntity> waterCell = pickRandomCell(waterCells);
             model.setSwappedEntities(agentCell, waterCell);
@@ -126,14 +126,14 @@ public final class WatorStepLogic implements AgentStepLogic<WatorEntity, WatorSt
                 && (shark.currentEnergy() >= config.sharkMinReproductionEnergy())
                 && hasReproductionIntervalPassed(shark, stepIndex, config.sharkMinReproductionInterval())) {
             Shark childShark = creatureFactory.createShark(stepIndex, config.sharkBirthEnergy());
-            statistics.incrementSharkCells();
+            statistics.adjustSharkCells(1);
             shark.reproduce(childShark);
             model.setEntity(sharkOriginalCoordinate, childShark);
         }
         // Remove shark if it is too old or has no energy left
         if ((shark.ageAtStepIndex(stepIndex) >= config.sharkMaxAge()) || (shark.currentEnergy() <= 0)) {
             model.setEntityToDefault(sharkNewCoordinate);
-            statistics.decrementSharkCells();
+            statistics.adjustSharkCells(-1);
         }
     }
 

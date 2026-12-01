@@ -157,8 +157,8 @@ final class SnakeUserActionTest {
 
         manager.currentGridModel().setEntity(headCoordinate, head);
         manager.currentGridModel().setEntity(segmentCoordinate, TerrainConstant.SNAKE_SEGMENT);
-        manager.statistics().incrementSnakeHeadCells();
-        manager.statistics().incrementLivingSnakeHeadCells();
+        manager.statistics().adjustSnakeHeadCells(1);
+        manager.statistics().adjustLivingSnakeHeadCells(1);
 
         userAction.apply(
                 manager,

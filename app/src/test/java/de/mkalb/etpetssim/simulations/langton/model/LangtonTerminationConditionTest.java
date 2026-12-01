@@ -32,7 +32,7 @@ final class LangtonTerminationConditionTest {
                 new SparseGridModel<>(structure, NoAgent.NO_AGENT));
         var statistics = new LangtonStatistics(structure);
         statistics.initializeStartupCellCounts(antCells);
-        statistics.adjustCellCounts(0, visitedCells - antCells);
+        statistics.adjustVisitedCells(visitedCells - antCells);
 
         assertEquals(expected, new LangtonTerminationCondition().isFinished(model, 1, statistics));
     }

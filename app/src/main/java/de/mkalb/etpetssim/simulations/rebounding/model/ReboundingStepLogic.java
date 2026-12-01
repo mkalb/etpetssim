@@ -64,13 +64,13 @@ public final class ReboundingStepLogic implements AgentStepLogic<ReboundingEntit
                 bounce(rebounder, neighborCoordinate);
                 model.setEntityToDefault(neighborCoordinate);
 
-                statistics.decrementWallCells();
+                statistics.adjustWallCells(-1);
             } else if (neighborEntity.isRebounder()) {
                 // Move into the neighbor cell, destroying the other rebounder
                 model.setEntity(neighborCoordinate, rebounder);
                 model.setEntityToDefault(currentCoordinate);
 
-                statistics.decrementRebounderCells();
+                statistics.adjustRebounderCells(-1);
             }
         }
     }

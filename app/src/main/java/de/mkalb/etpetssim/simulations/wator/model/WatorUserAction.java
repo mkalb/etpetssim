@@ -38,7 +38,7 @@ public final class WatorUserAction
                     int stepIndexOfBirth = manager.stepCount() - 1;
                     WatorEntity newEntity = manager.createFish(stepIndexOfBirth);
                     model.setEntity(coordinate, newEntity);
-                    statistics.adjustCellCounts(1, 0);
+                    statistics.adjustFishCells(1);
                 }
             }
             case ADD_SHARK -> {
@@ -46,16 +46,16 @@ public final class WatorUserAction
                     int stepIndexOfBirth = manager.stepCount() - 1;
                     WatorEntity newEntity = manager.createShark(stepIndexOfBirth);
                     model.setEntity(coordinate, newEntity);
-                    statistics.adjustCellCounts(0, 1);
+                    statistics.adjustSharkCells(1);
                 }
             }
             case REMOVE_CREATURE -> {
                 if (entity.isFish()) {
                     model.setEntityToDefault(coordinate);
-                    statistics.adjustCellCounts(-1, 0);
+                    statistics.adjustFishCells(-1);
                 } else if (entity.isShark()) {
                     model.setEntityToDefault(coordinate);
-                    statistics.adjustCellCounts(0, -1);
+                    statistics.adjustSharkCells(-1);
                 }
             }
         }

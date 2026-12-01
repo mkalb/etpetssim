@@ -26,7 +26,7 @@ final class ForestTerminationConditionTest {
                 new GridSize(GridSize.MIN_SIZE, GridSize.MIN_SIZE));
         var model = new ArrayGridModel<>(structure, ForestEntity.EMPTY);
         var statistics = new ForestStatistics(structure);
-        statistics.setCellCounts(treeCells, burningCells);
+        statistics.setCellCounts(treeCells, burningCells, 0, 0);
 
         assertEquals(expected, new ForestTerminationCondition().isFinished(model, 1, statistics));
     }
