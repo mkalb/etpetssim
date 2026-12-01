@@ -295,8 +295,9 @@ Use `CellDrawer` from `simulations.core.view`:
 - Use these mutators: `initializeStartupCellCounts(...)` for the startup counts set by the simulation manager;
   `setCellCounts(...)` only for a full recount in the step logic, with all values of the step, including
   per-step counters; `adjust<Kind>Cells(int delta)` per cell kind for each single change, including user actions,
-  which also updates a complementary counter; and `adjustCumulative<Kind>Count(int delta)` for cumulative
-  counters. Do not add `increment...`/`decrement...` or combined delta methods.
+  which also updates the complementary counter (e.g., dead, empty, or normal cells) if the class has one; and
+  `adjustCumulative<Kind>Count(int delta)` for cumulative counters. Do not add `increment...`/`decrement...` or
+  combined delta methods.
 - Name the localization keys of cell counts `<simulation>.observation.cells.<kind>`, with the cell kind in the
   singular.
 
