@@ -40,19 +40,20 @@ Each job runs these steps:
 4. Run the Gradle Wrapper once with `-Porg.gradle.java.installations.auto-download=false`, so that Gradle uses the JDK
    from step 2 and fails instead of downloading a JDK:
 
-   | Job              | Gradle tasks                               |
-   |------------------|--------------------------------------------|
-   | `windows-latest` | `app:test`, `app:skillTest`, `app:distZip` |
-   | `ubuntu-latest`  | `app:test`, `app:skillTest`, `app:javadoc` |
+   | Job              | Gradle tasks                                              |
+   |------------------|-----------------------------------------------------------|
+   | `windows-latest` | `app:test`, `app:skillTest`, `app:distZip`                |
+   | `ubuntu-latest`  | `app:test`, `app:skillTest`, `app:javadoc`, `app:distZip` |
 
-   Windows x64 is the supported distribution platform, so only the Windows job builds the distribution ZIP. Javadoc
-   is platform-independent and runs once, on Linux. The JavaFX tests run on the headless Glass platform
-   (`-Dglass.platform=headless`, `-Dprism.order=sw`), without a virtual display.
+   The distribution ZIP contains the JavaFX artifacts of the build platform, so each job builds the ZIP of its
+   platform. Javadoc is platform-independent and runs once, on Linux. The JavaFX tests run on the headless Glass
+   platform (`-Dglass.platform=headless`, `-Dprism.order=sw`), without a virtual display.
 
    The Windows job runs Gradle with `--no-daemon`. A daemon that keeps running after the build holds lock files in
    the Gradle User Home, which `setup-gradle` cannot read on Windows when it saves the cache. On Linux, the daemon
    does not block saving the cache.
-5. Windows only: print the name of the ZIP in `app/build/distributions` and fail if its version contains `-dirty`,
+5. Print the name of the ZIP in `app/build/distributions` and fail unless it ends with the platform suffix of the job
+   (`-windows-x64.zip` or `-linux-x64.zip`, set as `platform` in the matrix), or if its version contains `-dirty`,
    which means that the build modified tracked files.
 6. Only if the job fails: upload the test reports as an artifact (see "Test Reports").
 

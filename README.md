@@ -93,11 +93,11 @@ scientific classification.
 
 ### Platform Support
 
-| Platform      | Status                                                                         |
-|---------------|--------------------------------------------------------------------------------|
-| Windows (x64) | Supported (development and distribution)                                       |
-| Linux (x64)   | Supported for development (build, tests, and run with Gradle); no distribution |
-| macOS         | Not supported                                                                  |
+| Platform      | Status                                   |
+|---------------|------------------------------------------|
+| Windows (x64) | Supported (development and distribution) |
+| Linux (x64)   | Supported (development and distribution) |
+| macOS         | Not supported                            |
 
 Linux support was verified on Ubuntu 26.04 LTS in WSL 2 on Windows 11.
 
@@ -130,9 +130,13 @@ PowerShell on Windows; on Linux, use `./gradlew` instead of `.\gradlew.bat` (e.g
 # Run the tests for the repository skills in .claude/skills
 .\gradlew.bat :app:skillTest
 
-# Build the distribution ZIP
+# Build the distribution ZIP for the platform the build runs on
 .\gradlew.bat :app:distZip
 ```
+
+The distribution ZIP contains the JavaFX artifacts of the build platform, so it is built on Windows x64 for Windows
+and on Linux x64 for Linux. Its name ends with the platform, e.g.,
+`app/build/distributions/ExtraterrestrialPetsSimulation-<version>-windows-x64.zip` or `...-linux-x64.zip`.
 
 Supported application arguments:
 
@@ -169,15 +173,32 @@ directory:
 
 ### Run the Distribution
 
-The distribution ZIP built by `.\gradlew.bat :app:distZip` can be run without Gradle. It requires a Java 27 runtime
-(JRE or JDK), found via `JAVA_HOME` or on the `PATH`. JavaFX is included in `lib`.
+The distribution ZIP of a release, or one built with `:app:distZip`, can be run without Gradle. It requires a Java 27
+runtime (JRE or JDK), found via `JAVA_HOME` or on the `PATH`. JavaFX is included in `lib`.
 
-1. Extract the ZIP.
+1. Extract the ZIP of your platform.
 2. Open a terminal in the extracted directory (the one that contains `bin` and `lib`).
-3. Start the application from there, optionally with the arguments listed above:
+3. Start the application from there, optionally with the arguments listed above.
+
+Windows x64 (`ExtraterrestrialPetsSimulation-<version>-windows-x64.zip`, PowerShell):
 
 ```powershell
 .\bin\ExtraterrestrialPetsSimulation.bat --locale=en --log-console
+```
+
+Linux x64 (`ExtraterrestrialPetsSimulation-<version>-linux-x64.zip`):
+
+```shell
+unzip ExtraterrestrialPetsSimulation-<version>-linux-x64.zip
+cd ExtraterrestrialPetsSimulation-<version>-linux-x64
+./bin/ExtraterrestrialPetsSimulation --locale=en --log-console
+```
+
+On Linux, JavaFX also needs a graphical desktop session and the GTK 3 system libraries. A desktop installation usually
+provides them; on a minimal Ubuntu 26.04 (e.g., in WSL 2), install them with:
+
+```shell
+sudo apt install libgtk-3-0t64 libxtst6 libxxf86vm1 libgl1
 ```
 
 ## Goals
