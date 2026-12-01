@@ -67,7 +67,7 @@ public final class ForestStepLogic implements SynchronousStepLogic<ForestEntity,
             }
         }
 
-        statistics.updateStepCounts(treeCells, burningCells, lightningStrikes, burnedTrees);
+        statistics.setCellCounts(treeCells, burningCells, lightningStrikes, burnedTrees);
     }
 
     /**

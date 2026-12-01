@@ -34,11 +34,11 @@ public final class LabUserAction
         switch (model.getEntity(coordinate)) {
             case LabEntity.NORMAL -> {
                 model.setEntity(coordinate, LabEntity.HIGHLIGHTED);
-                statistics.setCellCounts(statistics.highlightedCells() + 1);
+                statistics.adjustHighlightedCells(1);
             }
             case LabEntity.HIGHLIGHTED -> {
                 model.setEntity(coordinate, LabEntity.NORMAL);
-                statistics.setCellCounts(statistics.highlightedCells() - 1);
+                statistics.adjustHighlightedCells(-1);
             }
         }
     }

@@ -78,7 +78,7 @@ public final class LangtonStepRunner implements SimulationStepRunner<LangtonStat
                            WritableGridModel<AntEntity> antModel,
                            LangtonStatistics statistics) {
         antModel.setEntityToDefault(agentCell.coordinate());
-        statistics.adjustCellCounts(-1, 0);
+        statistics.adjustAntCells(-1);
     }
 
     private void moveAnt(GridCell<AntEntity> agentCell,
@@ -104,7 +104,7 @@ public final class LangtonStepRunner implements SimulationStepRunner<LangtonStat
         TerrainConstant terrainEntity = terrainModel.getEntity(newCoordinate);
         if (terrainEntity.isUnvisited()) {
             terrainEntity = TerrainConstant.COLOR_0;
-            statistics.adjustCellCounts(0, 1);
+            statistics.adjustVisitedCells(1);
         }
         return terrainEntity;
     }

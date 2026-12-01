@@ -143,7 +143,9 @@ public final class EtpetsAgentLogic {
             }
         }
 
-        statistics.adjustCellCounts(activePetCountChange, eggCountChange, cumulativePetDeathCountChange);
+        statistics.adjustActivePetCells(activePetCountChange);
+        statistics.adjustEggCells(eggCountChange);
+        statistics.adjustCumulativePetDeathCount(cumulativePetDeathCountChange);
     }
 
     @SuppressWarnings("ObjectEquality")

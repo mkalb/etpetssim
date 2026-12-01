@@ -40,7 +40,7 @@ final class ForestStatisticsTest {
     @Test
     void testMetrics() {
         ForestStatistics statistics = createStatistics();
-        statistics.updateStepCounts(5, 2, 1, 3);
+        statistics.setCellCounts(5, 2, 1, 3);
 
         List<StatisticsMetric<ForestStatistics>> metrics = ForestStatistics.metrics();
 
@@ -76,21 +76,8 @@ final class ForestStatisticsTest {
     void testSetCellCounts() {
         ForestStatistics statistics = createStatistics();
 
-        statistics.setCellCounts(5, 2);
-
-        assertAll(
-                () -> assertEquals(statistics.totalCells() - 7, statistics.emptyCells()),
-                () -> assertEquals(5, statistics.treeCells()),
-                () -> assertEquals(2, statistics.burningCells())
-        );
-    }
-
-    @Test
-    void testUpdateStepCounts() {
-        ForestStatistics statistics = createStatistics();
-
-        statistics.updateStepCounts(5, 2, 1, 3);
-        statistics.updateStepCounts(4, 1, 2, 2);
+        statistics.setCellCounts(5, 2, 1, 3);
+        statistics.setCellCounts(4, 1, 2, 2);
 
         assertAll(
                 () -> assertEquals(statistics.totalCells() - 5, statistics.emptyCells()),
@@ -102,9 +89,39 @@ final class ForestStatisticsTest {
     }
 
     @Test
+    void testAdjustTreeCells() {
+        ForestStatistics statistics = createStatistics();
+        statistics.setCellCounts(5, 2, 0, 0);
+
+        statistics.adjustTreeCells(3);
+        statistics.adjustTreeCells(-1);
+
+        assertAll(
+                () -> assertEquals(statistics.totalCells() - 9, statistics.emptyCells()),
+                () -> assertEquals(7, statistics.treeCells()),
+                () -> assertEquals(2, statistics.burningCells())
+        );
+    }
+
+    @Test
+    void testAdjustBurningCells() {
+        ForestStatistics statistics = createStatistics();
+        statistics.setCellCounts(5, 2, 0, 0);
+
+        statistics.adjustBurningCells(3);
+        statistics.adjustBurningCells(-1);
+
+        assertAll(
+                () -> assertEquals(statistics.totalCells() - 9, statistics.emptyCells()),
+                () -> assertEquals(5, statistics.treeCells()),
+                () -> assertEquals(4, statistics.burningCells())
+        );
+    }
+
+    @Test
     void testToString() {
         ForestStatistics statistics = createStatistics();
-        statistics.updateStepCounts(5, 2, 1, 3);
+        statistics.setCellCounts(5, 2, 1, 3);
 
         String text = statistics.toString();
 

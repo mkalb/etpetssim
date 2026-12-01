@@ -54,21 +54,6 @@ final class ConwayStatisticsTest {
     }
 
     @Test
-    void testAdjustCellCounts() {
-        ConwayStatistics statistics = createStatistics();
-        statistics.setCellCounts(5, 2);
-
-        statistics.adjustCellCounts(3, 1);
-        statistics.adjustCellCounts(-1, 2);
-
-        assertAll(
-                () -> assertEquals(7, statistics.aliveCells()),
-                () -> assertEquals(statistics.totalCells() - 7, statistics.deadCells()),
-                () -> assertEquals(5, statistics.changedCells())
-        );
-    }
-
-    @Test
     void testInitializeStartupCellCounts() {
         ConwayStatistics statistics = createStatistics();
 
@@ -92,6 +77,35 @@ final class ConwayStatisticsTest {
                 () -> assertEquals(5, statistics.aliveCells()),
                 () -> assertEquals(statistics.totalCells() - 5, statistics.deadCells()),
                 () -> assertEquals(2, statistics.changedCells())
+        );
+    }
+
+    @Test
+    void testAdjustAliveCells() {
+        ConwayStatistics statistics = createStatistics();
+        statistics.setCellCounts(5, 2);
+
+        statistics.adjustAliveCells(3);
+        statistics.adjustAliveCells(-1);
+
+        assertAll(
+                () -> assertEquals(7, statistics.aliveCells()),
+                () -> assertEquals(statistics.totalCells() - 7, statistics.deadCells()),
+                () -> assertEquals(2, statistics.changedCells())
+        );
+    }
+
+    @Test
+    void testAdjustChangedCells() {
+        ConwayStatistics statistics = createStatistics();
+        statistics.setCellCounts(5, 2);
+
+        statistics.adjustChangedCells(3);
+
+        assertAll(
+                () -> assertEquals(5, statistics.aliveCells()),
+                () -> assertEquals(statistics.totalCells() - 5, statistics.deadCells()),
+                () -> assertEquals(5, statistics.changedCells())
         );
     }
 

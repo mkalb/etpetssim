@@ -91,7 +91,7 @@ final class WatorUserActionTest {
         WatorUserAction userAction = new WatorUserAction();
         GridCoordinate coordinate = new GridCoordinate(0, 0);
         manager.currentGridModel().setEntity(coordinate, manager.createFish(0));
-        manager.statistics().adjustCellCounts(1, 0);
+        manager.statistics().adjustFishCells(1);
 
         userAction.apply(manager, WatorUserActionContext.REMOVE_CREATURE, createSelectedCell(manager, coordinate));
 
@@ -108,7 +108,7 @@ final class WatorUserActionTest {
         WatorUserAction userAction = new WatorUserAction();
         GridCoordinate coordinate = new GridCoordinate(1, 0);
         manager.currentGridModel().setEntity(coordinate, manager.createShark(0));
-        manager.statistics().adjustCellCounts(0, 1);
+        manager.statistics().adjustSharkCells(1);
 
         userAction.apply(manager, WatorUserActionContext.REMOVE_CREATURE, createSelectedCell(manager, coordinate));
 

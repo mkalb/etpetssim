@@ -39,7 +39,7 @@ public final class LangtonUserAction
             case LangtonUserActionContext.FixedAction.REMOVE_ANT -> {
                 if (antEntity.isAgent()) {
                     model.antModel().setEntityToDefault(coordinate);
-                    statistics.adjustCellCounts(-1, 0);
+                    statistics.adjustAntCells(-1);
                 }
             }
             case LangtonUserActionContext.AddAnt addAnt -> {
@@ -54,7 +54,8 @@ public final class LangtonUserAction
                 Ant ant = new Ant(direction);
                 model.antModel().setEntity(coordinate, ant);
                 model.terrainModel().setEntity(coordinate, TerrainConstant.COLOR_1);
-                statistics.adjustCellCounts(1, 1);
+                statistics.adjustAntCells(1);
+                statistics.adjustVisitedCells(1);
             }
         }
     }

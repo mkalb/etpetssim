@@ -52,20 +52,12 @@ public final class ReboundingStatistics extends BaseSimulationStatistics {
         rebounderCells = rebounderCellsInitial;
     }
 
-    void incrementWallCells() {
-        wallCells++;
+    void adjustWallCells(int wallCellsDelta) {
+        wallCells += wallCellsDelta;
     }
 
-    void decrementWallCells() {
-        wallCells--;
-    }
-
-    void incrementRebounderCells() {
-        rebounderCells++;
-    }
-
-    void decrementRebounderCells() {
-        rebounderCells--;
+    void adjustRebounderCells(int rebounderCellsDelta) {
+        rebounderCells += rebounderCellsDelta;
     }
 
     @Override

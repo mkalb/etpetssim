@@ -123,7 +123,7 @@ public final class LabSimulationManager
 
     private void initializeStatistics(ReadableGridModel<LabEntity> model) {
         int highlightedCellsInitial = Math.toIntExact(model.countEntities(e -> e == LabEntity.HIGHLIGHTED));
-        statistics.setCellCounts(highlightedCellsInitial);
+        statistics.initializeStartupCellCounts(highlightedCellsInitial);
     }
 
 }

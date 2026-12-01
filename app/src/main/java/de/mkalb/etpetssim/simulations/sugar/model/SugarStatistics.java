@@ -38,10 +38,6 @@ public final class SugarStatistics extends BaseSimulationStatistics {
         return METRICS;
     }
 
-    public void adjustResourceCells(int resourceCellsDelta) {
-        resourceCells += resourceCellsDelta;
-    }
-
     public int resourceCells() {
         return resourceCells;
     }
@@ -54,6 +50,10 @@ public final class SugarStatistics extends BaseSimulationStatistics {
                                      int agentCellsInitial) {
         resourceCells = resourceCellsInitial;
         agentCells = agentCellsInitial;
+    }
+
+    void adjustResourceCells(int resourceCellsDelta) {
+        resourceCells += resourceCellsDelta;
     }
 
     void adjustAgentCells(int agentCellsDelta) {

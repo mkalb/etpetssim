@@ -10,8 +10,9 @@ import de.mkalb.etpetssim.engine.GridTopology;
 import de.mkalb.etpetssim.engine.model.GridCell;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptor;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorRegistry;
-import de.mkalb.etpetssim.simulations.conway.model.ConwayStatistics;
 import de.mkalb.etpetssim.simulations.conway.model.entity.ConwayEntity;
+import de.mkalb.etpetssim.simulations.core.model.SimulationStatistics;
+import de.mkalb.etpetssim.simulations.core.model.StatisticsChartGroup;
 import de.mkalb.etpetssim.simulations.core.model.StatisticsExtrema;
 import de.mkalb.etpetssim.simulations.core.model.StatisticsExtremaMode;
 import de.mkalb.etpetssim.simulations.core.model.StatisticsExtremum;
@@ -52,9 +53,24 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 final class AbstractObservationViewTest {
 
     private static final GridCoordinate SELECTED_COORDINATE = new GridCoordinate(3, 4);
+    private static final String KEY_ALIVE_CELLS = "aliveCells";
+    private static final String KEY_DEAD_CELLS = "deadCells";
+    private static final String KEY_CHANGED_CELLS = "changedCells";
     private static final String KEY_NOT_FINITE = "notFinite";
+    private static final String LABEL_KEY_ALIVE_CELLS = "conway.observation.cells.alive";
+    private static final String LABEL_KEY_DEAD_CELLS = "conway.observation.cells.dead";
+    private static final String LABEL_KEY_CHANGED_CELLS = "conway.observation.cells.changed";
+    private static final int CHART_WINDOW_SIZE = 50;
     private static final int GRID_WIDTH = 40;
     private static final int GRID_HEIGHT = 30;
+    private static final List<StatisticsMetric<TestStatistics>> METRICS = List.of(
+            new StatisticsMetric<>(KEY_ALIVE_CELLS, LABEL_KEY_ALIVE_CELLS, TestStatistics::aliveCells,
+                    StatisticsExtremaMode.MIN_AND_MAX, StatisticsChartGroup.PRIMARY, CHART_WINDOW_SIZE),
+            new StatisticsMetric<>(KEY_DEAD_CELLS, LABEL_KEY_DEAD_CELLS, TestStatistics::deadCells,
+                    StatisticsExtremaMode.MIN_AND_MAX),
+            new StatisticsMetric<>(KEY_CHANGED_CELLS, LABEL_KEY_CHANGED_CELLS, TestStatistics::changedCells,
+                    StatisticsExtremaMode.MAX)
+    );
 
     private static GridEntityDescriptorRegistry entityDescriptorRegistry;
 
@@ -71,12 +87,10 @@ final class AbstractObservationViewTest {
         return new TestObservationView(new ObservationViewModel<>(), entityDescriptorRegistry);
     }
 
-    private static ConwayStatistics createStatistics(int stepCount) {
+    private static TestStatistics createStatistics(int stepCount, int aliveCells, int changedCells) {
         var structure = new GridStructure(new GridTopology(CellShape.SQUARE, GridEdgeBehavior.BLOCK_XY),
                 new GridSize(GRID_WIDTH, GRID_HEIGHT));
-        var statistics = new ConwayStatistics(structure);
-        statistics.setStepCount(stepCount);
-        return statistics;
+        return new TestStatistics(structure, stepCount, aliveCells, structure.cellCount() - aliveCells, changedCells);
     }
 
     private static String unknown() {
@@ -115,7 +129,7 @@ final class AbstractObservationViewTest {
             view.initializeObservationLabels();
             String totalCellsWithoutStatistics = cell(gridSection, 1, 0).getText();
 
-            view.viewModel.setStatistics(createStatistics(1_234));
+            view.viewModel.setStatistics(createStatistics(1_234, 0, 0));
             view.initializeObservationLabels();
 
             assertAll(
@@ -298,7 +312,7 @@ final class AbstractObservationViewTest {
     @Test
     void testCreateGenericMetricSection() {
         FXTestSupport.runAndWait(() -> {
-            VBox section = createView().createGenericMetricSection(ConwayStatistics.metrics());
+            VBox section = createView().createGenericMetricSection(METRICS);
 
             assertAll(
                     () -> assertEquals(AppLocalization.getText(SimulationLocalizationKeys.OBSERVATION_SECTION_METRICS),
@@ -307,7 +321,7 @@ final class AbstractObservationViewTest {
                             cell(section, 2, 0).getText()),
                     () -> assertEquals(AppLocalization.getText(SimulationLocalizationKeys.OBSERVATION_EXTREMUM_MAX),
                             cell(section, 3, 0).getText()),
-                    () -> assertEquals(nameText(ConwayStatistics.metrics().getFirst().labelKey()),
+                    () -> assertEquals(nameText(METRICS.getFirst().labelKey()),
                             cell(section, 0, 1).getText()),
                     () -> assertEquals(unknown(), cell(section, 1, 1).getText()),
                     () -> assertEquals(unknown(), cell(section, 2, 1).getText()),
@@ -320,8 +334,8 @@ final class AbstractObservationViewTest {
     @Test
     void testCreateGenericMetricSectionPlacesMaximumInMinimumColumnWithoutMinimum() {
         FXTestSupport.runAndWait(() -> {
-            var metric = new StatisticsMetric<>(ConwayStatistics.KEY_CHANGED_CELLS,
-                    "conway.observation.cells.changed", ConwayStatistics::changedCells, StatisticsExtremaMode.MAX);
+            var metric = new StatisticsMetric<>(KEY_CHANGED_CELLS,
+                    LABEL_KEY_CHANGED_CELLS, TestStatistics::changedCells, StatisticsExtremaMode.MAX);
 
             VBox section = createView().createGenericMetricSection(List.of(metric));
 
@@ -337,14 +351,14 @@ final class AbstractObservationViewTest {
     @Test
     void testCreateGenericMetricSectionOmitsHeaderWithoutExtrema() {
         FXTestSupport.runAndWait(() -> {
-            var metric = new StatisticsMetric<>(ConwayStatistics.KEY_CHANGED_CELLS,
-                    "conway.observation.cells.changed", ConwayStatistics::changedCells, StatisticsExtremaMode.NONE);
+            var metric = new StatisticsMetric<>(KEY_CHANGED_CELLS,
+                    LABEL_KEY_CHANGED_CELLS, TestStatistics::changedCells, StatisticsExtremaMode.NONE);
 
             VBox section = createView().createGenericMetricSection(List.of(metric));
 
             assertAll(
                     () -> assertEquals(2, grid(section).getChildren().size()),
-                    () -> assertEquals(nameText("conway.observation.cells.changed"), cell(section, 0, 0).getText())
+                    () -> assertEquals(nameText(LABEL_KEY_CHANGED_CELLS), cell(section, 0, 0).getText())
             );
         });
     }
@@ -354,7 +368,7 @@ final class AbstractObservationViewTest {
         FXTestSupport.runAndWait(() -> {
             TestObservationView view = createView();
             TitledPane chartSectionWithoutMetrics = view.createChartSection();
-            view.createGenericMetricSection(ConwayStatistics.metrics());
+            view.createGenericMetricSection(METRICS);
 
             TitledPane chartSection = view.createChartSection();
 
@@ -370,8 +384,8 @@ final class AbstractObservationViewTest {
     void testCreateChartSectionReturnsNullWithoutChartedMetric() {
         FXTestSupport.runAndWait(() -> {
             TestObservationView view = createView();
-            view.createGenericMetricSection(List.of(new StatisticsMetric<>(ConwayStatistics.KEY_CHANGED_CELLS,
-                    "conway.observation.cells.changed", ConwayStatistics::changedCells, StatisticsExtremaMode.MAX)));
+            view.createGenericMetricSection(List.of(new StatisticsMetric<>(KEY_CHANGED_CELLS,
+                    LABEL_KEY_CHANGED_CELLS, TestStatistics::changedCells, StatisticsExtremaMode.MAX)));
 
             assertNull(view.createChartSection());
         });
@@ -382,13 +396,11 @@ final class AbstractObservationViewTest {
         FXTestSupport.runAndWait(() -> {
             TestObservationView view = createView();
             VBox statusSection = view.createStatusSection();
-            VBox metricSection = view.createGenericMetricSection(ConwayStatistics.metrics());
-            ConwayStatistics statistics = createStatistics(7);
-            statistics.adjustCellCounts(1_100, 25);
-            view.viewModel.setStatistics(statistics);
+            VBox metricSection = view.createGenericMetricSection(METRICS);
+            view.viewModel.setStatistics(createStatistics(7, 1_100, 25));
             view.viewModel.setStatisticsExtrema(new StatisticsExtrema(
-                    Map.of(ConwayStatistics.KEY_ALIVE_CELLS, new StatisticsExtremum(900.0d, 2)),
-                    Map.of(ConwayStatistics.KEY_ALIVE_CELLS, new StatisticsExtremum(1_150.0d, 1_005))));
+                    Map.of(KEY_ALIVE_CELLS, new StatisticsExtremum(900.0d, 2)),
+                    Map.of(KEY_ALIVE_CELLS, new StatisticsExtremum(1_150.0d, 1_005))));
 
             view.updateObservationLabels();
 
@@ -416,8 +428,8 @@ final class AbstractObservationViewTest {
         FXTestSupport.runAndWait(() -> {
             TestObservationView view = createView();
             VBox metricSection = view.createGenericMetricSection(List.of(new StatisticsMetric<>(KEY_NOT_FINITE,
-                    "conway.observation.cells.changed", _ -> Double.NaN, StatisticsExtremaMode.NONE)));
-            view.viewModel.setStatistics(createStatistics(1));
+                    LABEL_KEY_CHANGED_CELLS, _ -> Double.NaN, StatisticsExtremaMode.NONE)));
+            view.viewModel.setStatistics(createStatistics(1, 0, 0));
 
             view.updateObservationLabels();
 
@@ -425,10 +437,15 @@ final class AbstractObservationViewTest {
         });
     }
 
-    private static final class TestObservationView
-            extends AbstractObservationView<ConwayEntity, GridCell<ConwayEntity>, ConwayStatistics> {
+    private record TestStatistics(GridStructure gridStructure, int stepCount, int aliveCells, int deadCells,
+                                  int changedCells)
+            implements SimulationStatistics {
+    }
 
-        TestObservationView(ObservationViewModel<ConwayEntity, GridCell<ConwayEntity>, ConwayStatistics> viewModel,
+    private static final class TestObservationView
+            extends AbstractObservationView<ConwayEntity, GridCell<ConwayEntity>, TestStatistics> {
+
+        TestObservationView(ObservationViewModel<ConwayEntity, GridCell<ConwayEntity>, TestStatistics> viewModel,
                             GridEntityDescriptorRegistry entityDescriptorRegistry) {
             super(viewModel, entityDescriptorRegistry);
         }
@@ -437,8 +454,7 @@ final class AbstractObservationViewTest {
         @Override
         public Region buildObservationRegion() {
             return createObservationScrollPane(createStatusSection(), createGridSection(),
-                    createGenericMetricSection(ConwayStatistics.metrics()), createSelectedCellSection(),
-                    createChartSection());
+                    createGenericMetricSection(METRICS), createSelectedCellSection(), createChartSection());
         }
 
     }

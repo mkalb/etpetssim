@@ -73,17 +73,17 @@ public final class SnakeStepLogic implements AgentStepLogic<SnakeEntity, SnakeSt
         snakeHead.currentSegments().forEach(model::setEntityToDefault);
 
         switch (config.deathMode()) {
-            case PERMADEATH -> statistics.decrementSnakeHeadCells();
+            case PERMADEATH -> statistics.adjustSnakeHeadCells(-1);
             case RESPAWN -> model.findRandomDefaultCoordinate(random)
                     .ifPresentOrElse(
                             // Respawn snake head as new living snake head at free cell
                             freeCoordinate -> {
                                 model.setEntity(freeCoordinate, snakeHead);
                                 snakeHead.respawn(config.initialPendingGrowth(), stepIndex);
-                                statistics.incrementLivingSnakeHeadCells();
+                                statistics.adjustLivingSnakeHeadCells(1);
                             },
                             // No free cell to respawn. Remove snake head from statistics. Similar to PERMADEATH.
-                            statistics::decrementSnakeHeadCells);
+                            () -> statistics.adjustSnakeHeadCells(-1));
         }
     }
 
@@ -110,15 +110,15 @@ public final class SnakeStepLogic implements AgentStepLogic<SnakeEntity, SnakeSt
             model.findRandomDefaultCoordinate(random)
                     .ifPresentOrElse(
                             freeCoordinate -> model.setEntity(freeCoordinate, TerrainConstant.GROWTH_FOOD),
-                            statistics::decrementFoodCells);
+                            () -> statistics.adjustFoodCells(-1));
         }
     }
 
     private void killSnake(SnakeHead snakeHead,
                            SnakeStatistics statistics) {
         snakeHead.die();
-        statistics.decrementLivingSnakeHeadCells();
-        statistics.incrementCumulativeSnakeDeathCount();
+        statistics.adjustLivingSnakeHeadCells(-1);
+        statistics.adjustCumulativeSnakeDeathCount(1);
     }
 
     private MoveContext createMoveContext(SnakeHead snakeHead,

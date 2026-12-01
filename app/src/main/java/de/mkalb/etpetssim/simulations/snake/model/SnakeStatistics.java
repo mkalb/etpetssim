@@ -57,14 +57,6 @@ public final class SnakeStatistics extends BaseSimulationStatistics {
         return METRICS;
     }
 
-    public void adjustWallCells(int wallCellsDelta) {
-        wallCells += wallCellsDelta;
-    }
-
-    public void adjustFoodCells(int foodCellsDelta) {
-        foodCells += foodCellsDelta;
-    }
-
     public int snakeHeadCells() {
         return snakeHeadCells;
     }
@@ -94,28 +86,24 @@ public final class SnakeStatistics extends BaseSimulationStatistics {
         foodCells = foodCellsInitial;
     }
 
-    void incrementSnakeHeadCells() {
-        snakeHeadCells++;
+    void adjustSnakeHeadCells(int snakeHeadCellsDelta) {
+        snakeHeadCells += snakeHeadCellsDelta;
     }
 
-    void decrementSnakeHeadCells() {
-        snakeHeadCells--;
+    void adjustLivingSnakeHeadCells(int livingSnakeHeadCellsDelta) {
+        livingSnakeHeadCells += livingSnakeHeadCellsDelta;
     }
 
-    void incrementLivingSnakeHeadCells() {
-        livingSnakeHeadCells++;
+    void adjustWallCells(int wallCellsDelta) {
+        wallCells += wallCellsDelta;
     }
 
-    void decrementLivingSnakeHeadCells() {
-        livingSnakeHeadCells--;
+    void adjustFoodCells(int foodCellsDelta) {
+        foodCells += foodCellsDelta;
     }
 
-    void decrementFoodCells() {
-        foodCells--;
-    }
-
-    void incrementCumulativeSnakeDeathCount() {
-        cumulativeSnakeDeathCount++;
+    void adjustCumulativeSnakeDeathCount(int cumulativeSnakeDeathCountDelta) {
+        cumulativeSnakeDeathCount += cumulativeSnakeDeathCountDelta;
     }
 
     @Override

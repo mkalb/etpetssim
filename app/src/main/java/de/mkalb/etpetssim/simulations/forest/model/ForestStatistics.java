@@ -88,16 +88,22 @@ public final class ForestStatistics extends BaseSimulationStatistics {
         treeCells = treeCellsInitial;
     }
 
-    void setCellCounts(int newTreeCells, int newBurningCells) {
+    void setCellCounts(int newTreeCells, int newBurningCells, int lightningStrikes, int burnedTrees) {
         emptyCells = totalCells() - newTreeCells - newBurningCells;
         treeCells = newTreeCells;
         burningCells = newBurningCells;
-    }
-
-    void updateStepCounts(int newTreeCells, int newBurningCells, int lightningStrikes, int burnedTrees) {
-        setCellCounts(newTreeCells, newBurningCells);
         cumulativeLightningStrikeCount += lightningStrikes;
         cumulativeBurnedTreeCount += burnedTrees;
+    }
+
+    void adjustTreeCells(int treeCellsDelta) {
+        treeCells += treeCellsDelta;
+        emptyCells -= treeCellsDelta;
+    }
+
+    void adjustBurningCells(int burningCellsDelta) {
+        burningCells += burningCellsDelta;
+        emptyCells -= burningCellsDelta;
     }
 
     @Override

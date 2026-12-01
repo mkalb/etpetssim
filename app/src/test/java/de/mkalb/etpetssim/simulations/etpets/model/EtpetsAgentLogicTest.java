@@ -40,7 +40,7 @@ final class EtpetsAgentLogicTest {
 
     private static EtpetsStatistics apply(EtpetsGridModel model, int activePetCells, int eggCells) {
         EtpetsStatistics statistics = new EtpetsStatistics(model.structure());
-        statistics.adjustCellCounts(activePetCells, eggCells, 0);
+        statistics.initializeStartupCellCounts(activePetCells, eggCells);
         EtpetsAgentLogic.apply(model, new Random(1L), new EtpetsIdSequence(NEXT_ID), STEP_INDEX, statistics);
         return statistics;
     }

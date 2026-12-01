@@ -47,13 +47,6 @@ public final class ConwayStatistics extends BaseSimulationStatistics {
         return METRICS;
     }
 
-    public void adjustCellCounts(int aliveCellsDelta,
-                                 int changedCellsDelta) {
-        aliveCells += aliveCellsDelta;
-        deadCells = totalCells() - aliveCells;
-        changedCells += changedCellsDelta;
-    }
-
     public int aliveCells() {
         return aliveCells;
     }
@@ -76,6 +69,15 @@ public final class ConwayStatistics extends BaseSimulationStatistics {
         aliveCells = newAliveCells;
         deadCells = totalCells() - newAliveCells;
         changedCells = newChangedCells;
+    }
+
+    void adjustAliveCells(int aliveCellsDelta) {
+        aliveCells += aliveCellsDelta;
+        deadCells -= aliveCellsDelta;
+    }
+
+    void adjustChangedCells(int changedCellsDelta) {
+        changedCells += changedCellsDelta;
     }
 
     @Override

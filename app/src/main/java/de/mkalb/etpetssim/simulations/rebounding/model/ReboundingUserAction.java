@@ -31,7 +31,7 @@ public final class ReboundingUserAction
         if (context == ReboundingUserActionContext.FixedAction.FILL_WALLS) {
             for (var coordinate : model.filteredCoordinates(ReboundingEntity::isGround)) {
                 model.setEntity(coordinate, TerrainConstant.WALL);
-                statistics.incrementWallCells();
+                statistics.adjustWallCells(1);
             }
             return;
         }
@@ -47,19 +47,19 @@ public final class ReboundingUserAction
                     case ADD_WALL -> {
                         if (entity.isGround()) {
                             model.setEntity(coordinate, TerrainConstant.WALL);
-                            statistics.incrementWallCells();
+                            statistics.adjustWallCells(1);
                         }
                     }
                     case REMOVE_WALL -> {
                         if (entity.isWall()) {
                             model.setEntityToDefault(coordinate);
-                            statistics.decrementWallCells();
+                            statistics.adjustWallCells(-1);
                         }
                     }
                     case REMOVE_REBOUNDER -> {
                         if (entity.isRebounder()) {
                             model.setEntityToDefault(coordinate);
-                            statistics.decrementRebounderCells();
+                            statistics.adjustRebounderCells(-1);
                         }
                     }
                 }
@@ -67,7 +67,7 @@ public final class ReboundingUserAction
             case ReboundingUserActionContext.AddRebounder addRebounder -> {
                 if (entity.isGround()) {
                     model.setEntity(coordinate, new Rebounder(addRebounder.direction()));
-                    statistics.incrementRebounderCells();
+                    statistics.adjustRebounderCells(1);
                 }
             }
         }
