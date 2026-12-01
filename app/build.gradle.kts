@@ -180,11 +180,12 @@ distributions {
     }
 }
 
-// The distribution supports only Windows x64, so the Unix start script is not needed. distZip (part of app:build) also
-// runs on Linux, but its result is not a supported distribution.
+// The distribution ZIP contains the JavaFX artifacts of the build platform, so it is built per platform, named with a
+// platform suffix, and contains only the start script of its platform.
 tasks.distZip {
-    val unixStartScriptName = baseName
-    exclude { it.name == unixStartScriptName }
+    archiveClassifier = if (javafxPlatform == "win") "windows-x64" else "linux-x64"
+    val otherStartScriptName = if (javafxPlatform == "win") baseName else "$baseName.bat"
+    exclude { it.name == otherStartScriptName }
 }
 
 tasks.processResources {

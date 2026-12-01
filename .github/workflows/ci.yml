@@ -18,6 +18,11 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
+        include:
+          - os: windows-latest
+            platform: windows-x64
+          - os: ubuntu-latest
+            platform: linux-x64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -53,11 +58,14 @@ jobs:
       - name: Build and test (Linux)
         if: runner.os == 'Linux'
         shell: bash
-        run: ./gradlew -Porg.gradle.java.installations.auto-download=false app:test app:skillTest app:javadoc
+        run: >-
+          ./gradlew -Porg.gradle.java.installations.auto-download=false
+          app:test app:skillTest app:javadoc app:distZip
 
       - name: Check distribution version
-        if: runner.os == 'Windows'
         shell: pwsh
+        env:
+          PLATFORM: ${{ matrix.platform }}
         run: |
           $zips = @(Get-ChildItem -Path app/build/distributions -Filter *.zip)
           if ($zips.Count -ne 1) {
@@ -66,6 +74,10 @@ jobs:
           }
           $name = $zips[0].Name
           Write-Output "Distribution: $name"
+          if (-not $name.EndsWith("-$env:PLATFORM.zip", [StringComparison]::Ordinal)) {
+            Write-Output "::error::The name of '$name' does not end with '-$env:PLATFORM.zip'."
+            exit 1
+          }
           if ($name -like '*-dirty*') {
             Write-Output "::error::The version of '$name' contains '-dirty': the build modified tracked files."
             exit 1

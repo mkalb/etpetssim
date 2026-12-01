@@ -14,7 +14,7 @@ body:
       label: Version and build information
       description: >-
         Copy the lines from the About dialog (tab "Version"), or give the name of the release ZIP
-        (e.g., ExtraterrestrialPetsSimulation-0.1.0.zip).
+        (e.g., ExtraterrestrialPetsSimulation-0.4.0-windows-x64.zip).
       render: text
     validations:
       required: true
@@ -26,6 +26,7 @@ body:
       options:
         - Windows x64 (release ZIP)
         - Windows x64 (Gradle)
+        - Linux x64 (release ZIP)
         - Linux x64 (Gradle)
         - Other
     validations:

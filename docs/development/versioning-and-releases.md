@@ -43,29 +43,29 @@ The repository settings (Settings, General, "Pull Requests") keep the history of
 ## Creating a Release
 
 Pushing a tag starts the GitHub Actions workflow `.github/workflows/release.yml`, which builds the release on Windows
-x64 and creates a draft GitHub release; the maintainer checks the draft and publishes it. The release is built on
-Windows only: the ZIP contains the JavaFX artifacts of the build platform, and only the Windows distribution is
-supported. The commands use PowerShell on Windows.
+x64 and Linux x64 and creates a draft GitHub release with both distribution ZIPs; the maintainer checks the draft and
+publishes it. Each ZIP contains the JavaFX artifacts of its build platform, so each platform is built in its own job.
+The commands use PowerShell on Windows.
 
 1. Merge all changes into `main` and check out `main` with a clean working tree.
 2. Push `main` (`git push origin main`): the CI run and the release workflow use `main` on GitHub.
 3. Start a CI run on `main` (`gh workflow run ci.yml --ref main`) and wait until both jobs pass (see
-   [Continuous Integration](continuous-integration.md)). The release workflow runs neither the Linux build nor
-   `app:javadoc`.
+   [Continuous Integration](continuous-integration.md)). The release workflow does not run `app:javadoc`.
 4. Create the annotated tag on the current `main` commit: `git tag -a v0.1.0 -m "Release 0.1.0"`.
 5. Optional: run `.\gradlew.bat app:test` and check that `.\gradlew.bat app:distZip` produces
-   `ExtraterrestrialPetsSimulation-0.1.0.zip`.
+   `ExtraterrestrialPetsSimulation-0.1.0-windows-x64.zip`.
 6. Publish the tag: `git push origin v0.1.0`.
 7. Wait for the workflow run (`gh run list --workflow release.yml`). It fails without creating a release if the tagged
-   commit is not on `main`, a test fails, or the ZIP name does not match the tag. If it fails for a transient reason
-   (e.g., a network error or a flaky test), rerun it with `gh run rerun <run-id>`, after deleting a draft release it
-   may have created; if the tagged code is faulty, fix it and create a new tag with a higher version.
+   commit is not on `main`, a test fails, or a ZIP name does not match the tag and the platform. If it fails for a
+   transient reason (e.g., a network error or a flaky test), rerun it with `gh run rerun <run-id>`, after deleting a
+   draft release it may have created; if the tagged code is faulty, fix it and create a new tag with a higher version.
 8. Open the draft release from the link in the summary of the workflow run, or from the tab "Releases" in the GitHub
-   web UI, and check the notes, the ZIP name, and the version in the About dialog of the application from the ZIP.
+   web UI, and check the notes, the ZIP names, and the version in the About dialog of the application from each ZIP.
    Add the highlights as a list under the heading `## Highlights` at the top of the notes, before the fixed note, and
    publish the release.
 
-The release workflow runs on Windows x64 and stops after 30 minutes:
+The release workflow has two jobs. The job `build` runs as a matrix on `windows-latest` and `ubuntu-latest`, stops
+after 30 minutes, and cancels the other platform if one fails:
 
 1. Check out the full history with tags, as in the CI workflow, and fail if the tagged commit is not an ancestor of
    `origin/main`.
@@ -73,23 +73,28 @@ The release workflow runs on Windows x64 and stops after 30 minutes:
    release is built and tested from the tagged commit only; no task result is taken from a build cache of earlier
    runs. The workflow downloads all dependencies on every run.
 3. Run `app:test`, `app:skillTest`, and `app:distZip`.
-4. Fail unless `app/build/distributions` contains exactly one ZIP named `ExtraterrestrialPetsSimulation-<version>.zip`,
-   where `<version>` is the tag without `v`. This also rejects `-SNAPSHOT` and `-dirty` versions.
-5. Create a draft release with the GitHub CLI (`gh release create --draft --verify-tag`) and attach the ZIP. A tag with
-   a pre-release suffix (containing `-`, e.g., `v1.0.0-rc.1`) marks the draft as a pre-release. The link to the draft
-   is written to the log and to the summary of the run.
-6. Only if the job fails: upload the test reports as the artifact `test-reports`, kept for 7 days (see "Test Reports"
-   in [Continuous Integration](continuous-integration.md#test-reports)).
+4. Fail unless `app/build/distributions` contains exactly one ZIP named
+   `ExtraterrestrialPetsSimulation-<version>-<platform>.zip`, where `<version>` is the tag without `v` and
+   `<platform>` is `windows-x64` or `linux-x64`. This also rejects `-SNAPSHOT` and `-dirty` versions.
+5. Upload the ZIP as the workflow artifact `distribution-<platform>`, kept for 7 days.
+6. Only if the job fails: upload the test reports as the artifact `test-reports-<os>`, kept for 7 days (see "Test
+   Reports" in [Continuous Integration](continuous-integration.md#test-reports)).
 
-The workflow token has only the permission `contents: write`, which is required to create the release. A tag push
-runs the workflow file of the tagged commit, so tags created before the workflow existed (`v0.1.0`, `v0.2.0`) have no
-release.
+When both build jobs have passed, the job `release` runs on `ubuntu-latest` and stops after 10 minutes. It checks out
+the full history with tags, downloads both ZIPs, fails if one is missing, and creates a draft release with the GitHub
+CLI (`gh release create --draft --verify-tag`) that attaches both ZIPs. A tag with a pre-release suffix (containing
+`-`, e.g., `v1.0.0-rc.1`) marks the draft as a pre-release. The link to the draft is written to the log and to the
+summary of the run.
+
+The workflow token has only the permission `contents: read`; the job `release` additionally gets `contents: write`,
+which is required to create the release. A tag push runs the workflow file of the tagged commit, so tags created
+before the workflow existed (`v0.1.0`, `v0.2.0`) have no release.
 
 The release notes consist of two parts:
 
-- The fixed note `.github/release-notes-header.md`: supported platform, Java runtime, the SmartScreen warning, the
-  SHA-256 digest of the ZIP, and a link to the README at the tag. The workflow replaces the placeholder `{tag}` with
-  the tag.
+- The fixed note `.github/release-notes-header.md`: supported platforms and their ZIPs, Java runtime and the GTK 3
+  libraries on Linux, the SmartScreen warning, the SHA-256 digest of the ZIPs, and a link to the README at the tag.
+  The workflow replaces the placeholder `{tag}` with the tag.
 - The notes generated by GitHub, configured in `.github/release.yml`: they list the merged pull requests since the
   previous tag, grouped by their kind label (`enhancement`, `bug`, `refactoring`, `documentation`, and other changes),
   and the "Full Changelog" compare link. They exclude pull requests with the label `dependencies` and by Dependabot.
