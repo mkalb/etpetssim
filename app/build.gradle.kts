@@ -183,8 +183,9 @@ distributions {
 // The distribution ZIP contains the JavaFX artifacts of the build platform, so it is built per platform, named with a
 // platform suffix, and contains only the start script of its platform.
 tasks.distZip {
-    archiveClassifier = if (javafxPlatform == "win") "windows-x64" else "linux-x64"
-    val otherStartScriptName = if (javafxPlatform == "win") baseName else "$baseName.bat"
+    val isWindows = javafxPlatform == "win"
+    archiveClassifier = if (isWindows) "windows-x64" else "linux-x64"
+    val otherStartScriptName = if (isWindows) baseName else "$baseName.bat"
     exclude { it.name == otherStartScriptName }
 }
 

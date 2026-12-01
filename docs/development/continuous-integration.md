@@ -115,8 +115,9 @@ To update a SHA manually:
    `gradle/actions`.
 2. Read the commit SHA of the release tag, e.g., `gh api repos/actions/checkout/commits/v7.0.1 --jq .sha`.
 3. Replace the SHA and the version comment in `.github/workflows/ci.yml` and `.github/workflows/release.yml`.
-4. Start a CI run and check that both jobs pass. It also covers the SHAs in `release.yml`, because both workflows use
-   the same actions. Errors in the release workflow itself only show up at the next tag, preferably a pre-release tag.
+4. Start a CI run and check that both jobs pass. It also covers the SHAs in `release.yml`, except for
+   `actions/download-artifact`, which only the release workflow uses. Errors in that action and in the release workflow
+   itself only show up at the next tag, preferably a pre-release tag.
 
 The repository settings (Settings, Actions, General, "Actions permissions") restrict the actions that workflows may
 use: only actions owned by `mkalb` or created by GitHub, plus the explicitly allowed `gradle/actions/setup-gradle@*`,

@@ -189,8 +189,6 @@ Windows x64 (`ExtraterrestrialPetsSimulation-<version>-windows-x64.zip`, PowerSh
 Linux x64 (`ExtraterrestrialPetsSimulation-<version>-linux-x64.zip`):
 
 ```shell
-unzip ExtraterrestrialPetsSimulation-<version>-linux-x64.zip
-cd ExtraterrestrialPetsSimulation-<version>-linux-x64
 ./bin/ExtraterrestrialPetsSimulation --locale=en --log-console
 ```
 
