@@ -1,6 +1,8 @@
 package de.mkalb.etpetssim.simulations.wator.model.entity;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.OptionalInt;
 
@@ -9,21 +11,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 final class CreatureBaseTest {
 
-    @Test
-    void testAgeAtStepIndex() {
-        CreatureBase creature = new Fish(1L, 3);
+    @ParameterizedTest
+    @CsvSource({
+            "3,  3,  0",
+            "3,  10, 7",
+            "-5, 0,  5"
+    })
+    void testAgeAtStepIndex(int stepIndexOfBirth, int stepIndex, int expectedAge) {
+        CreatureBase creature = new Fish(1L, stepIndexOfBirth);
 
-        assertAll(
-                () -> assertEquals(0, creature.ageAtStepIndex(3)),
-                () -> assertEquals(7, creature.ageAtStepIndex(10))
-        );
-    }
-
-    @Test
-    void testAgeAtStepIndexForInitialCreature() {
-        CreatureBase creature = new Shark(1L, -5, 8);
-
-        assertEquals(5, creature.ageAtStepIndex(0));
+        assertEquals(expectedAge, creature.ageAtStepIndex(stepIndex));
     }
 
     @Test
