@@ -199,6 +199,11 @@ provides them; on a minimal Ubuntu 26.04 (e.g., in WSL 2), install them with:
 sudo apt install libgtk-3-0t64 libxtst6 libxxf86vm1 libgl1
 ```
 
+The user interface uses the font Verdana, which Linux usually lacks; JavaFX then substitutes another font (e.g.,
+DejaVu Sans). The **Emoji** cell display mode needs a monochrome emoji font such as Symbola (package `fonts-symbola`).
+JavaFX does not draw color emoji fonts such as Noto Color Emoji, so the emojis stay invisible while such a font is
+installed.
+
 ## Goals
 
 - Explore and apply modern Java features in practice.
