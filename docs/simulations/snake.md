@@ -6,7 +6,7 @@ Watch snakes hunt for food and grow longer
 
 Snake lets many computer-controlled snakes roam a grid at the same time. Each snake follows its own movement strategy,
 eats food to grow longer and earn points, and dies when it runs out of free cells to move into. On the grid, you see
-green snake bodies led by cyan heads winding between gray walls and yellow food.
+green snake bodies led by dark cyan heads winding between gray walls and yellow food.
 
 ## Category and grid
 
@@ -33,7 +33,9 @@ green snake bodies led by cyan heads winding between gray walls and yellow food.
 - A snake with no free neighboring cell dies and stays on the grid until its next turn; it is then removed. With
   respawn, it starts again as a bare head on a random free cell with the same strategy; with permadeath, it disappears
   for good.
-- The run ends on its own when no living snake is left.
+- The run ends on its own when no snake is left: with respawn, dead snakes still count because they start again, so
+  this happens only when all snakes are removed; with permadeath, only living snakes count, and the snakes that died in
+  the last step stay visible.
 
 ## Entities
 
@@ -42,8 +44,8 @@ green snake bodies led by cyan heads winding between gray walls and yellow food.
 - **Food:** makes a snake grow and earn points when eaten; a yellow inner circle with a darker golden border.
 - **Segment:** a body part of a snake that blocks all snakes; a green cell with a darker green border. A dead snake's
   segments turn dull brownish orange until the snake is removed.
-- **Head:** the moving front of a snake; a cyan inner circle with a darker cyan border. A dead snake's head turns dull
-  dark red until the snake is removed.
+- **Head:** the moving front of a snake; a dark cyan inner circle with a darker cyan border. A dead snake's head turns
+  dull dark red until the snake is removed.
 
 ## Interactive editing
 
