@@ -9,6 +9,8 @@ import de.mkalb.etpetssim.simulations.snake.model.strategy.SnakeMoveStrategies;
 import de.mkalb.etpetssim.simulations.snake.model.strategy.SnakeMoveStrategy;
 import de.mkalb.etpetssim.simulations.snake.shared.SnakeDeathMode;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.Comparator;
 import java.util.List;
@@ -166,9 +168,10 @@ final class SnakeSimulationManagerTest {
         );
     }
 
-    @Test
-    void testExecuteStepsKeepsCountsConsistentWithModel() {
-        SnakeSimulationManager manager = createManager(v -> v.deathMode = SnakeDeathMode.PERMADEATH);
+    @ParameterizedTest
+    @EnumSource(SnakeDeathMode.class)
+    void testExecuteStepsKeepsCountsConsistentWithModel(SnakeDeathMode deathMode) {
+        SnakeSimulationManager manager = createManager(v -> v.deathMode = deathMode);
 
         executeSteps(manager, STEPS);
 
