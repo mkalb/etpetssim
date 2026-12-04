@@ -8,11 +8,15 @@ Wa-Tor is a predator-prey simulation in an ocean. Fish swim around at random and
 to gain energy and starve when they find none. On the grid, you see swarms of fish spread through the water, sharks
 follow and thin them out, and both populations rise and fall in waves.
 
+Wa-Tor belongs to the wolf-sheep family of predator-prey models, a common example in agent-based modeling toolkits
+such as NetLogo, Mesa, and Agents.jl; it corresponds to their "sheep-wolves" variant, with the fish as the sheep and
+the sharks as the wolves, and has no grass as in the "sheep-wolves-grass" variant because the fish need no food.
+
 ## Category and grid
 
 - **Category:** Agent- and movement-based models
 - **Cell shapes:** Square (default), Triangle, Hexagon
-- **Edge behavior:** Wrap X and Y (default), Block X and Y
+- **Edge behavior:** Wrap X and Y (default); Block X and Y; Block X, wrap Y; Wrap X, block Y
 - **Neighborhood:** Edges only (default), Edges and vertices
 
 ## Rules and mechanics
@@ -37,8 +41,8 @@ follow and thin them out, and both populations rise and fall in waves.
 - **Water:** the open ocean in which fish and sharks swim; it is drawn as the dark blue background of the grid.
 - **Fish:** the prey that swims and multiplies; it is drawn in green, or as the 🐟 emoji, and becomes darker as it
   ages.
-- **Shark:** the predator that hunts fish and needs their energy to survive; it is drawn in gray, or as the 🦈 emoji,
-  and is brighter the more energy it has.
+- **Shark:** the predator that hunts fish and needs their energy to survive; it is drawn in light gray, or as the 🦈
+  emoji, and is brighter the more energy it has.
 
 Depending on the **Cell display** setting, fish and sharks fill their whole cell, appear as an inner circle, each
 optionally with a dark blue border, or are shown as their emoji.
