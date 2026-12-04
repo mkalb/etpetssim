@@ -5,6 +5,8 @@ import de.mkalb.etpetssim.engine.GridEdgeBehavior;
 import de.mkalb.etpetssim.engine.neighborhood.NeighborhoodMode;
 import de.mkalb.etpetssim.simulations.core.shared.CellDisplayMode;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.function.Consumer;
 
@@ -76,6 +78,12 @@ final class WatorConfigTest {
             v.cellDisplayMode = CellDisplayMode.EMOJI;
             v.neighborhoodMode = NeighborhoodMode.EDGES_AND_VERTICES;
         }));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = GridEdgeBehavior.class, names = {"BLOCK_XY", "WRAP_XY", "BLOCK_X_WRAP_Y", "WRAP_X_BLOCK_Y"})
+    void testIsValidAcceptsAllowedGridEdgeBehavior(GridEdgeBehavior gridEdgeBehavior) {
+        assertTrue(isValidWith(v -> v.gridEdgeBehavior = gridEdgeBehavior));
     }
 
     @Test
