@@ -76,7 +76,7 @@ final class SnakeTerminationConditionTest {
 
     @ParameterizedTest
     @EnumSource(SnakeDeathMode.class)
-    void testIsFinishedWhenAllSnakesDieInSameStep(SnakeDeathMode deathMode) {
+    void testIsFinishedDependsOnDeathModeWhenAllSnakesDie(SnakeDeathMode deathMode) {
         var config = createConfig(deathMode);
         var model = new SparseGridModel<SnakeEntity>(STRUCTURE, TerrainConstant.GROUND);
         model.fill(TerrainConstant.WALL);
@@ -102,7 +102,7 @@ final class SnakeTerminationConditionTest {
 
     @ParameterizedTest
     @EnumSource(SnakeDeathMode.class)
-    void testIsFinishedWhenCumulativeSnakeDeathCountReachesMaximum(SnakeDeathMode deathMode) {
+    void testIsFinishedReturnsTrueAtMaximumDeathCount(SnakeDeathMode deathMode) {
         var statistics = createStatistics(3, 3);
         statistics.adjustCumulativeSnakeDeathCount(Integer.MAX_VALUE);
 
