@@ -48,8 +48,8 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "snake.entity.snakehead.name",
             "snake.entity.snakehead.description",
             null,
-            Color.web("#00bcd4"),
-            Color.web("#008ba3")
+            Color.web("#00838f"),
+            Color.web("#006064")
     );
 
     private final GridEntityDescriptorSpec spec;
