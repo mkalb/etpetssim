@@ -78,7 +78,9 @@ final class StatisticsMetricLayoutTest {
                 new ExpectedMetric(WatorStatistics.KEY_FISH_CELLS,
                         StatisticsExtremaMode.MIN_AND_MAX, StatisticsChartGroup.PRIMARY),
                 new ExpectedMetric(WatorStatistics.KEY_SHARK_CELLS,
-                        StatisticsExtremaMode.MIN_AND_MAX, StatisticsChartGroup.PRIMARY)
+                        StatisticsExtremaMode.MIN_AND_MAX, StatisticsChartGroup.PRIMARY),
+                new ExpectedMetric(WatorStatistics.KEY_CUMULATIVE_FISH_EATEN_COUNT,
+                        StatisticsExtremaMode.NONE, StatisticsChartGroup.NONE)
         );
     }
 
@@ -158,7 +160,7 @@ final class StatisticsMetricLayoutTest {
                 () -> assertChartWindowSizes(ReboundingStatistics.metrics(), 0, 0),
                 () -> assertChartWindowSizes(SnakeStatistics.metrics(), 0, 0, 0, 0, 0, 0),
                 () -> assertChartWindowSizes(SugarStatistics.metrics(), 0, 0),
-                () -> assertChartWindowSizes(WatorStatistics.metrics(), 500, 500)
+                () -> assertChartWindowSizes(WatorStatistics.metrics(), 500, 500, 0)
         );
     }
 
