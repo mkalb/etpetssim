@@ -56,8 +56,8 @@ public final class WatorMainView
     private static final String WATOR_TOOLBAR_REMOVE_CREATURE = "wator.toolbar.removecreature";
     private static final String WATOR_TOOLBAR_REMOVE_CREATURE_TOOLTIP = "wator.toolbar.removecreature.tooltip";
 
-    private static final double FISH_MAX_FACTOR_DELTA = -0.5d;
-    private static final double SHARK_MAX_FACTOR_DELTA = 0.7d;
+    private static final double FISH_MAX_FACTOR_DELTA = -0.3d;
+    private static final double SHARK_MAX_FACTOR_DELTA = 0.2d;
     private static final int FISH_GROUP_COUNT = 10;
     private static final int SHARK_GROUP_COUNT = 6;
     private static final int MAX_COLOR_SHARK_ENERGY_FACTOR = 3;

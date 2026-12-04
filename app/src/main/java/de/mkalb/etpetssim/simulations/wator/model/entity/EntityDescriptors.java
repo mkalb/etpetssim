@@ -32,7 +32,7 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "wator.entity.shark.name",
             "wator.entity.shark.description",
             "wator.entity.shark.emoji",
-            Color.rgb(115, 120, 120),
+            Color.rgb(200, 205, 205),
             Color.rgb(20, 25, 100)
     );
 
