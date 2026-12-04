@@ -74,16 +74,13 @@ public final class SnakeStepLogic implements AgentStepLogic<SnakeEntity, SnakeSt
 
         switch (config.deathMode()) {
             case PERMADEATH -> statistics.adjustSnakeHeadCells(-1);
-            case RESPAWN -> model.findRandomDefaultCoordinate(random)
-                    .ifPresentOrElse(
-                            // Respawn snake head as new living snake head at free cell
-                            freeCoordinate -> {
-                                model.setEntity(freeCoordinate, snakeHead);
-                                snakeHead.respawn(config.initialPendingGrowth(), stepIndex);
-                                statistics.adjustLivingSnakeHeadCells(1);
-                            },
-                            // No free cell to respawn. Remove snake head from statistics. Similar to PERMADEATH.
-                            () -> statistics.adjustSnakeHeadCells(-1));
+            case RESPAWN -> {
+                // The cleared head cell is free, so a free cell to respawn is always found.
+                GridCoordinate freeCoordinate = model.findRandomDefaultCoordinate(random).orElseThrow();
+                model.setEntity(freeCoordinate, snakeHead);
+                snakeHead.respawn(config.initialPendingGrowth(), stepIndex);
+                statistics.adjustLivingSnakeHeadCells(1);
+            }
         }
     }
 
