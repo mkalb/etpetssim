@@ -8,7 +8,8 @@ import de.mkalb.etpetssim.simulations.core.model.StatisticsMetric;
 import java.util.List;
 
 /**
- * Statistics of Snake with the snake head, wall, and food cell counts and the cumulative snake deaths.
+ * Statistics of Snake with the snake head, wall, and food cell counts, the cumulative snake deaths, and the cumulative
+ * food eaten.
  */
 public final class SnakeStatistics extends BaseSimulationStatistics {
 
@@ -17,6 +18,7 @@ public final class SnakeStatistics extends BaseSimulationStatistics {
     public static final String KEY_WALL_CELLS = "wallCells";
     public static final String KEY_FOOD_CELLS = "foodCells";
     public static final String KEY_CUMULATIVE_SNAKE_DEATH_COUNT = "cumulativeSnakeDeathCount";
+    public static final String KEY_CUMULATIVE_FOOD_EATEN_COUNT = "cumulativeFoodEatenCount";
 
     private static final String SNAKE_OBSERVATION_CELLS_SNAKE_HEAD = "snake.observation.cells.snakehead";
     private static final String SNAKE_OBSERVATION_CELLS_LIVING_SNAKE_HEAD = "snake.observation.cells.livingsnakehead";
@@ -24,6 +26,8 @@ public final class SnakeStatistics extends BaseSimulationStatistics {
     private static final String SNAKE_OBSERVATION_CELLS_FOOD = "snake.observation.cells.food";
     private static final String SNAKE_OBSERVATION_CUMULATIVE_SNAKE_DEATH_COUNT =
             "snake.observation.cumulativesnakedeathcount";
+    private static final String SNAKE_OBSERVATION_CUMULATIVE_FOOD_EATEN_COUNT =
+            "snake.observation.cumulativefoodeatencount";
 
     private static final List<StatisticsMetric<SnakeStatistics>> METRICS = List.of(
             new StatisticsMetric<>(KEY_SNAKE_HEAD_CELLS, SNAKE_OBSERVATION_CELLS_SNAKE_HEAD,
@@ -40,6 +44,9 @@ public final class SnakeStatistics extends BaseSimulationStatistics {
                     StatisticsExtremaMode.NONE),
             new StatisticsMetric<>(KEY_CUMULATIVE_SNAKE_DEATH_COUNT, SNAKE_OBSERVATION_CUMULATIVE_SNAKE_DEATH_COUNT,
                     SnakeStatistics::cumulativeSnakeDeathCount,
+                    StatisticsExtremaMode.NONE),
+            new StatisticsMetric<>(KEY_CUMULATIVE_FOOD_EATEN_COUNT, SNAKE_OBSERVATION_CUMULATIVE_FOOD_EATEN_COUNT,
+                    SnakeStatistics::cumulativeFoodEatenCount,
                     StatisticsExtremaMode.NONE)
     );
 
@@ -48,6 +55,7 @@ public final class SnakeStatistics extends BaseSimulationStatistics {
     private int wallCells;
     private int foodCells;
     private int cumulativeSnakeDeathCount;
+    private int cumulativeFoodEatenCount;
 
     public SnakeStatistics(GridStructure gridStructure) {
         super(gridStructure);
@@ -75,6 +83,10 @@ public final class SnakeStatistics extends BaseSimulationStatistics {
 
     public int cumulativeSnakeDeathCount() {
         return cumulativeSnakeDeathCount;
+    }
+
+    public int cumulativeFoodEatenCount() {
+        return cumulativeFoodEatenCount;
     }
 
     void initializeStartupCellCounts(int snakeHeadCellsInitial,
@@ -106,6 +118,10 @@ public final class SnakeStatistics extends BaseSimulationStatistics {
         cumulativeSnakeDeathCount += cumulativeSnakeDeathCountDelta;
     }
 
+    void adjustCumulativeFoodEatenCount(int cumulativeFoodEatenCountDelta) {
+        cumulativeFoodEatenCount += cumulativeFoodEatenCountDelta;
+    }
+
     @Override
     public String toString() {
         return "SnakeStatistics{" +
@@ -115,6 +131,7 @@ public final class SnakeStatistics extends BaseSimulationStatistics {
                 ", wallCells=" + wallCells +
                 ", foodCells=" + foodCells +
                 ", cumulativeSnakeDeathCount=" + cumulativeSnakeDeathCount +
+                ", cumulativeFoodEatenCount=" + cumulativeFoodEatenCount +
                 '}';
     }
 

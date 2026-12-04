@@ -107,6 +107,7 @@ public final class SnakeStepLogic implements AgentStepLogic<SnakeEntity, SnakeSt
 
         // Respawn food if eaten
         if (moveDecision.isFoodTarget()) {
+            statistics.adjustCumulativeFoodEatenCount(1);
             model.findRandomDefaultCoordinate(random)
                     .ifPresentOrElse(
                             freeCoordinate -> model.setEntity(freeCoordinate, TerrainConstant.GROWTH_FOOD),
