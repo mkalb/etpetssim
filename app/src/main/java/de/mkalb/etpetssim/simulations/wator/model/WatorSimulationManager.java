@@ -47,7 +47,7 @@ public final class WatorSimulationManager
         var model = new ArrayGridModel<WatorEntity>(structure, TerrainConstant.WATER);
 
         creatureFactory = new CreatureFactory();
-        var agentStepLogic = new WatorStepLogic(config, random, creatureFactory);
+        var agentStepLogic = new WatorStepLogic(structure, config, random, creatureFactory);
         var runner = new AsynchronousStepRunner<>(model, WatorEntity::isAgent, AgentOrderingStrategies.byPosition(),
                 agentStepLogic);
         var terminationCondition = new WatorTerminationCondition();

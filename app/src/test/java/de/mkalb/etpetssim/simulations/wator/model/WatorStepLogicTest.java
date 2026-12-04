@@ -65,7 +65,7 @@ final class WatorStepLogicTest {
     }
 
     private static WatorStepLogic createStepLogic(WatorConfig config) {
-        return new WatorStepLogic(config, new Random(1L), new CreatureFactory());
+        return new WatorStepLogic(config.createGridStructure(), config, new Random(1L), new CreatureFactory());
     }
 
     private static Fish placeFish(WritableGridModel<WatorEntity> model, GridCoordinate coordinate, int age) {
