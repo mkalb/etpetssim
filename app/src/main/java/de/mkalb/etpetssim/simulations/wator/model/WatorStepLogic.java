@@ -1,6 +1,7 @@
 package de.mkalb.etpetssim.simulations.wator.model;
 
 import de.mkalb.etpetssim.engine.GridCoordinate;
+import de.mkalb.etpetssim.engine.GridStructure;
 import de.mkalb.etpetssim.engine.executor.AgentStepLogic;
 import de.mkalb.etpetssim.engine.model.GridCell;
 import de.mkalb.etpetssim.engine.model.WritableGridModel;
@@ -21,11 +22,14 @@ import java.util.Random;
  */
 public final class WatorStepLogic implements AgentStepLogic<WatorEntity, WatorStatistics> {
 
+    private final GridStructure structure;
     private final WatorConfig config;
     private final Random random;
     private final CreatureFactory creatureFactory;
 
-    public WatorStepLogic(WatorConfig config, Random random, CreatureFactory creatureFactory) {
+    public WatorStepLogic(GridStructure structure, WatorConfig config, Random random,
+                          CreatureFactory creatureFactory) {
+        this.structure = structure;
         this.config = config;
         this.random = random;
         this.creatureFactory = creatureFactory;
@@ -42,11 +46,16 @@ public final class WatorStepLogic implements AgentStepLogic<WatorEntity, WatorSt
                                  WatorStatistics statistics) {
         WatorEntity entity = agentCell.entity();
 
+        // Check if the creature is still at its original coordinate. A fish could have been eaten by a shark.
+        if (model.getEntity(agentCell.coordinate()) != entity) {
+            return;
+        }
+
         List<GridCell<WatorEntity>> fishCells = new ArrayList<>();
         List<GridCell<WatorEntity>> waterCells = new ArrayList<>();
 
         for (var result : CellNeighborhoods.neighborEdgeBehaviorResults(agentCell.coordinate(),
-                config.neighborhoodMode(), model.structure())) {
+                config.neighborhoodMode(), structure)) {
             if (result.action().isWithinGrid()) {
                 WatorEntity neighborEntity = model.getEntity(result.mapped());
                 if (neighborEntity.isFish()) {
@@ -69,11 +78,6 @@ public final class WatorStepLogic implements AgentStepLogic<WatorEntity, WatorSt
                                  Fish fish, List<GridCell<WatorEntity>> waterCells) {
         GridCoordinate fishOriginalCoordinate = agentCell.coordinate();
         GridCoordinate fishNewCoordinate = fishOriginalCoordinate;
-
-        // Check if fish is still at its original coordinate. It could have been eaten by a shark.
-        if (model.getEntity(fishOriginalCoordinate) != fish) {
-            return;
-        }
 
         // Move fish, if possible
         if (!waterCells.isEmpty()) {
