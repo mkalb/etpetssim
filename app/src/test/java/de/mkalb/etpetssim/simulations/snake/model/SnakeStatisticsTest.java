@@ -30,13 +30,15 @@ final class SnakeStatisticsTest {
     }
 
     private static void assertCounts(int snakeHeadCells, int livingSnakeHeadCells, int wallCells, int foodCells,
-                                     int cumulativeSnakeDeathCount, SnakeStatistics statistics) {
+                                     int cumulativeSnakeDeathCount, int cumulativeFoodEatenCount,
+                                     SnakeStatistics statistics) {
         assertAll(
                 () -> assertEquals(snakeHeadCells, statistics.snakeHeadCells()),
                 () -> assertEquals(livingSnakeHeadCells, statistics.livingSnakeHeadCells()),
                 () -> assertEquals(wallCells, statistics.wallCells()),
                 () -> assertEquals(foodCells, statistics.foodCells()),
-                () -> assertEquals(cumulativeSnakeDeathCount, statistics.cumulativeSnakeDeathCount())
+                () -> assertEquals(cumulativeSnakeDeathCount, statistics.cumulativeSnakeDeathCount()),
+                () -> assertEquals(cumulativeFoodEatenCount, statistics.cumulativeFoodEatenCount())
         );
     }
 
@@ -46,7 +48,7 @@ final class SnakeStatisticsTest {
 
         assertAll(
                 () -> assertEquals(GridSize.MIN_SIZE * GridSize.MIN_SIZE * 2, statistics.totalCells()),
-                () -> assertCounts(0, 0, 0, 0, 0, statistics)
+                () -> assertCounts(0, 0, 0, 0, 0, 0, statistics)
         );
     }
 
@@ -55,19 +57,22 @@ final class SnakeStatisticsTest {
         SnakeStatistics statistics = createInitializedStatistics();
         statistics.adjustLivingSnakeHeadCells(-1);
         statistics.adjustCumulativeSnakeDeathCount(4);
+        statistics.adjustCumulativeFoodEatenCount(7);
 
         List<StatisticsMetric<SnakeStatistics>> metrics = SnakeStatistics.metrics();
 
         assertAll(
                 () -> assertEquals(List.of(SnakeStatistics.KEY_SNAKE_HEAD_CELLS,
                                 SnakeStatistics.KEY_LIVING_SNAKE_HEAD_CELLS, SnakeStatistics.KEY_WALL_CELLS,
-                                SnakeStatistics.KEY_FOOD_CELLS, SnakeStatistics.KEY_CUMULATIVE_SNAKE_DEATH_COUNT),
+                                SnakeStatistics.KEY_FOOD_CELLS, SnakeStatistics.KEY_CUMULATIVE_SNAKE_DEATH_COUNT,
+                                SnakeStatistics.KEY_CUMULATIVE_FOOD_EATEN_COUNT),
                         metrics.stream().map(StatisticsMetric::key).toList()),
                 () -> assertEquals(3.0d, metrics.getFirst().extractor().applyAsDouble(statistics), DELTA),
                 () -> assertEquals(2.0d, metrics.get(1).extractor().applyAsDouble(statistics), DELTA),
                 () -> assertEquals(5.0d, metrics.get(2).extractor().applyAsDouble(statistics), DELTA),
                 () -> assertEquals(2.0d, metrics.get(3).extractor().applyAsDouble(statistics), DELTA),
-                () -> assertEquals(4.0d, metrics.get(4).extractor().applyAsDouble(statistics), DELTA)
+                () -> assertEquals(4.0d, metrics.get(4).extractor().applyAsDouble(statistics), DELTA),
+                () -> assertEquals(7.0d, metrics.get(5).extractor().applyAsDouble(statistics), DELTA)
         );
     }
 
@@ -77,7 +82,7 @@ final class SnakeStatisticsTest {
 
         statistics.initializeStartupCellCounts(3, 5, 2);
 
-        assertCounts(3, 3, 5, 2, 0, statistics);
+        assertCounts(3, 3, 5, 2, 0, 0, statistics);
     }
 
     @Test
@@ -87,7 +92,7 @@ final class SnakeStatisticsTest {
         statistics.adjustSnakeHeadCells(2);
         statistics.adjustSnakeHeadCells(-1);
 
-        assertCounts(4, 3, 5, 2, 0, statistics);
+        assertCounts(4, 3, 5, 2, 0, 0, statistics);
     }
 
     @Test
@@ -97,7 +102,7 @@ final class SnakeStatisticsTest {
         statistics.adjustLivingSnakeHeadCells(-2);
         statistics.adjustLivingSnakeHeadCells(1);
 
-        assertCounts(3, 2, 5, 2, 0, statistics);
+        assertCounts(3, 2, 5, 2, 0, 0, statistics);
     }
 
     @Test
@@ -107,7 +112,7 @@ final class SnakeStatisticsTest {
         statistics.adjustWallCells(3);
         statistics.adjustWallCells(-1);
 
-        assertCounts(3, 3, 7, 2, 0, statistics);
+        assertCounts(3, 3, 7, 2, 0, 0, statistics);
     }
 
     @Test
@@ -117,7 +122,7 @@ final class SnakeStatisticsTest {
         statistics.adjustFoodCells(3);
         statistics.adjustFoodCells(-1);
 
-        assertCounts(3, 3, 5, 4, 0, statistics);
+        assertCounts(3, 3, 5, 4, 0, 0, statistics);
     }
 
     @Test
@@ -127,7 +132,17 @@ final class SnakeStatisticsTest {
         statistics.adjustCumulativeSnakeDeathCount(3);
         statistics.adjustCumulativeSnakeDeathCount(1);
 
-        assertCounts(3, 3, 5, 2, 4, statistics);
+        assertCounts(3, 3, 5, 2, 4, 0, statistics);
+    }
+
+    @Test
+    void testAdjustCumulativeFoodEatenCount() {
+        SnakeStatistics statistics = createInitializedStatistics();
+
+        statistics.adjustCumulativeFoodEatenCount(5);
+        statistics.adjustCumulativeFoodEatenCount(2);
+
+        assertCounts(3, 3, 5, 2, 0, 7, statistics);
     }
 
     @Test
@@ -135,6 +150,7 @@ final class SnakeStatisticsTest {
         SnakeStatistics statistics = createInitializedStatistics();
         statistics.adjustLivingSnakeHeadCells(-1);
         statistics.adjustCumulativeSnakeDeathCount(4);
+        statistics.adjustCumulativeFoodEatenCount(7);
 
         String text = statistics.toString();
 
@@ -144,7 +160,8 @@ final class SnakeStatisticsTest {
                 () -> assertTrue(text.contains("livingSnakeHeadCells=2")),
                 () -> assertTrue(text.contains("wallCells=5")),
                 () -> assertTrue(text.contains("foodCells=2")),
-                () -> assertTrue(text.contains("cumulativeSnakeDeathCount=4"))
+                () -> assertTrue(text.contains("cumulativeSnakeDeathCount=4")),
+                () -> assertTrue(text.contains("cumulativeFoodEatenCount=7"))
         );
     }
 

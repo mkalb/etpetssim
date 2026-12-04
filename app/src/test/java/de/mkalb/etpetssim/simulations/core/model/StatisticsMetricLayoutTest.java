@@ -108,6 +108,8 @@ final class StatisticsMetricLayoutTest {
                 new ExpectedMetric(SnakeStatistics.KEY_FOOD_CELLS,
                         StatisticsExtremaMode.NONE, StatisticsChartGroup.NONE),
                 new ExpectedMetric(SnakeStatistics.KEY_CUMULATIVE_SNAKE_DEATH_COUNT,
+                        StatisticsExtremaMode.NONE, StatisticsChartGroup.NONE),
+                new ExpectedMetric(SnakeStatistics.KEY_CUMULATIVE_FOOD_EATEN_COUNT,
                         StatisticsExtremaMode.NONE, StatisticsChartGroup.NONE)
         );
     }
@@ -154,7 +156,7 @@ final class StatisticsMetricLayoutTest {
                         StatisticsMetric.DEFAULT_CHART_WINDOW_SIZE, StatisticsMetric.DEFAULT_CHART_WINDOW_SIZE, 0, 0),
                 () -> assertChartWindowSizes(LangtonStatistics.metrics(), 0, 0),
                 () -> assertChartWindowSizes(ReboundingStatistics.metrics(), 0, 0),
-                () -> assertChartWindowSizes(SnakeStatistics.metrics(), 0, 0, 0, 0, 0),
+                () -> assertChartWindowSizes(SnakeStatistics.metrics(), 0, 0, 0, 0, 0, 0),
                 () -> assertChartWindowSizes(SugarStatistics.metrics(), 0, 0),
                 () -> assertChartWindowSizes(WatorStatistics.metrics(), 500, 500)
         );
