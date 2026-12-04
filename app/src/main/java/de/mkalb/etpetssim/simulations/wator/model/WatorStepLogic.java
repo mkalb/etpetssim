@@ -71,7 +71,7 @@ public final class WatorStepLogic implements AgentStepLogic<WatorEntity, WatorSt
         GridCoordinate fishNewCoordinate = fishOriginalCoordinate;
 
         // Check if fish is still at its original coordinate. It could have been eaten by a shark.
-        if (!model.getEntity(fishOriginalCoordinate).equals(fish)) {
+        if (model.getEntity(fishOriginalCoordinate) != fish) {
             return;
         }
 
@@ -115,6 +115,7 @@ public final class WatorStepLogic implements AgentStepLogic<WatorEntity, WatorSt
             sharkNewCoordinate = fishCell.coordinate();
             shark.adjustEnergy(config.sharkEnergyGainPerFish());
             statistics.adjustFishCells(-1);
+            statistics.adjustCumulativeFishEatenCount(1);
         } else if (!waterCells.isEmpty()) {
             GridCell<WatorEntity> waterCell = pickRandomCell(waterCells);
             model.setSwappedEntities(agentCell, waterCell);

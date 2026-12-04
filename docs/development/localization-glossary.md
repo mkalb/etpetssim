@@ -271,6 +271,7 @@ de_DE keeps these English terms (`.claude/rules/i18n.md`, "English terms in de_D
 | `water`        | `Wasser`     | [WaTor-de]             | empty cell                   |
 | `energy`       | `Energie`    | [WaTor-de]             |                              |
 | `reproduction` | `Vermehrung` | [WaTor-de]             |                              |
+| `offspring`    | `Nachkommen` | project                | children of a creature       |
 | `age`          | `Alter`      | [WaTor-de]             |                              |
 
 ## Simulation Lab

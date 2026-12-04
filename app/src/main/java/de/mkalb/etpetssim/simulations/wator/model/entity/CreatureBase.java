@@ -1,11 +1,9 @@
 package de.mkalb.etpetssim.simulations.wator.model.entity;
 
-import org.jspecify.annotations.Nullable;
-
 import java.util.OptionalInt;
 
 /**
- * Base class of the Wa-Tor creatures; two creatures are equal if they have the same class and sequence ID.
+ * Base class of the Wa-Tor creatures.
  */
 public abstract sealed class CreatureBase implements WatorEntity
         permits Fish, Shark {
@@ -25,20 +23,6 @@ public abstract sealed class CreatureBase implements WatorEntity
     @Override
     public final String descriptorId() {
         return descriptorId;
-    }
-
-    @Override
-    public final boolean equals(@Nullable Object obj) {
-        if ((obj == null) || (getClass() != obj.getClass())) {
-            return false;
-        }
-        CreatureBase that = (CreatureBase) obj;
-        return sequenceId == that.sequenceId;
-    }
-
-    @Override
-    public final int hashCode() {
-        return Long.hashCode(sequenceId);
     }
 
     public final long sequenceId() {
