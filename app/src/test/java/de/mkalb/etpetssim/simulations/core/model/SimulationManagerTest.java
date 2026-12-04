@@ -56,6 +56,7 @@ final class SimulationManagerTest {
     private static final double FOREST_TREE_DENSITY = 0.2d;
     private static final double FOREST_TREE_GROWTH_PROBABILITY = 0.002d;
     private static final double FOREST_LIGHTNING_IGNITION_PROBABILITY = 0.001d;
+    private static final int SNAKE_GOLDEN_VALUES_STEPS = 200;
 
     private static ConwayConfig createConwayConfig() {
         return new ConwayConfig(
@@ -460,7 +461,11 @@ final class SimulationManagerTest {
                 () -> assertFalse(genericExtrema.minimumValues()
                         .containsKey(SnakeStatistics.KEY_CUMULATIVE_SNAKE_DEATH_COUNT)),
                 () -> assertFalse(genericExtrema.maximumValues()
-                        .containsKey(SnakeStatistics.KEY_CUMULATIVE_SNAKE_DEATH_COUNT))
+                        .containsKey(SnakeStatistics.KEY_CUMULATIVE_SNAKE_DEATH_COUNT)),
+                () -> assertFalse(genericExtrema.minimumValues()
+                        .containsKey(SnakeStatistics.KEY_CUMULATIVE_FOOD_EATEN_COUNT)),
+                () -> assertFalse(genericExtrema.maximumValues()
+                        .containsKey(SnakeStatistics.KEY_CUMULATIVE_FOOD_EATEN_COUNT))
         );
     }
 
@@ -628,6 +633,36 @@ final class SimulationManagerTest {
                 () -> assertEquals(3021,
                         singleStep.statisticsExtrema().maximumValues().get(WatorStatistics.KEY_SHARK_CELLS).value(),
                         "singleStep: maxSharkCells")
+        );
+    }
+
+    @Test
+    void testStatisticsForSnakeMatchesGoldenValues() {
+        SnakeSimulationManager batch = new SnakeSimulationManager(createSnakeConfig());
+        batch.executeSteps(SNAKE_GOLDEN_VALUES_STEPS, false, () -> {
+        });
+
+        SnakeSimulationManager singleStep = new SnakeSimulationManager(createSnakeConfig());
+        for (int i = 0; i < SNAKE_GOLDEN_VALUES_STEPS; i++) {
+            singleStep.executeSteps(1, false, () -> {
+            });
+        }
+
+        // Snake has no metrics with extrema, so the final statistics of the run are compared.
+        assertAll(
+                () -> assertEquals(15, batch.statistics().livingSnakeHeadCells(), "batch: livingSnakeHeadCells"),
+                () -> assertEquals(50, batch.statistics().foodCells(), "batch: foodCells"),
+                () -> assertEquals(3, batch.statistics().cumulativeSnakeDeathCount(),
+                        "batch: cumulativeSnakeDeathCount"),
+                () -> assertEquals(63, batch.statistics().cumulativeFoodEatenCount(),
+                        "batch: cumulativeFoodEatenCount"),
+                () -> assertEquals(15, singleStep.statistics().livingSnakeHeadCells(),
+                        "singleStep: livingSnakeHeadCells"),
+                () -> assertEquals(50, singleStep.statistics().foodCells(), "singleStep: foodCells"),
+                () -> assertEquals(3, singleStep.statistics().cumulativeSnakeDeathCount(),
+                        "singleStep: cumulativeSnakeDeathCount"),
+                () -> assertEquals(63, singleStep.statistics().cumulativeFoodEatenCount(),
+                        "singleStep: cumulativeFoodEatenCount")
         );
     }
 
