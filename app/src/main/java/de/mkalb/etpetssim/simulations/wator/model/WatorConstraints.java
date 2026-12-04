@@ -20,7 +20,9 @@ public final class WatorConstraints {
     public static final GridEdgeBehavior GRID_EDGE_BEHAVIOR_DEFAULT = GridEdgeBehavior.WRAP_XY;
     public static final List<GridEdgeBehavior> GRID_EDGE_BEHAVIOR_VALUES = List.of(
             GridEdgeBehavior.BLOCK_XY,
-            GridEdgeBehavior.WRAP_XY);
+            GridEdgeBehavior.WRAP_XY,
+            GridEdgeBehavior.BLOCK_X_WRAP_Y,
+            GridEdgeBehavior.WRAP_X_BLOCK_Y);
     public static final int GRID_WIDTH_DEFAULT = 200;
     public static final int GRID_WIDTH_MIN = GridSize.MIN_SIZE;
     public static final int GRID_WIDTH_MAX = 1_000;
