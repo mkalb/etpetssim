@@ -34,7 +34,7 @@ final class SugarCellTest {
     void testFrom() {
         SugarGridModel model = createModel();
         Sugar sugar = new Sugar(4, 3);
-        Agent agent = new Agent(10, 2);
+        Agent agent = new Agent(3, 2, 80, 10, 2);
         model.resourceModel().setEntity(COORDINATE, sugar);
         model.agentModel().setEntity(COORDINATE, agent);
 
@@ -50,7 +50,7 @@ final class SugarCellTest {
     @Test
     void testEntity() {
         Sugar sugar = new Sugar(4, 3);
-        Agent agent = new Agent(10, 2);
+        Agent agent = new Agent(3, 2, 80, 10, 2);
 
         assertAll(
                 () -> assertSame(agent, new SugarCell(COORDINATE, sugar, agent).entity()),
@@ -62,9 +62,9 @@ final class SugarCellTest {
 
     @Test
     void testToDisplayString() {
-        SugarCell cell = new SugarCell(COORDINATE, new Sugar(4, 3), new Agent(10, 2));
+        SugarCell cell = new SugarCell(COORDINATE, new Sugar(4, 3), new Agent(3, 2, 80, 10, 2));
 
-        assertEquals("(1, 2) [SUGAR A=3/4] [AGENT *2 E=10]", cell.toDisplayString());
+        assertEquals("(1, 2) [SUGAR A=3/4] [AGENT *2 E=10 V=3 M=2 A=80]", cell.toDisplayString());
     }
 
 }

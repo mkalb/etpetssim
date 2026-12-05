@@ -67,7 +67,7 @@ public final class SugarAgentLogic {
         for (GridCell<AgentEntity> agentCell : agentCells) {
             if (agentCell.entity() instanceof Agent agent) {
                 GridCoordinate originalCoordinate = agentCell.coordinate();
-                GridCoordinate targetCoordinate = chooseTarget(originalCoordinate, config.agentVisionRange(),
+                GridCoordinate targetCoordinate = chooseTarget(originalCoordinate, agent.visionRange(),
                         directions, config, structure, agentModel, resourceModel, random);
                 if (!targetCoordinate.equals(originalCoordinate)) {
                     agentModel.setEntityToDefault(originalCoordinate);
@@ -80,8 +80,8 @@ public final class SugarAgentLogic {
                     sugar.adjustAmount(-harvestedSugar);
                 }
 
-                agent.adjustEnergy(-config.agentMetabolismRate());
-                if ((agent.ageAtStepIndex(stepIndex) >= config.agentMaxAge()) || (agent.currentEnergy() <= 0)) {
+                agent.adjustEnergy(-agent.metabolismRate());
+                if ((agent.ageAtStepIndex(stepIndex) >= agent.maxAge()) || (agent.currentEnergy() <= 0)) {
                     agentModel.setEntityToDefault(targetCoordinate);
                     statistics.adjustAgentCells(-1);
                     diedAgents++;
@@ -91,10 +91,30 @@ public final class SugarAgentLogic {
         for (int i = 0; i < diedAgents; i++) {
             Optional<GridCoordinate> spawnCoordinate = findRandomFreeCell(structure, random, agentModel);
             if (spawnCoordinate.isPresent()) {
-                agentModel.setEntity(spawnCoordinate.get(), new Agent(config.agentInitialEnergy(), stepIndex));
+                agentModel.setEntity(spawnCoordinate.get(), createAgent(config, random, stepIndex));
                 statistics.adjustAgentCells(1);
             }
         }
+    }
+
+    /**
+     * Creates an agent whose attributes are drawn uniformly from the intervals of the configuration.
+     *
+     * <p>The random draws are made in a fixed order: vision range, metabolism rate, maximum age, and initial energy.
+     * Each attribute is drawn also if its lower and upper value are equal, so that the random sequence of a seed does
+     * not depend on the intervals.
+     *
+     * @param config           the configuration with the intervals of the agent attributes
+     * @param random           the random source for the attributes
+     * @param stepIndexOfSpawn the index of the step in which the agent spawns, {@code -1} for the initial agents
+     * @return a new agent
+     */
+    static Agent createAgent(SugarConfig config, Random random, int stepIndexOfSpawn) {
+        int visionRange = random.nextInt(config.agentVisionRangeLower(), config.agentVisionRangeUpper() + 1);
+        int metabolismRate = random.nextInt(config.agentMetabolismRateLower(), config.agentMetabolismRateUpper() + 1);
+        int maxAge = random.nextInt(config.agentMaxAgeLower(), config.agentMaxAgeUpper() + 1);
+        int initialEnergy = random.nextInt(config.agentInitialEnergyLower(), config.agentInitialEnergyUpper() + 1);
+        return new Agent(visionRange, metabolismRate, maxAge, initialEnergy, stepIndexOfSpawn);
     }
 
     private static GridCoordinate chooseTarget(GridCoordinate originalCoordinate,

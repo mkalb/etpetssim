@@ -244,7 +244,7 @@ public final class SugarMainView
     }
 
     private int computeMaxColorAgentEnergy(SugarConfig config) {
-        return config.agentInitialEnergy() * MAX_COLOR_AGENT_ENERGY_FACTOR;
+        return config.agentInitialEnergyUpper() * MAX_COLOR_AGENT_ENERGY_FACTOR;
     }
 
     private Color resolveResourceFillColor(GridEntityDescriptor entityDescriptor,
