@@ -24,8 +24,8 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "rebounding.entity.wall.name",
             "rebounding.entity.wall.description",
             null,
-            Color.web("#4a4a4a"),
-            Color.web("#7a7a7a")
+            Color.web("#6b7280"),
+            Color.web("#9ca3af")
     ),
     REBOUNDER(
             ReboundingEntity.DESCRIPTOR_ID_REBOUNDER,
