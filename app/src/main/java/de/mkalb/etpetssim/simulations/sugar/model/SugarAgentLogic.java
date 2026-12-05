@@ -10,6 +10,7 @@ import de.mkalb.etpetssim.engine.neighborhood.CellNeighborWithEdgeBehavior;
 import de.mkalb.etpetssim.engine.neighborhood.CellNeighborhoods;
 import de.mkalb.etpetssim.engine.neighborhood.CompassDirection;
 import de.mkalb.etpetssim.engine.neighborhood.EdgeBehaviorAction;
+import de.mkalb.etpetssim.engine.support.AgentOrderingStrategies;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.Agent;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.AgentEntity;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.ResourceEntity;
@@ -67,7 +68,8 @@ public final class SugarAgentLogic {
         GridStructure structure = gridModel.structure();
 
         List<GridCell<AgentEntity>> agentCells = agentModel.nonDefaultCells();
-        // Random order is important
+        // Sorted first, so that the shuffle of a seed does not depend on the order of the sparse grid model
+        agentCells.sort(AgentOrderingStrategies.byPosition());
         Collections.shuffle(agentCells, random);
         int diedAgents = 0;
         for (GridCell<AgentEntity> agentCell : agentCells) {
