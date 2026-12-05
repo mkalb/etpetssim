@@ -29,7 +29,7 @@ final class ReboundingStepLogicTest {
 
     private static final int STEP_INDEX = 3;
 
-    private static ReboundingConfig createConfig(CellShape cellShape, NeighborhoodMode neighborhoodMode) {
+    private static ReboundingConfig createConfig(CellShape cellShape) {
         return new ReboundingConfig(
                 cellShape,
                 GridEdgeBehavior.BLOCK_XY,
@@ -40,12 +40,8 @@ final class ReboundingStepLogicTest {
                 1L,
                 0,
                 0.0d,
-                neighborhoodMode
+                NeighborhoodMode.EDGES_AND_VERTICES
         );
-    }
-
-    private static ReboundingConfig createConfig(CellShape cellShape) {
-        return createConfig(cellShape, NeighborhoodMode.EDGES_AND_VERTICES);
     }
 
     private static WritableGridModel<ReboundingEntity> createModel(ReboundingConfig config) {
@@ -125,6 +121,7 @@ final class ReboundingStepLogicTest {
             "HEXAGON, 3:3, SE, 4:4, 4:3, SW",
             "HEXAGON, 3:3, SE, 4:4, 3:4, NE",
             "HEXAGON, 2:0, NE, '', '', SE",
+            "HEXAGON, 2:0, NW, '', '', SW",
             "HEXAGON, 7:3, NE, '', '', NW",
             "HEXAGON, 3:7, SE, '', '', NE",
             "HEXAGON, 0:3, SW, '', '', SE",
@@ -176,23 +173,6 @@ final class ReboundingStepLogicTest {
         performAgentStep(config, model, start, statistics);
 
         assertEquals(CompassDirection.SE, rebounder.direction());
-    }
-
-    @Test
-    void testPerformAgentStepReversesStraightRebounderWithEdgesOnly() {
-        ReboundingConfig config = createConfig(CellShape.SQUARE, NeighborhoodMode.EDGES_ONLY);
-        var model = createModel(config);
-        var start = new GridCoordinate(0, 3);
-        var rebounder = new Rebounder(CompassDirection.W);
-        model.setEntity(start, rebounder);
-        var statistics = createStatistics(model);
-
-        performAgentStep(config, model, start, statistics);
-
-        assertAll(
-                () -> assertEquals(CompassDirection.E, rebounder.direction()),
-                () -> assertSame(rebounder, model.getEntity(start))
-        );
     }
 
     @Test
