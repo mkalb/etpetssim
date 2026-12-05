@@ -10,7 +10,6 @@ import de.mkalb.etpetssim.engine.support.GridInitializer;
 import de.mkalb.etpetssim.engine.support.GridInitializers;
 import de.mkalb.etpetssim.simulations.core.model.AbstractSimulationManager;
 import de.mkalb.etpetssim.simulations.core.model.SimulationInitializationCancellation;
-import de.mkalb.etpetssim.simulations.sugar.model.entity.Agent;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.AgentEntity;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.NoAgent;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.NoResource;
@@ -225,11 +224,10 @@ public final class SugarSimulationManager
                                      Random random,
                                      SimulationInitializationCancellation cancellation) {
         int stepIndexOfSpawn = -1;
-        int agentInitialEnergy = config().agentInitialEnergy();
         GridInitializer<AgentEntity> agentGridInitializer =
                 GridInitializers.fillWithPercent(
                         config().agentPercent(),
-                        () -> new Agent(agentInitialEnergy, stepIndexOfSpawn),
+                        () -> SugarAgentLogic.createAgent(config(), random, stepIndexOfSpawn),
                         NoAgent.NO_AGENT,
                         random,
                         cancellation::checkCanceled);

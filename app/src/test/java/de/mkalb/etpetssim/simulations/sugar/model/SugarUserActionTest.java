@@ -29,12 +29,16 @@ final class SugarUserActionTest {
                 0,
                 SugarConstraints.MIN_SUGAR_AMOUNT_DEFAULT,
                 SugarConstraints.MAX_SUGAR_AMOUNT_DEFAULT,
-                SugarConstraints.AGENT_INITIAL_ENERGY_DEFAULT,
+                SugarConstraints.AGENT_INITIAL_ENERGY_LOWER_DEFAULT,
+                SugarConstraints.AGENT_INITIAL_ENERGY_UPPER_DEFAULT,
                 SugarConstraints.NEIGHBORHOOD_MODE_DEFAULT,
                 SugarConstraints.SUGAR_REGENERATION_RATE_DEFAULT,
-                SugarConstraints.AGENT_METABOLISM_RATE_DEFAULT,
-                SugarConstraints.AGENT_VISION_RANGE_DEFAULT,
-                SugarConstraints.AGENT_MAX_AGE_DEFAULT
+                SugarConstraints.AGENT_METABOLISM_RATE_LOWER_DEFAULT,
+                SugarConstraints.AGENT_METABOLISM_RATE_UPPER_DEFAULT,
+                SugarConstraints.AGENT_VISION_RANGE_LOWER_DEFAULT,
+                SugarConstraints.AGENT_VISION_RANGE_UPPER_DEFAULT,
+                SugarConstraints.AGENT_MAX_AGE_LOWER_DEFAULT,
+                SugarConstraints.AGENT_MAX_AGE_UPPER_DEFAULT
         );
     }
 

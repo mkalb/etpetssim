@@ -36,24 +36,31 @@ import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_
  * <p>The components are grouped into structure, layout, initialization, and rules. Instances are created
  * from unvalidated input; check them with {@link #isValid()} before passing them to the model.
  *
- * @param cellShape             the configured cell shape
- * @param gridEdgeBehavior      the configured grid edge behavior
- * @param gridWidth             the grid width in cells
- * @param gridHeight            the grid height in cells
- * @param cellEdgeLength        the rendered cell edge length in pixels
- * @param cellDisplayMode       the cell display mode used by the UI
- * @param seed                  the random seed used for initialization
- * @param agentPercent          the initial share of agent cells as a fraction of all cells
- * @param sugarPeaks            the number of sugar peaks to generate
- * @param sugarRadiusLimit      the maximum spread radius of a sugar peak
- * @param minSugarAmount        the minimum sugar amount per cell
- * @param maxSugarAmount        the maximum sugar amount per cell
- * @param agentInitialEnergy    the initial energy assigned to new agents
- * @param neighborhoodMode      the neighborhood mode used for movement and search
- * @param sugarRegenerationRate the sugar amount regenerated per step
- * @param agentMetabolismRate   the energy consumed by an agent per step
- * @param agentVisionRange      the agent vision range
- * @param agentMaxAge           the maximum agent age
+ * <p>Each agent draws its vision range, metabolism rate, maximum age, and initial energy uniformly from the
+ * interval of the lower and upper value of the attribute; equal values give all agents the same value.
+ *
+ * @param cellShape                the configured cell shape
+ * @param gridEdgeBehavior         the configured grid edge behavior
+ * @param gridWidth                the grid width in cells
+ * @param gridHeight               the grid height in cells
+ * @param cellEdgeLength           the rendered cell edge length in pixels
+ * @param cellDisplayMode          the cell display mode used by the UI
+ * @param seed                     the random seed used for initialization
+ * @param agentPercent             the initial share of agent cells as a fraction of all cells
+ * @param sugarPeaks               the number of sugar peaks to generate
+ * @param sugarRadiusLimit         the maximum spread radius of a sugar peak
+ * @param minSugarAmount           the minimum sugar amount per cell
+ * @param maxSugarAmount           the maximum sugar amount per cell
+ * @param agentInitialEnergyLower  the lower value of the initial energy of new agents
+ * @param agentInitialEnergyUpper  the upper value of the initial energy of new agents
+ * @param neighborhoodMode         the neighborhood mode used for movement and search
+ * @param sugarRegenerationRate    the sugar amount regenerated per step
+ * @param agentMetabolismRateLower the lower value of the energy consumed by an agent per step
+ * @param agentMetabolismRateUpper the upper value of the energy consumed by an agent per step
+ * @param agentVisionRangeLower    the lower value of the agent vision range
+ * @param agentVisionRangeUpper    the upper value of the agent vision range
+ * @param agentMaxAgeLower         the lower value of the maximum agent age
+ * @param agentMaxAgeUpper         the upper value of the maximum agent age
  */
 public record SugarConfig(
         // Structure
@@ -71,13 +78,17 @@ public record SugarConfig(
         int sugarRadiusLimit,
         int minSugarAmount,
         int maxSugarAmount,
-        int agentInitialEnergy,
+        int agentInitialEnergyLower,
+        int agentInitialEnergyUpper,
         // Rules
         NeighborhoodMode neighborhoodMode,
         int sugarRegenerationRate,
-        int agentMetabolismRate,
-        int agentVisionRange,
-        int agentMaxAge)
+        int agentMetabolismRateLower,
+        int agentMetabolismRateUpper,
+        int agentVisionRangeLower,
+        int agentVisionRangeUpper,
+        int agentMaxAgeLower,
+        int agentMaxAgeUpper)
         implements SimulationConfig {
 
     /**
@@ -100,15 +111,23 @@ public record SugarConfig(
                 && isInRangeInt(sugarPeaks, SUGAR_PEAKS_MIN, SUGAR_PEAKS_MAX)
                 && isInRangeInt(sugarRadiusLimit, SUGAR_RADIUS_LIMIT_MIN, SUGAR_RADIUS_LIMIT_MAX)
                 && isInRangeInt(maxSugarAmount, MAX_SUGAR_AMOUNT_MIN, MAX_SUGAR_AMOUNT_MAX)
-                && isInRangeInt(agentInitialEnergy, AGENT_INITIAL_ENERGY_MIN, AGENT_INITIAL_ENERGY_MAX)
+                && isInRangeInt(agentInitialEnergyLower, AGENT_INITIAL_ENERGY_MIN, AGENT_INITIAL_ENERGY_MAX)
+                && isInRangeInt(agentInitialEnergyUpper, AGENT_INITIAL_ENERGY_MIN, AGENT_INITIAL_ENERGY_MAX)
                 && isInRangeInt(sugarRegenerationRate, SUGAR_REGENERATION_RATE_MIN, SUGAR_REGENERATION_RATE_MAX)
-                && isInRangeInt(agentMetabolismRate, AGENT_METABOLISM_RATE_MIN, AGENT_METABOLISM_RATE_MAX)
-                && isInRangeInt(agentVisionRange, AGENT_VISION_RANGE_MIN, AGENT_VISION_RANGE_MAX)
-                && isInRangeInt(agentMaxAge, AGENT_MAX_AGE_MIN, AGENT_MAX_AGE_MAX);
+                && isInRangeInt(agentMetabolismRateLower, AGENT_METABOLISM_RATE_MIN, AGENT_METABOLISM_RATE_MAX)
+                && isInRangeInt(agentMetabolismRateUpper, AGENT_METABOLISM_RATE_MIN, AGENT_METABOLISM_RATE_MAX)
+                && isInRangeInt(agentVisionRangeLower, AGENT_VISION_RANGE_MIN, AGENT_VISION_RANGE_MAX)
+                && isInRangeInt(agentVisionRangeUpper, AGENT_VISION_RANGE_MIN, AGENT_VISION_RANGE_MAX)
+                && isInRangeInt(agentMaxAgeLower, AGENT_MAX_AGE_MIN, AGENT_MAX_AGE_MAX)
+                && isInRangeInt(agentMaxAgeUpper, AGENT_MAX_AGE_MIN, AGENT_MAX_AGE_MAX);
     }
 
     private boolean hasValidCombinedRanges() {
-        return minSugarAmount <= maxSugarAmount;
+        return (minSugarAmount <= maxSugarAmount)
+                && (agentInitialEnergyLower <= agentInitialEnergyUpper)
+                && (agentMetabolismRateLower <= agentMetabolismRateUpper)
+                && (agentVisionRangeLower <= agentVisionRangeUpper)
+                && (agentMaxAgeLower <= agentMaxAgeUpper);
     }
 
 }

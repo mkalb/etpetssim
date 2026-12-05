@@ -74,7 +74,7 @@ public final class SugarConfigView extends AbstractConfigView<SugarConfig, Sugar
                 formatIntRangeTooltip(SUGAR_CONFIG_MAX_SUGAR_AMOUNT_TOOLTIP, viewModel.maxSugarAmountProperty()),
                 FXStyleClasses.CONFIG_SPINNER
         );
-        var agentInitialEnergyControl = FXComponentFactory.createLabeledIntSpinner(
+        var agentInitialEnergyControl = FXComponentFactory.createLabeledIntIntervalSpinners(
                 viewModel.agentInitialEnergyProperty(),
                 AppLocalization.getText(SUGAR_CONFIG_AGENT_INITIAL_ENERGY),
                 formatIntRangeTooltip(SUGAR_CONFIG_AGENT_INITIAL_ENERGY_TOOLTIP,
@@ -95,20 +95,20 @@ public final class SugarConfigView extends AbstractConfigView<SugarConfig, Sugar
                         viewModel.sugarRegenerationRateProperty()),
                 FXStyleClasses.CONFIG_SPINNER
         );
-        var agentMetabolismRateControl = FXComponentFactory.createLabeledIntSpinner(
+        var agentMetabolismRateControl = FXComponentFactory.createLabeledIntIntervalSpinners(
                 viewModel.agentMetabolismRateProperty(),
                 AppLocalization.getText(SUGAR_CONFIG_AGENT_METABOLISM_RATE),
                 formatIntRangeTooltip(SUGAR_CONFIG_AGENT_METABOLISM_RATE_TOOLTIP,
                         viewModel.agentMetabolismRateProperty()),
                 FXStyleClasses.CONFIG_SPINNER
         );
-        var agentVisionRangeControl = FXComponentFactory.createLabeledIntSpinner(
+        var agentVisionRangeControl = FXComponentFactory.createLabeledIntIntervalSpinners(
                 viewModel.agentVisionRangeProperty(),
                 AppLocalization.getText(SUGAR_CONFIG_AGENT_VISION_RANGE),
                 formatIntRangeTooltip(SUGAR_CONFIG_AGENT_VISION_RANGE_TOOLTIP, viewModel.agentVisionRangeProperty()),
                 FXStyleClasses.CONFIG_SPINNER
         );
-        var agentMaxAgeControl = FXComponentFactory.createLabeledIntSpinner(
+        var agentMaxAgeControl = FXComponentFactory.createLabeledIntIntervalSpinners(
                 viewModel.agentMaxAgeProperty(),
                 AppLocalization.getText(SUGAR_CONFIG_AGENT_MAX_AGE),
                 formatIntRangeTooltip(SUGAR_CONFIG_AGENT_MAX_AGE_TOOLTIP, viewModel.agentMaxAgeProperty()),

@@ -59,9 +59,10 @@ public final class SugarConstraints {
     public static final int MAX_SUGAR_AMOUNT_MIN = 1;
     public static final int MAX_SUGAR_AMOUNT_MAX = 20;
     public static final int MAX_SUGAR_AMOUNT_STEP = 1;
-    public static final int AGENT_INITIAL_ENERGY_DEFAULT = 12;
+    public static final int AGENT_INITIAL_ENERGY_LOWER_DEFAULT = 5;
+    public static final int AGENT_INITIAL_ENERGY_UPPER_DEFAULT = 25;
     public static final int AGENT_INITIAL_ENERGY_MIN = 1;
-    public static final int AGENT_INITIAL_ENERGY_MAX = 20;
+    public static final int AGENT_INITIAL_ENERGY_MAX = 50;
     public static final int AGENT_INITIAL_ENERGY_STEP = 1;
 
     // Rules
@@ -70,15 +71,18 @@ public final class SugarConstraints {
     public static final int SUGAR_REGENERATION_RATE_MIN = 1;
     public static final int SUGAR_REGENERATION_RATE_MAX = 10;
     public static final int SUGAR_REGENERATION_RATE_STEP = 1;
-    public static final int AGENT_METABOLISM_RATE_DEFAULT = 2;
+    public static final int AGENT_METABOLISM_RATE_LOWER_DEFAULT = 1;
+    public static final int AGENT_METABOLISM_RATE_UPPER_DEFAULT = 4;
     public static final int AGENT_METABOLISM_RATE_MIN = 1;
     public static final int AGENT_METABOLISM_RATE_MAX = 10;
     public static final int AGENT_METABOLISM_RATE_STEP = 1;
-    public static final int AGENT_VISION_RANGE_DEFAULT = 8;
+    public static final int AGENT_VISION_RANGE_LOWER_DEFAULT = 1;
+    public static final int AGENT_VISION_RANGE_UPPER_DEFAULT = 6;
     public static final int AGENT_VISION_RANGE_MIN = 1;
     public static final int AGENT_VISION_RANGE_MAX = 10;
     public static final int AGENT_VISION_RANGE_STEP = 1;
-    public static final int AGENT_MAX_AGE_DEFAULT = 100;
+    public static final int AGENT_MAX_AGE_LOWER_DEFAULT = 60;
+    public static final int AGENT_MAX_AGE_UPPER_DEFAULT = 100;
     public static final int AGENT_MAX_AGE_MIN = 1;
     public static final int AGENT_MAX_AGE_MAX = 1_000;
     public static final int AGENT_MAX_AGE_STEP = 1;

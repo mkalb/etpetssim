@@ -12,7 +12,7 @@ final class SugarEntityTest {
     void testIsNotEmpty() {
         assertAll(
                 () -> assertTrue(new Sugar(4, 2).isNotEmpty()),
-                () -> assertTrue(new Agent(10, 0).isNotEmpty()),
+                () -> assertTrue(new Agent(3, 2, 80, 10, 0).isNotEmpty()),
                 () -> assertFalse(NoResource.NO_RESOURCE.isNotEmpty()),
                 () -> assertFalse(NoAgent.NO_AGENT.isNotEmpty())
         );

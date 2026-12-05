@@ -15,7 +15,7 @@ final class SugarResourceLogicTest {
 
     @Test
     void testApply() {
-        SugarConfig config = createConfig(SugarConstraints.AGENT_VISION_RANGE_DEFAULT, REGENERATION_RATE);
+        SugarConfig config = createConfig(SugarConstraints.AGENT_VISION_RANGE_MIN, REGENERATION_RATE);
         SugarGridModel model = createGridModel(config);
         Sugar growingSugar = new Sugar(10, 3);
         Sugar fullSugar = new Sugar(10, 9);

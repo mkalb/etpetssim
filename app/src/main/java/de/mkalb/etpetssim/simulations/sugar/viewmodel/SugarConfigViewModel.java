@@ -4,28 +4,33 @@ import de.mkalb.etpetssim.simulations.core.viewmodel.AbstractConfigViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationState;
 import de.mkalb.etpetssim.simulations.sugar.model.SugarConfig;
 import de.mkalb.etpetssim.ui.InputDoubleProperty;
+import de.mkalb.etpetssim.ui.InputIntegerIntervalProperty;
 import de.mkalb.etpetssim.ui.InputIntegerProperty;
 import javafx.beans.property.ReadOnlyObjectProperty;
 
-import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_INITIAL_ENERGY_DEFAULT;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_INITIAL_ENERGY_LOWER_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_INITIAL_ENERGY_MAX;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_INITIAL_ENERGY_MIN;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_INITIAL_ENERGY_STEP;
-import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_MAX_AGE_DEFAULT;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_INITIAL_ENERGY_UPPER_DEFAULT;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_MAX_AGE_LOWER_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_MAX_AGE_MAX;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_MAX_AGE_MIN;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_MAX_AGE_STEP;
-import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_METABOLISM_RATE_DEFAULT;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_MAX_AGE_UPPER_DEFAULT;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_METABOLISM_RATE_LOWER_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_METABOLISM_RATE_MAX;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_METABOLISM_RATE_MIN;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_METABOLISM_RATE_STEP;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_METABOLISM_RATE_UPPER_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_PERCENT_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_PERCENT_MAX;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_PERCENT_MIN;
-import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_VISION_RANGE_DEFAULT;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_VISION_RANGE_LOWER_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_VISION_RANGE_MAX;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_VISION_RANGE_MIN;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_VISION_RANGE_STEP;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_VISION_RANGE_UPPER_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.CELL_DISPLAY_MODE_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.CELL_DISPLAY_MODE_VALUES;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.CELL_EDGE_LENGTH_DEFAULT;
@@ -109,8 +114,9 @@ public final class SugarConfigViewModel extends AbstractConfigViewModel<SugarCon
             MAX_SUGAR_AMOUNT_MIN,
             MAX_SUGAR_AMOUNT_MAX,
             MAX_SUGAR_AMOUNT_STEP);
-    private final InputIntegerProperty agentInitialEnergy = InputIntegerProperty.of(
-            AGENT_INITIAL_ENERGY_DEFAULT,
+    private final InputIntegerIntervalProperty agentInitialEnergy = InputIntegerIntervalProperty.of(
+            AGENT_INITIAL_ENERGY_LOWER_DEFAULT,
+            AGENT_INITIAL_ENERGY_UPPER_DEFAULT,
             AGENT_INITIAL_ENERGY_MIN,
             AGENT_INITIAL_ENERGY_MAX,
             AGENT_INITIAL_ENERGY_STEP);
@@ -121,18 +127,21 @@ public final class SugarConfigViewModel extends AbstractConfigViewModel<SugarCon
             SUGAR_REGENERATION_RATE_MIN,
             SUGAR_REGENERATION_RATE_MAX,
             SUGAR_REGENERATION_RATE_STEP);
-    private final InputIntegerProperty agentMetabolismRate = InputIntegerProperty.of(
-            AGENT_METABOLISM_RATE_DEFAULT,
+    private final InputIntegerIntervalProperty agentMetabolismRate = InputIntegerIntervalProperty.of(
+            AGENT_METABOLISM_RATE_LOWER_DEFAULT,
+            AGENT_METABOLISM_RATE_UPPER_DEFAULT,
             AGENT_METABOLISM_RATE_MIN,
             AGENT_METABOLISM_RATE_MAX,
             AGENT_METABOLISM_RATE_STEP);
-    private final InputIntegerProperty agentVisionRange = InputIntegerProperty.of(
-            AGENT_VISION_RANGE_DEFAULT,
+    private final InputIntegerIntervalProperty agentVisionRange = InputIntegerIntervalProperty.of(
+            AGENT_VISION_RANGE_LOWER_DEFAULT,
+            AGENT_VISION_RANGE_UPPER_DEFAULT,
             AGENT_VISION_RANGE_MIN,
             AGENT_VISION_RANGE_MAX,
             AGENT_VISION_RANGE_STEP);
-    private final InputIntegerProperty agentMaxAge = InputIntegerProperty.of(
-            AGENT_MAX_AGE_DEFAULT,
+    private final InputIntegerIntervalProperty agentMaxAge = InputIntegerIntervalProperty.of(
+            AGENT_MAX_AGE_LOWER_DEFAULT,
+            AGENT_MAX_AGE_UPPER_DEFAULT,
             AGENT_MAX_AGE_MIN,
             AGENT_MAX_AGE_MAX,
             AGENT_MAX_AGE_STEP);
@@ -156,12 +165,16 @@ public final class SugarConfigViewModel extends AbstractConfigViewModel<SugarCon
                 sugarRadiusLimit.getValue(),
                 MIN_SUGAR_AMOUNT_DEFAULT,
                 maxSugarAmount.getValue(),
-                agentInitialEnergy.getValue(),
+                agentInitialEnergy.getLower(),
+                agentInitialEnergy.getUpper(),
                 NEIGHBORHOOD_MODE_DEFAULT,
                 sugarRegenerationRate.getValue(),
-                agentMetabolismRate.getValue(),
-                agentVisionRange.getValue(),
-                agentMaxAge.getValue()
+                agentMetabolismRate.getLower(),
+                agentMetabolismRate.getUpper(),
+                agentVisionRange.getLower(),
+                agentVisionRange.getUpper(),
+                agentMaxAge.getLower(),
+                agentMaxAge.getUpper()
         );
     }
 
@@ -181,7 +194,7 @@ public final class SugarConfigViewModel extends AbstractConfigViewModel<SugarCon
         return maxSugarAmount;
     }
 
-    public InputIntegerProperty agentInitialEnergyProperty() {
+    public InputIntegerIntervalProperty agentInitialEnergyProperty() {
         return agentInitialEnergy;
     }
 
@@ -189,15 +202,15 @@ public final class SugarConfigViewModel extends AbstractConfigViewModel<SugarCon
         return sugarRegenerationRate;
     }
 
-    public InputIntegerProperty agentMetabolismRateProperty() {
+    public InputIntegerIntervalProperty agentMetabolismRateProperty() {
         return agentMetabolismRate;
     }
 
-    public InputIntegerProperty agentVisionRangeProperty() {
+    public InputIntegerIntervalProperty agentVisionRangeProperty() {
         return agentVisionRange;
     }
 
-    public InputIntegerProperty agentMaxAgeProperty() {
+    public InputIntegerIntervalProperty agentMaxAgeProperty() {
         return agentMaxAge;
     }
 

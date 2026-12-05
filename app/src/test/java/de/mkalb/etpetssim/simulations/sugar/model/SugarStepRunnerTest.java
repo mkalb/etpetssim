@@ -9,6 +9,7 @@ import java.util.Random;
 
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarLogicTestSupport.INITIAL_ENERGY;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarLogicTestSupport.METABOLISM_RATE;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarLogicTestSupport.createAgent;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarLogicTestSupport.createConfig;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarLogicTestSupport.createGridModel;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -24,7 +25,7 @@ final class SugarStepRunnerTest {
         SugarConfig config = createConfig(1, REGENERATION_RATE);
         SugarGridModel model = createGridModel(config);
         GridCoordinate agentCoordinate = new GridCoordinate(3, 3);
-        Agent agent = new Agent(INITIAL_ENERGY, 0);
+        Agent agent = createAgent(config, INITIAL_ENERGY, 0);
         model.agentModel().setEntity(agentCoordinate, agent);
         Sugar harvestedSugar = new Sugar(10, 4);
         Sugar untouchedSugar = new Sugar(10, 4);

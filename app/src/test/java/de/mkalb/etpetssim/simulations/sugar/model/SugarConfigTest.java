@@ -8,21 +8,25 @@ import org.junit.jupiter.api.Test;
 
 import java.util.function.Consumer;
 
-import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_INITIAL_ENERGY_DEFAULT;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_INITIAL_ENERGY_LOWER_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_INITIAL_ENERGY_MAX;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_INITIAL_ENERGY_MIN;
-import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_MAX_AGE_DEFAULT;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_INITIAL_ENERGY_UPPER_DEFAULT;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_MAX_AGE_LOWER_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_MAX_AGE_MAX;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_MAX_AGE_MIN;
-import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_METABOLISM_RATE_DEFAULT;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_MAX_AGE_UPPER_DEFAULT;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_METABOLISM_RATE_LOWER_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_METABOLISM_RATE_MAX;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_METABOLISM_RATE_MIN;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_METABOLISM_RATE_UPPER_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_PERCENT_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_PERCENT_MAX;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_PERCENT_MIN;
-import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_VISION_RANGE_DEFAULT;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_VISION_RANGE_LOWER_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_VISION_RANGE_MAX;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_VISION_RANGE_MIN;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_VISION_RANGE_UPPER_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.CELL_DISPLAY_MODE_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.CELL_EDGE_LENGTH_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.CELL_SHAPE_DEFAULT;
@@ -79,16 +83,26 @@ final class SugarConfigTest {
                 () -> assertTrue(isValidWith(v -> v.sugarRadiusLimit = SUGAR_RADIUS_LIMIT_MAX)),
                 () -> assertTrue(isValidWith(v -> v.maxSugarAmount = MAX_SUGAR_AMOUNT_MIN)),
                 () -> assertTrue(isValidWith(v -> v.maxSugarAmount = MAX_SUGAR_AMOUNT_MAX)),
-                () -> assertTrue(isValidWith(v -> v.agentInitialEnergy = AGENT_INITIAL_ENERGY_MIN)),
-                () -> assertTrue(isValidWith(v -> v.agentInitialEnergy = AGENT_INITIAL_ENERGY_MAX)),
+                () -> assertTrue(isValidWith(v -> v.agentInitialEnergyLower = AGENT_INITIAL_ENERGY_MIN)),
+                () -> assertTrue(isValidWith(v -> v.agentInitialEnergyUpper = AGENT_INITIAL_ENERGY_MAX)),
                 () -> assertTrue(isValidWith(v -> v.sugarRegenerationRate = SUGAR_REGENERATION_RATE_MIN)),
                 () -> assertTrue(isValidWith(v -> v.sugarRegenerationRate = SUGAR_REGENERATION_RATE_MAX)),
-                () -> assertTrue(isValidWith(v -> v.agentMetabolismRate = AGENT_METABOLISM_RATE_MIN)),
-                () -> assertTrue(isValidWith(v -> v.agentMetabolismRate = AGENT_METABOLISM_RATE_MAX)),
-                () -> assertTrue(isValidWith(v -> v.agentVisionRange = AGENT_VISION_RANGE_MIN)),
-                () -> assertTrue(isValidWith(v -> v.agentVisionRange = AGENT_VISION_RANGE_MAX)),
-                () -> assertTrue(isValidWith(v -> v.agentMaxAge = AGENT_MAX_AGE_MIN)),
-                () -> assertTrue(isValidWith(v -> v.agentMaxAge = AGENT_MAX_AGE_MAX))
+                () -> assertTrue(isValidWith(v -> v.agentMetabolismRateLower = AGENT_METABOLISM_RATE_MIN)),
+                () -> assertTrue(isValidWith(v -> v.agentMetabolismRateUpper = AGENT_METABOLISM_RATE_MAX)),
+                () -> assertTrue(isValidWith(v -> v.agentVisionRangeLower = AGENT_VISION_RANGE_MIN)),
+                () -> assertTrue(isValidWith(v -> v.agentVisionRangeUpper = AGENT_VISION_RANGE_MAX)),
+                () -> assertTrue(isValidWith(v -> v.agentMaxAgeLower = AGENT_MAX_AGE_MIN)),
+                () -> assertTrue(isValidWith(v -> v.agentMaxAgeUpper = AGENT_MAX_AGE_MAX))
+        );
+    }
+
+    @Test
+    void testIsValidAcceptsEqualLowerAndUpperValues() {
+        assertAll(
+                () -> assertTrue(isValidWith(v -> v.agentInitialEnergyUpper = v.agentInitialEnergyLower)),
+                () -> assertTrue(isValidWith(v -> v.agentMetabolismRateUpper = v.agentMetabolismRateLower)),
+                () -> assertTrue(isValidWith(v -> v.agentVisionRangeUpper = v.agentVisionRangeLower)),
+                () -> assertTrue(isValidWith(v -> v.agentMaxAgeUpper = v.agentMaxAgeLower))
         );
     }
 
@@ -152,8 +166,8 @@ final class SugarConfigTest {
     @Test
     void testIsValidRejectsAgentInitialEnergyOutsideRange() {
         assertAll(
-                () -> assertFalse(isValidWith(v -> v.agentInitialEnergy = AGENT_INITIAL_ENERGY_MIN - 1)),
-                () -> assertFalse(isValidWith(v -> v.agentInitialEnergy = AGENT_INITIAL_ENERGY_MAX + 1))
+                () -> assertFalse(isValidWith(v -> v.agentInitialEnergyLower = AGENT_INITIAL_ENERGY_MIN - 1)),
+                () -> assertFalse(isValidWith(v -> v.agentInitialEnergyUpper = AGENT_INITIAL_ENERGY_MAX + 1))
         );
     }
 
@@ -168,24 +182,34 @@ final class SugarConfigTest {
     @Test
     void testIsValidRejectsAgentMetabolismRateOutsideRange() {
         assertAll(
-                () -> assertFalse(isValidWith(v -> v.agentMetabolismRate = AGENT_METABOLISM_RATE_MIN - 1)),
-                () -> assertFalse(isValidWith(v -> v.agentMetabolismRate = AGENT_METABOLISM_RATE_MAX + 1))
+                () -> assertFalse(isValidWith(v -> v.agentMetabolismRateLower = AGENT_METABOLISM_RATE_MIN - 1)),
+                () -> assertFalse(isValidWith(v -> v.agentMetabolismRateUpper = AGENT_METABOLISM_RATE_MAX + 1))
         );
     }
 
     @Test
     void testIsValidRejectsAgentVisionRangeOutsideRange() {
         assertAll(
-                () -> assertFalse(isValidWith(v -> v.agentVisionRange = AGENT_VISION_RANGE_MIN - 1)),
-                () -> assertFalse(isValidWith(v -> v.agentVisionRange = AGENT_VISION_RANGE_MAX + 1))
+                () -> assertFalse(isValidWith(v -> v.agentVisionRangeLower = AGENT_VISION_RANGE_MIN - 1)),
+                () -> assertFalse(isValidWith(v -> v.agentVisionRangeUpper = AGENT_VISION_RANGE_MAX + 1))
         );
     }
 
     @Test
     void testIsValidRejectsAgentMaxAgeOutsideRange() {
         assertAll(
-                () -> assertFalse(isValidWith(v -> v.agentMaxAge = AGENT_MAX_AGE_MIN - 1)),
-                () -> assertFalse(isValidWith(v -> v.agentMaxAge = AGENT_MAX_AGE_MAX + 1))
+                () -> assertFalse(isValidWith(v -> v.agentMaxAgeLower = AGENT_MAX_AGE_MIN - 1)),
+                () -> assertFalse(isValidWith(v -> v.agentMaxAgeUpper = AGENT_MAX_AGE_MAX + 1))
+        );
+    }
+
+    @Test
+    void testIsValidRejectsLowerValueAboveUpperValue() {
+        assertAll(
+                () -> assertFalse(isValidWith(v -> v.agentInitialEnergyLower = v.agentInitialEnergyUpper + 1)),
+                () -> assertFalse(isValidWith(v -> v.agentMetabolismRateLower = v.agentMetabolismRateUpper + 1)),
+                () -> assertFalse(isValidWith(v -> v.agentVisionRangeLower = v.agentVisionRangeUpper + 1)),
+                () -> assertFalse(isValidWith(v -> v.agentMaxAgeLower = v.agentMaxAgeUpper + 1))
         );
     }
 
@@ -199,18 +223,23 @@ final class SugarConfigTest {
         int sugarRadiusLimit = SUGAR_RADIUS_LIMIT_DEFAULT;
         int minSugarAmount = MIN_SUGAR_AMOUNT_DEFAULT;
         int maxSugarAmount = MAX_SUGAR_AMOUNT_DEFAULT;
-        int agentInitialEnergy = AGENT_INITIAL_ENERGY_DEFAULT;
+        int agentInitialEnergyLower = AGENT_INITIAL_ENERGY_LOWER_DEFAULT;
+        int agentInitialEnergyUpper = AGENT_INITIAL_ENERGY_UPPER_DEFAULT;
         NeighborhoodMode neighborhoodMode = NEIGHBORHOOD_MODE_DEFAULT;
         int sugarRegenerationRate = SUGAR_REGENERATION_RATE_DEFAULT;
-        int agentMetabolismRate = AGENT_METABOLISM_RATE_DEFAULT;
-        int agentVisionRange = AGENT_VISION_RANGE_DEFAULT;
-        int agentMaxAge = AGENT_MAX_AGE_DEFAULT;
+        int agentMetabolismRateLower = AGENT_METABOLISM_RATE_LOWER_DEFAULT;
+        int agentMetabolismRateUpper = AGENT_METABOLISM_RATE_UPPER_DEFAULT;
+        int agentVisionRangeLower = AGENT_VISION_RANGE_LOWER_DEFAULT;
+        int agentVisionRangeUpper = AGENT_VISION_RANGE_UPPER_DEFAULT;
+        int agentMaxAgeLower = AGENT_MAX_AGE_LOWER_DEFAULT;
+        int agentMaxAgeUpper = AGENT_MAX_AGE_UPPER_DEFAULT;
 
         SugarConfig toConfig() {
             return new SugarConfig(cellShape, gridEdgeBehavior, GRID_WIDTH_DEFAULT, GRID_HEIGHT_DEFAULT,
                     CELL_EDGE_LENGTH_DEFAULT, cellDisplayMode, 1L, agentPercent, sugarPeaks, sugarRadiusLimit,
-                    minSugarAmount, maxSugarAmount, agentInitialEnergy, neighborhoodMode, sugarRegenerationRate,
-                    agentMetabolismRate, agentVisionRange, agentMaxAge);
+                    minSugarAmount, maxSugarAmount, agentInitialEnergyLower, agentInitialEnergyUpper,
+                    neighborhoodMode, sugarRegenerationRate, agentMetabolismRateLower, agentMetabolismRateUpper,
+                    agentVisionRangeLower, agentVisionRangeUpper, agentMaxAgeLower, agentMaxAgeUpper);
         }
 
     }
