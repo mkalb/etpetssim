@@ -686,6 +686,16 @@ ScrollPane .decrement-arrow {
     -fx-pref-width: 250;
 }
 
+/* Two spinners side by side take the width of one */
+.config-spinner-box {
+    -fx-spacing: 6;
+}
+
+.config-spinner-box > .config-spinner {
+    -fx-min-width: 122;
+    -fx-pref-width: 122;
+}
+
 .config-textbox {
     -fx-background-color: #2e3b50;
     -fx-background-insets: 0;

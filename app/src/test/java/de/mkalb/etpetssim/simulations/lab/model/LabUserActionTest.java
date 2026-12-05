@@ -28,6 +28,8 @@ final class LabUserActionTest {
                 LabConstraints.DISTRIBUTION_DEFAULT,
                 0.0d,
                 LabConstraints.PATTERN_DEFAULT,
+                LabConstraints.TEST_INTERVAL_LOWER_DEFAULT,
+                LabConstraints.TEST_INTERVAL_UPPER_DEFAULT,
                 LabConstraints.NEIGHBORHOOD_MODE_DEFAULT
         );
     }

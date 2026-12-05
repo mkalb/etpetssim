@@ -12,6 +12,7 @@ import de.mkalb.etpetssim.ui.FXStyleClasses;
 import de.mkalb.etpetssim.ui.InputChoiceProperty;
 import de.mkalb.etpetssim.ui.InputDoubleIntRangeProperty;
 import de.mkalb.etpetssim.ui.InputDoubleProperty;
+import de.mkalb.etpetssim.ui.InputIntegerIntervalProperty;
 import de.mkalb.etpetssim.ui.InputIntegerProperty;
 import javafx.beans.binding.Bindings;
 import javafx.beans.value.ObservableBooleanValue;
@@ -277,6 +278,11 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
     }
 
     protected final String formatIntRangeTooltip(String key, InputIntegerProperty property) {
+        return AppLocalization.getFormattedText(key,
+                property.min(), property.max());
+    }
+
+    protected final String formatIntRangeTooltip(String key, InputIntegerIntervalProperty property) {
         return AppLocalization.getFormattedText(key,
                 property.min(), property.max());
     }

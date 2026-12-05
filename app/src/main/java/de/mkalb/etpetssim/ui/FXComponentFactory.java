@@ -3,6 +3,7 @@ package de.mkalb.etpetssim.ui;
 import de.mkalb.etpetssim.core.AppLocalization;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.StringBinding;
+import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.beans.value.ChangeListener;
@@ -35,6 +36,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.IntUnaryOperator;
 
 /**
  * Creates styled JavaFX controls and containers, and labeled controls bound to input properties.
@@ -329,50 +331,81 @@ public final class FXComponentFactory {
             String tooltip,
             String styleClass) {
 
-        Spinner<Integer> spinner = new Spinner<>(
-                inputIntegerProperty.min(),
-                inputIntegerProperty.max(),
-                inputIntegerProperty.getValue(),
-                inputIntegerProperty.step());
-        spinner.setEditable(true);
-        spinner.getStyleClass().add(styleClass);
-
-        // Only allow integer input in the editor.
-        TextFormatter<Integer> formatter = new TextFormatter<>(change -> {
-            String newText = change.getControlNewText();
-            if (newText.matches("-?\\d*")) {
-                return change;
-            }
-            return null;
-        });
-        spinner.getEditor().setTextFormatter(formatter);
-        // The spinner commits the editor text with this converter, e.g., on focus loss and before each step.
-        spinner.getValueFactory().setConverter(new IntegerStringConverter() {
-            @Override
-            public Integer fromString(String value) {
-                return parseSpinnerValue(value, inputIntegerProperty);
-            }
-        });
-
-        inputIntegerProperty.property().addListener((_, _, newVal) -> {
-            int newValue = newVal.intValue();
-            if (spinner.getValueFactory().getValue() != newValue) {
-                spinner.getValueFactory().setValue(newValue);
-            }
-        });
-
-        spinner.valueProperty().addListener((_, _, _) -> normalizeAndSyncSpinnerValue(spinner, inputIntegerProperty));
-        spinner.getEditor().focusedProperty().addListener((_, _, isNowFocused) -> {
-            if (!isNowFocused) {
-                normalizeAndSyncSpinnerValue(spinner, inputIntegerProperty);
-            }
-        });
-        // The editor fires its action on the Enter key.
-        spinner.getEditor().setOnAction(_ -> normalizeAndSyncSpinnerValue(spinner, inputIntegerProperty));
+        Spinner<Integer> spinner = createIntSpinner(
+                inputIntegerProperty.property(),
+                new SpinnerValueFactory.IntegerSpinnerValueFactory(
+                        inputIntegerProperty.min(),
+                        inputIntegerProperty.max(),
+                        inputIntegerProperty.getValue(),
+                        inputIntegerProperty.step()),
+                inputIntegerProperty::adjustValue,
+                styleClass);
 
         Label label = createBoundLabel(inputIntegerProperty.asStringBinding(labelFormatString), spinner, tooltip,
                 spinner);
         return new LabeledControl<>(label, spinner);
+    }
+
+    /**
+     * Creates a labeled pair of coupled integer spinners for an interval, with bound values, formatted label,
+     * tooltip, and custom style class.
+     *
+     * <p>Each spinner behaves like the spinner of
+     * {@link #createLabeledIntSpinner(InputIntegerProperty, String, String, String)} and is kept in sync with its
+     * property. The spinners limit each other: the lower spinner cannot go above the current upper value, and the
+     * upper spinner not below the current lower value; an entered value beyond this limit is set to the limit. The
+     * label displays the text of {@link InputIntegerIntervalProperty#asStringBinding(String)} for the given format
+     * string and is connected to the lower spinner. The label and both spinners share the same tooltip.
+     *
+     * <p>The spinners lie side by side in an {@link HBox} with the style class
+     * {@link FXStyleClasses#CONFIG_SPINNER_BOX}, the lower spinner first.
+     *
+     * @param inputIntegerIntervalProperty the InputIntegerIntervalProperty defining range, step, and value binding
+     * @param labelFormatString            the format string for the label (e.g., "Age"), with the lower value as
+     *                                     {@code %1$d} and the upper value as {@code %2$d}
+     * @param tooltip                      the tooltip text for the label and both spinners
+     * @param styleClass                   the CSS style class to apply to both spinners
+     * @return a LabeledControl containing the label and the HBox with the lower and the upper spinner
+     */
+    public static LabeledControl<HBox> createLabeledIntIntervalSpinners(
+            InputIntegerIntervalProperty inputIntegerIntervalProperty,
+            String labelFormatString,
+            String tooltip,
+            String styleClass) {
+
+        var lowerValueFactory = new SpinnerValueFactory.IntegerSpinnerValueFactory(
+                inputIntegerIntervalProperty.min(),
+                inputIntegerIntervalProperty.max(),
+                inputIntegerIntervalProperty.getLower(),
+                inputIntegerIntervalProperty.step());
+        // The arrow buttons stop at the other value.
+        lowerValueFactory.maxProperty().bind(inputIntegerIntervalProperty.upperProperty());
+        Spinner<Integer> lowerSpinner = createIntSpinner(
+                inputIntegerIntervalProperty.lowerProperty(),
+                lowerValueFactory,
+                value -> Math.min(inputIntegerIntervalProperty.adjustValue(value),
+                        inputIntegerIntervalProperty.getUpper()),
+                styleClass);
+
+        var upperValueFactory = new SpinnerValueFactory.IntegerSpinnerValueFactory(
+                inputIntegerIntervalProperty.min(),
+                inputIntegerIntervalProperty.max(),
+                inputIntegerIntervalProperty.getUpper(),
+                inputIntegerIntervalProperty.step());
+        upperValueFactory.minProperty().bind(inputIntegerIntervalProperty.lowerProperty());
+        Spinner<Integer> upperSpinner = createIntSpinner(
+                inputIntegerIntervalProperty.upperProperty(),
+                upperValueFactory,
+                value -> Math.max(inputIntegerIntervalProperty.adjustValue(value),
+                        inputIntegerIntervalProperty.getLower()),
+                styleClass);
+
+        HBox hBox = createHBox(FXStyleClasses.CONFIG_SPINNER_BOX);
+        hBox.getChildren().addAll(lowerSpinner, upperSpinner);
+
+        Label label = createBoundLabel(inputIntegerIntervalProperty.asStringBinding(labelFormatString), lowerSpinner,
+                tooltip, lowerSpinner, upperSpinner);
+        return new LabeledControl<>(label, hBox);
     }
 
     /**
@@ -632,28 +665,86 @@ public final class FXComponentFactory {
     }
 
     /**
+     * Creates an editable integer spinner that is kept in sync with a property in both directions.
+     *
+     * <p>The editor accepts only integer input. The editor text is normalized with the given adjuster when the
+     * spinner commits it, on focus loss, and on the Enter key.
+     *
+     * @param property     the property that holds the value of the spinner
+     * @param valueFactory the value factory with the range, the step, and the initial value of the spinner
+     * @param adjuster     fits a parsed value to the valid values of the spinner
+     * @param styleClass   the CSS style class to apply to the spinner
+     * @return the configured spinner
+     */
+    private static Spinner<Integer> createIntSpinner(
+            IntegerProperty property,
+            SpinnerValueFactory.IntegerSpinnerValueFactory valueFactory,
+            IntUnaryOperator adjuster,
+            String styleClass) {
+        Spinner<Integer> spinner = new Spinner<>(valueFactory);
+        spinner.setEditable(true);
+        spinner.getStyleClass().add(styleClass);
+
+        // Only allow integer input in the editor.
+        TextFormatter<Integer> formatter = new TextFormatter<>(change -> {
+            String newText = change.getControlNewText();
+            if (newText.matches("-?\\d*")) {
+                return change;
+            }
+            return null;
+        });
+        spinner.getEditor().setTextFormatter(formatter);
+        // The spinner commits the editor text with this converter, e.g., on focus loss and before each step.
+        valueFactory.setConverter(new IntegerStringConverter() {
+            @Override
+            public Integer fromString(String value) {
+                return parseSpinnerValue(value, property, adjuster);
+            }
+        });
+
+        property.addListener((_, _, newVal) -> {
+            int newValue = newVal.intValue();
+            if (valueFactory.getValue() != newValue) {
+                valueFactory.setValue(newValue);
+            }
+        });
+
+        spinner.valueProperty().addListener((_, _, _) -> normalizeAndSyncSpinnerValue(spinner, property, adjuster));
+        spinner.getEditor().focusedProperty().addListener((_, _, isNowFocused) -> {
+            if (!isNowFocused) {
+                normalizeAndSyncSpinnerValue(spinner, property, adjuster);
+            }
+        });
+        // The editor fires its action on the Enter key.
+        spinner.getEditor().setOnAction(_ -> normalizeAndSyncSpinnerValue(spinner, property, adjuster));
+        return spinner;
+    }
+
+    /**
      * Normalizes and synchronizes the value of a Spinner's editor with its value factory and the associated
-     * InputIntegerProperty.
+     * property.
      *
-     * <p>Parses the editor text with {@link #parseSpinnerValue(String, InputIntegerProperty)} and updates the editor
-     * text, the spinner, and the property with the normalized value.
+     * <p>Parses the editor text with {@link #parseSpinnerValue(String, IntegerProperty, IntUnaryOperator)} and updates
+     * the editor text, the spinner, and the property with the normalized value.
      *
-     * @param spinner              the Spinner whose editor input is to be normalized and synchronized
-     * @param inputIntegerProperty the InputIntegerProperty providing range and step constraints
+     * @param spinner  the Spinner whose editor input is to be normalized and synchronized
+     * @param property the property that holds the value of the spinner
+     * @param adjuster fits a parsed value to the valid values of the spinner
      */
     private static void normalizeAndSyncSpinnerValue(
             Spinner<Integer> spinner,
-            InputIntegerProperty inputIntegerProperty) {
+            IntegerProperty property,
+            IntUnaryOperator adjuster) {
         SpinnerValueFactory<Integer> valueFactory = spinner.getValueFactory();
         if (valueFactory != null) {
             String text = spinner.getEditor().getText();
-            int normalizedValue = parseSpinnerValue(text, inputIntegerProperty);
+            int normalizedValue = parseSpinnerValue(text, property, adjuster);
             String normalizedText = String.valueOf(normalizedValue);
             if (!text.equals(normalizedText)) {
                 spinner.getEditor().setText(normalizedText);
             }
-            if (inputIntegerProperty.getValue() != normalizedValue) {
-                inputIntegerProperty.setValue(normalizedValue);
+            if (property.get() != normalizedValue) {
+                property.set(normalizedValue);
             }
             if (!valueFactory.getValue().equals(normalizedValue)) {
                 valueFactory.setValue(normalizedValue);
@@ -662,21 +753,22 @@ public final class FXComponentFactory {
     }
 
     /**
-     * Parses spinner editor text and fits it to the valid range and step of the given InputIntegerProperty.
+     * Parses spinner editor text and fits it to the valid values with the given adjuster.
      *
      * <p>A number beyond the {@code int} range is treated as the nearest {@code int} limit, so that it is fitted to
      * the spinner maximum or minimum.
      *
-     * @param text                 the editor text
-     * @param inputIntegerProperty the InputIntegerProperty providing range, step, and current value
+     * @param text     the editor text
+     * @param property the property that holds the current value of the spinner
+     * @param adjuster fits a parsed value to the valid values of the spinner
      * @return the normalized value, or the current property value if the text is not a number (e.g., empty or a
      * single minus sign)
      */
-    private static int parseSpinnerValue(String text, InputIntegerProperty inputIntegerProperty) {
+    private static int parseSpinnerValue(String text, IntegerProperty property, IntUnaryOperator adjuster) {
         if (!text.matches("-?\\d+")) {
-            return inputIntegerProperty.getValue();
+            return property.get();
         }
-        return inputIntegerProperty.adjustValue(parseClampedToIntRange(text));
+        return adjuster.applyAsInt(parseClampedToIntRange(text));
     }
 
     private static int parseClampedToIntRange(String digits) {

@@ -37,6 +37,8 @@ public final class LabConfigView extends AbstractConfigView<LabConfig, LabConfig
     private static final String LAB_CONFIG_HIGHLIGHTED_PERCENT = "lab.config.highlightedpercent";
     private static final String LAB_CONFIG_HIGHLIGHTED_PERCENT_TOOLTIP = "lab.config.highlightedpercent.tooltip";
     private static final String LAB_CONFIG_PATTERN_TOOLTIP = "lab.config.pattern.tooltip";
+    private static final String LAB_CONFIG_TEST_INTERVAL = "lab.config.testinterval";
+    private static final String LAB_CONFIG_TEST_INTERVAL_TOOLTIP = "lab.config.testinterval.tooltip";
 
     public LabConfigView(LabConfigViewModel viewModel) {
         super(viewModel);
@@ -100,10 +102,16 @@ public final class LabConfigView extends AbstractConfigView<LabConfig, LabConfig
                 AppLocalization.getText(LAB_CONFIG_PATTERN_TOOLTIP),
                 FXStyleClasses.CONFIG_COMBOBOX
         );
+        var testIntervalControl = FXComponentFactory.createLabeledIntIntervalSpinners(
+                viewModel.testIntervalProperty(),
+                AppLocalization.getText(LAB_CONFIG_TEST_INTERVAL),
+                formatIntRangeTooltip(LAB_CONFIG_TEST_INTERVAL_TOOLTIP, viewModel.testIntervalProperty()),
+                FXStyleClasses.CONFIG_SPINNER
+        );
 
         var initializationPane = createConfigTitledPane(
                 AppLocalization.getText(SimulationLocalizationKeys.CONFIG_TITLE_INITIALIZATION),
-                seedControl, distributionControl, highlightedPercentControl, patternControl);
+                seedControl, distributionControl, highlightedPercentControl, patternControl, testIntervalControl);
         bindDisabledWhileUnused(highlightedPercentControl,
                 createDistributionDoesNotUseBinding(LabDistribution::usesHighlightedPercent));
         bindDisabledWhileUnused(patternControl, createDistributionDoesNotUseBinding(LabDistribution::usesPattern));

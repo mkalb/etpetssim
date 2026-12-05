@@ -16,6 +16,7 @@ import de.mkalb.etpetssim.simulations.lab.shared.LabGridModelType;
 import de.mkalb.etpetssim.simulations.lab.shared.LabPattern;
 import de.mkalb.etpetssim.ui.InputChoiceProperty;
 import de.mkalb.etpetssim.ui.InputDoubleProperty;
+import de.mkalb.etpetssim.ui.InputIntegerIntervalProperty;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.ReadOnlyObjectProperty;
 
@@ -53,6 +54,11 @@ import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.NEIGHBORHO
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.PATTERN_DEFAULT;
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.PATTERN_VALUES;
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.SEED_DEFAULT;
+import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.TEST_INTERVAL_LOWER_DEFAULT;
+import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.TEST_INTERVAL_MAX;
+import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.TEST_INTERVAL_MIN;
+import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.TEST_INTERVAL_STEP;
+import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.TEST_INTERVAL_UPPER_DEFAULT;
 
 /**
  * Config ViewModel of the Simulation Lab.
@@ -111,6 +117,12 @@ public final class LabConfigViewModel extends AbstractConfigViewModel<LabConfig>
     private final InputChoiceProperty<LabPattern> pattern = InputChoiceProperty.ofList(PATTERN_DEFAULT,
             PATTERN_VALUES,
             e -> AppLocalization.getText(e.resourceKey()));
+    private final InputIntegerIntervalProperty testInterval = InputIntegerIntervalProperty.of(
+            TEST_INTERVAL_LOWER_DEFAULT,
+            TEST_INTERVAL_UPPER_DEFAULT,
+            TEST_INTERVAL_MIN,
+            TEST_INTERVAL_MAX,
+            TEST_INTERVAL_STEP);
 
     // Rules
     private final InputChoiceProperty<NeighborhoodMode> neighborhoodMode = InputChoiceProperty.ofEnum(
@@ -152,6 +164,8 @@ public final class LabConfigViewModel extends AbstractConfigViewModel<LabConfig>
                 distribution.getValue(),
                 highlightedPercent.getValue(),
                 pattern.getValue(),
+                testInterval.getLower(),
+                testInterval.getUpper(),
                 neighborhoodMode.getValue()
         );
     }
@@ -182,6 +196,10 @@ public final class LabConfigViewModel extends AbstractConfigViewModel<LabConfig>
 
     public InputChoiceProperty<LabPattern> patternProperty() {
         return pattern;
+    }
+
+    public InputIntegerIntervalProperty testIntervalProperty() {
+        return testInterval;
     }
 
     public InputChoiceProperty<NeighborhoodMode> neighborhoodModeProperty() {

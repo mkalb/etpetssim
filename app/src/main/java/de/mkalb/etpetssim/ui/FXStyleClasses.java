@@ -29,6 +29,7 @@ public final class FXStyleClasses {
     public static final String CONFIG_SCROLLPANE = "config-scrollpane";
     public static final String CONFIG_SLIDER = "config-slider";
     public static final String CONFIG_SPINNER = "config-spinner";
+    public static final String CONFIG_SPINNER_BOX = "config-spinner-box";
     public static final String CONFIG_TEXTBOX = "config-textbox";
     public static final String CONFIG_TITLEDPANE = "config-titledpane";
     public static final String CONFIG_VALIDATION_LABEL = "config-validation-label";

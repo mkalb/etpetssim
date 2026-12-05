@@ -21,7 +21,9 @@ The alias `simulationlab` works as well.
   checkerboard), color mode (color or grayscale), base layer (see "Base Layers"), and cell text (a checkbox, checked by
   default).
 - Initialization: seed, distribution of the highlighted cells (see "Distributions"), the percentage of highlighted
-  cells (0 to 100 %, default 10 %), and the pattern (see "Patterns").
+  cells (0 to 100 %, default 10 %), the pattern (see "Patterns"), and a test interval (1 to 1000, default 60 to 100).
+  The test interval has no effect on the lab; it demonstrates the interval input of `ui`, two coupled spinners for a
+  lower and an upper value that limit each other, so that the lower value cannot exceed the upper value.
 - Rules: neighborhood mode.
 
 As in the other simulations, the config controls are disabled while the simulation cannot start. The percentage is
@@ -203,7 +205,7 @@ corresponding lab feature.
   `drawTriangleMatchingCellWidth`, `drawHexagonMatchingCellWidth`, `drawCellFrameSegment`, `drawCenteredTextAt`,
   `drawPolygon`, `drawPolyline`, `drawPixelDirect`, `drawPixelRect`, and `drawCircle`
 - `FXPaintFactory.createHorizontalGradient`, `createVerticalGradient`, and `createRadialGradient`
-- `FXComponentFactory.createHBox`
+- `FXComponentFactory.createHBox` and `createLabeledIntIntervalSpinners`
 
 ## Screenshots
 

@@ -46,6 +46,8 @@ final class LabSimulationManagerTest {
                 distribution,
                 HIGHLIGHTED_PERCENT,
                 pattern,
+                LabConstraints.TEST_INTERVAL_LOWER_DEFAULT,
+                LabConstraints.TEST_INTERVAL_UPPER_DEFAULT,
                 LabConstraints.NEIGHBORHOOD_MODE_DEFAULT
         );
     }

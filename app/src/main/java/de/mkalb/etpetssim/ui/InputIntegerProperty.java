@@ -34,16 +34,7 @@ public record InputIntegerProperty(IntegerProperty property, int min, int max, i
      *                                  {@code property} is not valid
      */
     public InputIntegerProperty {
-        if (min >= max) {
-            throw new IllegalArgumentException("min must be < max, but was: min=" + min + ", max=" + max);
-        }
-        if (step <= 0) {
-            throw new IllegalArgumentException("step must be > 0, but was: " + step);
-        }
-        if ((((long) max - min) % step) != 0) {
-            throw new IllegalArgumentException("max - min must be a multiple of step, but was: min=" + min
-                    + ", max=" + max + ", step=" + step);
-        }
+        checkBounds(min, max, step);
         if (isInvalidValue(property.get(), min, max, step)) {
             throw new IllegalArgumentException("property value must be in [min, max] and a multiple of step from min, "
                     + "but was: value=" + property.get() + ", min=" + min + ", max=" + max + ", step=" + step);
@@ -78,6 +69,28 @@ public record InputIntegerProperty(IntegerProperty property, int min, int max, i
     }
 
     /**
+     * Checks the range and step of an integer input.
+     *
+     * @param min  the minimum allowed value
+     * @param max  the maximum allowed value
+     * @param step the step size
+     * @throws IllegalArgumentException if {@code min} is not less than {@code max}, if {@code step} is not positive,
+     *                                  or if {@code max - min} is not divisible by {@code step}
+     */
+    static void checkBounds(int min, int max, int step) {
+        if (min >= max) {
+            throw new IllegalArgumentException("min must be < max, but was: min=" + min + ", max=" + max);
+        }
+        if (step <= 0) {
+            throw new IllegalArgumentException("step must be > 0, but was: " + step);
+        }
+        if ((((long) max - min) % step) != 0) {
+            throw new IllegalArgumentException("max - min must be a multiple of step, but was: min=" + min
+                    + ", max=" + max + ", step=" + step);
+        }
+    }
+
+    /**
      * Checks if a value is invalid for the given range and step.
      *
      * @param value the value to check
@@ -88,6 +101,28 @@ public record InputIntegerProperty(IntegerProperty property, int min, int max, i
      */
     static boolean isInvalidValue(int value, int min, int max, int step) {
         return (value < min) || (value > max) || ((((long) value - min) % step) != 0);
+    }
+
+    /**
+     * Clamps a value to the given range and rounds it to the nearest multiple of {@code step} starting from
+     * {@code min}. If the value is exactly between two multiples, the lower one is chosen.
+     *
+     * @param newValue the value to adjust
+     * @param min      the minimum allowed value
+     * @param max      the maximum allowed value
+     * @param step     the step size
+     * @return the adjusted value
+     */
+    static int adjustValue(int newValue, int min, int max, int step) {
+        int clamped = Math.clamp(newValue, min, max);
+        long delta = (long) clamped - min;
+        long lowerOffset = (delta / step) * step;
+        long upperOffset = Math.min(lowerOffset + step, (long) max - min);
+
+        if ((delta - lowerOffset) <= (upperOffset - delta)) {
+            return Math.toIntExact(min + lowerOffset);
+        }
+        return Math.toIntExact(min + upperOffset);
     }
 
     /**
@@ -136,15 +171,7 @@ public record InputIntegerProperty(IntegerProperty property, int min, int max, i
      * @return the adjusted value
      */
     public int adjustValue(int newValue) {
-        int clamped = Math.clamp(newValue, min, max);
-        long delta = (long) clamped - min;
-        long lowerOffset = (delta / step) * step;
-        long upperOffset = Math.min(lowerOffset + step, (long) max - min);
-
-        if ((delta - lowerOffset) <= (upperOffset - delta)) {
-            return Math.toIntExact(min + lowerOffset);
-        }
-        return Math.toIntExact(min + upperOffset);
+        return adjustValue(newValue, min, max, step);
     }
 
 }
