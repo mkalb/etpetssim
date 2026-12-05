@@ -23,12 +23,11 @@ import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.DEATH_
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.GRID_EDGE_BEHAVIOR_VALUES;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.MAX_SUGAR_AMOUNT_MAX;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.MAX_SUGAR_AMOUNT_MIN;
-import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.MIN_SUGAR_AMOUNT_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.NEIGHBORHOOD_MODE_DEFAULT;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_BAND_WIDTH_MAX;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_BAND_WIDTH_MIN;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_PEAKS_MAX;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_PEAKS_MIN;
-import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_RADIUS_LIMIT_MAX;
-import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_RADIUS_LIMIT_MIN;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_REGENERATION_RATE_MAX;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_REGENERATION_RATE_MIN;
 
@@ -50,9 +49,8 @@ import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_
  * @param seed                     the random seed used for initialization
  * @param agentPercent             the initial share of agent cells as a fraction of all cells
  * @param sugarPeaks               the number of sugar peaks to generate
- * @param sugarRadiusLimit         the maximum spread radius of a sugar peak
- * @param minSugarAmount           the minimum sugar amount per cell
- * @param maxSugarAmount           the maximum sugar amount per cell
+ * @param sugarBandWidth           the number of steps from a peak per band of equal sugar capacity
+ * @param maxSugarAmount           the sugar capacity of the cells of a peak, which falls by 1 per band
  * @param agentInitialEnergyLower  the lower value of the initial energy of new agents
  * @param agentInitialEnergyUpper  the upper value of the initial energy of new agents
  * @param neighborhoodMode         the neighborhood mode used for movement and search
@@ -78,8 +76,7 @@ public record SugarConfig(
         long seed,
         double agentPercent,
         int sugarPeaks,
-        int sugarRadiusLimit,
-        int minSugarAmount,
+        int sugarBandWidth,
         int maxSugarAmount,
         int agentInitialEnergyLower,
         int agentInitialEnergyUpper,
@@ -105,7 +102,6 @@ public record SugarConfig(
         return isBaseValid()
                 && hasAllowedCoreSelections(CELL_SHAPE_VALUES, GRID_EDGE_BEHAVIOR_VALUES, CELL_DISPLAY_MODE_VALUES)
                 && hasExpectedSelection(neighborhoodMode, NEIGHBORHOOD_MODE_DEFAULT)
-                && hasExpectedSelection(minSugarAmount, MIN_SUGAR_AMOUNT_DEFAULT)
                 && isAllowedSelection(deathMode, DEATH_MODE_VALUES)
                 && hasValidRanges()
                 && hasValidCombinedRanges();
@@ -114,7 +110,7 @@ public record SugarConfig(
     private boolean hasValidRanges() {
         return isInRangeDouble(agentPercent, AGENT_PERCENT_MIN, AGENT_PERCENT_MAX)
                 && isInRangeInt(sugarPeaks, SUGAR_PEAKS_MIN, SUGAR_PEAKS_MAX)
-                && isInRangeInt(sugarRadiusLimit, SUGAR_RADIUS_LIMIT_MIN, SUGAR_RADIUS_LIMIT_MAX)
+                && isInRangeInt(sugarBandWidth, SUGAR_BAND_WIDTH_MIN, SUGAR_BAND_WIDTH_MAX)
                 && isInRangeInt(maxSugarAmount, MAX_SUGAR_AMOUNT_MIN, MAX_SUGAR_AMOUNT_MAX)
                 && isInRangeInt(agentInitialEnergyLower, AGENT_INITIAL_ENERGY_MIN, AGENT_INITIAL_ENERGY_MAX)
                 && isInRangeInt(agentInitialEnergyUpper, AGENT_INITIAL_ENERGY_MIN, AGENT_INITIAL_ENERGY_MAX)
@@ -128,8 +124,7 @@ public record SugarConfig(
     }
 
     private boolean hasValidCombinedRanges() {
-        return (minSugarAmount <= maxSugarAmount)
-                && (agentInitialEnergyLower <= agentInitialEnergyUpper)
+        return (agentInitialEnergyLower <= agentInitialEnergyUpper)
                 && (agentMetabolismRateLower <= agentMetabolismRateUpper)
                 && (agentVisionRangeLower <= agentVisionRangeUpper)
                 && (agentMaxAgeLower <= agentMaxAgeUpper);

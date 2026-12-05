@@ -252,7 +252,7 @@ de_DE keeps these English terms (`.claude/rules/i18n.md`, "English terms in de_D
 | `sugar`             | `Zucker`             | [Sugar-en], [Sugar-book] | the resource of a cell                                     |
 | `sugar cell`        | `Zuckerzelle`        | project                  | cell with a sugar resource, also with 0 sugar              |
 | `sugar peak`        | `Zuckergipfel`       | project                  |                                                            |
-| `sugar peak radius` | `Zuckergipfelradius` | project                  | maximum spread radius of a sugar peak                      |
+| `sugar band`        | `Zuckerband`         | project                  | cells with the same sugar capacity around a sugar peak     |
 | `sugar capacity`    | `Zuckerkapazität`    | [Sugar-book]             | maximum sugar of a cell                                    |
 | `metabolism`        | `Stoffwechsel`       | [Sugar-en], [Sugar-book] | energy an agent uses per step                              |
 | `vision`            | `Sichtweite`         | [Sugar-en], [Sugar-book] |                                                            |

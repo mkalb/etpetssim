@@ -38,14 +38,13 @@ import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.GRID_W
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.MAX_SUGAR_AMOUNT_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.MAX_SUGAR_AMOUNT_MAX;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.MAX_SUGAR_AMOUNT_MIN;
-import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.MIN_SUGAR_AMOUNT_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.NEIGHBORHOOD_MODE_DEFAULT;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_BAND_WIDTH_DEFAULT;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_BAND_WIDTH_MAX;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_BAND_WIDTH_MIN;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_PEAKS_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_PEAKS_MAX;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_PEAKS_MIN;
-import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_RADIUS_LIMIT_DEFAULT;
-import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_RADIUS_LIMIT_MAX;
-import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_RADIUS_LIMIT_MIN;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_REGENERATION_RATE_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_REGENERATION_RATE_MAX;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_REGENERATION_RATE_MIN;
@@ -82,8 +81,8 @@ final class SugarConfigTest {
                 () -> assertTrue(isValidWith(v -> v.agentPercent = AGENT_PERCENT_MAX)),
                 () -> assertTrue(isValidWith(v -> v.sugarPeaks = SUGAR_PEAKS_MIN)),
                 () -> assertTrue(isValidWith(v -> v.sugarPeaks = SUGAR_PEAKS_MAX)),
-                () -> assertTrue(isValidWith(v -> v.sugarRadiusLimit = SUGAR_RADIUS_LIMIT_MIN)),
-                () -> assertTrue(isValidWith(v -> v.sugarRadiusLimit = SUGAR_RADIUS_LIMIT_MAX)),
+                () -> assertTrue(isValidWith(v -> v.sugarBandWidth = SUGAR_BAND_WIDTH_MIN)),
+                () -> assertTrue(isValidWith(v -> v.sugarBandWidth = SUGAR_BAND_WIDTH_MAX)),
                 () -> assertTrue(isValidWith(v -> v.maxSugarAmount = MAX_SUGAR_AMOUNT_MIN)),
                 () -> assertTrue(isValidWith(v -> v.maxSugarAmount = MAX_SUGAR_AMOUNT_MAX)),
                 () -> assertTrue(isValidWith(v -> v.agentInitialEnergyLower = AGENT_INITIAL_ENERGY_MIN)),
@@ -130,11 +129,6 @@ final class SugarConfigTest {
     }
 
     @Test
-    void testIsValidRejectsUnexpectedMinSugarAmount() {
-        assertFalse(isValidWith(v -> v.minSugarAmount = MIN_SUGAR_AMOUNT_DEFAULT + 1));
-    }
-
-    @Test
     void testIsValidRejectsAgentPercentOutsideRange() {
         assertAll(
                 () -> assertFalse(isValidWith(v -> v.agentPercent = Math.nextDown(AGENT_PERCENT_MIN))),
@@ -151,10 +145,10 @@ final class SugarConfigTest {
     }
 
     @Test
-    void testIsValidRejectsSugarRadiusLimitOutsideRange() {
+    void testIsValidRejectsSugarBandWidthOutsideRange() {
         assertAll(
-                () -> assertFalse(isValidWith(v -> v.sugarRadiusLimit = SUGAR_RADIUS_LIMIT_MIN - 1)),
-                () -> assertFalse(isValidWith(v -> v.sugarRadiusLimit = SUGAR_RADIUS_LIMIT_MAX + 1))
+                () -> assertFalse(isValidWith(v -> v.sugarBandWidth = SUGAR_BAND_WIDTH_MIN - 1)),
+                () -> assertFalse(isValidWith(v -> v.sugarBandWidth = SUGAR_BAND_WIDTH_MAX + 1))
         );
     }
 
@@ -223,8 +217,7 @@ final class SugarConfigTest {
         CellDisplayMode cellDisplayMode = CELL_DISPLAY_MODE_DEFAULT;
         double agentPercent = AGENT_PERCENT_DEFAULT;
         int sugarPeaks = SUGAR_PEAKS_DEFAULT;
-        int sugarRadiusLimit = SUGAR_RADIUS_LIMIT_DEFAULT;
-        int minSugarAmount = MIN_SUGAR_AMOUNT_DEFAULT;
+        int sugarBandWidth = SUGAR_BAND_WIDTH_DEFAULT;
         int maxSugarAmount = MAX_SUGAR_AMOUNT_DEFAULT;
         int agentInitialEnergyLower = AGENT_INITIAL_ENERGY_LOWER_DEFAULT;
         int agentInitialEnergyUpper = AGENT_INITIAL_ENERGY_UPPER_DEFAULT;
@@ -240,10 +233,10 @@ final class SugarConfigTest {
 
         SugarConfig toConfig() {
             return new SugarConfig(cellShape, gridEdgeBehavior, GRID_WIDTH_DEFAULT, GRID_HEIGHT_DEFAULT,
-                    CELL_EDGE_LENGTH_DEFAULT, cellDisplayMode, 1L, agentPercent, sugarPeaks, sugarRadiusLimit,
-                    minSugarAmount, maxSugarAmount, agentInitialEnergyLower, agentInitialEnergyUpper,
-                    neighborhoodMode, deathMode, sugarRegenerationRate, agentMetabolismRateLower, agentMetabolismRateUpper,
-                    agentVisionRangeLower, agentVisionRangeUpper, agentMaxAgeLower, agentMaxAgeUpper);
+                    CELL_EDGE_LENGTH_DEFAULT, cellDisplayMode, 1L, agentPercent, sugarPeaks, sugarBandWidth,
+                    maxSugarAmount, agentInitialEnergyLower, agentInitialEnergyUpper, neighborhoodMode, deathMode,
+                    sugarRegenerationRate, agentMetabolismRateLower, agentMetabolismRateUpper, agentVisionRangeLower,
+                    agentVisionRangeUpper, agentMaxAgeLower, agentMaxAgeUpper);
         }
 
     }

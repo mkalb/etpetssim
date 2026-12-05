@@ -171,8 +171,7 @@ final class SimulationManagerTest {
                 1L,
                 SugarConstraints.AGENT_PERCENT_DEFAULT,
                 SugarConstraints.SUGAR_PEAKS_DEFAULT,
-                SugarConstraints.SUGAR_RADIUS_LIMIT_DEFAULT,
-                SugarConstraints.MIN_SUGAR_AMOUNT_DEFAULT,
+                SugarConstraints.SUGAR_BAND_WIDTH_DEFAULT,
                 SugarConstraints.MAX_SUGAR_AMOUNT_DEFAULT,
                 SugarConstraints.AGENT_INITIAL_ENERGY_LOWER_DEFAULT,
                 SugarConstraints.AGENT_INITIAL_ENERGY_UPPER_DEFAULT,
@@ -303,7 +302,7 @@ final class SimulationManagerTest {
     }
 
     @Test
-    void testConstructorHonorsCancellationForSugarDuringRadiusMapCalculation() {
+    void testConstructorHonorsCancellationForSugarDuringSugarBandPlacement() {
         assertThrows(SimulationInitializationCanceledException.class,
                 () -> new SugarSimulationManager(createSugarConfig(), cancellationOnCheck(3)));
     }
