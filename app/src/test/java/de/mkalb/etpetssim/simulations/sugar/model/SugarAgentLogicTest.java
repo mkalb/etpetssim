@@ -40,7 +40,6 @@ final class SugarAgentLogicTest {
 
     private static SugarStatistics apply(SugarGridModel model, SugarConfig config, Random random) {
         SugarStatistics statistics = new SugarStatistics(model.structure());
-        statistics.adjustAgentCells(model.agentModel().nonDefaultCells().size());
         SugarAgentLogic.apply(model, config, random, STEP_INDEX, statistics);
         return statistics;
     }
@@ -167,7 +166,8 @@ final class SugarAgentLogicTest {
                 () -> assertEquals(1, agentCells.size()),
                 () -> assertNotSame(agent, agentCells.getFirst().entity()),
                 () -> assertEquals(INITIAL_ENERGY, ((Agent) agentCells.getFirst().entity()).currentEnergy()),
-                () -> assertEquals(1, statistics.agentCells())
+                () -> assertEquals(1, statistics.cumulativeStarvationDeathCount()),
+                () -> assertEquals(0, statistics.cumulativeAgeDeathCount())
         );
     }
 
@@ -184,7 +184,8 @@ final class SugarAgentLogicTest {
         assertAll(
                 () -> assertEquals(1, agentCells.size()),
                 () -> assertNotSame(agent, agentCells.getFirst().entity()),
-                () -> assertEquals(1, statistics.agentCells())
+                () -> assertEquals(0, statistics.cumulativeStarvationDeathCount()),
+                () -> assertEquals(1, statistics.cumulativeAgeDeathCount())
         );
     }
 
@@ -199,7 +200,7 @@ final class SugarAgentLogicTest {
 
         assertAll(
                 () -> assertTrue(model.agentModel().nonDefaultCells().isEmpty()),
-                () -> assertEquals(0, statistics.agentCells())
+                () -> assertEquals(1, statistics.cumulativeStarvationDeathCount())
         );
     }
 
@@ -215,7 +216,7 @@ final class SugarAgentLogicTest {
 
         assertAll(
                 () -> assertSame(agent, model.agentModel().getEntity(AGENT_COORDINATE)),
-                () -> assertEquals(1, statistics.agentCells())
+                () -> assertEquals(0, statistics.cumulativeAgeDeathCount())
         );
     }
 

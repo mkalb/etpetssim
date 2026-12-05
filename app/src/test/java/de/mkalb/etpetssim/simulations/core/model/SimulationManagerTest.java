@@ -57,6 +57,7 @@ final class SimulationManagerTest {
     private static final double FOREST_TREE_GROWTH_PROBABILITY = 0.002d;
     private static final double FOREST_LIGHTNING_IGNITION_PROBABILITY = 0.001d;
     private static final int SNAKE_GOLDEN_VALUES_STEPS = 200;
+    private static final int SUGAR_GOLDEN_VALUES_STEPS = 100;
 
     private static ConwayConfig createConwayConfig() {
         return new ConwayConfig(
@@ -487,7 +488,17 @@ final class SimulationManagerTest {
                 () -> assertFalse(genericExtrema.minimumValues().containsKey(SugarStatistics.KEY_RESOURCE_CELLS)),
                 () -> assertFalse(genericExtrema.maximumValues().containsKey(SugarStatistics.KEY_RESOURCE_CELLS)),
                 () -> assertFalse(genericExtrema.minimumValues().containsKey(SugarStatistics.KEY_AGENT_CELLS)),
-                () -> assertFalse(genericExtrema.maximumValues().containsKey(SugarStatistics.KEY_AGENT_CELLS))
+                () -> assertFalse(genericExtrema.maximumValues().containsKey(SugarStatistics.KEY_AGENT_CELLS)),
+                () -> assertTrue(genericExtrema.minimumValues().containsKey(SugarStatistics.KEY_TOTAL_SUGAR)),
+                () -> assertTrue(genericExtrema.maximumValues().containsKey(SugarStatistics.KEY_TOTAL_SUGAR)),
+                () -> assertTrue(genericExtrema.minimumValues()
+                        .containsKey(SugarStatistics.KEY_AGENT_ENERGY_GINI_PERCENT)),
+                () -> assertTrue(genericExtrema.maximumValues()
+                        .containsKey(SugarStatistics.KEY_AGENT_ENERGY_GINI_PERCENT)),
+                () -> assertFalse(genericExtrema.minimumValues()
+                        .containsKey(SugarStatistics.KEY_CUMULATIVE_STARVATION_DEATH_COUNT)),
+                () -> assertFalse(genericExtrema.maximumValues()
+                        .containsKey(SugarStatistics.KEY_CUMULATIVE_AGE_DEATH_COUNT))
         );
     }
 
@@ -632,6 +643,45 @@ final class SimulationManagerTest {
                 () -> assertEquals(3021,
                         singleStep.statisticsExtrema().maximumValues().get(WatorStatistics.KEY_SHARK_CELLS).value(),
                         "singleStep: maxSharkCells")
+        );
+    }
+
+    @Test
+    void testStatisticsForSugarMatchesGoldenValues() {
+        SugarSimulationManager batch = new SugarSimulationManager(createSugarConfig());
+        batch.executeSteps(SUGAR_GOLDEN_VALUES_STEPS, false, () -> {
+        });
+
+        SugarSimulationManager singleStep = new SugarSimulationManager(createSugarConfig());
+        for (int i = 0; i < SUGAR_GOLDEN_VALUES_STEPS; i++) {
+            singleStep.executeSteps(1, false, () -> {
+            });
+        }
+
+        assertAll(
+                () -> assertEquals(2745,
+                        batch.statisticsExtrema().minimumValues().get(SugarStatistics.KEY_TOTAL_SUGAR).value(),
+                        "batch: minTotalSugar"),
+                () -> assertEquals(4275,
+                        batch.statisticsExtrema().maximumValues().get(SugarStatistics.KEY_TOTAL_SUGAR).value(),
+                        "batch: maxTotalSugar"),
+                () -> assertEquals(23,
+                        batch.statisticsExtrema().minimumValues()
+                                .get(SugarStatistics.KEY_AGENT_ENERGY_GINI_PERCENT).value(),
+                        "batch: minAgentEnergyGiniPercent"),
+                () -> assertEquals(56,
+                        batch.statisticsExtrema().maximumValues()
+                                .get(SugarStatistics.KEY_AGENT_ENERGY_GINI_PERCENT).value(),
+                        "batch: maxAgentEnergyGiniPercent"),
+                () -> assertEquals(250, batch.statistics().agentCells(), "batch: agentCells"),
+                () -> assertEquals(249, batch.statistics().cumulativeStarvationDeathCount(),
+                        "batch: cumulativeStarvationDeathCount"),
+                () -> assertEquals(195, batch.statistics().cumulativeAgeDeathCount(),
+                        "batch: cumulativeAgeDeathCount"),
+                () -> assertEquals(batch.statistics().toString(), singleStep.statistics().toString(),
+                        "singleStep: statistics"),
+                () -> assertEquals(batch.statisticsExtrema(), singleStep.statisticsExtrema(),
+                        "singleStep: statisticsExtrema")
         );
     }
 

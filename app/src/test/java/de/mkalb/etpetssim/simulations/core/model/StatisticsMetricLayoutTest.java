@@ -123,6 +123,14 @@ final class StatisticsMetricLayoutTest {
                 new ExpectedMetric(SugarStatistics.KEY_RESOURCE_CELLS,
                         StatisticsExtremaMode.NONE, StatisticsChartGroup.NONE),
                 new ExpectedMetric(SugarStatistics.KEY_AGENT_CELLS,
+                        StatisticsExtremaMode.NONE, StatisticsChartGroup.NONE),
+                new ExpectedMetric(SugarStatistics.KEY_TOTAL_SUGAR,
+                        StatisticsExtremaMode.MIN_AND_MAX, StatisticsChartGroup.PRIMARY),
+                new ExpectedMetric(SugarStatistics.KEY_AGENT_ENERGY_GINI_PERCENT,
+                        StatisticsExtremaMode.MIN_AND_MAX, StatisticsChartGroup.SECONDARY),
+                new ExpectedMetric(SugarStatistics.KEY_CUMULATIVE_STARVATION_DEATH_COUNT,
+                        StatisticsExtremaMode.NONE, StatisticsChartGroup.NONE),
+                new ExpectedMetric(SugarStatistics.KEY_CUMULATIVE_AGE_DEATH_COUNT,
                         StatisticsExtremaMode.NONE, StatisticsChartGroup.NONE)
         );
     }
@@ -163,7 +171,8 @@ final class StatisticsMetricLayoutTest {
                 () -> assertChartWindowSizes(LangtonStatistics.metrics(), 0, 0),
                 () -> assertChartWindowSizes(ReboundingStatistics.metrics(), 0, 0, 0, 0),
                 () -> assertChartWindowSizes(SnakeStatistics.metrics(), 0, 0, 0, 0, 0, 0),
-                () -> assertChartWindowSizes(SugarStatistics.metrics(), 0, 0),
+                () -> assertChartWindowSizes(SugarStatistics.metrics(), 0, 0,
+                        StatisticsMetric.DEFAULT_CHART_WINDOW_SIZE, StatisticsMetric.DEFAULT_CHART_WINDOW_SIZE, 0, 0),
                 () -> assertChartWindowSizes(WatorStatistics.metrics(), 500, 500, 0)
         );
     }

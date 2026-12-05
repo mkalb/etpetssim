@@ -39,7 +39,7 @@ final class SugarTerminationConditionTest {
         SugarStatistics statistics = new SugarStatistics(model.structure());
         statistics.adjustAgentCells(1);
 
-        SugarAgentLogic.apply(model, config, new Random(1L), 1, statistics);
+        new SugarStepRunner(model, config, new Random(1L)).performStep(1, statistics);
 
         assertEquals(deathMode == SugarDeathMode.PERMADEATH,
                 new SugarTerminationCondition().isFinished(model, 2, statistics));

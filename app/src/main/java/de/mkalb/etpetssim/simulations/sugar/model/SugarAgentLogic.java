@@ -48,7 +48,7 @@ public final class SugarAgentLogic {
      * @param config     the configuration with the agent parameters
      * @param random     the random source for the agent order, the ties, and the spawn cells
      * @param stepIndex  the index of the current step
-     * @param statistics the statistics to update with the changed agent count
+     * @param statistics the statistics to update with the deaths by starvation and by age
      */
     public static void apply(SugarGridModel gridModel,
                              SugarConfig config,
@@ -85,9 +85,13 @@ public final class SugarAgentLogic {
                 }
 
                 agent.adjustEnergy(-agent.metabolismRate());
-                if ((agent.currentEnergy() <= 0) || (replacement && hasReachedMaxAge(agent, stepIndex))) {
+                if (agent.currentEnergy() <= 0) {
                     agentModel.setEntityToDefault(targetCoordinate);
-                    statistics.adjustAgentCells(-1);
+                    statistics.adjustCumulativeStarvationDeathCount(1);
+                    diedAgents++;
+                } else if (replacement && hasReachedMaxAge(agent, stepIndex)) {
+                    agentModel.setEntityToDefault(targetCoordinate);
+                    statistics.adjustCumulativeAgeDeathCount(1);
                     diedAgents++;
                 }
             }
@@ -99,7 +103,6 @@ public final class SugarAgentLogic {
             Optional<GridCoordinate> spawnCoordinate = findRandomFreeCell(structure, random, agentModel);
             if (spawnCoordinate.isPresent()) {
                 agentModel.setEntity(spawnCoordinate.get(), createAgent(config, random, stepIndex));
-                statistics.adjustAgentCells(1);
             }
         }
     }
