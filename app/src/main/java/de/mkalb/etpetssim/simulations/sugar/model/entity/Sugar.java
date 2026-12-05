@@ -20,6 +20,10 @@ public final class Sugar implements ResourceEntity {
         return SugarEntity.DESCRIPTOR_ID_SUGAR;
     }
 
+    public int maxAmount() {
+        return maxAmount;
+    }
+
     public int currentAmount() {
         return currentAmount;
     }

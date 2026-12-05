@@ -47,7 +47,8 @@ public final class SugarFactory {
         // View
         var configView = new SugarConfigView(configViewModel);
         var controlView = new ControlView(controlViewModel);
-        var observationView = new SugarObservationView(observationViewModel, entityDescriptorRegistry);
+        var observationView = new SugarObservationView(observationViewModel, entityDescriptorRegistry,
+                viewModel::getCurrentConfig);
         return new SugarMainView(viewModel, editToolBarViewModel, entityDescriptorRegistry, configView, controlView,
                 observationView);
     }

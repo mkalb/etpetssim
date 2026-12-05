@@ -32,7 +32,6 @@ final class SugarStepRunnerTest {
         model.resourceModel().setEntity(agentCoordinate, harvestedSugar);
         model.resourceModel().setEntity(new GridCoordinate(7, 7), untouchedSugar);
         SugarStatistics statistics = new SugarStatistics(model.structure());
-        statistics.adjustAgentCells(1);
         SugarStepRunner runner = new SugarStepRunner(model, config, new Random(1L));
 
         runner.performStep(1, statistics);
@@ -41,7 +40,11 @@ final class SugarStepRunnerTest {
                 () -> assertSame(agent, model.agentModel().getEntity(agentCoordinate)),
                 () -> assertEquals(0, harvestedSugar.currentAmount()),
                 () -> assertEquals(4 + REGENERATION_RATE, untouchedSugar.currentAmount()),
-                () -> assertEquals((INITIAL_ENERGY + 4 + REGENERATION_RATE) - METABOLISM_RATE, agent.currentEnergy())
+                () -> assertEquals((INITIAL_ENERGY + 4 + REGENERATION_RATE) - METABOLISM_RATE, agent.currentEnergy()),
+                () -> assertEquals(2, statistics.resourceCells()),
+                () -> assertEquals(1, statistics.agentCells()),
+                () -> assertEquals(4 + REGENERATION_RATE, statistics.totalSugar()),
+                () -> assertEquals(0, statistics.agentEnergyGiniPercent())
         );
     }
 

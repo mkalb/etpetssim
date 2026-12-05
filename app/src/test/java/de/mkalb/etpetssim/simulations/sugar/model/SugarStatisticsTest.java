@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class SugarStatisticsTest {
 
-    private static final double DELTA = 1.0e-9d;
+    private static final SugarCensus CENSUS = new SugarCensus(5, 2, 30, 40);
 
     private static SugarStatistics createStatistics() {
         return new SugarStatistics(new GridStructure(new GridTopology(CellShape.SQUARE, GridEdgeBehavior.BLOCK_XY),
@@ -30,22 +30,31 @@ final class SugarStatisticsTest {
         assertAll(
                 () -> assertEquals(GridSize.MIN_SIZE * GridSize.MIN_SIZE * 2, statistics.totalCells()),
                 () -> assertEquals(0, statistics.resourceCells()),
-                () -> assertEquals(0, statistics.agentCells())
+                () -> assertEquals(0, statistics.agentCells()),
+                () -> assertEquals(0, statistics.totalSugar()),
+                () -> assertEquals(0, statistics.agentEnergyGiniPercent()),
+                () -> assertEquals(0, statistics.cumulativeStarvationDeathCount()),
+                () -> assertEquals(0, statistics.cumulativeAgeDeathCount())
         );
     }
 
     @Test
     void testMetrics() {
         SugarStatistics statistics = createStatistics();
-        statistics.initializeStartupCellCounts(5, 2);
+        statistics.initializeStartupCellCounts(CENSUS);
+        statistics.adjustCumulativeStarvationDeathCount(3);
+        statistics.adjustCumulativeAgeDeathCount(4);
 
         List<StatisticsMetric<SugarStatistics>> metrics = SugarStatistics.metrics();
 
         assertAll(
-                () -> assertEquals(List.of(SugarStatistics.KEY_RESOURCE_CELLS, SugarStatistics.KEY_AGENT_CELLS),
+                () -> assertEquals(List.of(SugarStatistics.KEY_RESOURCE_CELLS, SugarStatistics.KEY_AGENT_CELLS,
+                                SugarStatistics.KEY_TOTAL_SUGAR, SugarStatistics.KEY_AGENT_ENERGY_GINI_PERCENT,
+                                SugarStatistics.KEY_CUMULATIVE_STARVATION_DEATH_COUNT,
+                                SugarStatistics.KEY_CUMULATIVE_AGE_DEATH_COUNT),
                         metrics.stream().map(StatisticsMetric::key).toList()),
-                () -> assertEquals(5.0d, metrics.getFirst().extractor().applyAsDouble(statistics), DELTA),
-                () -> assertEquals(2.0d, metrics.get(1).extractor().applyAsDouble(statistics), DELTA)
+                () -> assertEquals(List.of(5.0d, 2.0d, 30.0d, 40.0d, 3.0d, 4.0d),
+                        metrics.stream().map(metric -> metric.extractor().applyAsDouble(statistics)).toList())
         );
     }
 
@@ -53,18 +62,37 @@ final class SugarStatisticsTest {
     void testInitializeStartupCellCounts() {
         SugarStatistics statistics = createStatistics();
 
-        statistics.initializeStartupCellCounts(5, 2);
+        statistics.initializeStartupCellCounts(CENSUS);
 
         assertAll(
                 () -> assertEquals(5, statistics.resourceCells()),
-                () -> assertEquals(2, statistics.agentCells())
+                () -> assertEquals(2, statistics.agentCells()),
+                () -> assertEquals(30, statistics.totalSugar()),
+                () -> assertEquals(40, statistics.agentEnergyGiniPercent())
+        );
+    }
+
+    @Test
+    void testSetCellCounts() {
+        SugarStatistics statistics = createStatistics();
+        statistics.initializeStartupCellCounts(CENSUS);
+        statistics.adjustCumulativeStarvationDeathCount(3);
+
+        statistics.setCellCounts(new SugarCensus(6, 1, 12, 0));
+
+        assertAll(
+                () -> assertEquals(6, statistics.resourceCells()),
+                () -> assertEquals(1, statistics.agentCells()),
+                () -> assertEquals(12, statistics.totalSugar()),
+                () -> assertEquals(0, statistics.agentEnergyGiniPercent()),
+                () -> assertEquals(3, statistics.cumulativeStarvationDeathCount())
         );
     }
 
     @Test
     void testAdjustResourceCells() {
         SugarStatistics statistics = createStatistics();
-        statistics.initializeStartupCellCounts(5, 2);
+        statistics.initializeStartupCellCounts(CENSUS);
 
         statistics.adjustResourceCells(3);
         statistics.adjustResourceCells(-1);
@@ -78,7 +106,7 @@ final class SugarStatisticsTest {
     @Test
     void testAdjustAgentCells() {
         SugarStatistics statistics = createStatistics();
-        statistics.initializeStartupCellCounts(5, 2);
+        statistics.initializeStartupCellCounts(CENSUS);
 
         statistics.adjustAgentCells(3);
         statistics.adjustAgentCells(-1);
@@ -90,16 +118,44 @@ final class SugarStatisticsTest {
     }
 
     @Test
+    void testAdjustCumulativeStarvationDeathCount() {
+        SugarStatistics statistics = createStatistics();
+
+        statistics.adjustCumulativeStarvationDeathCount(1);
+        statistics.adjustCumulativeStarvationDeathCount(2);
+
+        assertAll(
+                () -> assertEquals(3, statistics.cumulativeStarvationDeathCount()),
+                () -> assertEquals(0, statistics.cumulativeAgeDeathCount())
+        );
+    }
+
+    @Test
+    void testAdjustCumulativeAgeDeathCount() {
+        SugarStatistics statistics = createStatistics();
+
+        statistics.adjustCumulativeAgeDeathCount(1);
+        statistics.adjustCumulativeAgeDeathCount(2);
+
+        assertAll(
+                () -> assertEquals(3, statistics.cumulativeAgeDeathCount()),
+                () -> assertEquals(0, statistics.cumulativeStarvationDeathCount())
+        );
+    }
+
+    @Test
     void testToString() {
         SugarStatistics statistics = createStatistics();
-        statistics.initializeStartupCellCounts(5, 2);
+        statistics.initializeStartupCellCounts(CENSUS);
 
         String text = statistics.toString();
 
         assertAll(
                 () -> assertTrue(text.startsWith("SugarStatistics{")),
                 () -> assertTrue(text.contains("resourceCells=5")),
-                () -> assertTrue(text.contains("agentCells=2"))
+                () -> assertTrue(text.contains("agentCells=2")),
+                () -> assertTrue(text.contains("totalSugar=30")),
+                () -> assertTrue(text.contains("agentEnergyGiniPercent=40"))
         );
     }
 

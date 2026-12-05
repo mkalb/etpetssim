@@ -261,6 +261,11 @@ de_DE keeps these English terms (`.claude/rules/i18n.md`, "English terms in de_D
 | `terrain`           | `Gelände`            | project                  | ground under sugar and agents                              |
 | `replacement`       | `Ersatz`             | project                  | death mode: a new agent for each dead agent                |
 | `sugar level`       | `Zuckerstufe`        | project                  | low, medium, or high; editing tool                         |
+| `total sugar`       | `Gesamtzucker`       | project                  | current sugar of all cells; not cumulative                 |
+| `age`               | `Alter`              | project                  | steps since an agent spawned                               |
+| `max age`           | `Max. Alter`         | project                  | age at which an agent dies with replacement                |
+| `starvation`        | `Hungertod`          | project                  | death without energy                                       |
+| `Gini index`        | `Gini-Index`         | project                  | inequality of the agent energy, 0 to 100                   |
 
 ## Wa-Tor
 
