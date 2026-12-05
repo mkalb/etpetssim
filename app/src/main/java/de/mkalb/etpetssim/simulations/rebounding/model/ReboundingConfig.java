@@ -15,7 +15,7 @@ import static de.mkalb.etpetssim.simulations.rebounding.model.ReboundingConstrai
 import static de.mkalb.etpetssim.simulations.rebounding.model.ReboundingConstraints.VERTICAL_WALLS_MIN;
 
 /**
- * Immutable configuration of the Rebounding Entities simulation.
+ * Immutable configuration of the Rebound Arena simulation.
  *
  * <p>The components are grouped into structure, layout, initialization, and rules. Instances are created
  * from unvalidated input; check them with {@link #isValid()} before passing them to the model.

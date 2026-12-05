@@ -10,7 +10,7 @@ import de.mkalb.etpetssim.simulations.core.shared.CellDisplayMode;
 import java.util.List;
 
 /**
- * Defaults, limits, and allowed values of the Rebounding Entities configuration.
+ * Defaults, limits, and allowed values of the Rebound Arena configuration.
  */
 public final class ReboundingConstraints {
 

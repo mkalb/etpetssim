@@ -35,7 +35,7 @@ final class SimulationFactoryTest {
             Map.entry(SimulationType.FOREST_FIRE, ForestMainView.class),
             Map.entry(SimulationType.SUGARSCAPE, SugarMainView.class),
             Map.entry(SimulationType.SNAKE, SnakeMainView.class),
-            Map.entry(SimulationType.REBOUNDING_ENTITIES, ReboundingMainView.class),
+            Map.entry(SimulationType.REBOUND_ARENA, ReboundingMainView.class),
             Map.entry(SimulationType.SIMULATION_LAB, LabMainView.class));
 
     @BeforeAll

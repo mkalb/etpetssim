@@ -41,7 +41,7 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * Main view of Rebounding Entities.
+ * Main view of the Rebound Arena.
  */
 public final class ReboundingMainView
         extends AbstractMainView<

@@ -23,7 +23,7 @@ import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 
 /**
- * Factory for the Rebounding Entities main view.
+ * Factory for the Rebound Arena main view.
  */
 public final class ReboundingFactory {
 

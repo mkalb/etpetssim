@@ -1,4 +1,4 @@
-# Rebounding entities
+# Rebound arena
 
 Watch rebounders bounce off and break walls
 
@@ -84,4 +84,4 @@ directions in both modes.
 
 ## Screenshot
 
-![Rebounding entities screenshot](../../assets/screenshots/screenshot_rebounding_01.png)
+![Rebound arena screenshot](../../assets/screenshots/screenshot_rebounding_01.png)

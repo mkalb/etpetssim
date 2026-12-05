@@ -6,7 +6,7 @@ import javafx.scene.paint.Color;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Entity descriptors for the Rebounding Entities simulation.
+ * Entity descriptors for the Rebound Arena simulation.
  *
  * <p>Provides visual and metadata specifications for ground, walls, and rebounders.
  */

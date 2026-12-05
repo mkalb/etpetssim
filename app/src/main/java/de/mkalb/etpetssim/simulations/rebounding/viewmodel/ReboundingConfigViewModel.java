@@ -38,7 +38,7 @@ import static de.mkalb.etpetssim.simulations.rebounding.model.ReboundingConstrai
 import static de.mkalb.etpetssim.simulations.rebounding.model.ReboundingConstraints.VERTICAL_WALLS_STEP;
 
 /**
- * Config ViewModel of Rebounding Entities.
+ * Config ViewModel of the Rebound Arena.
  */
 public final class ReboundingConfigViewModel extends AbstractConfigViewModel<ReboundingConfig> {
 
