@@ -6,7 +6,7 @@ Watch rebounders bounce off and break walls
 
 Rebounders move in straight lines across a bounded grid. They bounce off the grid edges and off walls, and every
 wall they bounce off breaks. When a rebounder runs into another one, it knocks it out and takes its place, so the
-number of rebounders shrinks over time until at most one is left.
+number of rebounders shrinks over time.
 
 ## Category and grid
 
@@ -25,17 +25,19 @@ number of rebounders shrinks over time until at most one is left.
 - In each step, the rebounders act one after another, row by row from the top left. Each one looks at the
   neighboring cell in its direction and moves there if the cell is free ground.
 - If that cell is a wall, the rebounder bounces off it and stays in place, and the wall breaks and turns into ground.
-- At the grid edge, the rebounder bounces and stays in place as well. A rebounder moving straight north, east, south,
-  or west reverses its direction; a diagonal one is mirrored at the edge, like a ball off a cushion. At walls and in
-  the grid corners, a diagonal rebounder reverses its direction.
+- At the grid edge, the rebounder bounces and stays in place as well. Walls and the grid edge deflect it alike: a
+  rebounder moving straight north, east, south, or west reverses its direction. A diagonal one checks the two
+  neighboring cells beside its direction: if only one of them is a wall or lies beyond the grid edge, it is mirrored
+  like a ball off a cushion; otherwise, for example in a corner, it reverses its direction.
 - If that cell holds another rebounder, the moving rebounder knocks it out and takes its cell without changing its
   direction. A rebounder that was knocked out earlier in the step no longer moves.
-- The run ends on its own when at most one rebounder is left.
+- The run ends on its own when at most one rebounder is left. A run can also go on forever if the paths of the
+  remaining rebounders never cross.
 
 ## Entities
 
 - **Ground:** the free space in which the rebounders move; it is drawn as the dark navy blue background of the grid.
-- **Wall:** an obstacle that breaks as soon as a rebounder bounces off it; it fills its cell in dark gray.
+- **Wall:** an obstacle that breaks as soon as a rebounder bounces off it; it fills its cell in medium gray.
 - **Rebounder:** a moving entity that keeps its direction until it bounces and knocks out other rebounders in its
   way; it fills its cell in golden yellow.
 
