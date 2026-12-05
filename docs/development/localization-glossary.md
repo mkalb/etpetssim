@@ -278,21 +278,22 @@ de_DE keeps these English terms (`.claude/rules/i18n.md`, "English terms in de_D
 
 ## Simulation Lab
 
-| en_US          | de_DE           | Source  | Notes                                                 |
-|----------------|-----------------|---------|-------------------------------------------------------|
-| `highlighted`  | `hervorgehoben` | project |                                                       |
-| `normal`       | `normal`        | project |                                                       |
-| `color mode`   | `Farbmodus`     | project |                                                       |
-| `base layer`   | `Grundebene`    | project | canvas layer drawn once at the start                  |
-| `checkerboard` | `Schachbrett`   | general | base layer                                            |
-| `painter test` | `Zeichentest`   | project | base layer with the drawing variants                  |
-| `cell text`    | `Zelltext`      | project | coordinates and variant numbers of the base layer     |
-| `distribution` | `Verteilung`    | general | how the highlighted cells are placed at the start     |
-| `ring`         | `Ring`          | project | cells at the same neighborhood distance from a cell   |
-| `shuffle`      | `gemischt`      | general | distribution: the first cells of a shuffled list      |
-| `grid model`   | `Gittermodell`  | project | how the cells of a grid are stored                    |
-| `sparse`       | `dünn besetzt`  | general | grid model that stores only the non-default cells     |
-| `array`        | `Array`         | general | grid model with one entry per cell                    |
+| en_US           | de_DE           | Source  | Notes                                                 |
+|-----------------|-----------------|---------|-------------------------------------------------------|
+| `highlighted`   | `hervorgehoben` | project |                                                       |
+| `normal`        | `normal`        | project |                                                       |
+| `color mode`    | `Farbmodus`     | project |                                                       |
+| `base layer`    | `Grundebene`    | project | canvas layer drawn once at the start                  |
+| `checkerboard`  | `Schachbrett`   | general | base layer                                            |
+| `painter test`  | `Zeichentest`   | project | base layer with the drawing variants                  |
+| `cell text`     | `Zelltext`      | project | coordinates and variant numbers of the base layer     |
+| `distribution`  | `Verteilung`    | general | how the highlighted cells are placed at the start     |
+| `ring`          | `Ring`          | project | cells at the same neighborhood distance from a cell   |
+| `shuffle`       | `gemischt`      | general | distribution: the first cells of a shuffled list      |
+| `grid model`    | `Gittermodell`  | project | how the cells of a grid are stored                    |
+| `sparse`        | `dünn besetzt`  | general | grid model that stores only the non-default cells     |
+| `array`         | `Array`         | general | grid model with one entry per cell                    |
+| `test interval` | `Testintervall` | project | demo input of the interval spinners                   |
 
 ## Sources
 

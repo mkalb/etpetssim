@@ -358,7 +358,8 @@ public final class FXComponentFactory {
      * string and is connected to the lower spinner. The label and both spinners share the same tooltip.
      *
      * <p>The spinners lie side by side in an {@link HBox} with the style class
-     * {@link FXStyleClasses#CONFIG_SPINNER_BOX}, the lower spinner first.
+     * {@link FXStyleClasses#CONFIG_SPINNER_BOX}, the lower spinner first. Its CSS rule fits both spinners into the
+     * width of one only for the style class {@link FXStyleClasses#CONFIG_SPINNER}.
      *
      * @param inputIntegerIntervalProperty the InputIntegerIntervalProperty defining range, step, and value binding
      * @param labelFormatString            the format string for the label (e.g., "Age"), with the lower value as
