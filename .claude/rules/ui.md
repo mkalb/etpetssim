@@ -33,7 +33,8 @@ Rules for production code in `de.mkalb.etpetssim.ui`: reusable UI infrastructure
   defensively.
 - The properties created by `of(..)` log invalid later values with `AppLogger.errorf(..)` but still set them, so
   controls stay responsive.
-- Numeric wrappers expose `asObjectProperty()`, `asStringBinding(..)`, and `adjustValue(..)`; choice wrappers expose
+- Single-value numeric wrappers expose `asObjectProperty()`, `asStringBinding(..)`, and `adjustValue(..)`; interval
+  wrappers (`InputIntegerIntervalProperty`) expose `asStringBinding(..)` and `adjustValue(..)`; choice wrappers expose
   `asStringBinding(..)`, `isValue(..)`, and `hasMultipleValidValues()`.
 
 ## Grid Geometry and Rendering

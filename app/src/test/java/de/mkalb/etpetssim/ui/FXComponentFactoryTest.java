@@ -54,6 +54,23 @@ final class FXComponentFactoryTest {
         FXTestSupport.ensureStarted();
     }
 
+    private static InputIntegerIntervalProperty createIntervalProperty() {
+        return InputIntegerIntervalProperty.of(5, 15, 0, 20, 5);
+    }
+
+    private static FXComponentFactory.LabeledControl<HBox> createIntervalControl(
+            InputIntegerIntervalProperty property) {
+        return FXComponentFactory.createLabeledIntIntervalSpinners(property, "Age", TOOLTIP, STYLE_CLASS);
+    }
+
+    private static Spinner<?> intervalSpinner(FXComponentFactory.LabeledControl<HBox> control, IntervalSide side) {
+        int index = switch (side) {
+            case LOWER -> 0;
+            case UPPER -> 1;
+        };
+        return (Spinner<?>) control.controlRegion().getChildren().get(index);
+    }
+
     @Test
     void testCreateLabel() {
         FXTestSupport.runAndWait(() -> {
@@ -417,6 +434,162 @@ final class FXComponentFactoryTest {
     }
 
     @Test
+    void testCreateLabeledIntIntervalSpinners() {
+        FXTestSupport.runAndWait(() -> {
+            InputIntegerIntervalProperty property = createIntervalProperty();
+
+            FXComponentFactory.LabeledControl<HBox> control = FXComponentFactory.createLabeledIntIntervalSpinners(
+                    property,
+                    "Age",
+                    TOOLTIP,
+                    STYLE_CLASS);
+            HBox hBox = control.controlRegion();
+            Spinner<?> lowerSpinner = intervalSpinner(control, IntervalSide.LOWER);
+            Spinner<?> upperSpinner = intervalSpinner(control, IntervalSide.UPPER);
+
+            assertAll(
+                    () -> assertEquals(2, hBox.getChildren().size()),
+                    () -> assertTrue(hBox.getStyleClass().contains(FXStyleClasses.CONFIG_SPINNER_BOX)),
+                    () -> assertTrue(lowerSpinner.isEditable()),
+                    () -> assertTrue(upperSpinner.isEditable()),
+                    () -> assertTrue(lowerSpinner.getStyleClass().contains(STYLE_CLASS)),
+                    () -> assertTrue(upperSpinner.getStyleClass().contains(STYLE_CLASS)),
+                    () -> assertEquals(Integer.valueOf(5), lowerSpinner.getValue()),
+                    () -> assertEquals(Integer.valueOf(15), upperSpinner.getValue()),
+                    () -> assertEquals("Age", control.label().getText()),
+                    () -> assertSame(lowerSpinner, control.label().getLabelFor()),
+                    () -> assertEquals(TOOLTIP, control.label().getTooltip().getText()),
+                    () -> assertSame(control.label().getTooltip(), lowerSpinner.getTooltip()),
+                    () -> assertSame(control.label().getTooltip(), upperSpinner.getTooltip())
+            );
+        });
+    }
+
+    @Test
+    void testCreateLabeledIntIntervalSpinnersFormatsLabel() {
+        FXTestSupport.runAndWait(() -> {
+            InputIntegerIntervalProperty property = createIntervalProperty();
+            FXComponentFactory.LabeledControl<HBox> control = FXComponentFactory.createLabeledIntIntervalSpinners(
+                    property,
+                    "Age: %1$d - %2$d",
+                    TOOLTIP,
+                    STYLE_CLASS);
+
+            Spinner<?> upperSpinner = intervalSpinner(control, IntervalSide.UPPER);
+            upperSpinner.getEditor().setText("20");
+            upperSpinner.getEditor().getOnAction().handle(null);
+
+            assertEquals("Age: 5 - 20", control.label().getText());
+        });
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "LOWER, 14, 15, 15",
+            "LOWER, 20, 15, 15",
+            "LOWER, -3, 0, 15",
+            "LOWER, 99999999999, 15, 15",
+            "LOWER, '', 5, 15",
+            "LOWER, -, 5, 15",
+            "UPPER, 6, 5, 5",
+            "UPPER, 0, 5, 5",
+            "UPPER, 99999999999, 5, 20",
+            "UPPER, -99999999999, 5, 5",
+            "UPPER, '', 5, 15",
+            "UPPER, -, 5, 15"
+    })
+    void testCreateLabeledIntIntervalSpinnersNormalizesEditorText(IntervalSide side, String text,
+                                                                  int expectedLower, int expectedUpper) {
+        FXTestSupport.runAndWait(() -> {
+            InputIntegerIntervalProperty property = createIntervalProperty();
+            var control = createIntervalControl(property);
+            Spinner<?> spinner = intervalSpinner(control, side);
+            int expectedValue = (side == IntervalSide.LOWER) ? expectedLower : expectedUpper;
+
+            spinner.getEditor().setText(text);
+            spinner.getEditor().getOnAction().handle(null);
+
+            assertAll(
+                    () -> assertEquals(expectedLower, property.getLower()),
+                    () -> assertEquals(expectedUpper, property.getUpper()),
+                    () -> assertEquals(Integer.valueOf(expectedValue), spinner.getValue()),
+                    () -> assertEquals(String.valueOf(expectedValue), spinner.getEditor().getText())
+            );
+        });
+    }
+
+    @Test
+    void testCreateLabeledIntIntervalSpinnersLimitsCommittedValue() {
+        FXTestSupport.runAndWait(() -> {
+            InputIntegerIntervalProperty property = createIntervalProperty();
+            var control = createIntervalControl(property);
+            Spinner<?> lowerSpinner = intervalSpinner(control, IntervalSide.LOWER);
+            Spinner<?> upperSpinner = intervalSpinner(control, IntervalSide.UPPER);
+
+            lowerSpinner.getEditor().setText("20");
+            lowerSpinner.commitValue();
+            int lowerAfterCommit = property.getLower();
+            upperSpinner.getEditor().setText("0");
+            upperSpinner.commitValue();
+
+            assertAll(
+                    () -> assertEquals(15, lowerAfterCommit),
+                    () -> assertEquals(15, property.getUpper()),
+                    () -> assertEquals(Integer.valueOf(15), upperSpinner.getValue())
+            );
+        });
+    }
+
+    @Test
+    void testCreateLabeledIntIntervalSpinnersLimitsSteps() {
+        FXTestSupport.runAndWait(() -> {
+            InputIntegerIntervalProperty property = createIntervalProperty();
+            var control = createIntervalControl(property);
+            Spinner<?> lowerSpinner = intervalSpinner(control, IntervalSide.LOWER);
+            Spinner<?> upperSpinner = intervalSpinner(control, IntervalSide.UPPER);
+
+            lowerSpinner.increment(5);
+            int lowerAfterIncrement = property.getLower();
+            upperSpinner.decrement(5);
+            int upperAfterDecrement = property.getUpper();
+            upperSpinner.increment();
+            lowerSpinner.decrement(5);
+
+            assertAll(
+                    () -> assertEquals(15, lowerAfterIncrement),
+                    () -> assertEquals(15, upperAfterDecrement),
+                    () -> assertEquals(0, property.getLower()),
+                    () -> assertEquals(20, property.getUpper()),
+                    () -> assertEquals(Integer.valueOf(0), lowerSpinner.getValue()),
+                    () -> assertEquals(Integer.valueOf(20), upperSpinner.getValue()),
+                    () -> assertEquals("0", lowerSpinner.getEditor().getText()),
+                    () -> assertEquals("20", upperSpinner.getEditor().getText())
+            );
+        });
+    }
+
+    @Test
+    void testCreateLabeledIntIntervalSpinnersUpdatesSpinnersOnPropertyChange() {
+        FXTestSupport.runAndWait(() -> {
+            InputIntegerIntervalProperty property = createIntervalProperty();
+            var control = createIntervalControl(property);
+            Spinner<?> lowerSpinner = intervalSpinner(control, IntervalSide.LOWER);
+            Spinner<?> upperSpinner = intervalSpinner(control, IntervalSide.UPPER);
+
+            property.setUpper(20);
+            property.setLower(20);
+            lowerSpinner.decrement();
+
+            assertAll(
+                    () -> assertEquals(15, property.getLower()),
+                    () -> assertEquals(20, property.getUpper()),
+                    () -> assertEquals(Integer.valueOf(15), lowerSpinner.getValue()),
+                    () -> assertEquals(Integer.valueOf(20), upperSpinner.getValue())
+            );
+        });
+    }
+
+    @Test
     void testCreateLabeledPercentSlider() {
         FXTestSupport.runAndWait(() -> {
             InputDoubleProperty property = InputDoubleProperty.of(0.255d, 0.0d, 1.0d);
@@ -705,6 +878,11 @@ final class FXComponentFactoryTest {
         ALPHA,
         BETA,
         GAMMA
+    }
+
+    private enum IntervalSide {
+        LOWER,
+        UPPER
     }
 
     private enum TestToggle {

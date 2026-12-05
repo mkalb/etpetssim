@@ -61,6 +61,11 @@ public final class LabConstraints {
     public static final double HIGHLIGHTED_PERCENT_MAX = 1.0d;
     public static final LabPattern PATTERN_DEFAULT = LabPattern.CROSS;
     public static final List<LabPattern> PATTERN_VALUES = List.of(LabPattern.values());
+    public static final int TEST_INTERVAL_LOWER_DEFAULT = 60;
+    public static final int TEST_INTERVAL_UPPER_DEFAULT = 100;
+    public static final int TEST_INTERVAL_MIN = 1;
+    public static final int TEST_INTERVAL_MAX = 1_000;
+    public static final int TEST_INTERVAL_STEP = 1;
 
     // Rules
     public static final NeighborhoodMode NEIGHBORHOOD_MODE_DEFAULT = NeighborhoodMode.EDGES_AND_VERTICES;

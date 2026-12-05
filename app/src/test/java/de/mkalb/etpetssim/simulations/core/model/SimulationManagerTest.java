@@ -241,6 +241,8 @@ final class SimulationManagerTest {
                 LabConstraints.DISTRIBUTION_DEFAULT,
                 LabConstraints.HIGHLIGHTED_PERCENT_DEFAULT,
                 LabConstraints.PATTERN_DEFAULT,
+                LabConstraints.TEST_INTERVAL_LOWER_DEFAULT,
+                LabConstraints.TEST_INTERVAL_UPPER_DEFAULT,
                 LabConstraints.NEIGHBORHOOD_MODE_DEFAULT
         );
     }

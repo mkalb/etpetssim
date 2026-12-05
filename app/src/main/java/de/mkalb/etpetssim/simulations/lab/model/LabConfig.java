@@ -23,6 +23,8 @@ import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.GRID_MODEL
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.HIGHLIGHTED_PERCENT_MAX;
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.HIGHLIGHTED_PERCENT_MIN;
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.PATTERN_VALUES;
+import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.TEST_INTERVAL_MAX;
+import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.TEST_INTERVAL_MIN;
 
 /**
  * Immutable configuration of the Simulation Lab.
@@ -45,6 +47,8 @@ import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.PATTERN_VA
  * @param highlightedPercent the share of highlighted cells as a fraction of all cells, used by the random
  *                           distributions
  * @param pattern            the pattern of highlighted cells, used by {@link LabDistribution#PATTERN}
+ * @param testIntervalLower  the lower value of the test interval; it only demonstrates the interval input
+ * @param testIntervalUpper  the upper value of the test interval, not less than {@code testIntervalLower}
  * @param neighborhoodMode   the neighborhood mode used for highlighting and inspection
  */
 public record LabConfig(
@@ -65,6 +69,8 @@ public record LabConfig(
         LabDistribution distribution,
         double highlightedPercent,
         LabPattern pattern,
+        int testIntervalLower,
+        int testIntervalUpper,
         // Rules
         NeighborhoodMode neighborhoodMode)
         implements SimulationConfig {
@@ -88,7 +94,10 @@ public record LabConfig(
     }
 
     private boolean hasValidRanges() {
-        return isInRangeDouble(highlightedPercent, HIGHLIGHTED_PERCENT_MIN, HIGHLIGHTED_PERCENT_MAX);
+        return isInRangeDouble(highlightedPercent, HIGHLIGHTED_PERCENT_MIN, HIGHLIGHTED_PERCENT_MAX)
+                && isInRangeInt(testIntervalLower, TEST_INTERVAL_MIN, TEST_INTERVAL_MAX)
+                && isInRangeInt(testIntervalUpper, TEST_INTERVAL_MIN, TEST_INTERVAL_MAX)
+                && (testIntervalLower <= testIntervalUpper);
     }
 
 }

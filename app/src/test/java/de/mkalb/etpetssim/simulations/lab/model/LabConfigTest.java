@@ -34,6 +34,10 @@ import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.HIGHLIGHTE
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.HIGHLIGHTED_PERCENT_MIN;
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.NEIGHBORHOOD_MODE_DEFAULT;
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.PATTERN_DEFAULT;
+import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.TEST_INTERVAL_LOWER_DEFAULT;
+import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.TEST_INTERVAL_MAX;
+import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.TEST_INTERVAL_MIN;
+import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.TEST_INTERVAL_UPPER_DEFAULT;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -79,6 +83,18 @@ final class LabConfigTest {
                 () -> assertTrue(isValidWith(v -> {
                     v.gridWidth = GRID_WIDTH_MAX;
                     v.gridHeight = GRID_HEIGHT_MAX;
+                })),
+                () -> assertTrue(isValidWith(v -> {
+                    v.testIntervalLower = TEST_INTERVAL_MIN;
+                    v.testIntervalUpper = TEST_INTERVAL_MAX;
+                })),
+                () -> assertTrue(isValidWith(v -> {
+                    v.testIntervalLower = TEST_INTERVAL_MIN;
+                    v.testIntervalUpper = TEST_INTERVAL_MIN;
+                })),
+                () -> assertTrue(isValidWith(v -> {
+                    v.testIntervalLower = TEST_INTERVAL_MAX;
+                    v.testIntervalUpper = TEST_INTERVAL_MAX;
                 }))
         );
     }
@@ -106,6 +122,22 @@ final class LabConfigTest {
         );
     }
 
+    @Test
+    void testIsValidRejectsTestIntervalOutsideRange() {
+        assertAll(
+                () -> assertFalse(isValidWith(v -> v.testIntervalLower = TEST_INTERVAL_MIN - 1)),
+                () -> assertFalse(isValidWith(v -> v.testIntervalUpper = TEST_INTERVAL_MAX + 1))
+        );
+    }
+
+    @Test
+    void testIsValidRejectsTestIntervalLowerAboveUpper() {
+        assertFalse(isValidWith(v -> {
+            v.testIntervalLower = TEST_INTERVAL_UPPER_DEFAULT;
+            v.testIntervalUpper = TEST_INTERVAL_UPPER_DEFAULT - 1;
+        }));
+    }
+
     private static final class ConfigValues {
 
         CellShape cellShape = CELL_SHAPE_DEFAULT;
@@ -120,12 +152,14 @@ final class LabConfigTest {
         LabDistribution distribution = DISTRIBUTION_DEFAULT;
         double highlightedPercent = HIGHLIGHTED_PERCENT_DEFAULT;
         LabPattern pattern = PATTERN_DEFAULT;
+        int testIntervalLower = TEST_INTERVAL_LOWER_DEFAULT;
+        int testIntervalUpper = TEST_INTERVAL_UPPER_DEFAULT;
         NeighborhoodMode neighborhoodMode = NEIGHBORHOOD_MODE_DEFAULT;
 
         LabConfig toConfig() {
             return new LabConfig(cellShape, gridEdgeBehavior, gridWidth, gridHeight, gridModelType,
                     CELL_EDGE_LENGTH_DEFAULT, cellDisplayMode, colorMode, baseLayer, cellText, 1L, distribution,
-                    highlightedPercent, pattern, neighborhoodMode);
+                    highlightedPercent, pattern, testIntervalLower, testIntervalUpper, neighborhoodMode);
         }
 
     }
