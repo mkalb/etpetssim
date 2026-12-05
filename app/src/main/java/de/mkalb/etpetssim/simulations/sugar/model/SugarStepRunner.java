@@ -5,7 +5,10 @@ import de.mkalb.etpetssim.engine.executor.SimulationStepRunner;
 import java.util.Random;
 
 /**
- * Step runner of Sugarscape that applies the agent phase and then the resource phase.
+ * Step runner of Sugarscape that applies the resource phase and then the agent phase.
+ *
+ * <p>The order follows the rules G, M, and R of Epstein and Axtell: the sugar grows back first, so that a cell
+ * harvested in the agent phase shows no sugar at the end of the step.
  */
 public final class SugarStepRunner implements SimulationStepRunner<SugarStatistics> {
 
@@ -27,8 +30,8 @@ public final class SugarStepRunner implements SimulationStepRunner<SugarStatisti
 
     @Override
     public void performStep(int stepIndex, SugarStatistics statistics) {
-        SugarAgentLogic.apply(model, config, random, stepIndex, statistics);
         SugarResourceLogic.apply(model, config);
+        SugarAgentLogic.apply(model, config, random, stepIndex, statistics);
     }
 
 }
