@@ -28,6 +28,7 @@ import de.mkalb.etpetssim.simulations.sugar.viewmodel.SugarEditToolBarViewModel;
 import de.mkalb.etpetssim.ui.CellDimension;
 import de.mkalb.etpetssim.ui.FXComponentFactory;
 import de.mkalb.etpetssim.ui.FXGridCanvasPainter;
+import de.mkalb.etpetssim.ui.FXPaintFactory;
 import de.mkalb.etpetssim.ui.FXStyleClasses;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.ObjectProperty;
@@ -38,6 +39,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.StrokeType;
 import org.jspecify.annotations.Nullable;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -57,10 +59,12 @@ public final class SugarMainView
         SugarUserActionContext,
         SugarObservationView> {
 
-    private static final double SUGAR_MAX_FACTOR_DELTA = 0.3d;
+    // Brightness factor of the sugar color for amount 0; the full capacity has factor 1.0.
+    private static final double SUGAR_EMPTY_BRIGHTNESS_FACTOR = 0.35d;
     private static final double AGENT_MAX_FACTOR_DELTA = 0.6d;
     private static final int AGENT_GROUP_COUNT = 7;
-    private static final int MAX_COLOR_AGENT_ENERGY_FACTOR = 2;
+    private static final Color AGENT_STROKE_COLOR = Color.rgb(220, 220, 220);
+    private static final double NEW_AGENT_STROKE_LINE_WIDTH_FACTOR = 2.0d;
     private static final Color SELECTED_STROKE_COLOR = Color.rgb(255, 120, 120);
     private static final double SELECTED_STROKE_LINE_WIDTH = 1.5d;
     private static final double EDIT_OPTION_BOX_SPACING = 6.0d;
@@ -101,6 +105,28 @@ public final class SugarMainView
         return (variantColors == null) ? baseColor : variantColors.getOrDefault(value, baseColor);
     }
 
+    /**
+     * Computes one color per sugar amount from dark gold for amount 0 to the descriptor color for the maximum sugar
+     * capacity, so that grazed cells differ from the terrain and the amounts stay distinguishable.
+     *
+     * @param descriptor     the descriptor of the sugar
+     * @param maxSugarAmount the maximum sugar capacity of a cell
+     * @return the colors by sugar amount, or {@code null} if the descriptor color is not a {@link Color}
+     */
+    private static @Nullable Map<Integer, Color> computeSugarColors(GridEntityDescriptor descriptor,
+                                                                   int maxSugarAmount) {
+        if (!(descriptor.color() instanceof Color fullColor)) {
+            return null;
+        }
+        Map<Integer, Color> colors = HashMap.newHashMap(maxSugarAmount + 1);
+        for (int amount = 0; amount <= maxSugarAmount; amount++) {
+            double factor = SUGAR_EMPTY_BRIGHTNESS_FACTOR
+                    + (((1.0d - SUGAR_EMPTY_BRIGHTNESS_FACTOR) * amount) / maxSugarAmount);
+            colors.put(amount, FXPaintFactory.adjustBrightness(fullColor, factor));
+        }
+        return Map.copyOf(colors);
+    }
+
     @Override
     protected void initializeSimulation(CanvasPainters painters, SugarConfig config, CellDimension cellDimension) {
         Color backgroundColor = entityDescriptorRegistry
@@ -108,15 +134,16 @@ public final class SugarMainView
                 .colorOrFallback();
         painters.base().fillCanvasBackground(backgroundColor);
 
-        maxColorAgentEnergy = computeMaxColorAgentEnergy(config);
-        sugarColors = computeBrightnessVariantsMap(
+        maxColorAgentEnergy = config.agentInitialEnergyUpper();
+        sugarColors = computeSugarColors(
                 entityDescriptorRegistry.requireByDescriptorId(SugarEntity.DESCRIPTOR_ID_SUGAR),
-                1, config.maxSugarAmount(), config.maxSugarAmount(), SUGAR_MAX_FACTOR_DELTA);
+                config.maxSugarAmount());
         agentColors = computeBrightnessVariantsMap(
                 entityDescriptorRegistry.requireByDescriptorId(SugarEntity.DESCRIPTOR_ID_AGENT),
                 1, maxColorAgentEnergy, AGENT_GROUP_COUNT, AGENT_MAX_FACTOR_DELTA);
 
         double strokeLineWidth = computeStrokeLineWidth(cellDimension);
+        double newAgentStrokeLineWidth = strokeLineWidth * NEW_AGENT_STROKE_LINE_WIDTH_FACTOR;
 
         cellResourceDrawer = (descriptor, painter, cell, _) ->
                 painter.drawCell(
@@ -127,25 +154,16 @@ public final class SugarMainView
 
         if (isInnerCircleVisible(cellDimension)) {
             cellAgentDrawer = (descriptor, painter, cell, stepCount) -> {
-                if ((stepCount > 0)
+                // Newly spawned agents get a thicker border (not for stepCount == 0, as all agents are new then).
+                boolean newAgent = (stepCount > 0)
                         && (cell.entity() instanceof Agent agent)
-                        && (agent.stepIndexOfSpawn() == (stepCount - 1))) {
-                    // draw newly spawned agents with a white border
-                    // (not for stepCount == 0, as all agents are new then)
-                    painter.drawCellInnerCircle(
-                            cell.coordinate(),
-                            resolveAgentFillColor(descriptor, cell.entity()),
-                            Color.WHITE,
-                            strokeLineWidth,
-                            StrokeType.CENTERED);
-                } else {
-                    painter.drawCellInnerCircle(
-                            cell.coordinate(),
-                            resolveAgentFillColor(descriptor, cell.entity()),
-                            null,
-                            NO_STROKE_LINE_WIDTH,
-                            StrokeType.CENTERED);
-                }
+                        && (agent.stepIndexOfSpawn() == (stepCount - 1));
+                painter.drawCellInnerCircle(
+                        cell.coordinate(),
+                        resolveAgentFillColor(descriptor, cell.entity()),
+                        AGENT_STROKE_COLOR,
+                        newAgent ? newAgentStrokeLineWidth : strokeLineWidth,
+                        StrokeType.CENTERED);
             };
         } else {
             cellAgentDrawer = (descriptor, painter, cell, _) ->
@@ -241,10 +259,6 @@ public final class SugarMainView
         optionPanel.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_PANEL);
         optionPanel.setSpacing(EDIT_OPTION_BOX_SPACING);
         return optionPanel;
-    }
-
-    private int computeMaxColorAgentEnergy(SugarConfig config) {
-        return config.agentInitialEnergyUpper() * MAX_COLOR_AGENT_ENERGY_FACTOR;
     }
 
     private Color resolveResourceFillColor(GridEntityDescriptor entityDescriptor,
