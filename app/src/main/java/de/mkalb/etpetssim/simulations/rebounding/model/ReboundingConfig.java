@@ -27,7 +27,7 @@ import static de.mkalb.etpetssim.simulations.rebounding.model.ReboundingConstrai
  * @param cellEdgeLength   the rendered cell edge length in pixels
  * @param cellDisplayMode  the cell display mode used by the UI
  * @param seed             the random seed used for initialization
- * @param verticalWalls    the number of generated vertical wall segments
+ * @param verticalWalls    the number of generated vertical wall columns
  * @param rebounderPercent the initial share of rebounder cells as a fraction of all cells
  * @param neighborhoodMode the neighborhood mode used for motion and collisions
  */
