@@ -177,6 +177,7 @@ final class SimulationManagerTest {
                 SugarConstraints.AGENT_INITIAL_ENERGY_LOWER_DEFAULT,
                 SugarConstraints.AGENT_INITIAL_ENERGY_UPPER_DEFAULT,
                 SugarConstraints.NEIGHBORHOOD_MODE_DEFAULT,
+                SugarConstraints.DEATH_MODE_DEFAULT,
                 SugarConstraints.SUGAR_REGENERATION_RATE_DEFAULT,
                 SugarConstraints.AGENT_METABOLISM_RATE_LOWER_DEFAULT,
                 SugarConstraints.AGENT_METABOLISM_RATE_UPPER_DEFAULT,

@@ -8,6 +8,7 @@ import de.mkalb.etpetssim.engine.neighborhood.NeighborhoodMode;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.Agent;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.NoAgent;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.NoResource;
+import de.mkalb.etpetssim.simulations.sugar.shared.SugarDeathMode;
 
 final class SugarLogicTestSupport {
 
@@ -19,6 +20,10 @@ final class SugarLogicTestSupport {
     }
 
     static SugarConfig createConfig(int agentVisionRange, int sugarRegenerationRate) {
+        return createConfig(agentVisionRange, sugarRegenerationRate, SugarDeathMode.REPLACEMENT);
+    }
+
+    static SugarConfig createConfig(int agentVisionRange, int sugarRegenerationRate, SugarDeathMode deathMode) {
         return new SugarConfig(
                 CellShape.SQUARE,
                 GridEdgeBehavior.BLOCK_XY,
@@ -35,6 +40,7 @@ final class SugarLogicTestSupport {
                 INITIAL_ENERGY,
                 INITIAL_ENERGY,
                 NeighborhoodMode.EDGES_ONLY,
+                deathMode,
                 sugarRegenerationRate,
                 METABOLISM_RATE,
                 METABOLISM_RATE,
@@ -62,6 +68,7 @@ final class SugarLogicTestSupport {
                 SugarConstraints.AGENT_INITIAL_ENERGY_LOWER_DEFAULT,
                 SugarConstraints.AGENT_INITIAL_ENERGY_UPPER_DEFAULT,
                 NeighborhoodMode.EDGES_ONLY,
+                SugarDeathMode.REPLACEMENT,
                 SugarConstraints.SUGAR_REGENERATION_RATE_DEFAULT,
                 SugarConstraints.AGENT_METABOLISM_RATE_LOWER_DEFAULT,
                 SugarConstraints.AGENT_METABOLISM_RATE_UPPER_DEFAULT,

@@ -238,7 +238,7 @@ de_DE keeps these English terms (`.claude/rules/i18n.md`, "English terms in de_D
 | `points`            | `Punkte`            | [Snake-de]             |                                          |
 | `bonus per segment` | `Bonus pro Segment` | project                | extra points per segment for eating food |
 | `strategy`          | `Strategie`         | project                | movement strategy of a snake             |
-| `death mode`        | `Todesmodus`        | project                | permadeath or respawn                    |
+| `death mode`        | `Todesmodus`        | project                | permadeath or respawn; also Sugarscape   |
 | `permadeath`        | `endgültiger Tod`   | project                | death mode                               |
 | `respawn`           | `Respawn`           | project                | death mode; gaming term                  |
 | `ground`            | `Boden`             | project                |                                          |
@@ -259,6 +259,7 @@ de_DE keeps these English terms (`.claude/rules/i18n.md`, "English terms in de_D
 | `energy`            | `Energie`            | project                  |                                                            |
 | `regeneration`      | `Regeneration`       | project                  | sugar that grows back per step; `growback` in [Sugar-book] |
 | `terrain`           | `Gelände`            | project                  | ground under sugar and agents                              |
+| `replacement`       | `Ersatz`             | project                  | death mode: a new agent for each dead agent                |
 | `sugar level`       | `Zuckerstufe`        | project                  | low, medium, or high; editing tool                         |
 
 ## Wa-Tor

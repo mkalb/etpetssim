@@ -4,6 +4,7 @@ import de.mkalb.etpetssim.engine.CellShape;
 import de.mkalb.etpetssim.engine.GridEdgeBehavior;
 import de.mkalb.etpetssim.engine.neighborhood.NeighborhoodMode;
 import de.mkalb.etpetssim.simulations.core.shared.CellDisplayMode;
+import de.mkalb.etpetssim.simulations.sugar.shared.SugarDeathMode;
 import org.junit.jupiter.api.Test;
 
 import java.util.function.Consumer;
@@ -30,6 +31,7 @@ import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.CELL_DISPLAY_MODE_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.CELL_EDGE_LENGTH_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.CELL_SHAPE_DEFAULT;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.DEATH_MODE_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.GRID_EDGE_BEHAVIOR_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.GRID_HEIGHT_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.GRID_WIDTH_DEFAULT;
@@ -69,6 +71,7 @@ final class SugarConfigTest {
         assertTrue(isValidWith(v -> {
             v.cellShape = CellShape.HEXAGON;
             v.gridEdgeBehavior = GridEdgeBehavior.BLOCK_X_WRAP_Y;
+            v.deathMode = SugarDeathMode.PERMADEATH;
         }));
     }
 
@@ -226,6 +229,7 @@ final class SugarConfigTest {
         int agentInitialEnergyLower = AGENT_INITIAL_ENERGY_LOWER_DEFAULT;
         int agentInitialEnergyUpper = AGENT_INITIAL_ENERGY_UPPER_DEFAULT;
         NeighborhoodMode neighborhoodMode = NEIGHBORHOOD_MODE_DEFAULT;
+        SugarDeathMode deathMode = DEATH_MODE_DEFAULT;
         int sugarRegenerationRate = SUGAR_REGENERATION_RATE_DEFAULT;
         int agentMetabolismRateLower = AGENT_METABOLISM_RATE_LOWER_DEFAULT;
         int agentMetabolismRateUpper = AGENT_METABOLISM_RATE_UPPER_DEFAULT;
@@ -238,7 +242,7 @@ final class SugarConfigTest {
             return new SugarConfig(cellShape, gridEdgeBehavior, GRID_WIDTH_DEFAULT, GRID_HEIGHT_DEFAULT,
                     CELL_EDGE_LENGTH_DEFAULT, cellDisplayMode, 1L, agentPercent, sugarPeaks, sugarRadiusLimit,
                     minSugarAmount, maxSugarAmount, agentInitialEnergyLower, agentInitialEnergyUpper,
-                    neighborhoodMode, sugarRegenerationRate, agentMetabolismRateLower, agentMetabolismRateUpper,
+                    neighborhoodMode, deathMode, sugarRegenerationRate, agentMetabolismRateLower, agentMetabolismRateUpper,
                     agentVisionRangeLower, agentVisionRangeUpper, agentMaxAgeLower, agentMaxAgeUpper);
         }
 

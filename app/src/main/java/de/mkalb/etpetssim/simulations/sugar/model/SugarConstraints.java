@@ -5,6 +5,7 @@ import de.mkalb.etpetssim.engine.GridEdgeBehavior;
 import de.mkalb.etpetssim.engine.GridTopology;
 import de.mkalb.etpetssim.engine.neighborhood.NeighborhoodMode;
 import de.mkalb.etpetssim.simulations.core.shared.CellDisplayMode;
+import de.mkalb.etpetssim.simulations.sugar.shared.SugarDeathMode;
 
 import java.util.List;
 
@@ -67,6 +68,8 @@ public final class SugarConstraints {
 
     // Rules
     public static final NeighborhoodMode NEIGHBORHOOD_MODE_DEFAULT = NeighborhoodMode.EDGES_ONLY;
+    public static final SugarDeathMode DEATH_MODE_DEFAULT = SugarDeathMode.REPLACEMENT;
+    public static final List<SugarDeathMode> DEATH_MODE_VALUES = List.of(SugarDeathMode.values());
     public static final int SUGAR_REGENERATION_RATE_DEFAULT = 1;
     public static final int SUGAR_REGENERATION_RATE_MIN = 1;
     public static final int SUGAR_REGENERATION_RATE_MAX = 10;
