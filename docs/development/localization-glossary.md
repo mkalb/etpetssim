@@ -217,11 +217,13 @@ de_DE keeps these English terms (`.claude/rules/i18n.md`, "English terms in de_D
 
 ## Rebounding Entities
 
-| en_US       | de_DE       | Source  | Notes       |
-|-------------|-------------|---------|-------------|
-| `rebounder` | `Abpraller` | project | provisional |
-| `ground`    | `Boden`     | project |             |
-| `wall`      | `Wand`      | project |             |
+| en_US                   | de_DE                       | Source  | Notes                        |
+|-------------------------|-----------------------------|---------|------------------------------|
+| `rebounder`             | `Abpraller`                 | project | provisional                  |
+| `knocked-out rebounder` | `ausgeschalteter Abpraller` | project | hit by another rebounder     |
+| `ground`                | `Boden`                     | project |                              |
+| `wall`                  | `Wand`                      | project |                              |
+| `broken wall`           | `zerbrochene Wand`          | project | wall a rebounder bounced off |
 
 ## Snake
 

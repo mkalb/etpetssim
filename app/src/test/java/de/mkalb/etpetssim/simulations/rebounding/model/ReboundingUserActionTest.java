@@ -70,7 +70,8 @@ final class ReboundingUserActionTest {
 
         assertAll(
                 () -> assertTrue(manager.currentGridModel().getEntity(wallCell.coordinate()).isGround()),
-                () -> assertEquals(wallCellsBefore - 1, manager.statistics().wallCells())
+                () -> assertEquals(wallCellsBefore - 1, manager.statistics().wallCells()),
+                () -> assertEquals(0, manager.statistics().cumulativeBrokenWallCount())
         );
     }
 
@@ -92,7 +93,8 @@ final class ReboundingUserActionTest {
 
         assertAll(
                 () -> assertTrue(manager.currentGridModel().getEntity(rebounderCell.coordinate()).isGround()),
-                () -> assertEquals(rebounderCellsBefore - 1, manager.statistics().rebounderCells())
+                () -> assertEquals(rebounderCellsBefore - 1, manager.statistics().rebounderCells()),
+                () -> assertEquals(0, manager.statistics().cumulativeKnockedOutRebounderCount())
         );
     }
 
