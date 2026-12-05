@@ -82,16 +82,16 @@ public enum SimulationType {
     ),
 
     /**
-     * Custom rebounding-entities simulation.
+     * Custom rebound-arena simulation.
      */
-    REBOUNDING_ENTITIES(
+    REBOUND_ARENA(
             SimulationCategory.AGENT_AND_MOVEMENT_BASED_MODEL,
             "simulation.rebounding.title",
             "simulation.rebounding.subtitle",
             "simulation.rebounding.url",
             "",
-            List.of("reboundingentities", "rebounding-entities", "rebounding-entity", "rebounding", "rebound",
-                    "rebounders")
+            List.of("reboundarena", "rebound-arena", "reboundingentities", "rebounding-entities",
+                    "rebounding-entity", "rebounding", "rebound", "rebounders")
     ),
 
     /**

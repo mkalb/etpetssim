@@ -41,7 +41,7 @@ final class SimulationTypeTest {
                         SimulationType.SUGARSCAPE,
                         SimulationType.LANGTONS_ANT,
                         SimulationType.SNAKE,
-                        SimulationType.REBOUNDING_ENTITIES,
+                        SimulationType.REBOUND_ARENA,
                         SimulationType.CONWAYS_LIFE,
                         SimulationType.FOREST_FIRE,
                         SimulationType.SIMULATION_LAB
@@ -92,7 +92,7 @@ final class SimulationTypeTest {
                 () -> assertEquals(Optional.of(SimulationCategory.AGENT_AND_MOVEMENT_BASED_MODEL),
                         SimulationType.SNAKE.category()),
                 () -> assertEquals(Optional.of(SimulationCategory.AGENT_AND_MOVEMENT_BASED_MODEL),
-                        SimulationType.REBOUNDING_ENTITIES.category()),
+                        SimulationType.REBOUND_ARENA.category()),
                 () -> assertEquals(Optional.of(SimulationCategory.CELLULAR_AUTOMATON),
                         SimulationType.CONWAYS_LIFE.category()),
                 () -> assertEquals(Optional.of(SimulationCategory.CELLULAR_AUTOMATON),
@@ -114,8 +114,9 @@ final class SimulationTypeTest {
         assertEquals(List.of("forestfire", "forest-fire", "forest", "fire", "forestfiremodel"),
                 SimulationType.FOREST_FIRE.cliArguments());
         assertEquals(List.of("snake", "snakes"), SimulationType.SNAKE.cliArguments());
-        assertEquals(List.of("reboundingentities", "rebounding-entities", "rebounding-entity", "rebounding", "rebound",
-                "rebounders"), SimulationType.REBOUNDING_ENTITIES.cliArguments());
+        assertEquals(List.of("reboundarena", "rebound-arena", "reboundingentities", "rebounding-entities",
+                        "rebounding-entity", "rebounding", "rebound", "rebounders"),
+                SimulationType.REBOUND_ARENA.cliArguments());
         assertEquals(List.of("simulationlab", "lab"), SimulationType.SIMULATION_LAB.cliArguments());
     }
 

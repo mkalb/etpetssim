@@ -46,7 +46,7 @@ the English name; a descriptive title is translated (`Außerirdische Haustiere`)
 | `extraterrestrial pets` | `Außerirdische Haustiere`  | project                | descriptive title |
 | `forest-fire model`     | `Waldbrandmodell`          | [Forest-en], [SOC-de]  |                   |
 | `Langton's ant`         | `Langton-Ameise`           | [Ant-en], [Ant-de]     |                   |
-| `rebounding entities`   | `Abprallende Entitäten`    | project                | provisional       |
+| `rebound arena`         | `Abprall-Arena`            | project                |                   |
 | `simulation lab`        | `Simulationslabor`         | project                | development tool  |
 | `Snake`                 | `Snake`                    | [Snake-en], [Snake-de] |                   |
 | `Sugarscape`            | `Sugarscape`               | [Sugar-en]             |                   |
@@ -215,11 +215,11 @@ de_DE keeps these English terms (`.claude/rules/i18n.md`, "English terms in de_D
 | `visited`   | `besucht`       | project            | counterpart of `unvisited`                               |
 | `highway`   | `Highway`       | [Ant-en]           | periodic pattern the ant builds after about 10,000 steps |
 
-## Rebounding Entities
+## Rebound Arena
 
 | en_US                   | de_DE                       | Source  | Notes                        |
 |-------------------------|-----------------------------|---------|------------------------------|
-| `rebounder`             | `Abpraller`                 | project | provisional                  |
+| `rebounder`             | `Abpraller`                 | project |                              |
 | `knocked-out rebounder` | `ausgeschalteter Abpraller` | project | hit by another rebounder     |
 | `ground`                | `Boden`                     | project |                              |
 | `wall`                  | `Wand`                      | project |                              |

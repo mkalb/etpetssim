@@ -15,7 +15,7 @@ import de.mkalb.etpetssim.simulations.rebounding.model.entity.ReboundingEntity;
 import java.util.List;
 
 /**
- * Agent step logic of Rebounding Entities for the rebounders.
+ * Agent step logic of the Rebound Arena for the rebounders.
  */
 public final class ReboundingStepLogic implements AgentStepLogic<ReboundingEntity, ReboundingStatistics> {
 

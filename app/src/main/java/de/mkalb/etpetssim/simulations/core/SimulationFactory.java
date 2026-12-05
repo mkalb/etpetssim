@@ -33,7 +33,7 @@ public final class SimulationFactory {
             case FOREST_FIRE -> ForestFactory.createMainView();
             case SUGARSCAPE -> SugarFactory.createMainView();
             case SNAKE -> SnakeFactory.createMainView();
-            case REBOUNDING_ENTITIES -> ReboundingFactory.createMainView();
+            case REBOUND_ARENA -> ReboundingFactory.createMainView();
             case SIMULATION_LAB -> LabFactory.createMainView();
         });
     }

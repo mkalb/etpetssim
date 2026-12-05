@@ -50,7 +50,7 @@ final class StartScreenTest {
                     SimulationType.SUGARSCAPE,
                     SimulationType.LANGTONS_ANT,
                     SimulationType.SNAKE,
-                    SimulationType.REBOUNDING_ENTITIES,
+                    SimulationType.REBOUND_ARENA,
                     SimulationType.CONWAYS_LIFE,
                     SimulationType.FOREST_FIRE);
 

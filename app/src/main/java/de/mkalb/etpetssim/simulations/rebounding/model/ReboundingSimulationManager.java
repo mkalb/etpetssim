@@ -28,7 +28,7 @@ import java.util.TreeSet;
 import static de.mkalb.etpetssim.engine.support.WorkCheckpoints.isCancellationCheckpoint;
 
 /**
- * Simulation manager of Rebounding Entities.
+ * Simulation manager of the Rebound Arena.
  */
 public final class ReboundingSimulationManager
         extends AbstractSimulationManager<ReboundingEntity, WritableGridModel<ReboundingEntity>, ReboundingConfig,
