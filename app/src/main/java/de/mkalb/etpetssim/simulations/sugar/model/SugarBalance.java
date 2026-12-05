@@ -7,16 +7,6 @@ package de.mkalb.etpetssim.simulations.sugar.model;
  */
 public final class SugarBalance {
 
-    // Sugar initialization: noise added to the linear gradient at each radius level
-    /**
-     * Minimum random noise offset added to the computed sugar amount during initialization.
-     */
-    public static final double SUGAR_NOISE_MIN = -0.4d;
-    /**
-     * Maximum random noise offset added to the computed sugar amount during initialization.
-     */
-    public static final double SUGAR_NOISE_MAX = 1.2d;
-
     // Sugar peak positions (fractions of grid width/height)
     /**
      * Center position fraction used to place a sugar peak at the middle of the grid.

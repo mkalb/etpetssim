@@ -20,8 +20,8 @@ public final class SugarConfigView extends AbstractConfigView<SugarConfig, Sugar
     private static final String SUGAR_CONFIG_AGENT_PERCENT_TOOLTIP = "sugar.config.agentpercent.tooltip";
     private static final String SUGAR_CONFIG_SUGAR_PEAKS = "sugar.config.sugarpeaks";
     private static final String SUGAR_CONFIG_SUGAR_PEAKS_TOOLTIP = "sugar.config.sugarpeaks.tooltip";
-    private static final String SUGAR_CONFIG_SUGAR_RADIUS_LIMIT = "sugar.config.sugarradiuslimit";
-    private static final String SUGAR_CONFIG_SUGAR_RADIUS_LIMIT_TOOLTIP = "sugar.config.sugarradiuslimit.tooltip";
+    private static final String SUGAR_CONFIG_SUGAR_BAND_WIDTH = "sugar.config.sugarbandwidth";
+    private static final String SUGAR_CONFIG_SUGAR_BAND_WIDTH_TOOLTIP = "sugar.config.sugarbandwidth.tooltip";
     private static final String SUGAR_CONFIG_MAX_SUGAR_AMOUNT = "sugar.config.maxsugaramount";
     private static final String SUGAR_CONFIG_MAX_SUGAR_AMOUNT_TOOLTIP = "sugar.config.maxsugaramount.tooltip";
     private static final String SUGAR_CONFIG_AGENT_INITIAL_ENERGY = "sugar.config.agentinitialenergy";
@@ -64,10 +64,10 @@ public final class SugarConfigView extends AbstractConfigView<SugarConfig, Sugar
                 formatIntRangeTooltip(SUGAR_CONFIG_SUGAR_PEAKS_TOOLTIP, viewModel.sugarPeaksProperty()),
                 FXStyleClasses.CONFIG_SPINNER
         );
-        var sugarRadiusLimitControl = FXComponentFactory.createLabeledIntSpinner(
-                viewModel.sugarRadiusLimitProperty(),
-                AppLocalization.getText(SUGAR_CONFIG_SUGAR_RADIUS_LIMIT),
-                formatIntRangeTooltip(SUGAR_CONFIG_SUGAR_RADIUS_LIMIT_TOOLTIP, viewModel.sugarRadiusLimitProperty()),
+        var sugarBandWidthControl = FXComponentFactory.createLabeledIntSpinner(
+                viewModel.sugarBandWidthProperty(),
+                AppLocalization.getText(SUGAR_CONFIG_SUGAR_BAND_WIDTH),
+                formatIntRangeTooltip(SUGAR_CONFIG_SUGAR_BAND_WIDTH_TOOLTIP, viewModel.sugarBandWidthProperty()),
                 FXStyleClasses.CONFIG_SPINNER
         );
         var maxSugarAmountControl = FXComponentFactory.createLabeledIntSpinner(
@@ -86,7 +86,7 @@ public final class SugarConfigView extends AbstractConfigView<SugarConfig, Sugar
 
         var initializationPane = createConfigTitledPane(
                 AppLocalization.getText(SimulationLocalizationKeys.CONFIG_TITLE_INITIALIZATION),
-                seedControl, agentPercentControl, sugarPeaksControl, sugarRadiusLimitControl, maxSugarAmountControl,
+                seedControl, agentPercentControl, sugarPeaksControl, sugarBandWidthControl, maxSugarAmountControl,
                 agentInitialEnergyControl);
 
         // Rules

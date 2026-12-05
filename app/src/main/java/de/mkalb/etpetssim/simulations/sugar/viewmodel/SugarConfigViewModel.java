@@ -57,17 +57,16 @@ import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.MAX_SU
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.MAX_SUGAR_AMOUNT_MAX;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.MAX_SUGAR_AMOUNT_MIN;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.MAX_SUGAR_AMOUNT_STEP;
-import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.MIN_SUGAR_AMOUNT_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.NEIGHBORHOOD_MODE_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SEED_DEFAULT;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_BAND_WIDTH_DEFAULT;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_BAND_WIDTH_MAX;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_BAND_WIDTH_MIN;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_BAND_WIDTH_STEP;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_PEAKS_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_PEAKS_MAX;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_PEAKS_MIN;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_PEAKS_STEP;
-import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_RADIUS_LIMIT_DEFAULT;
-import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_RADIUS_LIMIT_MAX;
-import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_RADIUS_LIMIT_MIN;
-import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_RADIUS_LIMIT_STEP;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_REGENERATION_RATE_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_REGENERATION_RATE_MAX;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_REGENERATION_RATE_MIN;
@@ -109,11 +108,11 @@ public final class SugarConfigViewModel extends AbstractConfigViewModel<SugarCon
             SUGAR_PEAKS_MIN,
             SUGAR_PEAKS_MAX,
             SUGAR_PEAKS_STEP);
-    private final InputIntegerProperty sugarRadiusLimit = InputIntegerProperty.of(
-            SUGAR_RADIUS_LIMIT_DEFAULT,
-            SUGAR_RADIUS_LIMIT_MIN,
-            SUGAR_RADIUS_LIMIT_MAX,
-            SUGAR_RADIUS_LIMIT_STEP);
+    private final InputIntegerProperty sugarBandWidth = InputIntegerProperty.of(
+            SUGAR_BAND_WIDTH_DEFAULT,
+            SUGAR_BAND_WIDTH_MIN,
+            SUGAR_BAND_WIDTH_MAX,
+            SUGAR_BAND_WIDTH_STEP);
     private final InputIntegerProperty maxSugarAmount = InputIntegerProperty.of(
             MAX_SUGAR_AMOUNT_DEFAULT,
             MAX_SUGAR_AMOUNT_MIN,
@@ -171,8 +170,7 @@ public final class SugarConfigViewModel extends AbstractConfigViewModel<SugarCon
                 seedProperty().computeSeedAndUpdateLabel(),
                 agentPercent.getValue(),
                 sugarPeaks.getValue(),
-                sugarRadiusLimit.getValue(),
-                MIN_SUGAR_AMOUNT_DEFAULT,
+                sugarBandWidth.getValue(),
                 maxSugarAmount.getValue(),
                 agentInitialEnergy.getLower(),
                 agentInitialEnergy.getUpper(),
@@ -196,8 +194,8 @@ public final class SugarConfigViewModel extends AbstractConfigViewModel<SugarCon
         return sugarPeaks;
     }
 
-    public InputIntegerProperty sugarRadiusLimitProperty() {
-        return sugarRadiusLimit;
+    public InputIntegerProperty sugarBandWidthProperty() {
+        return sugarBandWidth;
     }
 
     public InputIntegerProperty maxSugarAmountProperty() {

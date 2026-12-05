@@ -6,6 +6,7 @@ import de.mkalb.etpetssim.engine.executor.DefaultSimulationExecutor;
 import de.mkalb.etpetssim.engine.executor.TimedSimulationExecutor;
 import de.mkalb.etpetssim.engine.model.SparseGridModel;
 import de.mkalb.etpetssim.engine.neighborhood.CellNeighborhoods;
+import de.mkalb.etpetssim.engine.neighborhood.EdgeBehaviorAction;
 import de.mkalb.etpetssim.engine.support.GridInitializer;
 import de.mkalb.etpetssim.engine.support.GridInitializers;
 import de.mkalb.etpetssim.simulations.core.model.AbstractSimulationManager;
@@ -18,10 +19,8 @@ import de.mkalb.etpetssim.simulations.sugar.model.entity.SugarEntity;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Queue;
 import java.util.Random;
 import java.util.Set;
@@ -78,21 +77,6 @@ public final class SugarSimulationManager
         return Math.clamp(count, 0, size - 1);
     }
 
-    @SuppressWarnings("NumericCastThatLosesPrecision")
-    private static int computeSugarAmount(int minSugarAmount,
-                                          int sugarRange,
-                                          int radiusLimit,
-                                          int radiusLevel,
-                                          Random random) {
-        // linear interpolation: near peaks -> max, at edge -> min
-        if (radiusLimit <= 0) {
-            return minSugarAmount;
-        }
-        return (int) Math.floor(minSugarAmount
-                + (((double) sugarRange * (radiusLimit - radiusLevel)) / radiusLimit)
-                + random.nextDouble(SugarBalance.SUGAR_NOISE_MIN, SugarBalance.SUGAR_NOISE_MAX));
-    }
-
     @Override
     public GridStructure structure() {
         return structure;
@@ -116,7 +100,7 @@ public final class SugarSimulationManager
     private void initializeGrid(SugarGridModel model,
                                 Random random,
                                 SimulationInitializationCancellation cancellation) {
-        initializeGridSugar(model, random, cancellation);
+        initializeGridSugar(model, cancellation);
         initializeGridAgent(model, random, cancellation);
     }
 
@@ -152,45 +136,33 @@ public final class SugarSimulationManager
         return peakCoordinates;
     }
 
+    /**
+     * Places sugar in bands around the peaks: the capacity of a cell is the maximum capacity minus 1 per band width
+     * of steps from the nearest peak, counted by a breadth-first search over the neighbors. Cells with a capacity of
+     * 0 or less stay bare terrain. Every cell starts with its full capacity.
+     *
+     * @param model        the grid model whose resource model receives the sugar
+     * @param cancellation the cancellation of the initialization
+     */
     private void initializeGridSugar(SugarGridModel model,
-                                     Random random,
                                      SimulationInitializationCancellation cancellation) {
-        List<GridCoordinate> peakCoordinates = computeSugarPeakCoordinates();
-
-        Map<GridCoordinate, Integer> sugarMap = computeSugarRadiusMap(peakCoordinates, random, cancellation);
-        int index = 0;
-        for (var entry : sugarMap.entrySet()) {
-            if (isCancellationCheckpoint(index)) {
-                cancellation.checkCanceled();
-            }
-            index++;
-            model.resourceModel().setEntity(entry.getKey(), new Sugar(entry.getValue(), entry.getValue()));
-        }
-    }
-
-    private Map<GridCoordinate, Integer> computeSugarRadiusMap(List<GridCoordinate> peakCoordinates,
-                                                               Random random,
-                                                               SimulationInitializationCancellation cancellation) {
-        Map<GridCoordinate, Integer> sugarMap = new HashMap<>();
-        int minSugarAmount = config().minSugarAmount();
-        int radiusLimit = config().sugarRadiusLimit();
         int maxSugarAmount = config().maxSugarAmount();
-        int sugarRange = maxSugarAmount - minSugarAmount;
+        int bandWidth = config().sugarBandWidth();
+        // The first distance at which the capacity reaches 0
+        int bareDistance = maxSugarAmount * bandWidth;
 
         Set<GridCoordinate> visited = new HashSet<>();
         Queue<GridCoordinate> queue = new ArrayDeque<>();
-
-        // Initialize peaks first
-        for (GridCoordinate peak : peakCoordinates) {
-            visited.add(peak);
-            queue.add(peak);
-            sugarMap.put(peak, maxSugarAmount);
+        for (GridCoordinate peak : computeSugarPeakCoordinates()) {
+            if (visited.add(peak)) {
+                queue.add(peak);
+            }
         }
 
-        int radiusLevel = 1;
+        int distance = 0;
         int index = 0;
-
-        while (!queue.isEmpty() && (radiusLevel <= radiusLimit)) {
+        while (!queue.isEmpty() && (distance < bareDistance)) {
+            int sugarCapacity = maxSugarAmount - (distance / bandWidth);
             int levelSize = queue.size();
             for (int i = 0; i < levelSize; i++) {
                 if (isCancellationCheckpoint(index)) {
@@ -198,26 +170,18 @@ public final class SugarSimulationManager
                 }
                 index++;
                 GridCoordinate current = queue.remove();
+                model.resourceModel().setEntity(current, new Sugar(sugarCapacity, sugarCapacity));
                 for (var result : CellNeighborhoods.neighborEdgeBehaviorResults(current, config().neighborhoodMode(),
                         structure)) {
-                    if (result.action().isWithinGrid()) {
-                        GridCoordinate mapped = result.mapped();
-                        if (!visited.contains(mapped)) {
-                            visited.add(mapped);
-                            queue.add(mapped);
-                            int sugarAmount = computeSugarAmount(minSugarAmount, sugarRange, radiusLimit, radiusLevel,
-                                    random);
-                            if ((sugarAmount >= minSugarAmount) && (sugarAmount <= maxSugarAmount)) {
-                                sugarMap.put(mapped, sugarAmount);
-                            }
-                        }
+                    // Only VALID, not WRAPPED: the landscape does not wrap around the grid edges, so that it is the
+                    // same for all edge behaviors and the corners far from both peaks stay desert.
+                    if ((result.action() == EdgeBehaviorAction.VALID) && visited.add(result.mapped())) {
+                        queue.add(result.mapped());
                     }
                 }
             }
-            radiusLevel++;
+            distance++;
         }
-
-        return sugarMap;
     }
 
     private void initializeGridAgent(SugarGridModel model,
