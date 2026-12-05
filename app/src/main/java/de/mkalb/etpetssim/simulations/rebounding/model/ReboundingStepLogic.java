@@ -101,6 +101,11 @@ public final class ReboundingStepLogic implements AgentStepLogic<ReboundingEntit
     /**
      * Returns whether the neighbor cell in the given direction blocks a rebounder: it lies outside the grid or holds
      * a wall. A rebounder in the neighbor cell does not block.
+     *
+     * @param coordinate the coordinate of the rebounder
+     * @param direction  the direction of the neighbor cell
+     * @param model      the grid model
+     * @return {@code true} if the neighbor cell is outside the grid or holds a wall, otherwise {@code false}
      */
     private boolean isBlocked(GridCoordinate coordinate,
                               CompassDirection direction,
@@ -118,6 +123,11 @@ public final class ReboundingStepLogic implements AgentStepLogic<ReboundingEntit
      * directions next to its direction in the direction ring: if only the horizontal side is blocked, it is mirrored
      * at a vertical wall ({@code NE} to {@code NW}); if only the vertical side ({@code N} or {@code S}) is blocked, it
      * is mirrored at a horizontal wall ({@code NE} to {@code SE}); otherwise, it reverses its direction.
+     *
+     * @param coordinate the coordinate of the rebounder
+     * @param direction  the current direction of the rebounder
+     * @param model      the grid model
+     * @return the new direction of the rebounder
      */
     private CompassDirection computeBounceDirection(GridCoordinate coordinate,
                                                     CompassDirection direction,
