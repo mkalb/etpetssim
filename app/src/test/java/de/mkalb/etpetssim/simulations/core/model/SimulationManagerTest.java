@@ -486,7 +486,7 @@ final class SimulationManagerTest {
     }
 
     @Test
-    void testStatisticsExtremaForReboundingHasPresenceAndStaticWalls() {
+    void testStatisticsExtremaForReboundingHasNoExtrema() {
         ReboundingSimulationManager manager = new ReboundingSimulationManager(createReboundingConfig());
 
         manager.executeSteps(20, false, () -> {
@@ -494,15 +494,8 @@ final class SimulationManagerTest {
 
         var genericExtrema = manager.statisticsExtrema();
         assertAll(
-                () -> assertFalse(genericExtrema.minimumValues()
-                        .containsKey(ReboundingStatistics.KEY_REBOUNDER_CELLS)),
-                () -> assertTrue(genericExtrema.maximumValues()
-                        .containsKey(ReboundingStatistics.KEY_REBOUNDER_CELLS)),
-                () -> assertTrue(Double
-                        .isFinite(genericExtrema.maximumValues().get(ReboundingStatistics.KEY_REBOUNDER_CELLS)
-                                .value())),
-                () -> assertFalse(genericExtrema.minimumValues().containsKey(ReboundingStatistics.KEY_WALL_CELLS)),
-                () -> assertTrue(genericExtrema.maximumValues().containsKey(ReboundingStatistics.KEY_WALL_CELLS))
+                () -> assertTrue(genericExtrema.minimumValues().isEmpty()),
+                () -> assertTrue(genericExtrema.maximumValues().isEmpty())
         );
     }
 

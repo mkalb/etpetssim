@@ -156,7 +156,8 @@ final class ReboundingStepLogicTest {
                 () -> assertSame(rebounder, model.getEntity(startCoordinate)),
                 () -> assertTrue(targetWallCoordinates.stream().allMatch(c -> model.getEntity(c).isGround())),
                 () -> assertTrue(sideWallCoordinates.stream().allMatch(c -> model.getEntity(c).isWall())),
-                () -> assertEquals(sideWallCoordinates.size(), statistics.wallCells())
+                () -> assertEquals(sideWallCoordinates.size(), statistics.wallCells()),
+                () -> assertEquals(targetWallCoordinates.size(), statistics.cumulativeBrokenWallCount())
         );
     }
 
@@ -212,7 +213,8 @@ final class ReboundingStepLogicTest {
                 () -> assertTrue(model.getEntity(start).isGround()),
                 () -> assertEquals(CompassDirection.N, rebounder.direction()),
                 () -> assertEquals(1, model.countEntities(ReboundingEntity::isRebounder)),
-                () -> assertEquals(1, statistics.rebounderCells())
+                () -> assertEquals(1, statistics.rebounderCells()),
+                () -> assertEquals(1, statistics.cumulativeKnockedOutRebounderCount())
         );
     }
 

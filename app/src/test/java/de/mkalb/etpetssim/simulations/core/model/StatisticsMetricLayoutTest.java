@@ -132,9 +132,13 @@ final class StatisticsMetricLayoutTest {
         assertMetricLayout(
                 ReboundingStatistics.metrics(),
                 new ExpectedMetric(ReboundingStatistics.KEY_WALL_CELLS,
-                        StatisticsExtremaMode.MAX, StatisticsChartGroup.NONE),
+                        StatisticsExtremaMode.NONE, StatisticsChartGroup.NONE),
                 new ExpectedMetric(ReboundingStatistics.KEY_REBOUNDER_CELLS,
-                        StatisticsExtremaMode.MAX, StatisticsChartGroup.NONE)
+                        StatisticsExtremaMode.NONE, StatisticsChartGroup.NONE),
+                new ExpectedMetric(ReboundingStatistics.KEY_CUMULATIVE_BROKEN_WALL_COUNT,
+                        StatisticsExtremaMode.NONE, StatisticsChartGroup.NONE),
+                new ExpectedMetric(ReboundingStatistics.KEY_CUMULATIVE_KNOCKED_OUT_REBOUNDER_COUNT,
+                        StatisticsExtremaMode.NONE, StatisticsChartGroup.NONE)
         );
     }
 
@@ -157,7 +161,7 @@ final class StatisticsMetricLayoutTest {
                 () -> assertChartWindowSizes(ForestStatistics.metrics(), 0,
                         StatisticsMetric.DEFAULT_CHART_WINDOW_SIZE, StatisticsMetric.DEFAULT_CHART_WINDOW_SIZE, 0, 0),
                 () -> assertChartWindowSizes(LangtonStatistics.metrics(), 0, 0),
-                () -> assertChartWindowSizes(ReboundingStatistics.metrics(), 0, 0),
+                () -> assertChartWindowSizes(ReboundingStatistics.metrics(), 0, 0, 0, 0),
                 () -> assertChartWindowSizes(SnakeStatistics.metrics(), 0, 0, 0, 0, 0, 0),
                 () -> assertChartWindowSizes(SugarStatistics.metrics(), 0, 0),
                 () -> assertChartWindowSizes(WatorStatistics.metrics(), 500, 500, 0)
