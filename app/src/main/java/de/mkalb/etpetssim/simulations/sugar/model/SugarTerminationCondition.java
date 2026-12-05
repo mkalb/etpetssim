@@ -6,9 +6,9 @@ import de.mkalb.etpetssim.simulations.sugar.model.entity.SugarEntity;
 /**
  * Termination condition of Sugarscape that ends the simulation when no agent is left.
  *
- * <p>Under normal operation this condition is never triggered, because {@link SugarAgentLogic} immediately spawns a
- * replacement for every agent that dies. It acts as a safety net when the simulation is started with zero agents or
- * when agent spawning fails on a fully occupied grid.
+ * <p>With the death mode {@code PERMADEATH}, dead agents are not replaced, so the run ends when the last agent has
+ * starved. With {@code REPLACEMENT}, {@link SugarAgentLogic} spawns a replacement for every agent that dies, so the
+ * condition is triggered only when the simulation is started without agents.
  */
 public final class SugarTerminationCondition implements SimulationTerminationCondition<SugarEntity,
         SugarGridModel, SugarStatistics> {

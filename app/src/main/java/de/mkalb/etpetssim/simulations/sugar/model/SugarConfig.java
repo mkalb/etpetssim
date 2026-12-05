@@ -5,6 +5,7 @@ import de.mkalb.etpetssim.engine.GridEdgeBehavior;
 import de.mkalb.etpetssim.engine.neighborhood.NeighborhoodMode;
 import de.mkalb.etpetssim.simulations.core.model.SimulationConfig;
 import de.mkalb.etpetssim.simulations.core.shared.CellDisplayMode;
+import de.mkalb.etpetssim.simulations.sugar.shared.SugarDeathMode;
 
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_INITIAL_ENERGY_MAX;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_INITIAL_ENERGY_MIN;
@@ -18,6 +19,7 @@ import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.AGENT_VISION_RANGE_MIN;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.CELL_DISPLAY_MODE_VALUES;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.CELL_SHAPE_VALUES;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.DEATH_MODE_VALUES;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.GRID_EDGE_BEHAVIOR_VALUES;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.MAX_SUGAR_AMOUNT_MAX;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.MAX_SUGAR_AMOUNT_MIN;
@@ -54,6 +56,7 @@ import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_
  * @param agentInitialEnergyLower  the lower value of the initial energy of new agents
  * @param agentInitialEnergyUpper  the upper value of the initial energy of new agents
  * @param neighborhoodMode         the neighborhood mode used for movement and search
+ * @param deathMode                the rule that determines whether agents age and whether dead agents are replaced
  * @param sugarRegenerationRate    the sugar amount regenerated per step
  * @param agentMetabolismRateLower the lower value of the energy consumed by an agent per step
  * @param agentMetabolismRateUpper the upper value of the energy consumed by an agent per step
@@ -82,6 +85,7 @@ public record SugarConfig(
         int agentInitialEnergyUpper,
         // Rules
         NeighborhoodMode neighborhoodMode,
+        SugarDeathMode deathMode,
         int sugarRegenerationRate,
         int agentMetabolismRateLower,
         int agentMetabolismRateUpper,
@@ -102,6 +106,7 @@ public record SugarConfig(
                 && hasAllowedCoreSelections(CELL_SHAPE_VALUES, GRID_EDGE_BEHAVIOR_VALUES, CELL_DISPLAY_MODE_VALUES)
                 && hasExpectedSelection(neighborhoodMode, NEIGHBORHOOD_MODE_DEFAULT)
                 && hasExpectedSelection(minSugarAmount, MIN_SUGAR_AMOUNT_DEFAULT)
+                && isAllowedSelection(deathMode, DEATH_MODE_VALUES)
                 && hasValidRanges()
                 && hasValidCombinedRanges();
     }

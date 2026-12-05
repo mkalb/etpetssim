@@ -4,6 +4,7 @@ import de.mkalb.etpetssim.core.AppLocalization;
 import de.mkalb.etpetssim.simulations.core.view.AbstractConfigView;
 import de.mkalb.etpetssim.simulations.core.view.SimulationLocalizationKeys;
 import de.mkalb.etpetssim.simulations.sugar.model.SugarConfig;
+import de.mkalb.etpetssim.simulations.sugar.shared.SugarDeathMode;
 import de.mkalb.etpetssim.simulations.sugar.viewmodel.SugarConfigViewModel;
 import de.mkalb.etpetssim.ui.FXComponentFactory;
 import de.mkalb.etpetssim.ui.FXStyleClasses;
@@ -27,7 +28,8 @@ public final class SugarConfigView extends AbstractConfigView<SugarConfig, Sugar
     private static final String SUGAR_CONFIG_AGENT_INITIAL_ENERGY_TOOLTIP = "sugar.config.agentinitialenergy.tooltip";
 
     // Rules
-    private static final String SUGAR_CONFIG_SUGAR_REGENERATION_RATE = "sugar.config.sugarregenerationrate";
+    private static final String SUGAR_CONFIG_DEATH_MODE_TOOLTIP = "sugar.config.deathmode.tooltip";
+    private static final String SUGAR_CONFIG_SUGAR_REGENERATION_RATE ="sugar.config.sugarregenerationrate";
     private static final String SUGAR_CONFIG_SUGAR_REGENERATION_RATE_TOOLTIP =
             "sugar.config.sugarregenerationrate.tooltip";
     private static final String SUGAR_CONFIG_AGENT_METABOLISM_RATE = "sugar.config.agentmetabolismrate";
@@ -88,6 +90,12 @@ public final class SugarConfigView extends AbstractConfigView<SugarConfig, Sugar
                 agentInitialEnergyControl);
 
         // Rules
+        var deathModeControl = FXComponentFactory.createLabeledChoiceComboBox(
+                viewModel.deathModeProperty(),
+                AppLocalization.getText(SugarDeathMode.labelResourceKey()),
+                AppLocalization.getText(SUGAR_CONFIG_DEATH_MODE_TOOLTIP),
+                FXStyleClasses.CONFIG_COMBOBOX
+        );
         var sugarRegenerationRateControl = FXComponentFactory.createLabeledIntSpinner(
                 viewModel.sugarRegenerationRateProperty(),
                 AppLocalization.getText(SUGAR_CONFIG_SUGAR_REGENERATION_RATE),
@@ -117,7 +125,8 @@ public final class SugarConfigView extends AbstractConfigView<SugarConfig, Sugar
 
         var rulesPane = createConfigTitledPane(
                 AppLocalization.getText(SimulationLocalizationKeys.CONFIG_TITLE_RULES),
-                sugarRegenerationRateControl, agentMetabolismRateControl, agentVisionRangeControl, agentMaxAgeControl);
+                deathModeControl, sugarRegenerationRateControl, agentMetabolismRateControl, agentVisionRangeControl,
+                agentMaxAgeControl);
 
         return createConfigMainBox(structurePane, layoutPane, initializationPane, rulesPane);
     }

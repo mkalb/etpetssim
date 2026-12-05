@@ -13,6 +13,7 @@ import de.mkalb.etpetssim.simulations.sugar.model.entity.Agent;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.AgentEntity;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.ResourceEntity;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.Sugar;
+import de.mkalb.etpetssim.simulations.sugar.shared.SugarDeathMode;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -39,8 +40,9 @@ public final class SugarAgentLogic {
      * occupied cells do not block its vision, but they are no targets. Among its own cell and the free cells it sees,
      * it chooses the one with the most sugar, the nearest one on a tie, and a random one among equally near ones. It
      * moves directly to the chosen cell, harvests all its sugar, and consumes energy by its metabolism. An agent that
-     * reaches its maximum age or runs out of energy dies. After all agents have acted, a new agent spawns on a random
-     * free cell for each dead agent.
+     * runs out of energy dies. With {@link SugarDeathMode#REPLACEMENT}, an agent also dies at its maximum age, and after
+     * all agents have acted, a new agent spawns on a random free cell for each dead agent. With
+     * {@link SugarDeathMode#PERMADEATH}, agents do not age and are not replaced.
      *
      * @param gridModel  the grid model whose agents and sugar are updated
      * @param config     the configuration with the agent parameters
@@ -58,6 +60,8 @@ public final class SugarAgentLogic {
         GridStructure structure = gridModel.structure();
         List<CompassDirection> directions = CellNeighborhoods.directionRing(config.neighborhoodMode(),
                 structure.cellShape());
+        // With permadeath, agents do not age and are not replaced.
+        boolean replacement = config.deathMode() == SugarDeathMode.REPLACEMENT;
 
         List<GridCell<AgentEntity>> agentCells = agentModel.nonDefaultCells();
         // Sorted first, so that the shuffle of a seed does not depend on the order of the sparse grid model
@@ -81,12 +85,15 @@ public final class SugarAgentLogic {
                 }
 
                 agent.adjustEnergy(-agent.metabolismRate());
-                if ((agent.ageAtStepIndex(stepIndex) >= agent.maxAge()) || (agent.currentEnergy() <= 0)) {
+                if ((agent.currentEnergy() <= 0) || (replacement && hasReachedMaxAge(agent, stepIndex))) {
                     agentModel.setEntityToDefault(targetCoordinate);
                     statistics.adjustAgentCells(-1);
                     diedAgents++;
                 }
             }
+        }
+        if (!replacement) {
+            return;
         }
         for (int i = 0; i < diedAgents; i++) {
             Optional<GridCoordinate> spawnCoordinate = findRandomFreeCell(structure, random, agentModel);
@@ -115,6 +122,10 @@ public final class SugarAgentLogic {
         int maxAge = random.nextInt(config.agentMaxAgeLower(), config.agentMaxAgeUpper() + 1);
         int initialEnergy = random.nextInt(config.agentInitialEnergyLower(), config.agentInitialEnergyUpper() + 1);
         return new Agent(visionRange, metabolismRate, maxAge, initialEnergy, stepIndexOfSpawn);
+    }
+
+    private static boolean hasReachedMaxAge(Agent agent, int stepIndex) {
+        return agent.ageAtStepIndex(stepIndex) >= agent.maxAge();
     }
 
     private static GridCoordinate chooseTarget(GridCoordinate originalCoordinate,

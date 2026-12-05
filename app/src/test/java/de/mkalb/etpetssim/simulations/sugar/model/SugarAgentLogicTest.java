@@ -5,6 +5,7 @@ import de.mkalb.etpetssim.engine.model.GridCell;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.Agent;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.AgentEntity;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.Sugar;
+import de.mkalb.etpetssim.simulations.sugar.shared.SugarDeathMode;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -183,6 +184,37 @@ final class SugarAgentLogicTest {
         assertAll(
                 () -> assertEquals(1, agentCells.size()),
                 () -> assertNotSame(agent, agentCells.getFirst().entity()),
+                () -> assertEquals(1, statistics.agentCells())
+        );
+    }
+
+    @Test
+    void testApplyRemovesAgentWithoutEnergyWithPermadeath() {
+        SugarConfig config = createConfig(1, SugarConstraints.SUGAR_REGENERATION_RATE_DEFAULT,
+                SugarDeathMode.PERMADEATH);
+        SugarGridModel model = createGridModel(config);
+        model.agentModel().setEntity(AGENT_COORDINATE, createAgent(config, METABOLISM_RATE, 0));
+
+        SugarStatistics statistics = apply(model, config);
+
+        assertAll(
+                () -> assertTrue(model.agentModel().nonDefaultCells().isEmpty()),
+                () -> assertEquals(0, statistics.agentCells())
+        );
+    }
+
+    @Test
+    void testApplyKeepsAgentAtMaxAgeWithPermadeath() {
+        SugarConfig config = createConfig(1, SugarConstraints.SUGAR_REGENERATION_RATE_DEFAULT,
+                SugarDeathMode.PERMADEATH);
+        SugarGridModel model = createGridModel(config);
+        Agent agent = createAgent(config, INITIAL_ENERGY * 10, STEP_INDEX - (MAX_AGE * 2));
+        model.agentModel().setEntity(AGENT_COORDINATE, agent);
+
+        SugarStatistics statistics = apply(model, config);
+
+        assertAll(
+                () -> assertSame(agent, model.agentModel().getEntity(AGENT_COORDINATE)),
                 () -> assertEquals(1, statistics.agentCells())
         );
     }

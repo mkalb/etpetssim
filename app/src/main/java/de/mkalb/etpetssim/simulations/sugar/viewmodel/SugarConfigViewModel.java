@@ -1,8 +1,11 @@
 package de.mkalb.etpetssim.simulations.sugar.viewmodel;
 
+import de.mkalb.etpetssim.core.AppLocalization;
 import de.mkalb.etpetssim.simulations.core.viewmodel.AbstractConfigViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationState;
 import de.mkalb.etpetssim.simulations.sugar.model.SugarConfig;
+import de.mkalb.etpetssim.simulations.sugar.shared.SugarDeathMode;
+import de.mkalb.etpetssim.ui.InputChoiceProperty;
 import de.mkalb.etpetssim.ui.InputDoubleProperty;
 import de.mkalb.etpetssim.ui.InputIntegerIntervalProperty;
 import de.mkalb.etpetssim.ui.InputIntegerProperty;
@@ -38,6 +41,8 @@ import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.CELL_E
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.CELL_EDGE_LENGTH_MIN;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.CELL_SHAPE_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.CELL_SHAPE_VALUES;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.DEATH_MODE_DEFAULT;
+import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.DEATH_MODE_VALUES;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.GRID_EDGE_BEHAVIOR_DEFAULT;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.GRID_EDGE_BEHAVIOR_VALUES;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.GRID_HEIGHT_DEFAULT;
@@ -122,6 +127,10 @@ public final class SugarConfigViewModel extends AbstractConfigViewModel<SugarCon
             AGENT_INITIAL_ENERGY_STEP);
 
     // Rules
+    private final InputChoiceProperty<SugarDeathMode> deathMode = InputChoiceProperty.ofList(
+            DEATH_MODE_DEFAULT,
+            DEATH_MODE_VALUES,
+            e -> AppLocalization.getText(e.resourceKey()));
     private final InputIntegerProperty sugarRegenerationRate = InputIntegerProperty.of(
             SUGAR_REGENERATION_RATE_DEFAULT,
             SUGAR_REGENERATION_RATE_MIN,
@@ -168,6 +177,7 @@ public final class SugarConfigViewModel extends AbstractConfigViewModel<SugarCon
                 agentInitialEnergy.getLower(),
                 agentInitialEnergy.getUpper(),
                 NEIGHBORHOOD_MODE_DEFAULT,
+                deathMode.getValue(),
                 sugarRegenerationRate.getValue(),
                 agentMetabolismRate.getLower(),
                 agentMetabolismRate.getUpper(),
@@ -196,6 +206,10 @@ public final class SugarConfigViewModel extends AbstractConfigViewModel<SugarCon
 
     public InputIntegerIntervalProperty agentInitialEnergyProperty() {
         return agentInitialEnergy;
+    }
+
+    public InputChoiceProperty<SugarDeathMode> deathModeProperty() {
+        return deathMode;
     }
 
     public InputIntegerProperty sugarRegenerationRateProperty() {
