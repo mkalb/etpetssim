@@ -438,11 +438,7 @@ final class FXComponentFactoryTest {
         FXTestSupport.runAndWait(() -> {
             InputIntegerIntervalProperty property = createIntervalProperty();
 
-            FXComponentFactory.LabeledControl<HBox> control = FXComponentFactory.createLabeledIntIntervalSpinners(
-                    property,
-                    "Age",
-                    TOOLTIP,
-                    STYLE_CLASS);
+            FXComponentFactory.LabeledControl<HBox> control = createIntervalControl(property);
             HBox hBox = control.controlRegion();
             Spinner<?> lowerSpinner = intervalSpinner(control, IntervalSide.LOWER);
             Spinner<?> upperSpinner = intervalSpinner(control, IntervalSide.UPPER);
@@ -585,6 +581,24 @@ final class FXComponentFactoryTest {
                     () -> assertEquals(20, property.getUpper()),
                     () -> assertEquals(Integer.valueOf(15), lowerSpinner.getValue()),
                     () -> assertEquals(Integer.valueOf(20), upperSpinner.getValue())
+            );
+        });
+    }
+
+    @Test
+    void testCreateLabeledIntIntervalSpinnersKeepsPropertyBeyondOtherValue() {
+        FXTestSupport.runAndWait(() -> {
+            InputIntegerIntervalProperty property = createIntervalProperty();
+            createIntervalControl(property);
+
+            property.setLower(20);
+            int lowerAfterSet = property.getLower();
+            property.setUpper(20);
+
+            assertAll(
+                    () -> assertEquals(20, lowerAfterSet),
+                    () -> assertEquals(20, property.getLower()),
+                    () -> assertEquals(20, property.getUpper())
             );
         });
     }
