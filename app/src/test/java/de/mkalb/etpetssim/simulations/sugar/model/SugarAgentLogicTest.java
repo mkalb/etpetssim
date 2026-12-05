@@ -8,7 +8,11 @@ import de.mkalb.etpetssim.simulations.sugar.model.entity.Sugar;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarLogicTestSupport.INITIAL_ENERGY;
 import static de.mkalb.etpetssim.simulations.sugar.model.SugarLogicTestSupport.MAX_AGE;
@@ -27,14 +31,32 @@ final class SugarAgentLogicTest {
     private static final int STEP_INDEX = 5;
 
     private static SugarStatistics apply(SugarGridModel model, SugarConfig config) {
+        return apply(model, config, new Random(1L));
+    }
+
+    private static SugarStatistics apply(SugarGridModel model, SugarConfig config, Random random) {
         SugarStatistics statistics = new SugarStatistics(model.structure());
         statistics.adjustAgentCells(model.agentModel().nonDefaultCells().size());
-        SugarAgentLogic.apply(model, config, new Random(1L), STEP_INDEX, statistics);
+        SugarAgentLogic.apply(model, config, random, STEP_INDEX, statistics);
         return statistics;
     }
 
+    private static GridCoordinate computeTargetCoordinate(SugarConfig config,
+                                                          Map<GridCoordinate, Integer> sugarAmounts,
+                                                          Random random) {
+        SugarGridModel model = createGridModel(config);
+        Agent agent = new Agent(INITIAL_ENERGY, 0);
+        model.agentModel().setEntity(AGENT_COORDINATE, agent);
+        sugarAmounts.forEach((coordinate, amount) ->
+                model.resourceModel().setEntity(coordinate, new Sugar(10, amount)));
+
+        apply(model, config, random);
+
+        return model.agentModel().nonDefaultCells().getFirst().coordinate();
+    }
+
     @Test
-    void testApplyMovesAgentOneCellTowardMostSugar() {
+    void testApplyMovesAgentDirectlyToMostSugar() {
         SugarConfig config = createConfig(2, SugarConstraints.SUGAR_REGENERATION_RATE_DEFAULT);
         SugarGridModel model = createGridModel(config);
         Agent agent = new Agent(INITIAL_ENERGY, 0);
@@ -45,10 +67,67 @@ final class SugarAgentLogicTest {
         apply(model, config);
 
         assertAll(
-                () -> assertSame(agent, model.agentModel().getEntity(new GridCoordinate(3, 2))),
+                () -> assertSame(agent, model.agentModel().getEntity(new GridCoordinate(3, 1))),
                 () -> assertTrue(model.agentModel().isDefaultEntity(AGENT_COORDINATE)),
-                () -> assertEquals(INITIAL_ENERGY - METABOLISM_RATE, agent.currentEnergy())
+                () -> assertEquals((INITIAL_ENERGY + 8) - METABOLISM_RATE, agent.currentEnergy())
         );
+    }
+
+    @Test
+    void testApplySeesThroughOccupiedCell() {
+        SugarConfig config = createConfig(2, SugarConstraints.SUGAR_REGENERATION_RATE_DEFAULT);
+        SugarGridModel model = createGridModel(config);
+        Agent agent = new Agent(INITIAL_ENERGY, 0);
+        model.agentModel().setEntity(AGENT_COORDINATE, agent);
+        GridCoordinate blockerCoordinate = new GridCoordinate(3, 2);
+        Agent blocker = new Agent(INITIAL_ENERGY, 0);
+        model.agentModel().setEntity(blockerCoordinate, blocker);
+        model.resourceModel().setEntity(blockerCoordinate, new Sugar(10, 10));
+        model.resourceModel().setEntity(new GridCoordinate(3, 1), new Sugar(10, 8));
+
+        apply(model, config);
+
+        assertAll(
+                () -> assertSame(agent, model.agentModel().getEntity(new GridCoordinate(3, 1))),
+                () -> assertSame(blocker, model.agentModel().getEntity(blockerCoordinate))
+        );
+    }
+
+    @Test
+    void testApplyPrefersNearestCellOnTie() {
+        SugarConfig config = createConfig(3, SugarConstraints.SUGAR_REGENERATION_RATE_DEFAULT);
+
+        GridCoordinate target = computeTargetCoordinate(config,
+                Map.of(new GridCoordinate(3, 0), 5, new GridCoordinate(5, 3), 5), new Random(1L));
+
+        assertEquals(new GridCoordinate(5, 3), target);
+    }
+
+    @Test
+    void testApplyChoosesRandomCellAmongEquallyNearCells() {
+        SugarConfig config = createConfig(2, SugarConstraints.SUGAR_REGENERATION_RATE_DEFAULT);
+        Map<GridCoordinate, Integer> sugarAmounts = Map.of(
+                new GridCoordinate(2, 3), 5,
+                new GridCoordinate(4, 3), 5,
+                new GridCoordinate(3, 5), 5);
+
+        Random random = new Random(1L);
+
+        Set<GridCoordinate> targets = IntStream.range(0, 30)
+                .mapToObj(_ -> computeTargetCoordinate(config, sugarAmounts, random))
+                .collect(Collectors.toSet());
+
+        assertEquals(Set.of(new GridCoordinate(2, 3), new GridCoordinate(4, 3)), targets);
+    }
+
+    @Test
+    void testApplyStaysOnTieWithOwnCell() {
+        SugarConfig config = createConfig(2, SugarConstraints.SUGAR_REGENERATION_RATE_DEFAULT);
+
+        GridCoordinate target = computeTargetCoordinate(config,
+                Map.of(AGENT_COORDINATE, 5, new GridCoordinate(4, 3), 5), new Random(1L));
+
+        assertEquals(AGENT_COORDINATE, target);
     }
 
     @Test
