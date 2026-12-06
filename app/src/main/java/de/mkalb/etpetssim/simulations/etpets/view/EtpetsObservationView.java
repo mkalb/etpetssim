@@ -7,8 +7,10 @@ import de.mkalb.etpetssim.simulations.core.viewmodel.ObservationViewModel;
 import de.mkalb.etpetssim.simulations.etpets.model.EtpetsCell;
 import de.mkalb.etpetssim.simulations.etpets.model.EtpetsStatistics;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.EtpetsEntity;
+import de.mkalb.etpetssim.simulations.etpets.model.entity.NoAgent;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.Pet;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.PetActionType;
+import de.mkalb.etpetssim.simulations.etpets.model.entity.PetEgg;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.PetTraits;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Region;
@@ -83,8 +85,14 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
                 reproductionCooldownLabel,
                 lastActionLabel);
 
-        if ((gridCell != null) && (gridCell.agentEntity() instanceof Pet pet)) {
-            updatePetLabels(pet);
+        if (gridCell != null) {
+            switch (gridCell.agentEntity()) {
+                case Pet pet -> updatePetLabels(pet);
+                case PetEgg egg -> updatePetEggLabels(egg);
+                case NoAgent _ -> {
+                    // An empty agent layer keeps the unknown values.
+                }
+            }
         }
     }
 
@@ -128,29 +136,41 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
     }
 
     private void updatePetLabels(Pet pet) {
-        // IDs are identifiers, not quantities, so they are shown without grouping separators.
-        petIdLabel.setText(Integer.toString(pet.id()));
-        Integer parentAId = pet.parentAId();
-        Integer parentBId = pet.parentBId();
-        if ((parentAId != null) && (parentBId != null)) {
-            parentsLabel.setText(parentAId + PARENT_ID_SEPARATOR + parentBId);
-        }
+        updateIdLabels(pet.id(), pet.parentAId(), pet.parentBId());
         Optional<EtpetsStatistics> statistics = viewModel.getStatistics();
         if (statistics.isPresent()) {
             setFormattedIntegerValue(ageLabel, pet.ageAtStepCount(statistics.get().stepCount()));
         }
         setFormattedIntegerValue(currentEnergyLabel, pet.currentEnergy());
-
-        PetTraits traits = pet.traits();
-        setFormattedIntegerValue(maxEnergyLabel, traits.maxEnergy());
-        movementCostModifierLabel.setText(movementCostModifierFormat.format(traits.movementCostModifier()));
-        setFormattedIntegerValue(reproductionMinEnergyLabel, traits.reproductionMinEnergy());
-        setFormattedIntegerValue(reproductionCooldownLabel, traits.reproductionCooldown());
+        updateTraitLabels(pet.traits());
 
         Pet.PetLastAction lastAction = pet.lastAction();
         if (lastAction != null) {
             lastActionLabel.setText(AppLocalization.getText(lastActionKey(lastAction.type())));
         }
+    }
+
+    private void updatePetEggLabels(PetEgg egg) {
+        // The traits of the future pet are fixed when the egg is laid.
+        updateIdLabels(egg.id(), egg.parentAId(), egg.parentBId());
+        updateTraitLabels(egg.petGenome().traits());
+    }
+
+    private void updateIdLabels(int id,
+                                @Nullable Integer parentAId,
+                                @Nullable Integer parentBId) {
+        // IDs are identifiers, not quantities, so they are shown without grouping separators.
+        petIdLabel.setText(Integer.toString(id));
+        if ((parentAId != null) && (parentBId != null)) {
+            parentsLabel.setText(parentAId + PARENT_ID_SEPARATOR + parentBId);
+        }
+    }
+
+    private void updateTraitLabels(PetTraits traits) {
+        setFormattedIntegerValue(maxEnergyLabel, traits.maxEnergy());
+        movementCostModifierLabel.setText(movementCostModifierFormat.format(traits.movementCostModifier()));
+        setFormattedIntegerValue(reproductionMinEnergyLabel, traits.reproductionMinEnergy());
+        setFormattedIntegerValue(reproductionCooldownLabel, traits.reproductionCooldown());
     }
 
 }
