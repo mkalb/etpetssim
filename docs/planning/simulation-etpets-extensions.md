@@ -360,6 +360,9 @@ Open points:
   first step.
 - Draw rock and water as connected areas (#122).
 - Rework the pet color adjustment in `EtpetsMainView`.
+- Tell plants and insects apart by shape, not only by color: with a blue-yellow color vision deficiency (checked with
+  the Windows color filters for #70), the green plant and the yellow insect are hard to tell apart. Both are food,
+  and the observation view names the type, so the colors stay unchanged for 1.0; use the polygon shapes of #123.
 
 Open points:
 
