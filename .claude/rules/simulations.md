@@ -318,8 +318,7 @@ Use `CellDrawer` from `simulations.core.view`:
 - Use a plain enum implementing `SimulationUserActionContext` when no action has parameters (e.g.,
   `WatorUserActionContext`).
 - Otherwise, use a sealed interface with records for parameterized actions and, only if actions without parameters
-  exist, a nested `FixedAction` enum for them (e.g., `ConwayUserActionContext`; `EtpetsUserActionContext` has no
-  `FixedAction`).
+  exist, a nested `FixedAction` enum for them (e.g., `ConwayUserActionContext`).
 - Keep the validity check of a user action in the model-side `SimulationUserAction`; the toolbar and views do not
   check per-cell applicability.
 - Add user actions that support experiments on the current simulation state; do not add actions that only repeat a

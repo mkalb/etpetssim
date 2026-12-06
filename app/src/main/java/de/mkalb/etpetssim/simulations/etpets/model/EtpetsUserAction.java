@@ -5,7 +5,10 @@ import de.mkalb.etpetssim.engine.model.GridCellView;
 import de.mkalb.etpetssim.simulations.core.model.SimulationUserAction;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.EtpetsEntity;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.Insect;
+import de.mkalb.etpetssim.simulations.etpets.model.entity.NoAgent;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.NoResource;
+import de.mkalb.etpetssim.simulations.etpets.model.entity.Pet;
+import de.mkalb.etpetssim.simulations.etpets.model.entity.PetEgg;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.Plant;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.ResourceEntity;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.TerrainConstant;
@@ -16,7 +19,7 @@ import de.mkalb.etpetssim.simulations.etpets.shared.EtpetsUserActionContext;
 import org.jspecify.annotations.Nullable;
 
 /**
- * User action of ET Pets that sets the terrain or the resource of a cell.
+ * User action of ET Pets that sets the terrain or the resource of a cell, or removes its pet or egg.
  */
 public final class EtpetsUserAction
         implements SimulationUserAction<
@@ -39,11 +42,40 @@ public final class EtpetsUserAction
         GridCoordinate coordinate = selectedCell.coordinate();
 
         switch (context) {
+            case EtpetsUserActionContext.FixedAction fixedAction ->
+                    applyFixedAction(model, manager.statistics(), coordinate, fixedAction);
             case EtpetsUserActionContext.SetTerrain setTerrain ->
                     applySetTerrain(model, coordinate, setTerrain.terrainChoice());
             case EtpetsUserActionContext.SetResource setResource ->
                     applySetResource(model, coordinate, setResource.resourceChoice());
         }
+    }
+
+    private void applyFixedAction(EtpetsGridModel model,
+                                  EtpetsStatistics statistics,
+                                  GridCoordinate coordinate,
+                                  EtpetsUserActionContext.FixedAction fixedAction) {
+        switch (fixedAction) {
+            case REMOVE_AGENT -> applyRemoveAgent(model, statistics, coordinate);
+        }
+    }
+
+    private void applyRemoveAgent(EtpetsGridModel model,
+                                  EtpetsStatistics statistics,
+                                  GridCoordinate coordinate) {
+        // A removed agent is not counted as a death; a dead pet is no longer counted as an active pet.
+        switch (model.agentModel().getEntity(coordinate)) {
+            case Pet pet -> {
+                if (!pet.isDead()) {
+                    statistics.adjustActivePetCells(-1);
+                }
+            }
+            case PetEgg _ -> statistics.adjustEggCells(-1);
+            case NoAgent _ -> {
+                return;
+            }
+        }
+        model.agentModel().setEntityToDefault(coordinate);
     }
 
     private void applySetTerrain(EtpetsGridModel model,
