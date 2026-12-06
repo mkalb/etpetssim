@@ -3,7 +3,8 @@ package de.mkalb.etpetssim.simulations.sugar.model;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.Sugar;
 
 /**
- * Resource phase of a Sugarscape step: the regeneration of the sugar (rule G), applied before the agent phase.
+ * Resource phase of a Sugarscape step: the regeneration of the sugar (rule G of Epstein and Axtell), applied before
+ * the agent phase.
  */
 public final class SugarResourceLogic {
 
