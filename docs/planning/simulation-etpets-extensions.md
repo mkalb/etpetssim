@@ -74,7 +74,11 @@ Done, one commit each:
 - task 9: `35221446` user docs after the maintainer's `/per-simulation-docs etpets` run (eggs on trails, birth energy,
   random initial traits); comments posted on #87 and #58; the entity descriptions in the bundles stay unchanged,
 - task 11: review by the reviewer subagent; `76eb681b` fixes its findings (current state of this plan, glossary
-  terms, a test of the pet color by genome quality, a shared test setup, the German button text of N4).
+  terms, a test of the pet color by genome quality, a shared test setup, the German button text of N4),
+- manual test by the maintainer: `00b1910e` a hatched pet keeps the ID of its egg, `cb15d9d2` the observation view
+  shows the ID, parents, and traits of an egg, `2774e904` it shows the food of a plant or insect, `259b3cb8` it shows
+  a dead pet as died without energy; `20e34096` plans shapes for plants and insects (hard to tell apart with a
+  blue-yellow color vision deficiency) in topic 5.
 
 Decisions made during the implementation:
 
@@ -87,8 +91,8 @@ Decisions made during the implementation:
 
 Open tasks:
 
-- The maintainer checks the running application and the colors with the Windows color filters; then the way into
-  `main` (pull request).
+- The maintainer checks the fixes of the manual test in the running application; then the way into `main` (pull
+  request).
 
 Notes for the final report:
 
