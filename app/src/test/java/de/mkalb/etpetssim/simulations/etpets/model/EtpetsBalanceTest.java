@@ -124,6 +124,11 @@ final class EtpetsBalanceTest {
     }
 
     @Test
+    void testReproductionMinEnergyIsBelowEveryMaxEnergy() {
+        assertTrue(PET_TRAITS_REPRODUCTION_MIN_ENERGY_MAX < PET_TRAITS_MAX_ENERGY_MIN);
+    }
+
+    @Test
     void testReproductionQualityWeightsSumToOne() {
         assertEquals(1.0d,
                 PET_REPRODUCTION_SCORE_AVERAGE_QUALITY_WEIGHT + PET_REPRODUCTION_SCORE_MINIMUM_QUALITY_WEIGHT,

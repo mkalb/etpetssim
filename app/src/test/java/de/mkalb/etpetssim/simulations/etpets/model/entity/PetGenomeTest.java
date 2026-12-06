@@ -34,9 +34,24 @@ final class PetGenomeTest {
         PetGenome parentA = createGenome(80, 0.6d, 40, 120);
         PetGenome parentB = createGenome(91, 1.0d, 51, 181);
 
-        PetGenome child = PetGenome.fromParents(parentA, parentB, new StubRandom(0.0d, true), 0.0d, 0.1d);
+        PetGenome childOfA = PetGenome.fromParents(parentA, parentB, new StubRandom(0.0d, true), 0.0d, 0.1d);
+        PetGenome childOfB = PetGenome.fromParents(parentA, parentB, new StubRandom(0.0d, false), 0.0d, 0.1d);
 
-        assertTraits(new PetTraits(86, 0.8d, 46, 151), child.traits());
+        assertAll(
+                () -> assertTraits(parentA.traits(), childOfA.traits()),
+                () -> assertTraits(parentB.traits(), childOfB.traits())
+        );
+    }
+
+    @Test
+    void testFromParentsTakesEachTraitFromOneParent() {
+        PetGenome parentA = createGenome(80, 0.6d, 40, 120);
+        PetGenome parentB = createGenome(91, 1.0d, 51, 181);
+
+        PetGenome child = PetGenome.fromParents(parentA, parentB,
+                new StubRandom(0.0d, true, false, true, false), 0.0d, 0.1d);
+
+        assertTraits(new PetTraits(80, 1.0d, 40, 181), child.traits());
     }
 
     @Test
@@ -78,11 +93,12 @@ final class PetGenomeTest {
     private static final class StubRandom extends Random {
 
         private final double nextDoubleValue;
-        private final boolean nextBooleanValue;
+        private final boolean[] nextBooleanValues;
+        private int nextBooleanIndex;
 
-        private StubRandom(double nextDoubleValue, boolean nextBooleanValue) {
+        private StubRandom(double nextDoubleValue, boolean... nextBooleanValues) {
             this.nextDoubleValue = nextDoubleValue;
-            this.nextBooleanValue = nextBooleanValue;
+            this.nextBooleanValues = nextBooleanValues.clone();
         }
 
         @Override
@@ -92,7 +108,9 @@ final class PetGenomeTest {
 
         @Override
         public boolean nextBoolean() {
-            return nextBooleanValue;
+            boolean value = nextBooleanValues[nextBooleanIndex % nextBooleanValues.length];
+            nextBooleanIndex++;
+            return value;
         }
 
     }

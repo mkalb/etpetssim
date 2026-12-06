@@ -12,14 +12,16 @@ import java.util.Random;
 public record PetGenome(PetTraits traits) {
 
     /**
-     * Creates a child genome by averaging the parent traits and applying optional mutation.
+     * Creates a child genome that takes each trait from one of its parents and applies optional mutation.
      *
-     * <p>Each trait mutates with {@code mutationChancePerTrait} by {@code mutationDelta} times its average, in a random
-     * direction; the result is rounded for integer traits and clamped to the trait ranges in {@link EtpetsBalance}.
+     * <p>The traits are processed in the order of the {@link PetTraits} components. For each trait, a random choice
+     * first selects the parent that passes it on; then the trait mutates with {@code mutationChancePerTrait} by
+     * {@code mutationDelta} times its inherited value, in a random direction. The result is rounded for integer traits
+     * and clamped to the trait ranges in {@link EtpetsBalance}.
      *
      * @param parentA                the first parent genome
      * @param parentB                the second parent genome
-     * @param random                 the random source used for mutation
+     * @param random                 the random source for the choice of the parents and the mutation
      * @param mutationChancePerTrait the mutation probability per trait
      * @param mutationDelta          the relative mutation strength
      * @return the derived child genome
@@ -32,28 +34,27 @@ public record PetGenome(PetTraits traits) {
         PetTraits traitsA = parentA.traits();
         PetTraits traitsB = parentB.traits();
 
-        double averageMaxEnergy = (traitsA.maxEnergy() + traitsB.maxEnergy()) / 2.0d;
+        double inheritedMaxEnergy = pickParentTraits(traitsA, traitsB, random).maxEnergy();
         int maxEnergy = Math.clamp(
-                Math.round(mutate(averageMaxEnergy, random, mutationChancePerTrait, mutationDelta)),
+                Math.round(mutate(inheritedMaxEnergy, random, mutationChancePerTrait, mutationDelta)),
                 EtpetsBalance.PET_TRAITS_MAX_ENERGY_MIN,
                 EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX);
 
-        double averageMovementCostModifier = (traitsA.movementCostModifier() + traitsB.movementCostModifier()) / 2.0d;
+        double inheritedMovementCostModifier = pickParentTraits(traitsA, traitsB, random).movementCostModifier();
         double movementCostModifier = Math.clamp(
-                mutate(averageMovementCostModifier, random, mutationChancePerTrait, mutationDelta),
+                mutate(inheritedMovementCostModifier, random, mutationChancePerTrait, mutationDelta),
                 EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_MIN,
                 EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_MAX);
 
-        double averageReproductionMinEnergy = (traitsA.reproductionMinEnergy() + traitsB.reproductionMinEnergy())
-                / 2.0d;
+        double inheritedReproductionMinEnergy = pickParentTraits(traitsA, traitsB, random).reproductionMinEnergy();
         int reproductionMinEnergy = Math.clamp(
-                Math.round(mutate(averageReproductionMinEnergy, random, mutationChancePerTrait, mutationDelta)),
+                Math.round(mutate(inheritedReproductionMinEnergy, random, mutationChancePerTrait, mutationDelta)),
                 EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_MIN,
                 EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_MAX);
 
-        double averageReproductionCooldown = (traitsA.reproductionCooldown() + traitsB.reproductionCooldown()) / 2.0d;
+        double inheritedReproductionCooldown = pickParentTraits(traitsA, traitsB, random).reproductionCooldown();
         int reproductionCooldown = Math.clamp(
-                Math.round(mutate(averageReproductionCooldown, random, mutationChancePerTrait, mutationDelta)),
+                Math.round(mutate(inheritedReproductionCooldown, random, mutationChancePerTrait, mutationDelta)),
                 EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_MIN,
                 EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_MAX);
 
@@ -61,12 +62,16 @@ public record PetGenome(PetTraits traits) {
                 reproductionCooldown));
     }
 
-    private static double mutate(double averageValue, Random random, double mutationChance, double mutationDelta) {
+    private static PetTraits pickParentTraits(PetTraits traitsA, PetTraits traitsB, Random random) {
+        return random.nextBoolean() ? traitsA : traitsB;
+    }
+
+    private static double mutate(double inheritedValue, Random random, double mutationChance, double mutationDelta) {
         if (random.nextDouble() < mutationChance) {
             double sign = random.nextBoolean() ? 1.0d : -1.0d;
-            return averageValue + (sign * mutationDelta * averageValue);
+            return inheritedValue + (sign * mutationDelta * inheritedValue);
         }
-        return averageValue;
+        return inheritedValue;
     }
 
 }

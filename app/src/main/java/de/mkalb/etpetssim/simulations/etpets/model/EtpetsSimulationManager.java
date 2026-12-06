@@ -71,6 +71,19 @@ public final class EtpetsSimulationManager
         return Math.clamp(Math.round(totalCells * percent), 0, totalCells);
     }
 
+    private static PetTraits createRandomTraits(Random random) {
+        // The traits are drawn uniformly over their full ranges, in the order of the PetTraits components.
+        int maxEnergy = random.nextInt(EtpetsBalance.PET_TRAITS_MAX_ENERGY_MIN,
+                EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX + 1);
+        double movementCostModifier = random.nextDouble(EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_MIN,
+                EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_MAX);
+        int reproductionMinEnergy = random.nextInt(EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_MIN,
+                EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_MAX + 1);
+        int reproductionCooldown = random.nextInt(EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_MIN,
+                EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_MAX + 1);
+        return new PetTraits(maxEnergy, movementCostModifier, reproductionMinEnergy, reproductionCooldown);
+    }
+
     @Override
     public GridStructure structure() {
         return structure;
@@ -211,23 +224,15 @@ public final class EtpetsSimulationManager
                     + ", availableCells=" + available.size());
         }
 
-        int maxEnergyRange = (EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX - EtpetsBalance.PET_TRAITS_MAX_ENERGY_MIN) + 1;
         int initialAgeRange = (EtpetsBalance.PET_INITIAL_AGE_MAX - EtpetsBalance.PET_INITIAL_AGE_MIN) + 1;
 
         for (int i = 0; i < config().petCount(); i++) {
-            int maxEnergy = EtpetsBalance.PET_TRAITS_MAX_ENERGY_MIN + random.nextInt(maxEnergyRange);
+            PetTraits traits = createRandomTraits(random);
             int initialAge = EtpetsBalance.PET_INITIAL_AGE_MIN + random.nextInt(initialAgeRange);
             int stepIndexOfBirth = -1 - initialAge;
 
-            int currentEnergy = maxEnergy
+            int currentEnergy = traits.maxEnergy()
                     - random.nextInt(EtpetsBalance.PET_INITIAL_CURRENT_ENERGY_REDUCTION_DELTA + 1);
-
-            PetTraits traits = new PetTraits(
-                    maxEnergy,
-                    EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_DEFAULT,
-                    EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_DEFAULT,
-                    EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_DEFAULT
-            );
 
             // Initial pets have no parents and no reproduction cooldown.
             model.agentModel().setEntity(available.get(i), new Pet(
