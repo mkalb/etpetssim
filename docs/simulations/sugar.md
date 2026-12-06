@@ -51,8 +51,9 @@ the sugar grows back.
 - **Terrain:** bare ground without sugar; agents can stand on it but find nothing to eat. It is shown as the dark
   brown background of the grid.
 - **Sugar:** a cell with sugar that agents harvest completely and that grows back every step up to the capacity of its
-  cell; it fills the whole cell in golden yellow, turns dark gold when it is harvested, and brightens again as it
-  grows back, so that a grazed cell differs from bare terrain.
+  cell; it fills the whole cell in golden yellow that is darker the less sugar the cell holds, so the hills darken
+  toward their edges. It turns dark gold when it is harvested and brightens again as it grows back, so that a grazed
+  cell differs from bare terrain.
 - **Agent:** a gatherer that moves to the richest sugar within its vision and needs it to survive; it is drawn as a
   blue circle with a light gray border inside the cell that becomes brighter as its energy grows and darker as it
   falls. An agent that has just appeared as a replacement for a dead agent has a thicker border until the next step.
