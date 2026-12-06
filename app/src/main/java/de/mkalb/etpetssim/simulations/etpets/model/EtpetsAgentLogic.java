@@ -37,7 +37,6 @@ import java.util.Random;
 import java.util.SequencedMap;
 import java.util.Set;
 import java.util.SortedMap;
-import java.util.TreeMap;
 
 /**
  * Agent phase of an ET Pets step: the life cycle of eggs and pets and the selection and execution of pet actions.
@@ -231,12 +230,6 @@ public final class EtpetsAgentLogic {
                         2,
                         c -> EtpetsCell.from(gridModel, c));
 
-        // Flat map used by egg-placement search (needs all rings merged).
-        SortedMap<GridCoordinate, RadiusRingCell<EtpetsCell>> snapshotCellsByCoordinate = new TreeMap<>();
-        for (SortedMap<GridCoordinate, RadiusRingCell<EtpetsCell>> ringCells : neighborhoodCellsByRing.values()) {
-            snapshotCellsByCoordinate.putAll(ringCells);
-        }
-
         boolean canSelfReproduce = pet.isReproductionEligibleByState(stepIndex);
 
         // Pass 1: Ring 2 -> determine which ring-1 cells gain look-ahead score bonuses.
@@ -274,7 +267,7 @@ public final class EtpetsAgentLogic {
 
             // REPRODUCE candidates adjacent to the current position (ring 0).
             if (canSelfReproduce && isValidReproductionPartner(pet, cell, stepIndex)) {
-                findEggPlacementCoordinate(structure, currentCoordinate, coordinate, snapshotCellsByCoordinate)
+                findEggPlacementCoordinate(structure, coordinate, ring1Cells, random)
                         .ifPresent(eggCoordinate -> ring0ReproductionOptions.add(
                                 new ReproductionOption(cell, eggCoordinate)));
             }
@@ -610,44 +603,26 @@ public final class EtpetsAgentLogic {
 
     private static Optional<GridCoordinate> findEggPlacementCoordinate(
             GridStructure structure,
-            GridCoordinate sourceCoordinate,
             GridCoordinate partnerCoordinate,
-            Map<GridCoordinate, RadiusRingCell<EtpetsCell>> snapshotCellsByCoordinate) {
-        // TODO Optimize method
-        List<GridCoordinate> sourceNeighbors = computeValidNeighborCoordinates(structure, sourceCoordinate);
-        Set<GridCoordinate> sourceNeighborSet = new HashSet<>(sourceNeighbors);
-        List<GridCoordinate> partnerNeighbors = computeValidNeighborCoordinates(structure, partnerCoordinate);
-
+            Map<GridCoordinate, RadiusRingCell<EtpetsCell>> ring1CellsByCoordinate,
+            Random random) {
+        // The egg cell is a walkable common neighbor of both parents; ring 1 holds the neighbors of the acting pet.
         List<GridCoordinate> candidates = new ArrayList<>();
-        for (GridCoordinate coordinate : partnerNeighbors) {
-            if (!sourceNeighborSet.contains(coordinate) || coordinate.equals(sourceCoordinate)
-                    || coordinate.equals(partnerCoordinate)) {
-                continue;
+        for (GridCoordinate coordinate : computeValidNeighborCoordinates(structure, partnerCoordinate)) {
+            RadiusRingCell<EtpetsCell> ring1Cell = ring1CellsByCoordinate.get(coordinate);
+            if ((ring1Cell != null) && ring1Cell.cell().isWalkable()) {
+                candidates.add(coordinate);
             }
-
-            RadiusRingCell<EtpetsCell> ringCellSnapshot = snapshotCellsByCoordinate.get(coordinate);
-            if (ringCellSnapshot == null) {
-                continue;
-            }
-            EtpetsCell cellSnapshot = ringCellSnapshot.cell();
-            if (cellSnapshot.terrainEntity() != TerrainConstant.GROUND) {
-                continue;
-            }
-            if (cellSnapshot.resourceEntity().isNotEmpty()) {
-                continue;
-            }
-            if (cellSnapshot.agentEntity().isNotEmpty()) {
-                continue;
-            }
-            candidates.add(coordinate);
         }
 
         if (candidates.isEmpty()) {
             return Optional.empty();
         }
-        // TODO replace compareCoordinates with random or better solution
-        candidates.sort(EtpetsDeterminism::compareCoordinates);
-        return Optional.of(candidates.getFirst());
+        // A single candidate needs no random draw; the early return keeps the random sequence of a seed stable.
+        if (candidates.size() == 1) {
+            return Optional.of(candidates.getFirst());
+        }
+        return Optional.of(candidates.get(random.nextInt(candidates.size())));
     }
 
     private static List<GridCoordinate> computeValidNeighborCoordinates(GridStructure structure,

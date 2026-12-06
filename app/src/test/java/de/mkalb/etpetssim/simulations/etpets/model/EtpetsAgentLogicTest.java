@@ -20,6 +20,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Random;
@@ -234,6 +235,59 @@ final class EtpetsAgentLogicTest {
                 // The partner cannot move afterwards and waits, which costs no energy.
                 () -> assertEquals(EtpetsBalance.PET_CURRENT_ENERGY_MAX - partnerShare
                         - EtpetsBalance.PET_STEP_ENERGY_LOSS, partner.currentEnergy())
+        );
+    }
+
+    @Test
+    void testApplyPlacesEggOnTrail() {
+        EtpetsGridModel model = createHexagonGridModel();
+        GridStructure structure = model.structure();
+        GridCoordinate partnerCoordinate = computeNeighbors(structure, PET_COORDINATE).first();
+        GridCoordinate eggCoordinate = computeCommonNeighbors(structure, PET_COORDINATE, partnerCoordinate).first();
+        fillRockExcept(model, List.of(PET_COORDINATE, partnerCoordinate, eggCoordinate));
+        Trail trail = new Trail(EtpetsBalance.TRAIL_INTENSITY_MAX);
+        model.terrainModel().setEntity(eggCoordinate, trail);
+        model.agentModel().setEntity(PET_COORDINATE, createFertilePet(1));
+        model.agentModel().setEntity(partnerCoordinate, createFertilePet(2));
+
+        apply(model, 2, 0);
+
+        assertAll(
+                () -> assertInstanceOf(PetEgg.class, model.agentModel().getEntity(eggCoordinate)),
+                () -> assertSame(trail, model.terrainModel().getEntity(eggCoordinate))
+        );
+    }
+
+    @Test
+    void testApplyPlacesEggOnRandomCommonNeighbor() {
+        GridStructure structure = createHexagonGridModel().structure();
+        GridCoordinate partnerCoordinate = computeNeighbors(structure, PET_COORDINATE).first();
+        SortedSet<GridCoordinate> commonNeighbors =
+                computeCommonNeighbors(structure, PET_COORDINATE, partnerCoordinate);
+        List<GridCoordinate> freeCoordinates = new ArrayList<>(commonNeighbors);
+        freeCoordinates.add(PET_COORDINATE);
+        freeCoordinates.add(partnerCoordinate);
+
+        Set<GridCoordinate> eggCoordinates = new TreeSet<>();
+        Random seeds = new Random(SEED);
+        for (int run = 0; run < 20; run++) {
+            EtpetsGridModel model = createHexagonGridModel();
+            fillRockExcept(model, freeCoordinates);
+            model.agentModel().setEntity(PET_COORDINATE, createFertilePet(1));
+            model.agentModel().setEntity(partnerCoordinate, createFertilePet(2));
+
+            apply(model, 2, 0, new Random(seeds.nextLong()));
+
+            for (GridCoordinate coordinate : commonNeighbors) {
+                if (model.agentModel().getEntity(coordinate) instanceof PetEgg) {
+                    eggCoordinates.add(coordinate);
+                }
+            }
+        }
+
+        assertAll(
+                () -> assertEquals(2, commonNeighbors.size()),
+                () -> assertEquals(commonNeighbors, eggCoordinates)
         );
     }
 
