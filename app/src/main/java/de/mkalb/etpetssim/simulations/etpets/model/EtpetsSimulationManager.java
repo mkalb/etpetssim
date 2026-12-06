@@ -104,26 +104,12 @@ public final class EtpetsSimulationManager
         return executor;
     }
 
-    @SuppressWarnings("CommentedOutCode")
     private void initializeTerrain(EtpetsGridModel model,
                                    Random random,
                                    SimulationInitializationCancellation cancellation) {
         int totalCells = structure.cellCount();
         int rockCount = computePercentCount(totalCells, config().rockPercent());
         int waterCount = computePercentCount(totalCells, config().waterPercent());
-
-        // Only for testing / debugging
-        // model.terrainModel().setEntity(new GridCoordinate(0, 1), new Trail(EtpetsBalance.TRAIL_INTENSITY_MIN));
-        // model.terrainModel().setEntity(new GridCoordinate(1, 1), new Trail(1_000));
-        // model.terrainModel().setEntity(new GridCoordinate(2, 1), new Trail(2_000));
-        // model.terrainModel().setEntity(new GridCoordinate(3, 1), new Trail(3_000));
-        // model.terrainModel().setEntity(new GridCoordinate(4, 1), new Trail(4_000));
-        // model.terrainModel().setEntity(new GridCoordinate(5, 1), new Trail(5_000));
-        // model.terrainModel().setEntity(new GridCoordinate(6, 1), new Trail(6_000));
-        // model.terrainModel().setEntity(new GridCoordinate(7, 1), new Trail(7_000));
-        // model.terrainModel().setEntity(new GridCoordinate(8, 1), new Trail(8_000));
-        // model.terrainModel().setEntity(new GridCoordinate(9, 1), new Trail(9_000));
-        // model.terrainModel().setEntity(new GridCoordinate(10, 1), new Trail(EtpetsBalance.TRAIL_INTENSITY_MAX));
 
         List<GridCoordinate> coordinates = structure.coordinatesList();
         Collections.shuffle(coordinates, random);
@@ -144,21 +130,12 @@ public final class EtpetsSimulationManager
         }
     }
 
-    @SuppressWarnings("CommentedOutCode")
     private void initializeResources(EtpetsGridModel model,
                                      Random random,
                                      SimulationInitializationCancellation cancellation) {
         int totalCells = structure.cellCount();
         int plantCount = computePercentCount(totalCells, config().plantPercent());
         int insectCount = computePercentCount(totalCells, config().insectPercent());
-
-        // Only for testing / debugging
-        // for (int i = EtpetsBalance.PLANT_CURRENT_AMOUNT_MIN; i <= EtpetsBalance.PLANT_CURRENT_AMOUNT_MAX; i++) {
-        //     model.resourceModel().setEntity(new GridCoordinate(i, 3), new Plant(i, i, 100));
-        // }
-        // for (int i = EtpetsBalance.INSECT_CURRENT_AMOUNT_MIN; i <= EtpetsBalance.INSECT_CURRENT_AMOUNT_MAX; i++) {
-        //     model.resourceModel().setEntity(new GridCoordinate(i, 5), new Insect(i, i, 100));
-        // }
 
         List<GridCoordinate> available = traversableCoordinates(model, random, cancellation);
         int requestedResources = plantCount + insectCount;
@@ -196,28 +173,10 @@ public final class EtpetsSimulationManager
         }
     }
 
-    @SuppressWarnings("CommentedOutCode")
     private void initializePets(EtpetsGridModel model,
                                 Random random,
                                 EtpetsIdSequence idSequence,
                                 SimulationInitializationCancellation cancellation) {
-        // Only for testing / debugging
-        // for (int i = EtpetsBalance.PET_EGG_INCUBATION_REMAINING_MIN;
-        //         i <= EtpetsBalance.PET_EGG_INCUBATION_REMAINING_MAX; i++) {
-        //     model.agentModel().setEntity(new GridCoordinate(i, 7), new PetEgg(
-        //             idSequence.next(),
-        //             -1,
-        //             -2,
-        //             new PetGenome(new PetTraits(
-        //                     EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX,
-        //                     EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_DEFAULT,
-        //                     EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_DEFAULT,
-        //                     EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_DEFAULT)),
-        //             -1,
-        //             i
-        //     ));
-        // }
-
         List<GridCoordinate> available = traversableCoordinates(model, random, cancellation);
         if (config().petCount() > available.size()) {
             throw new IllegalArgumentException("Unable to place pets: petCount=" + config().petCount()

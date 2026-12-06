@@ -14,6 +14,10 @@ import de.mkalb.etpetssim.simulations.etpets.model.entity.TerrainConstant;
 
 final class EtpetsLogicTestSupport {
 
+    static final double MOVEMENT_COST_MODIFIER = 1.0d;
+    static final int REPRODUCTION_MIN_ENERGY = 60;
+    static final int REPRODUCTION_COOLDOWN = 200;
+
     private EtpetsLogicTestSupport() {
     }
 
@@ -63,9 +67,9 @@ final class EtpetsLogicTestSupport {
     static PetTraits createTraits() {
         return new PetTraits(
                 EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX,
-                EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_DEFAULT,
-                EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_DEFAULT,
-                EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_DEFAULT);
+                MOVEMENT_COST_MODIFIER,
+                REPRODUCTION_MIN_ENERGY,
+                REPRODUCTION_COOLDOWN);
     }
 
     static Pet createPet(int stepIndexOfBirth, int currentEnergy) {

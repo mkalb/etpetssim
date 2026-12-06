@@ -10,6 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 final class PetTraitsTest {
 
     private static final double TOLERANCE = 1.0e-9d;
+    private static final double MOVEMENT_COST_MODIFIER = 1.0d;
+    private static final int REPRODUCTION_MIN_ENERGY = 60;
+    private static final int REPRODUCTION_COOLDOWN = 200;
 
     private static PetTraits createMinTraits() {
         return new PetTraits(
@@ -62,14 +65,14 @@ final class PetTraitsTest {
         assertAll(
                 () -> assertThrows(IllegalArgumentException.class, () -> createTraits(
                         EtpetsBalance.PET_TRAITS_MAX_ENERGY_MIN - 1,
-                        EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_DEFAULT,
-                        EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_DEFAULT,
-                        EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_DEFAULT)),
+                        MOVEMENT_COST_MODIFIER,
+                        REPRODUCTION_MIN_ENERGY,
+                        REPRODUCTION_COOLDOWN)),
                 () -> assertThrows(IllegalArgumentException.class, () -> createTraits(
                         EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX + 1,
-                        EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_DEFAULT,
-                        EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_DEFAULT,
-                        EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_DEFAULT))
+                        MOVEMENT_COST_MODIFIER,
+                        REPRODUCTION_MIN_ENERGY,
+                        REPRODUCTION_COOLDOWN))
         );
     }
 
@@ -79,18 +82,18 @@ final class PetTraitsTest {
                 () -> assertThrows(IllegalArgumentException.class, () -> createTraits(
                         EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX,
                         Math.nextDown(EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_MIN),
-                        EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_DEFAULT,
-                        EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_DEFAULT)),
+                        REPRODUCTION_MIN_ENERGY,
+                        REPRODUCTION_COOLDOWN)),
                 () -> assertThrows(IllegalArgumentException.class, () -> createTraits(
                         EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX,
                         Math.nextUp(EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_MAX),
-                        EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_DEFAULT,
-                        EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_DEFAULT)),
+                        REPRODUCTION_MIN_ENERGY,
+                        REPRODUCTION_COOLDOWN)),
                 () -> assertThrows(IllegalArgumentException.class, () -> createTraits(
                         EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX,
                         Double.NaN,
-                        EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_DEFAULT,
-                        EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_DEFAULT))
+                        REPRODUCTION_MIN_ENERGY,
+                        REPRODUCTION_COOLDOWN))
         );
     }
 
@@ -99,14 +102,14 @@ final class PetTraitsTest {
         assertAll(
                 () -> assertThrows(IllegalArgumentException.class, () -> createTraits(
                         EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX,
-                        EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_DEFAULT,
+                        MOVEMENT_COST_MODIFIER,
                         EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_MIN - 1,
-                        EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_DEFAULT)),
+                        REPRODUCTION_COOLDOWN)),
                 () -> assertThrows(IllegalArgumentException.class, () -> createTraits(
                         EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX,
-                        EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_DEFAULT,
+                        MOVEMENT_COST_MODIFIER,
                         EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_MAX + 1,
-                        EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_DEFAULT))
+                        REPRODUCTION_COOLDOWN))
         );
     }
 
@@ -115,13 +118,13 @@ final class PetTraitsTest {
         assertAll(
                 () -> assertThrows(IllegalArgumentException.class, () -> createTraits(
                         EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX,
-                        EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_DEFAULT,
-                        EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_DEFAULT,
+                        MOVEMENT_COST_MODIFIER,
+                        REPRODUCTION_MIN_ENERGY,
                         EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_MIN - 1)),
                 () -> assertThrows(IllegalArgumentException.class, () -> createTraits(
                         EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX,
-                        EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_DEFAULT,
-                        EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_DEFAULT,
+                        MOVEMENT_COST_MODIFIER,
+                        REPRODUCTION_MIN_ENERGY,
                         EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_MAX + 1))
         );
     }

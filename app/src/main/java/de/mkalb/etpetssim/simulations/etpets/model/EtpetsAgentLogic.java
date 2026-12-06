@@ -1,6 +1,5 @@
 package de.mkalb.etpetssim.simulations.etpets.model;
 
-import de.mkalb.etpetssim.core.AppLogger;
 import de.mkalb.etpetssim.engine.GridCoordinate;
 import de.mkalb.etpetssim.engine.GridStructure;
 import de.mkalb.etpetssim.engine.model.GridCell;
@@ -30,7 +29,6 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
@@ -45,10 +43,6 @@ public final class EtpetsAgentLogic {
 
     private static final Comparator<GridCell<AgentEntity>> AGENT_ORDERING_STRATEGY =
             Comparator.comparingInt(cell -> cell.entity().id());
-
-    // Debug/log formatting
-    private static final int DISPLAY_STRING_CAPACITY_HINT = 80;
-    private static final String LOG_COMPONENT = "EtpetsAgentLogic";
 
     private EtpetsAgentLogic() {
     }
@@ -102,7 +96,6 @@ public final class EtpetsAgentLogic {
                     updateTrailAtCoordinate(gridModel, currentCoordinate);
                     eggCountChange--;
                     activePetCountChange++;
-                    logEggHatched(egg, newPet, currentCoordinate);
                 }
             } else if (entity instanceof Pet pet) {
                 // Death-check: remove pets already marked dead from the previous step.
@@ -117,12 +110,10 @@ public final class EtpetsAgentLogic {
 
                 boolean petDied = false;
                 if (pet.currentEnergy() < EtpetsBalance.PET_CURRENT_ENERGY_MIN) {
-                    logPetDiedFromEnergyDepletion(pet, currentCoordinate);
                     petDied = true;
                 } else {
                     double ageMortalityChance = computeAgeMortalityChance(pet, stepIndex, config.agingEffectsAge());
                     if ((ageMortalityChance > 0.0d) && (random.nextDouble() < ageMortalityChance)) {
-                        logPetDiedFromAgeMortality(pet, currentCoordinate, ageMortalityChance);
                         petDied = true;
                     }
                 }
@@ -185,7 +176,6 @@ public final class EtpetsAgentLogic {
         }
     }
 
-    @SuppressWarnings("CommentedOutCode")
     private static ActionEffect selectAndApplyAction(Pet pet,
                                                      GridCoordinate currentCoordinate,
                                                      EtpetsGridModel gridModel,
@@ -204,13 +194,6 @@ public final class EtpetsAgentLogic {
                 random);
 
         ActionCandidate selectedAction = pickBestCandidate(actionCandidates, random);
-
-        // AppLogger.infof("Pet %s at %s has %d action candidates: %s. Selected: %s",
-        //         pet.toDisplayString(),
-        //         currentCoordinate.toDisplayString(),
-        //         actionCandidates.size(),
-        //         formatActionCandidates(actionCandidates),
-        //         formatActionCandidate(selectedAction));
 
         return applyActionCandidate(
                 selectedAction,
@@ -711,57 +694,6 @@ public final class EtpetsAgentLogic {
             return Optional.of(resource);
         }
         return Optional.empty();
-    }
-
-    private static void logEggHatched(PetEgg egg,
-                                      Pet newPet,
-                                      GridCoordinate coordinate) {
-        AppLogger.infof("%s: Egg %s hatched into pet %s at %s",
-                LOG_COMPONENT,
-                egg.toDisplayString(),
-                newPet.toDisplayString(),
-                coordinate.toDisplayString());
-    }
-
-    private static void logPetDiedFromEnergyDepletion(Pet pet,
-                                                      GridCoordinate coordinate) {
-        AppLogger.infof("%s: Pet %s died of energy depletion at %s",
-                LOG_COMPONENT,
-                pet.toDisplayString(),
-                coordinate.toDisplayString());
-    }
-
-    private static void logPetDiedFromAgeMortality(Pet pet,
-                                                   GridCoordinate coordinate,
-                                                   double mortalityChance) {
-        AppLogger.infof("%s: Pet %s died of age at %s, mortalityChance: %.6f",
-                LOG_COMPONENT,
-                pet.toDisplayString(),
-                coordinate.toDisplayString(),
-                mortalityChance);
-    }
-
-    @SuppressWarnings("unused")
-    private static String formatActionCandidates(List<ActionCandidate> actionCandidates) {
-        StringBuilder sb = new StringBuilder(actionCandidates.size() * DISPLAY_STRING_CAPACITY_HINT);
-        for (int i = 0; i < actionCandidates.size(); i++) {
-            if (i > 0) {
-                sb.append(" | ");
-            }
-            sb.append(formatActionCandidate(actionCandidates.get(i)));
-        }
-        return sb.toString();
-    }
-
-    private static String formatActionCandidate(ActionCandidate actionCandidate) {
-        String egg = (actionCandidate.eggTarget() != null) ? actionCandidate.eggTarget().toDisplayString() : "-";
-        return String.format(Locale.ROOT,
-                "%s(score=%d, move=%s, target=%s, egg=%s)",
-                actionCandidate.type(),
-                actionCandidate.score(),
-                actionCandidate.moveTarget().toDisplayString(),
-                actionCandidate.interactionTarget().toDisplayString(),
-                egg);
     }
 
     /**
