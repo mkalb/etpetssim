@@ -13,7 +13,7 @@ import java.util.List;
  * energy, and the cumulative deaths by starvation and by age.
  *
  * <p>The step recounts the cell counts, the total sugar, and the Gini coefficient from the whole grid model. A user
- * action adjusts only the cell counts, so that the total sugar shows the value of the last step until the next step.
+ * action adjusts the resource cell count and the total sugar by the change of its cell.
  */
 public final class SugarStatistics extends BaseSimulationStatistics {
 
@@ -119,6 +119,10 @@ public final class SugarStatistics extends BaseSimulationStatistics {
 
     void adjustAgentCells(int agentCellsDelta) {
         agentCells += agentCellsDelta;
+    }
+
+    void adjustTotalSugar(int totalSugarDelta) {
+        totalSugar += totalSugarDelta;
     }
 
     void adjustCumulativeStarvationDeathCount(int starvationDeathCountDelta) {

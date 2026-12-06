@@ -53,6 +53,7 @@ public final class SugarUserAction
                 if (resourceEntity.isNotEmpty()) {
                     model.resourceModel().setEntity(coordinate, NoResource.NO_RESOURCE);
                     statistics.adjustResourceCells(-1);
+                    statistics.adjustTotalSugar(-sugarAmountOf(resourceEntity));
                 }
             }
         }
@@ -70,6 +71,11 @@ public final class SugarUserAction
         if (currentResourceEntity.isEmpty()) {
             statistics.adjustResourceCells(1);
         }
+        statistics.adjustTotalSugar(sugarCapacity - sugarAmountOf(currentResourceEntity));
+    }
+
+    private int sugarAmountOf(ResourceEntity resourceEntity) {
+        return (resourceEntity instanceof Sugar sugar) ? sugar.currentAmount() : 0;
     }
 
 }

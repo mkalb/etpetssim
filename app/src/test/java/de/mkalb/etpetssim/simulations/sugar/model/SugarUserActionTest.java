@@ -65,7 +65,33 @@ final class SugarUserActionTest {
         assertAll(
                 () -> assertEquals(expectedAmount, sugar.maxAmount()),
                 () -> assertEquals(expectedAmount, sugar.currentAmount()),
-                () -> assertEquals(resourceCellsBefore + 1, manager.statistics().resourceCells())
+                () -> assertEquals(resourceCellsBefore + 1, manager.statistics().resourceCells()),
+                () -> assertEquals(SugarCensus.from(manager.currentGridModel()).totalSugar(),
+                        manager.statistics().totalSugar())
+        );
+    }
+
+    @Test
+    void testApplyAddSugarReplacesExistingSugar() {
+        SugarSimulationManager manager = new SugarSimulationManager(createConfig());
+        SugarUserAction userAction = new SugarUserAction();
+        GridCoordinate coordinate = manager.currentGridModel()
+                .resourceModel()
+                .filteredCoordinates(ResourceEntity::isNotEmpty)
+                .stream()
+                .findFirst()
+                .orElseThrow();
+        int resourceCellsBefore = manager.statistics().resourceCells();
+
+        userAction.apply(
+                manager,
+                new SugarUserActionContext.AddSugar(SugarAddSugarLevel.LOW),
+                SugarCell.from(manager.currentGridModel(), coordinate));
+
+        assertAll(
+                () -> assertEquals(resourceCellsBefore, manager.statistics().resourceCells()),
+                () -> assertEquals(SugarCensus.from(manager.currentGridModel()).totalSugar(),
+                        manager.statistics().totalSugar())
         );
     }
 
@@ -89,7 +115,9 @@ final class SugarUserActionTest {
         assertAll(
                 () -> assertSame(NoResource.NO_RESOURCE,
                         manager.currentGridModel().resourceModel().getEntity(coordinate)),
-                () -> assertEquals(resourceCellsBefore - 1, manager.statistics().resourceCells())
+                () -> assertEquals(resourceCellsBefore - 1, manager.statistics().resourceCells()),
+                () -> assertEquals(SugarCensus.from(manager.currentGridModel()).totalSugar(),
+                        manager.statistics().totalSugar())
         );
     }
 
