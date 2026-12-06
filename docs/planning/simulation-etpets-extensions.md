@@ -42,8 +42,8 @@ State after #70.
 - Statistics: three metrics (active pets, eggs, cumulative deaths); `EtpetsStatistics` already assigns the metric of
   the active pets to the primary chart group (window of 1,000 steps), while #58 (open, `needs-refinement`) covers
   further statistics history and charts. The observation view shows the details of the selected pet or egg (N1) and
-  the food of a selected plant or insect. For a cell without a resource and an agent, `EtpetsCell.entity()` returns the terrain, so that the observation view shows
-  "Ground" or "Trail" as its type.
+  the food of a selected plant or insect. For a cell without a resource and an agent, `EtpetsCell.entity()` returns
+  the terrain, so that the observation view shows "Ground" or "Trail" as its type.
 - Display: pets are circles in `#EC62D2` whose hue shifts with their genome quality (N2); the energy is shown only in
   the observation view. The minimum cell edge length is 5, the maximum grid size is 200 x 200.
 - Editing: terrain and resources can be set, and pets and eggs can be removed (N4); pets and eggs cannot be placed.
@@ -78,7 +78,9 @@ Done, one commit each:
 - manual test by the maintainer: `00b1910e` a hatched pet keeps the ID of its egg, `cb15d9d2` the observation view
   shows the ID, parents, and traits of an egg, `2774e904` it shows the food of a plant or insect, `259b3cb8` it shows
   a dead pet as died without energy; `20e34096` plans shapes for plants and insects (hard to tell apart with a
-  blue-yellow color vision deficiency) in topic 5.
+  blue-yellow color vision deficiency) in topic 5,
+- second review by the reviewer subagent; `53e5a03b` fixes its findings (a test of the egg and parent IDs, the
+  glossary, this plan); the maintainer checked the fixes in the running application.
 
 Decisions made during the implementation:
 
@@ -89,10 +91,7 @@ Decisions made during the implementation:
 - N1 shows ID, parents, age, energy, the four traits (movement cost factor with two decimals), and the last action;
   the labels follow Wa-Tor and Sugarscape (e.g., "Min reproduction energy" / "Min. Vermehrungsenergie").
 
-Open tasks:
-
-- The maintainer checks the fixes of the manual test in the running application; then the way into `main` (pull
-  request).
+Open tasks: none; the branch goes into `main` by a pull request.
 
 Notes for the final report:
 
