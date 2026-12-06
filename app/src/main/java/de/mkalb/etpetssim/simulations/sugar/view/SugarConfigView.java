@@ -29,7 +29,7 @@ public final class SugarConfigView extends AbstractConfigView<SugarConfig, Sugar
 
     // Rules
     private static final String SUGAR_CONFIG_DEATH_MODE_TOOLTIP = "sugar.config.deathmode.tooltip";
-    private static final String SUGAR_CONFIG_SUGAR_REGENERATION_RATE ="sugar.config.sugarregenerationrate";
+    private static final String SUGAR_CONFIG_SUGAR_REGENERATION_RATE = "sugar.config.sugarregenerationrate";
     private static final String SUGAR_CONFIG_SUGAR_REGENERATION_RATE_TOOLTIP =
             "sugar.config.sugarregenerationrate.tooltip";
     private static final String SUGAR_CONFIG_AGENT_METABOLISM_RATE = "sugar.config.agentmetabolismrate";
