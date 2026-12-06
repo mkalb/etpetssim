@@ -63,7 +63,10 @@ Done, one commit each:
 - `85085dd5` task 5 (tests and the ET Pets golden values in `SimulationManagerTest`, 1,000 steps),
 - `c49468cf` task 6 (F8 and the removal of the three `PET_TRAITS_*_DEFAULT` constants; the random sequence is
   unchanged),
-- `i18n-consistency` (PASS) and `app:build` (successful) after task 6.
+- `i18n-consistency` (PASS) and `app:build` (successful) after task 6,
+- task 7: step performance measured and posted in #70 (median about 0.1 ms at 50 x 20 with 10 pets, about 1.2 to
+  2.0 ms at 200 x 200 with 100 pets; uncritical),
+- task 10: final review of the branch; the Javadoc of `EtpetsAgentLogic.apply(..)` names all uses of the `Random`.
 
 Decisions made during the implementation:
 
@@ -76,11 +79,9 @@ Decisions made during the implementation:
 
 Open tasks:
 
-- Task 7: performance measurement in a subagent; post the result in #70 after confirmation.
 - Task 9: check the entity descriptions after the maintainer's `/per-simulation-docs etpets` run; propose the
   comments on #87 and #58.
-- Task 10 and 11: final review, plan update (mark F1 to F5 and N1 to N4 as implemented), self-polish, and the proposal
-  of a reviewer subagent.
+- Task 11: the proposal of a reviewer subagent.
 
 Notes for the final report:
 
@@ -106,6 +107,7 @@ Notes for the final report:
 - Affected: `PetTraits` (Javadoc), `PetTraitsTest`.
 - Origin: deferred finding of the record plan of #23 (`code-record-types.md`, category 7; deleted, see the Git
   history).
+- Implemented in `828897c1`.
 
 #### F2 `movementCostModifier` has almost no effect on the movement cost
 
@@ -120,6 +122,7 @@ Notes for the final report:
   comment (`.claude/rules/simulations.md`), because it keeps the random sequence of a seed stable.
 - Decision (2026-12-05): the comment of the early return no longer refers to the default modifier 1.0, because F3
   removes the default.
+- Implemented in `4c6b29c5`.
 
 #### F3 Traits have hardly any diversity
 
@@ -143,6 +146,7 @@ Notes for the final report:
   `EtpetsBalance`; the tests that use them get their own values (e.g., in `EtpetsLogicTestSupport`).
 - Affected: `EtpetsSimulationManager.initializePets(..)`, `PetGenome.fromParents(..)` (Javadoc), `EtpetsBalance`,
   `PetGenomeTest`, and a relation test for the two ranges in `EtpetsBalanceTest`.
+- Implemented in `c29f190a`.
 
 #### F4 Reproduction costs no energy
 
@@ -158,6 +162,7 @@ Notes for the final report:
 - Expected effect: the population grows more slowly, because the parents have to eat again after reproducing.
 - Affected: `EtpetsAgentLogic.applyReproduceAction(..)` and `hatchEgg(..)` (the birth energy is computed in one
   place), `EtpetsAgentLogicTest`.
+- Implemented in `440c0e6a`.
 
 #### F5 Egg placement is restrictive and deterministic
 
@@ -175,6 +180,7 @@ Notes for the final report:
   (intensity 50) or reinforces the existing trail (by 20), like every other pet action on a cell. Check the visual
   result in the running simulation.
 - Affected: `EtpetsAgentLogic.findEggPlacementCoordinate(..)`, `EtpetsAgentLogicTest`.
+- Implemented in `cbd566ea`.
 
 #### F8 Logging in the step loop
 
@@ -183,14 +189,15 @@ Notes for the final report:
   `formatActionCandidate(..)` serve only that call.
 - Decision: the logging stays during the development. As the last code change of #70 (decision of 2026-12-05,
   instead of directly before the 1.0 release, so that #70 can be closed on its own; the step performance is measured
-  after it), the `info` log calls in the step loop and the commented-out log call are removed (exception to the rule in `.claude/rules/java.md` that
-  commented-out `AppLogger` calls may be kept; approved by the maintainer). The commented-out blocks "Only for
-  testing / debugging" in `EtpetsSimulationManager` are removed as well.
+  after it), the `info` log calls in the step loop and the commented-out log call are removed (exception to the rule
+  in `.claude/rules/java.md` that commented-out `AppLogger` calls may be kept; approved by the maintainer). The
+  commented-out blocks "Only for testing / debugging" in `EtpetsSimulationManager` are removed as well.
 - Consequences of the removal: the `log...` methods, the two `format...` methods, the constants `LOG_COMPONENT` and
   `DISPLAY_STRING_CAPACITY_HINT`, and the imports `AppLogger` and `Locale` become unused and are removed.
   The `@SuppressWarnings` that only cover the removed code (`"CommentedOutCode"` on `selectAndApplyAction(..)` and on
   the three methods `initializeTerrain(..)`, `initializeResources(..)`, and `initializePets(..)`, and `"unused"` on
   `formatActionCandidates(..)`) are removed too; the suppressions policy requires the review of the maintainer.
+- Implemented in `c49468cf`.
 
 ### New features
 
@@ -198,9 +205,9 @@ Decision: all four features are implemented before the 1.0 release. The effort m
 their topics follow after the release.
 
 - N1 Details of the selected pet in the observation view: age, energy, traits, parents, and last action (resolves
-  the TODO in `EtpetsObservationView`; first step of topic 6). Small effort.
+  the TODO in `EtpetsObservationView`; first step of topic 6). Small effort. Implemented in `f6a080fa`.
 - N2 Pet color by individual or trait, e.g., a slight hue variation, in addition to the brightness by energy (first
-  step of topic 5). Small effort.
+  step of topic 5). Small effort. Implemented in `179d1934`.
 - N3 Three configurable rules, moved from `EtpetsBalance` into `EtpetsConfig` (first step of topic 1): the mutation
   chance per trait (today 8%), the fertility age (today 400), and the age from which the aging effects start (today
   4000). No further values before the 1.0 release. Small to medium effort (config, constraints, config view, texts
@@ -209,13 +216,13 @@ their topics follow after the release.
   `isReproductionEligibleByState(..)`), `EtpetsAgentLogic` reads the mutation chance, and `EtpetsStepRunner` has no
   config yet. The config must be passed through `EtpetsSimulationManager`, `EtpetsStepRunner` (constructor order:
   grid model, config, further inputs; see `.claude/rules/simulations.md`), and `EtpetsAgentLogic` to these methods.
-  The `Balance` constants become `Constraints` defaults and limits.
+  The `Balance` constants become `Constraints` defaults and limits. Implemented in `48cbbaaf`.
 - N4 An edit tool that removes a pet or an egg (part of topic 7). The agent is taken out of the simulation: it
   disappears at once, without the darkened step of a dead pet, and it is not counted as a death; the count of
   active pets or eggs is adjusted. A dead pet stays on the grid for one step and is already excluded from the active
   pets (`EtpetsAgentLogic`); removing it must not decrease the count a second time. Removing the last agent ends the
   simulation like an extinction (`EtpetsTerminationCondition` checks the counts of active pets and eggs). Medium
-  effort.
+  effort. Implemented in `89ff86a1`.
 
 Decisions of 2026-12-05 on the features:
 

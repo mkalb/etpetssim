@@ -61,7 +61,8 @@ public final class EtpetsAgentLogic {
      *
      * @param gridModel  the grid model whose agent, resource, and terrain layers are updated
      * @param config     the configuration with the rules of the mutation, the fertility, and the aging
-     * @param random     the random source for mortality, scoring, and tie-breaking
+     * @param random     the random source for mortality, scoring, tie-breaking, the movement cost, the egg cell, and
+     *                   the inheritance
      * @param idSequence the id source for new eggs and pets
      * @param stepIndex  the index of the current step
      * @param statistics the statistics to update with the changed cell counts
