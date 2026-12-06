@@ -50,6 +50,45 @@ Working part of #70. The findings come from the analysis of 2026-11-10; the deci
 (2026-11-10 and 2026-12-05). Each fix changes the behavior of the simulation and the random sequence of a seed; observe
 the result in the running simulation.
 
+### Progress (2026-12-06)
+
+Implementation of #70 on the local feature branch `70-etpets-review` (not pushed); a new session continues there with
+the open tasks of the issue in this order.
+
+Done, one commit each:
+
+- `0ea587b1` plan update with the decisions of 2026-12-05,
+- `828897c1` F1, `4c6b29c5` F2, `c29f190a` F3, `440c0e6a` F4, `cbd566ea` F5,
+- `48cbbaaf` N3, `89ff86a1` N4, `f6a080fa` N1, `179d1934` colors and N2.
+
+Decisions made during the implementation:
+
+- N3 components: `mutationChancePerTrait`, `fertilityAge`, and `agingEffectsAge` in `EtpetsConfig`.
+- N4 constant: `EtpetsUserActionContext.FixedAction.REMOVE_AGENT`.
+- Colors: 9 hue groups between -50 and +50 degrees around `#EC62D2`, ordered by the genome quality score;
+  `TRAIL_MAX_FACTOR_DELTA` 0.2. `EtpetsMainViewTest` checks the contrast criterion.
+- N1 shows ID, parents, age, energy, the four traits (movement cost factor with two decimals), and the last action;
+  the labels follow Wa-Tor and Sugarscape (e.g., "Min reproduction energy" / "Min. Vermehrungsenergie").
+
+Open tasks:
+
+- Task 5, tests: new test classes for `EtpetsSimulationManager`, `EtpetsStepRunner`, and
+  `EtpetsTerminationCondition`, and the ET Pets golden values in `SimulationManagerTest`.
+- Task 6: F8 and the removal of the three `PET_TRAITS_*_DEFAULT` constants from `EtpetsBalance`.
+- Task 7: performance measurement in a subagent; post the result in #70 after confirmation.
+- `i18n-consistency` for the `etpets.*` keys and `app:build`.
+- Task 9: check the entity descriptions after the maintainer's `/per-simulation-docs etpets` run; propose the
+  comments on #87 and #58.
+- Task 10 and 11: final review, plan update (mark F1 to F5 and N1 to N4 as implemented), self-polish, and the proposal
+  of a reviewer subagent.
+
+Notes for the final report:
+
+- `EtpetsDeterminism` and its test were removed with F5 as dead code.
+- `EtpetsBalanceTest` got no `@SuppressWarnings("ConstantValue")` for its new constant relations, because adding
+  suppressions needs the maintainer's review.
+- With the new pet color, the dead pet (darkened by the factor 0.2) is hardly visible on the ground.
+
 ### Fixes
 
 #### F1 Genome quality score rewards disadvantageous traits
