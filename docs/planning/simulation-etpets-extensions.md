@@ -70,7 +70,11 @@ Done, one commit each:
 - `i18n-consistency` (PASS) and `app:build` (successful) after task 6,
 - task 7: step performance measured and posted in #70 (median about 0.1 ms at 50 x 20 with 10 pets, about 1.2 to
   2.0 ms at 200 x 200 with 100 pets; uncritical),
-- task 10: final review of the branch; the Javadoc of `EtpetsAgentLogic.apply(..)` names all uses of the `Random`.
+- task 10: final review of the branch; the Javadoc of `EtpetsAgentLogic.apply(..)` names all uses of the `Random`,
+- task 9: `35221446` user docs after the maintainer's `/per-simulation-docs etpets` run (eggs on trails, birth energy,
+  random initial traits); comments posted on #87 and #58; the entity descriptions in the bundles stay unchanged,
+- task 11: review by the reviewer subagent; `76eb681b` fixes its findings (current state of this plan, glossary
+  terms, a test of the pet color by genome quality, a shared test setup, the German button text of N4).
 
 Decisions made during the implementation:
 
@@ -83,9 +87,8 @@ Decisions made during the implementation:
 
 Open tasks:
 
-- Task 9: check the entity descriptions after the maintainer's `/per-simulation-docs etpets` run; propose the
-  comments on #87 and #58.
-- Task 11: the proposal of a reviewer subagent.
+- The maintainer checks the running application and the colors with the Windows color filters; then the way into
+  `main` (pull request).
 
 Notes for the final report:
 
