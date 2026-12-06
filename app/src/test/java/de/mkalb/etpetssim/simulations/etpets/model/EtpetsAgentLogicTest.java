@@ -13,9 +13,13 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
+import java.util.TreeSet;
 
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsLogicTestSupport.createGridModel;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsLogicTestSupport.createPet;
@@ -32,6 +36,8 @@ final class EtpetsAgentLogicTest {
     private static final GridCoordinate PET_COORDINATE = new GridCoordinate(3, 3);
     private static final int STEP_INDEX = 10;
     private static final int NEXT_ID = 100;
+    private static final long SEED = 42L;
+    private static final double MEAN_TOLERANCE = 0.02d;
 
     @BeforeAll
     static void setUpBeforeAll() {
@@ -155,6 +161,39 @@ final class EtpetsAgentLogicTest {
                 () -> assertSame(NoAgent.NO_AGENT, model.agentModel().getEntity(PET_COORDINATE)),
                 () -> assertSame(pet, model.agentModel().getEntity(freeCoordinate)),
                 () -> assertInstanceOf(Trail.class, model.terrainModel().getEntity(freeCoordinate))
+        );
+    }
+
+    @Test
+    void testComputeMovementCostReturnsWholeModifierWithoutRandomDraw() {
+        Random random = new Random(SEED);
+
+        int movementCost = EtpetsAgentLogic.computeMovementCost(1.0d, random);
+
+        assertAll(
+                () -> assertEquals(1, movementCost),
+                () -> assertEquals(new Random(SEED).nextLong(), random.nextLong())
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {0.5d, 0.75d, 1.3d, 1.5d})
+    void testComputeMovementCostRoundsAtRandomWithModifierAsExpectedValue(double movementCostModifier) {
+        Random random = new Random(SEED);
+        int integerPart = (int) Math.floor(movementCostModifier);
+        int drawCount = 20_000;
+        Set<Integer> movementCosts = new TreeSet<>();
+        long costSum = 0L;
+        for (int i = 0; i < drawCount; i++) {
+            int movementCost = EtpetsAgentLogic.computeMovementCost(movementCostModifier, random);
+            movementCosts.add(movementCost);
+            costSum += movementCost;
+        }
+        double meanCost = (double) costSum / drawCount;
+
+        assertAll(
+                () -> assertEquals(Set.of(integerPart, integerPart + 1), movementCosts),
+                () -> assertEquals(movementCostModifier, meanCost, MEAN_TOLERANCE)
         );
     }
 

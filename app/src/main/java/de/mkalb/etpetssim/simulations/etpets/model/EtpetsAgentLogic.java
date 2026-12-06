@@ -148,6 +148,27 @@ public final class EtpetsAgentLogic {
         statistics.adjustCumulativePetDeathCount(cumulativePetDeathCountChange);
     }
 
+    /**
+     * Computes the energy cost of one move, rounded at random so that its expected value equals the modifier.
+     *
+     * <p>The cost is the integer part of the modifier, plus 1 with the probability of its fractional part (e.g., 1.3:
+     * cost 1, or 2 with a chance of 30%).
+     *
+     * @param movementCostModifier the non-negative movement cost modifier of the pet
+     * @param random               the random source for the rounding
+     * @return the non-negative energy cost of the move
+     */
+    static int computeMovementCost(double movementCostModifier,
+                                   Random random) {
+        int integerPart = (int) Math.floor(movementCostModifier);
+        double fractionalPart = movementCostModifier - integerPart;
+        // A whole modifier needs no random draw; the early return keeps the random sequence of a seed stable.
+        if (fractionalPart == 0.0d) {
+            return integerPart;
+        }
+        return (random.nextDouble() < fractionalPart) ? (integerPart + 1) : integerPart;
+    }
+
     @SuppressWarnings("ObjectEquality")
     private static void checkSnapshotEntity(WritableGridModel<AgentEntity> agentModel,
                                             GridCoordinate coordinate,
@@ -339,7 +360,7 @@ public final class EtpetsAgentLogic {
         pet.recordLastAction(actionCandidate.type(), actionCandidate.score());
         return switch (actionCandidate.type()) {
             case WAIT -> applyWaitAction(currentCoordinate, gridModel);
-            case MOVE -> applyMoveAction(pet, currentCoordinate, actionCandidate.moveTarget(), gridModel);
+            case MOVE -> applyMoveAction(pet, currentCoordinate, actionCandidate.moveTarget(), gridModel, random);
             case EAT -> applyEatAction(actionCandidate, pet, currentCoordinate, actionCandidate.interactionTarget(),
                     gridModel);
             case REPRODUCE -> applyReproduceAction(actionCandidate, pet, gridModel, stepIndex, random, idSequence);
@@ -356,11 +377,9 @@ public final class EtpetsAgentLogic {
     private static ActionEffect applyMoveAction(Pet pet,
                                                 GridCoordinate fromCoordinate,
                                                 GridCoordinate toCoordinate,
-                                                EtpetsGridModel gridModel) {
-        // Movement energy cost (at least 1, scaled by movementCostModifier).
-        long roundedMovementCost = Math.round(pet.traits().movementCostModifier());
-        int movementCost = Math.max(1, Math.toIntExact(roundedMovementCost));
-        pet.adjustEnergy(-movementCost);
+                                                EtpetsGridModel gridModel,
+                                                Random random) {
+        pet.adjustEnergy(-computeMovementCost(pet.traits().movementCostModifier(), random));
 
         pet.recordMoveFrom(fromCoordinate);
         gridModel.agentModel().setEntityToDefault(fromCoordinate);
