@@ -1,30 +1,91 @@
 package de.mkalb.etpetssim.simulations.etpets.view;
 
+import de.mkalb.etpetssim.core.AppLocalization;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorRegistry;
 import de.mkalb.etpetssim.simulations.core.view.AbstractObservationView;
 import de.mkalb.etpetssim.simulations.core.viewmodel.ObservationViewModel;
 import de.mkalb.etpetssim.simulations.etpets.model.EtpetsCell;
 import de.mkalb.etpetssim.simulations.etpets.model.EtpetsStatistics;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.EtpetsEntity;
+import de.mkalb.etpetssim.simulations.etpets.model.entity.Pet;
+import de.mkalb.etpetssim.simulations.etpets.model.entity.PetActionType;
+import de.mkalb.etpetssim.simulations.etpets.model.entity.PetTraits;
+import javafx.scene.control.Label;
 import javafx.scene.layout.Region;
 import org.jspecify.annotations.Nullable;
+
+import java.text.NumberFormat;
+import java.util.Optional;
 
 /**
  * Observation view of ET Pets.
  */
 public final class EtpetsObservationView extends AbstractObservationView<EtpetsEntity, EtpetsCell, EtpetsStatistics> {
 
+    private static final String ETPETS_OBSERVATION_AGE = "etpets.observation.age";
+    private static final String ETPETS_OBSERVATION_CURRENT_ENERGY = "etpets.observation.currentenergy";
+    private static final String ETPETS_OBSERVATION_LAST_ACTION = "etpets.observation.lastaction";
+    private static final String ETPETS_OBSERVATION_LAST_ACTION_EAT = "etpets.observation.lastaction.eat";
+    private static final String ETPETS_OBSERVATION_LAST_ACTION_MOVE = "etpets.observation.lastaction.move";
+    private static final String ETPETS_OBSERVATION_LAST_ACTION_REPRODUCE = "etpets.observation.lastaction.reproduce";
+    private static final String ETPETS_OBSERVATION_LAST_ACTION_WAIT = "etpets.observation.lastaction.wait";
+    private static final String ETPETS_OBSERVATION_MAX_ENERGY = "etpets.observation.maxenergy";
+    private static final String ETPETS_OBSERVATION_MOVEMENT_COST_MODIFIER = "etpets.observation.movementcostmodifier";
+    private static final String ETPETS_OBSERVATION_PARENTS = "etpets.observation.parents";
+    private static final String ETPETS_OBSERVATION_PET_ID = "etpets.observation.petid";
+    private static final String ETPETS_OBSERVATION_REPRODUCTION_COOLDOWN = "etpets.observation.reproductioncooldown";
+    private static final String ETPETS_OBSERVATION_REPRODUCTION_MIN_ENERGY =
+            "etpets.observation.reproductionminenergy";
+    private static final int MOVEMENT_COST_MODIFIER_FRACTION_DIGITS = 2;
+    private static final String PARENT_ID_SEPARATOR = ", ";
+
+    private final NumberFormat movementCostModifierFormat;
+    private final Label petIdLabel = new Label();
+    private final Label parentsLabel = new Label();
+    private final Label ageLabel = new Label();
+    private final Label currentEnergyLabel = new Label();
+    private final Label maxEnergyLabel = new Label();
+    private final Label movementCostModifierLabel = new Label();
+    private final Label reproductionMinEnergyLabel = new Label();
+    private final Label reproductionCooldownLabel = new Label();
+    private final Label lastActionLabel = new Label();
+
     public EtpetsObservationView(ObservationViewModel<EtpetsEntity, EtpetsCell, EtpetsStatistics> viewModel,
                                  GridEntityDescriptorRegistry entityDescriptorRegistry) {
         super(viewModel, entityDescriptorRegistry);
+        movementCostModifierFormat = NumberFormat.getNumberInstance(AppLocalization.locale());
+        movementCostModifierFormat.setMinimumFractionDigits(MOVEMENT_COST_MODIFIER_FRACTION_DIGITS);
+        movementCostModifierFormat.setMaximumFractionDigits(MOVEMENT_COST_MODIFIER_FRACTION_DIGITS);
 
         registerSelectedCellListener(viewModel.selectedGridCellProperty());
+    }
+
+    private static String lastActionKey(PetActionType type) {
+        return switch (type) {
+            case EAT -> ETPETS_OBSERVATION_LAST_ACTION_EAT;
+            case REPRODUCE -> ETPETS_OBSERVATION_LAST_ACTION_REPRODUCE;
+            case MOVE -> ETPETS_OBSERVATION_LAST_ACTION_MOVE;
+            case WAIT -> ETPETS_OBSERVATION_LAST_ACTION_WAIT;
+        };
     }
 
     @Override
     protected void handleSelectedGridCellChanged(@Nullable EtpetsCell gridCell) {
         super.handleSelectedGridCellChanged(gridCell);
-        // TODO EtpetsObservationView: Add and update more labels for selected cell
+        setUnknownValues(
+                petIdLabel,
+                parentsLabel,
+                ageLabel,
+                currentEnergyLabel,
+                maxEnergyLabel,
+                movementCostModifierLabel,
+                reproductionMinEnergyLabel,
+                reproductionCooldownLabel,
+                lastActionLabel);
+
+        if ((gridCell != null) && (gridCell.agentEntity() instanceof Pet pet)) {
+            updatePetLabels(pet);
+        }
     }
 
     @Override
@@ -32,7 +93,30 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
         Region statusSection = createStatusSection();
         Region gridSection = createGridSection();
         Region metricsSection = createGenericMetricSection(EtpetsStatistics.metrics());
-        Region selectedCellSection = createSelectedCellSection();
+        Region selectedCellSection = createExtendedSelectedCellSection(
+                new String[]{
+                        ETPETS_OBSERVATION_PET_ID,
+                        ETPETS_OBSERVATION_PARENTS,
+                        ETPETS_OBSERVATION_AGE,
+                        ETPETS_OBSERVATION_CURRENT_ENERGY,
+                        ETPETS_OBSERVATION_MAX_ENERGY,
+                        ETPETS_OBSERVATION_MOVEMENT_COST_MODIFIER,
+                        ETPETS_OBSERVATION_REPRODUCTION_MIN_ENERGY,
+                        ETPETS_OBSERVATION_REPRODUCTION_COOLDOWN,
+                        ETPETS_OBSERVATION_LAST_ACTION
+                },
+                new Label[]{
+                        petIdLabel,
+                        parentsLabel,
+                        ageLabel,
+                        currentEnergyLabel,
+                        maxEnergyLabel,
+                        movementCostModifierLabel,
+                        reproductionMinEnergyLabel,
+                        reproductionCooldownLabel,
+                        lastActionLabel
+                }
+        );
 
         return createObservationScrollPane(
                 statusSection,
@@ -41,6 +125,32 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
                 createChartSection(),
                 selectedCellSection
         );
+    }
+
+    private void updatePetLabels(Pet pet) {
+        // IDs are identifiers, not quantities, so they are shown without grouping separators.
+        petIdLabel.setText(Integer.toString(pet.id()));
+        Integer parentAId = pet.parentAId();
+        Integer parentBId = pet.parentBId();
+        if ((parentAId != null) && (parentBId != null)) {
+            parentsLabel.setText(parentAId + PARENT_ID_SEPARATOR + parentBId);
+        }
+        Optional<EtpetsStatistics> statistics = viewModel.getStatistics();
+        if (statistics.isPresent()) {
+            setFormattedIntegerValue(ageLabel, pet.ageAtStepCount(statistics.get().stepCount()));
+        }
+        setFormattedIntegerValue(currentEnergyLabel, pet.currentEnergy());
+
+        PetTraits traits = pet.traits();
+        setFormattedIntegerValue(maxEnergyLabel, traits.maxEnergy());
+        movementCostModifierLabel.setText(movementCostModifierFormat.format(traits.movementCostModifier()));
+        setFormattedIntegerValue(reproductionMinEnergyLabel, traits.reproductionMinEnergy());
+        setFormattedIntegerValue(reproductionCooldownLabel, traits.reproductionCooldown());
+
+        Pet.PetLastAction lastAction = pet.lastAction();
+        if (lastAction != null) {
+            lastActionLabel.setText(AppLocalization.getText(lastActionKey(lastAction.type())));
+        }
     }
 
 }
