@@ -6,7 +6,15 @@ import de.mkalb.etpetssim.simulations.core.shared.SimulationUserActionContext;
  * Identifies which ET Pets edit action should be applied.
  */
 public sealed interface EtpetsUserActionContext extends SimulationUserActionContext
-        permits EtpetsUserActionContext.SetTerrain, EtpetsUserActionContext.SetResource {
+        permits EtpetsUserActionContext.FixedAction, EtpetsUserActionContext.SetTerrain,
+        EtpetsUserActionContext.SetResource {
+
+    /**
+     * Fixed actions that do not require additional parameters.
+     */
+    enum FixedAction implements EtpetsUserActionContext {
+        REMOVE_AGENT
+    }
 
     /**
      * Parameterized context for setting terrain.

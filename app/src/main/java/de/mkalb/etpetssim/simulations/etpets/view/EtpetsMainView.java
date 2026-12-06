@@ -78,8 +78,11 @@ public final class EtpetsMainView extends AbstractMainView<
 
     private static final double DEAD_PET_BRIGHTNESS_FACTOR = 0.20d;
     private static final double EDIT_OPTION_BOX_SPACING = 6.0d;
+    private static final String ETPETS_TOOL_ID_REMOVE_AGENT = "etpets.removeAgent";
     private static final String ETPETS_TOOL_ID_SET_RESOURCE = "etpets.setResource";
     private static final String ETPETS_TOOL_ID_SET_TERRAIN = "etpets.setTerrain";
+    private static final String ETPETS_TOOLBAR_REMOVE_AGENT = "etpets.toolbar.removeagent";
+    private static final String ETPETS_TOOLBAR_REMOVE_AGENT_TOOLTIP = "etpets.toolbar.removeagent.tooltip";
     private static final String ETPETS_TOOLBAR_SET_RESOURCE = "etpets.toolbar.setresource";
     private static final String ETPETS_TOOLBAR_SET_RESOURCE_OPTION = "etpets.toolbar.setresource.option";
     private static final String ETPETS_TOOLBAR_SET_RESOURCE_OPTION_TOOLTIP =
@@ -299,7 +302,13 @@ public final class EtpetsMainView extends AbstractMainView<
                         ETPETS_TOOLBAR_SET_RESOURCE_TOOLTIP,
                         () -> Optional.of(editToolBarViewModel.getSelectedResourceChoice())
                                 .map(EtpetsUserActionContext.SetResource::new)
-                                .map(Function.identity()))
+                                .map(Function.identity())),
+                new SimulationUserActionDescriptor<>(
+                        ETPETS_TOOL_ID_REMOVE_AGENT,
+                        EtpetsUserActionContext.FixedAction.REMOVE_AGENT,
+                        SimulationUserActionScope.SELECTED_CELL,
+                        ETPETS_TOOLBAR_REMOVE_AGENT,
+                        ETPETS_TOOLBAR_REMOVE_AGENT_TOOLTIP)
         );
     }
 
