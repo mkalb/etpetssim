@@ -55,10 +55,14 @@ public record PetTraits(
     }
 
     /**
-     * Computes a normalized aggregate quality score across all trait dimensions.
+     * Computes a normalized aggregate quality score of the advantageous trait values.
      *
-     * @return the average normalized trait score, from {@code 0.0} (all traits at their minimum) to {@code 1.0}
-     * (all traits at their maximum)
+     * <p>A higher {@code maxEnergy}, a lower {@code movementCostModifier}, and a shorter {@code reproductionCooldown}
+     * raise the score with equal weight. {@code reproductionMinEnergy} is a threshold, not a quality, and does not
+     * count.
+     *
+     * @return the average of the normalized trait terms, from {@code 0.0} (all three traits at their least
+     * advantageous value) to {@code 1.0} (all three traits at their most advantageous value)
      */
     public double genomeQualityScore() {
         double normalizedMaxEnergy = normalize(maxEnergy,
@@ -67,14 +71,11 @@ public record PetTraits(
         double normalizedMovementCostModifier = normalize(movementCostModifier,
                 EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_MIN,
                 EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_MAX);
-        double normalizedReproductionMinEnergy = normalize(reproductionMinEnergy,
-                EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_MIN,
-                EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_MAX);
         double normalizedReproductionCooldown = normalize(reproductionCooldown,
                 EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_MIN,
                 EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_MAX);
-        return (normalizedMaxEnergy + normalizedMovementCostModifier + normalizedReproductionMinEnergy
-                + normalizedReproductionCooldown) / 4.0d;
+        return (normalizedMaxEnergy + (1.0d - normalizedMovementCostModifier) + (1.0d - normalizedReproductionCooldown))
+                / 3.0d;
     }
 
 }
