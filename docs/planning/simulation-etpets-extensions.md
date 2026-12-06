@@ -19,8 +19,11 @@ All planned improvements of ET Pets are collected in this plan, not in #70. They
 
 ## Current state
 
-- Rules: `EtpetsConfig` has only `neighborhoodMode` as a rule, and it is fixed. All behavior values (e.g., fertility
-  age 400, aging effects from age 4000, score weights) are constants in `EtpetsBalance`.
+State after #70.
+
+- Rules: `EtpetsConfig` has the fixed `neighborhoodMode` and three configurable rules: the mutation chance per trait,
+  the fertility age, and the age from which the aging effects start (N3). All other behavior values (e.g., the
+  mutation delta and the score weights) are constants in `EtpetsBalance`.
 - Grid: the cell shape is fixed to hexagons with edge neighbors; the edge behavior (`BLOCK_XY`) and the cell display
   mode (`SHAPE`) are fixed as well (`EtpetsConstraints`). The egg placement relies on the hexagons: an egg needs a
   common neighbor of both parents, which exists for hexagons (two cells) but not for triangles or squares with edge
@@ -30,19 +33,20 @@ All planned improvements of ET Pets are collected in this plan, not in #70. They
   line of sight.
 - Terrain: rock and water are both impassable; resources (plants and insects) exist only on ground. A cell with a
   resource is not walkable; pets eat from a neighboring cell.
-- Actions: a pet performs the best-scored action. The reproduce score is at least 30 (about 58 to 76 with the initial
-  traits), the move score at most 40, and the eat score of a pet with enough energy to reproduce is usually lower.
-  An eligible pair with a free egg cell therefore reproduces almost always.
-- Genetics: one mutation rate applies to all traits (chance 8% per trait, change of 5% of the value). The findings
-  F1 to F5 below describe the weaknesses.
+- Actions: a pet performs the best-scored action. The reproduce score is at least 30 and grows with the genome quality
+  of both partners, the move score is at most 40, and the eat score of a pet with enough energy to reproduce is
+  usually lower. An eligible pair with a free egg cell therefore reproduces almost always; the parents pay the birth
+  energy of the child (F4).
+- Genetics: initial pets get random values for all four traits; a child takes each trait from a random parent, and
+  one mutation chance applies to all traits (configurable, default 8% per trait, change of 5% of the value).
 - Statistics: three metrics (active pets, eggs, cumulative deaths); `EtpetsStatistics` already assigns the metric of
   the active pets to the primary chart group (window of 1,000 steps), while #58 (open, `needs-refinement`) covers
-  further statistics history and charts. The observation view shows no details of the selected pet (TODO in
-  `EtpetsObservationView`). For a cell without a resource and an agent, `EtpetsCell.entity()` returns the terrain,
-  so that the observation view shows "Ground" or "Trail" as its type.
-- Display: pets are circles whose brightness follows their energy; the minimum cell edge length is 5, the maximum grid
-  size is 200 x 200.
-- Editing: terrain and resources can be set; pets and eggs cannot be placed or removed.
+  further statistics history and charts. The observation view shows the details of the selected pet (N1). For a cell
+  without a resource and an agent, `EtpetsCell.entity()` returns the terrain, so that the observation view shows
+  "Ground" or "Trail" as its type.
+- Display: pets are circles in `#EC62D2` whose hue shifts with their genome quality (N2); the energy is shown only in
+  the observation view. The minimum cell edge length is 5, the maximum grid size is 200 x 200.
+- Editing: terrain and resources can be set, and pets and eggs can be removed (N4); pets and eggs cannot be placed.
 
 ## Before the 1.0 release
 
@@ -255,7 +259,7 @@ Decisions of 2026-12-05 on the features:
   The three rules follow `neighborhoodMode` in the section `// Rules`, in English and German. The relation of the
   fertility age and the start of the aging effects is not validated, as for Wa-Tor (F7 of #71). The mutation delta
   (5%) stays in `EtpetsBalance`.
-- N4: a button "Remove pet or egg" / "Pet oder Ei entfernen" with a tooltip, and a nested enum `FixedAction` in
+- N4: a button "Remove pet or egg" / "Haustier oder Ei entfernen" with a tooltip, and a nested enum `FixedAction` in
   `EtpetsUserActionContext` (like `SugarUserActionContext`). Removing a living pet decreases the active pets,
   removing an egg decreases the eggs, removing a dead pet changes no count; none counts as a death. An empty cell is
   not changed, and a trail under the agent stays. Removing the last agent ends the run in the next step by the
