@@ -59,6 +59,17 @@ public final class EtpetsConstraints {
 
     // Rules
     public static final NeighborhoodMode NEIGHBORHOOD_MODE_DEFAULT = NeighborhoodMode.EDGES_ONLY;
+    public static final double MUTATION_CHANCE_PER_TRAIT_DEFAULT = 0.08d;
+    public static final double MUTATION_CHANCE_PER_TRAIT_MIN = 0.0d;
+    public static final double MUTATION_CHANCE_PER_TRAIT_MAX = 0.5d;
+    public static final int FERTILITY_AGE_DEFAULT = 400;
+    public static final int FERTILITY_AGE_MIN = 50;
+    public static final int FERTILITY_AGE_MAX = 2_000;
+    public static final int FERTILITY_AGE_STEP = 50;
+    public static final int AGING_EFFECTS_AGE_DEFAULT = 4_000;
+    public static final int AGING_EFFECTS_AGE_MIN = 500;
+    public static final int AGING_EFFECTS_AGE_MAX = 20_000;
+    public static final int AGING_EFFECTS_AGE_STEP = 500;
 
     private EtpetsConstraints() {
     }

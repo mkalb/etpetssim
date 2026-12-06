@@ -34,6 +34,32 @@ final class EtpetsLogicTestSupport {
                 new SparseGridModel<>(structure, NoAgent.NO_AGENT));
     }
 
+    static EtpetsConfig createConfig() {
+        return createConfig(EtpetsConstraints.MUTATION_CHANCE_PER_TRAIT_DEFAULT,
+                EtpetsConstraints.FERTILITY_AGE_DEFAULT,
+                EtpetsConstraints.AGING_EFFECTS_AGE_DEFAULT);
+    }
+
+    static EtpetsConfig createConfig(double mutationChancePerTrait, int fertilityAge, int agingEffectsAge) {
+        return new EtpetsConfig(
+                EtpetsConstraints.CELL_SHAPE_DEFAULT,
+                EtpetsConstraints.GRID_EDGE_BEHAVIOR_DEFAULT,
+                EtpetsConstraints.GRID_WIDTH_DEFAULT,
+                EtpetsConstraints.GRID_HEIGHT_DEFAULT,
+                EtpetsConstraints.CELL_EDGE_LENGTH_DEFAULT,
+                EtpetsConstraints.CELL_DISPLAY_MODE_DEFAULT,
+                1L,
+                EtpetsConstraints.ROCK_PERCENT_DEFAULT,
+                EtpetsConstraints.WATER_PERCENT_DEFAULT,
+                EtpetsConstraints.PLANT_PERCENT_DEFAULT,
+                EtpetsConstraints.INSECT_PERCENT_DEFAULT,
+                EtpetsConstraints.PET_COUNT_DEFAULT,
+                EtpetsConstraints.NEIGHBORHOOD_MODE_DEFAULT,
+                mutationChancePerTrait,
+                fertilityAge,
+                agingEffectsAge);
+    }
+
     static PetTraits createTraits() {
         return new PetTraits(
                 EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX,

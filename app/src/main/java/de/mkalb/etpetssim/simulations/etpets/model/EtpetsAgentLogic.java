@@ -66,12 +66,14 @@ public final class EtpetsAgentLogic {
      * updated once after all agents are processed.
      *
      * @param gridModel  the grid model whose agent, resource, and terrain layers are updated
+     * @param config     the configuration with the rules of the mutation, the fertility, and the aging
      * @param random     the random source for mortality, scoring, and tie-breaking
      * @param idSequence the id source for new eggs and pets
      * @param stepIndex  the index of the current step
      * @param statistics the statistics to update with the changed cell counts
      */
     public static void apply(EtpetsGridModel gridModel,
+                             EtpetsConfig config,
                              Random random,
                              EtpetsIdSequence idSequence,
                              int stepIndex,
@@ -118,7 +120,7 @@ public final class EtpetsAgentLogic {
                     logPetDiedFromEnergyDepletion(pet, currentCoordinate);
                     petDied = true;
                 } else {
-                    double ageMortalityChance = computeAgeMortalityChance(pet, stepIndex);
+                    double ageMortalityChance = computeAgeMortalityChance(pet, stepIndex, config.agingEffectsAge());
                     if ((ageMortalityChance > 0.0d) && (random.nextDouble() < ageMortalityChance)) {
                         logPetDiedFromAgeMortality(pet, currentCoordinate, ageMortalityChance);
                         petDied = true;
@@ -135,6 +137,7 @@ public final class EtpetsAgentLogic {
                         pet,
                         currentCoordinate,
                         gridModel,
+                        config,
                         structure,
                         stepIndex,
                         random,
@@ -186,6 +189,7 @@ public final class EtpetsAgentLogic {
     private static ActionEffect selectAndApplyAction(Pet pet,
                                                      GridCoordinate currentCoordinate,
                                                      EtpetsGridModel gridModel,
+                                                     EtpetsConfig config,
                                                      GridStructure structure,
                                                      int stepIndex,
                                                      Random random,
@@ -194,6 +198,7 @@ public final class EtpetsAgentLogic {
                 pet,
                 currentCoordinate,
                 gridModel,
+                config,
                 structure,
                 stepIndex,
                 random);
@@ -212,6 +217,7 @@ public final class EtpetsAgentLogic {
                 pet,
                 currentCoordinate,
                 gridModel,
+                config,
                 stepIndex,
                 random,
                 idSequence);
@@ -220,9 +226,11 @@ public final class EtpetsAgentLogic {
     private static List<ActionCandidate> collectActionCandidates(Pet pet,
                                                                  GridCoordinate currentCoordinate,
                                                                  EtpetsGridModel gridModel,
+                                                                 EtpetsConfig config,
                                                                  GridStructure structure,
                                                                  int stepIndex,
                                                                  Random random) {
+        int fertilityAge = config.fertilityAge();
         SortedMap<Integer, SortedMap<GridCoordinate, RadiusRingCell<EtpetsCell>>> neighborhoodCellsByRing =
                 CellNeighborhoods.cellsByRadiusRings(currentCoordinate,
                         NeighborhoodMode.EDGES_ONLY,
@@ -230,7 +238,7 @@ public final class EtpetsAgentLogic {
                         2,
                         c -> EtpetsCell.from(gridModel, c));
 
-        boolean canSelfReproduce = pet.isReproductionEligibleByState(stepIndex);
+        boolean canSelfReproduce = pet.isReproductionEligibleByState(stepIndex, fertilityAge);
 
         // Pass 1: Ring 2 -> determine which ring-1 cells gain look-ahead score bonuses.
         Set<GridCoordinate> ring1HasResourceBonus = new HashSet<>();
@@ -242,7 +250,7 @@ public final class EtpetsAgentLogic {
             if (toConsumableResource(cell.resourceEntity()).isPresent()) {
                 ring1HasResourceBonus.addAll(ring2Cell.reachedFromPreviousRing());
             }
-            if (canSelfReproduce && isValidReproductionPartner(pet, cell, stepIndex)) {
+            if (canSelfReproduce && isValidReproductionPartner(pet, cell, stepIndex, fertilityAge)) {
                 ring1HasPartnerBonus.addAll(ring2Cell.reachedFromPreviousRing());
             }
         }
@@ -266,7 +274,7 @@ public final class EtpetsAgentLogic {
                     .ifPresent(resource -> ring0Consumables.put(coordinate, resource));
 
             // REPRODUCE candidates adjacent to the current position (ring 0).
-            if (canSelfReproduce && isValidReproductionPartner(pet, cell, stepIndex)) {
+            if (canSelfReproduce && isValidReproductionPartner(pet, cell, stepIndex, fertilityAge)) {
                 findEggPlacementCoordinate(structure, coordinate, ring1Cells, random)
                         .ifPresent(eggCoordinate -> ring0ReproductionOptions.add(
                                 new ReproductionOption(cell, eggCoordinate)));
@@ -299,7 +307,7 @@ public final class EtpetsAgentLogic {
         // Pass 3: Ring 0 (current position) -> score and create WAIT / EAT / REPRODUCE candidates.
 
         // WAIT (always available as fallback)
-        int waitScore = computeWaitScore(pet, stepIndex, random);
+        int waitScore = computeWaitScore(pet, stepIndex, config.agingEffectsAge(), random);
         candidates.add(new ActionCandidate(PetActionType.WAIT, waitScore,
                 currentCoordinate, currentCoordinate, null));
 
@@ -348,6 +356,7 @@ public final class EtpetsAgentLogic {
                                                      Pet pet,
                                                      GridCoordinate currentCoordinate,
                                                      EtpetsGridModel gridModel,
+                                                     EtpetsConfig config,
                                                      int stepIndex,
                                                      Random random,
                                                      EtpetsIdSequence idSequence) {
@@ -357,7 +366,8 @@ public final class EtpetsAgentLogic {
             case MOVE -> applyMoveAction(pet, currentCoordinate, actionCandidate.moveTarget(), gridModel, random);
             case EAT -> applyEatAction(actionCandidate, pet, currentCoordinate, actionCandidate.interactionTarget(),
                     gridModel);
-            case REPRODUCE -> applyReproduceAction(actionCandidate, pet, gridModel, stepIndex, random, idSequence);
+            case REPRODUCE ->
+                    applyReproduceAction(actionCandidate, pet, gridModel, config, stepIndex, random, idSequence);
         };
     }
 
@@ -405,11 +415,12 @@ public final class EtpetsAgentLogic {
     private static ActionEffect applyReproduceAction(ActionCandidate actionCandidate,
                                                      Pet pet,
                                                      EtpetsGridModel gridModel,
+                                                     EtpetsConfig config,
                                                      int stepIndex,
                                                      Random random,
                                                      EtpetsIdSequence idSequence) {
         if (!(gridModel.agentModel().getEntity(actionCandidate.interactionTarget()) instanceof Pet partnerPet)
-                || !canReproduce(pet, partnerPet, stepIndex)) {
+                || !canReproduce(pet, partnerPet, stepIndex, config.fertilityAge())) {
             throw new IllegalStateException("Unable to apply REPRODUCE action: partner is missing or cannot reproduce, "
                     + "actionCandidate=" + actionCandidate);
         }
@@ -424,7 +435,7 @@ public final class EtpetsAgentLogic {
                 pet.traitsGenome(),
                 partnerPet.traitsGenome(),
                 random,
-                EtpetsBalance.PET_GENOME_MUTATION_CHANCE_PER_TRAIT,
+                config.mutationChancePerTrait(),
                 EtpetsBalance.PET_GENOME_MUTATION_DELTA
         );
 
@@ -498,12 +509,13 @@ public final class EtpetsAgentLogic {
 
     private static int computeWaitScore(Pet pet,
                                         int stepIndex,
+                                        int agingEffectsAge,
                                         Random random) {
-        if (!pet.hasReachedAgingEffectsAge(stepIndex)) {
+        if (!pet.hasReachedAgingEffectsAge(stepIndex, agingEffectsAge)) {
             return 0;
         }
 
-        int agingSteps = pet.agingStepsAtStepIndex(stepIndex);
+        int agingSteps = pet.agingStepsAtStepIndex(stepIndex, agingEffectsAge);
         double rawWaitChance = EtpetsBalance.PET_AGING_WAIT_CHANCE_BASE
                 + (agingSteps * EtpetsBalance.PET_AGING_WAIT_CHANCE_INCREASE_PER_STEP);
         double waitChance = Math.clamp(rawWaitChance, 0.0d, EtpetsBalance.PET_AGING_WAIT_CHANCE_MAX);
@@ -554,12 +566,13 @@ public final class EtpetsAgentLogic {
     }
 
     private static double computeAgeMortalityChance(Pet pet,
-                                                    int stepIndex) {
-        if (!pet.hasReachedAgingEffectsAge(stepIndex)) {
+                                                    int stepIndex,
+                                                    int agingEffectsAge) {
+        if (!pet.hasReachedAgingEffectsAge(stepIndex, agingEffectsAge)) {
             return 0.0d;
         }
 
-        int agingSteps = pet.agingStepsAtStepIndex(stepIndex);
+        int agingSteps = pet.agingStepsAtStepIndex(stepIndex, agingEffectsAge);
         double rawChance = EtpetsBalance.PET_AGING_MORTALITY_CHANCE_BASE
                 + (agingSteps * EtpetsBalance.PET_AGING_MORTALITY_CHANCE_INCREASE_PER_STEP);
         return Math.clamp(rawChance, 0.0d, EtpetsBalance.PET_AGING_MORTALITY_CHANCE_MAX);
@@ -567,18 +580,20 @@ public final class EtpetsAgentLogic {
 
     private static boolean isValidReproductionPartner(Pet pet,
                                                       EtpetsCell partnerCell,
-                                                      int stepIndex) {
+                                                      int stepIndex,
+                                                      int fertilityAge) {
         if (!(partnerCell.agentEntity() instanceof Pet partnerPet)) {
             return false;
         }
-        return canReproduce(pet, partnerPet, stepIndex);
+        return canReproduce(pet, partnerPet, stepIndex, fertilityAge);
     }
 
     private static boolean canReproduce(Pet firstPet,
                                         Pet secondPet,
-                                        int stepIndex) {
-        return firstPet.isReproductionEligibleByState(stepIndex)
-                && secondPet.isReproductionEligibleByState(stepIndex)
+                                        int stepIndex,
+                                        int fertilityAge) {
+        return firstPet.isReproductionEligibleByState(stepIndex, fertilityAge)
+                && secondPet.isReproductionEligibleByState(stepIndex, fertilityAge)
                 && !areDirectRelatives(firstPet, secondPet);
     }
 

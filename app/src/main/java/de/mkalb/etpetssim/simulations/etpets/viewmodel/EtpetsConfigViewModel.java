@@ -8,6 +8,10 @@ import de.mkalb.etpetssim.ui.InputDoubleProperty;
 import de.mkalb.etpetssim.ui.InputIntegerProperty;
 import javafx.beans.property.ReadOnlyObjectProperty;
 
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.AGING_EFFECTS_AGE_DEFAULT;
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.AGING_EFFECTS_AGE_MAX;
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.AGING_EFFECTS_AGE_MIN;
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.AGING_EFFECTS_AGE_STEP;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.CELL_DISPLAY_MODE_DEFAULT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.CELL_DISPLAY_MODE_VALUES;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.CELL_EDGE_LENGTH_DEFAULT;
@@ -16,6 +20,10 @@ import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.CELL
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.CELL_SHAPE_DEFAULT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.CELL_SHAPE_VALUES;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.COMBINED_PERCENT_MAX;
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.FERTILITY_AGE_DEFAULT;
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.FERTILITY_AGE_MAX;
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.FERTILITY_AGE_MIN;
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.FERTILITY_AGE_STEP;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.GRID_EDGE_BEHAVIOR_DEFAULT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.GRID_EDGE_BEHAVIOR_VALUES;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.GRID_HEIGHT_DEFAULT;
@@ -29,6 +37,9 @@ import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.GRID
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.INSECT_PERCENT_DEFAULT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.INSECT_PERCENT_MAX;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.INSECT_PERCENT_MIN;
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.MUTATION_CHANCE_PER_TRAIT_DEFAULT;
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.MUTATION_CHANCE_PER_TRAIT_MAX;
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.MUTATION_CHANCE_PER_TRAIT_MIN;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.NEIGHBORHOOD_MODE_DEFAULT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.PET_COUNT_DEFAULT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.PET_COUNT_MAX;
@@ -97,6 +108,22 @@ public final class EtpetsConfigViewModel extends AbstractConfigViewModel<EtpetsC
             PET_COUNT_MAX,
             PET_COUNT_STEP);
 
+    // Rules
+    private final InputDoubleProperty mutationChancePerTrait = InputDoubleProperty.of(
+            MUTATION_CHANCE_PER_TRAIT_DEFAULT,
+            MUTATION_CHANCE_PER_TRAIT_MIN,
+            MUTATION_CHANCE_PER_TRAIT_MAX);
+    private final InputIntegerProperty fertilityAge = InputIntegerProperty.of(
+            FERTILITY_AGE_DEFAULT,
+            FERTILITY_AGE_MIN,
+            FERTILITY_AGE_MAX,
+            FERTILITY_AGE_STEP);
+    private final InputIntegerProperty agingEffectsAge = InputIntegerProperty.of(
+            AGING_EFFECTS_AGE_DEFAULT,
+            AGING_EFFECTS_AGE_MIN,
+            AGING_EFFECTS_AGE_MAX,
+            AGING_EFFECTS_AGE_STEP);
+
     public EtpetsConfigViewModel(ReadOnlyObjectProperty<SimulationState> simulationState) {
         super(simulationState, COMMON_CONSTRAINTS);
         registerConfigValidationRule(
@@ -125,7 +152,10 @@ public final class EtpetsConfigViewModel extends AbstractConfigViewModel<EtpetsC
                 plantPercent.getValue(),
                 insectPercent.getValue(),
                 petCount.getValue(),
-                NEIGHBORHOOD_MODE_DEFAULT
+                NEIGHBORHOOD_MODE_DEFAULT,
+                mutationChancePerTrait.getValue(),
+                fertilityAge.getValue(),
+                agingEffectsAge.getValue()
         );
     }
 
@@ -147,6 +177,18 @@ public final class EtpetsConfigViewModel extends AbstractConfigViewModel<EtpetsC
 
     public InputIntegerProperty petCountProperty() {
         return petCount;
+    }
+
+    public InputDoubleProperty mutationChancePerTraitProperty() {
+        return mutationChancePerTrait;
+    }
+
+    public InputIntegerProperty fertilityAgeProperty() {
+        return fertilityAge;
+    }
+
+    public InputIntegerProperty agingEffectsAgeProperty() {
+        return agingEffectsAge;
     }
 
 }

@@ -10,6 +10,7 @@ import de.mkalb.etpetssim.simulations.etpets.model.entity.Insect;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.NoAgent;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.Pet;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.PetEgg;
+import de.mkalb.etpetssim.simulations.etpets.model.entity.PetActionType;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.PetGenome;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.TerrainConstant;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.Trail;
@@ -28,6 +29,7 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsLogicTestSupport.createConfig;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsLogicTestSupport.createGridModel;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsLogicTestSupport.createHexagonGridModel;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsLogicTestSupport.createPet;
@@ -45,6 +47,8 @@ final class EtpetsAgentLogicTest {
     private static final int STEP_INDEX = 10;
     private static final int NEXT_ID = 100;
     private static final int FERTILE_AGE = 500;
+    private static final int OLD_AGE = 7_000;
+    private static final int RUN_COUNT = 50;
     private static final int BIRTH_ENERGY = Math.toIntExact(
             Math.round(EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX * EtpetsBalance.PET_CURRENT_ENERGY_BIRTH_FACTOR));
     private static final long SEED = 42L;
@@ -56,14 +60,29 @@ final class EtpetsAgentLogicTest {
     }
 
     private static EtpetsStatistics apply(EtpetsGridModel model, int activePetCells, int eggCells) {
-        return apply(model, activePetCells, eggCells, new Random(1L));
+        return apply(model, createConfig(), activePetCells, eggCells, new Random(1L));
     }
 
     private static EtpetsStatistics apply(EtpetsGridModel model, int activePetCells, int eggCells, Random random) {
+        return apply(model, createConfig(), activePetCells, eggCells, random);
+    }
+
+    private static EtpetsStatistics apply(EtpetsGridModel model, EtpetsConfig config, int activePetCells,
+                                          int eggCells, Random random) {
         EtpetsStatistics statistics = new EtpetsStatistics(model.structure());
         statistics.initializeStartupCellCounts(activePetCells, eggCells);
-        EtpetsAgentLogic.apply(model, random, new EtpetsIdSequence(NEXT_ID), STEP_INDEX, statistics);
+        EtpetsAgentLogic.apply(model, config, random, new EtpetsIdSequence(NEXT_ID), STEP_INDEX, statistics);
         return statistics;
+    }
+
+    private static GridCoordinate placeFertilePair(EtpetsGridModel model) {
+        GridStructure structure = model.structure();
+        GridCoordinate partnerCoordinate = computeNeighbors(structure, PET_COORDINATE).first();
+        GridCoordinate eggCoordinate = computeCommonNeighbors(structure, PET_COORDINATE, partnerCoordinate).first();
+        fillRockExcept(model, List.of(PET_COORDINATE, partnerCoordinate, eggCoordinate));
+        model.agentModel().setEntity(PET_COORDINATE, createFertilePet(1));
+        model.agentModel().setEntity(partnerCoordinate, createFertilePet(2));
+        return eggCoordinate;
     }
 
     private static SortedSet<GridCoordinate> computeNeighbors(GridStructure structure, GridCoordinate coordinate) {
@@ -91,6 +110,37 @@ final class EtpetsAgentLogicTest {
                 model.terrainModel().setEntity(coordinate, TerrainConstant.ROCK);
             }
         }
+    }
+
+    private static int countChildrenWithParentTraits(EtpetsConfig config) {
+        Random seeds = new Random(SEED);
+        int count = 0;
+        for (int run = 0; run < RUN_COUNT; run++) {
+            EtpetsGridModel model = createHexagonGridModel();
+            GridCoordinate eggCoordinate = placeFertilePair(model);
+            apply(model, config, 2, 0, new Random(seeds.nextLong()));
+            PetEgg egg = (PetEgg) model.agentModel().getEntity(eggCoordinate);
+            if (createTraits().equals(egg.petGenome().traits())) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private static int countWaitingOldPets(EtpetsConfig config) {
+        Random seeds = new Random(SEED);
+        int count = 0;
+        for (int run = 0; run < RUN_COUNT; run++) {
+            EtpetsGridModel model = createGridModel();
+            fillRockExcept(model, List.of(PET_COORDINATE, new GridCoordinate(4, 3)));
+            Pet pet = createPet(STEP_INDEX - OLD_AGE, EtpetsBalance.PET_CURRENT_ENERGY_MAX);
+            model.agentModel().setEntity(PET_COORDINATE, pet);
+            apply(model, config, 1, 0, new Random(seeds.nextLong()));
+            if ((pet.lastAction() != null) && (pet.lastAction().type() == PetActionType.WAIT)) {
+                count++;
+            }
+        }
+        return count;
     }
 
     private static Pet createFertilePet(int id) {
@@ -241,14 +291,9 @@ final class EtpetsAgentLogicTest {
     @Test
     void testApplyPlacesEggOnTrail() {
         EtpetsGridModel model = createHexagonGridModel();
-        GridStructure structure = model.structure();
-        GridCoordinate partnerCoordinate = computeNeighbors(structure, PET_COORDINATE).first();
-        GridCoordinate eggCoordinate = computeCommonNeighbors(structure, PET_COORDINATE, partnerCoordinate).first();
-        fillRockExcept(model, List.of(PET_COORDINATE, partnerCoordinate, eggCoordinate));
+        GridCoordinate eggCoordinate = placeFertilePair(model);
         Trail trail = new Trail(EtpetsBalance.TRAIL_INTENSITY_MAX);
         model.terrainModel().setEntity(eggCoordinate, trail);
-        model.agentModel().setEntity(PET_COORDINATE, createFertilePet(1));
-        model.agentModel().setEntity(partnerCoordinate, createFertilePet(2));
 
         apply(model, 2, 0);
 
@@ -288,6 +333,60 @@ final class EtpetsAgentLogicTest {
         assertAll(
                 () -> assertEquals(2, commonNeighbors.size()),
                 () -> assertEquals(commonNeighbors, eggCoordinates)
+        );
+    }
+
+    @Test
+    void testApplyUsesFertilityAgeOfConfig() {
+        EtpetsGridModel youngModel = createHexagonGridModel();
+        placeFertilePair(youngModel);
+        EtpetsGridModel fertileModel = createHexagonGridModel();
+        placeFertilePair(fertileModel);
+        double mutationChance = EtpetsConstraints.MUTATION_CHANCE_PER_TRAIT_DEFAULT;
+        int agingEffectsAge = EtpetsConstraints.AGING_EFFECTS_AGE_DEFAULT;
+
+        EtpetsStatistics youngStatistics = apply(youngModel,
+                createConfig(mutationChance, FERTILE_AGE + 1, agingEffectsAge), 2, 0, new Random(SEED));
+        EtpetsStatistics fertileStatistics = apply(fertileModel,
+                createConfig(mutationChance, FERTILE_AGE, agingEffectsAge), 2, 0, new Random(SEED));
+
+        assertAll(
+                () -> assertEquals(0, youngStatistics.eggCells()),
+                () -> assertEquals(1, fertileStatistics.eggCells())
+        );
+    }
+
+    @Test
+    void testApplyUsesMutationChanceOfConfig() {
+        int fertilityAge = EtpetsConstraints.FERTILITY_AGE_DEFAULT;
+        int agingEffectsAge = EtpetsConstraints.AGING_EFFECTS_AGE_DEFAULT;
+        EtpetsConfig withoutMutation = createConfig(EtpetsConstraints.MUTATION_CHANCE_PER_TRAIT_MIN, fertilityAge,
+                agingEffectsAge);
+        EtpetsConfig withMutation = createConfig(EtpetsConstraints.MUTATION_CHANCE_PER_TRAIT_MAX, fertilityAge,
+                agingEffectsAge);
+
+        int unmutatedWithoutMutation = countChildrenWithParentTraits(withoutMutation);
+        int unmutatedWithMutation = countChildrenWithParentTraits(withMutation);
+
+        assertAll(
+                () -> assertEquals(RUN_COUNT, unmutatedWithoutMutation),
+                () -> assertTrue(unmutatedWithMutation < RUN_COUNT)
+        );
+    }
+
+    @Test
+    void testApplyUsesAgingEffectsAgeOfConfig() {
+        int fertilityAge = EtpetsConstraints.FERTILITY_AGE_DEFAULT;
+        double mutationChance = EtpetsConstraints.MUTATION_CHANCE_PER_TRAIT_DEFAULT;
+        EtpetsConfig aging = createConfig(mutationChance, fertilityAge, EtpetsConstraints.AGING_EFFECTS_AGE_MIN);
+        EtpetsConfig notAging = createConfig(mutationChance, fertilityAge, EtpetsConstraints.AGING_EFFECTS_AGE_MAX);
+
+        int waitingWithAging = countWaitingOldPets(aging);
+        int waitingWithoutAging = countWaitingOldPets(notAging);
+
+        assertAll(
+                () -> assertTrue(waitingWithAging > 0),
+                () -> assertEquals(0, waitingWithoutAging)
         );
     }
 

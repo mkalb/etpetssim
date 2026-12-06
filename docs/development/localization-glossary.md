@@ -176,19 +176,23 @@ de_DE keeps these English terms (`.claude/rules/i18n.md`, "English terms in de_D
 
 ## Extraterrestrial Pets
 
-| en_US      | de_DE       | Source  | Notes                         |
-|------------|-------------|---------|-------------------------------|
-| `pet`      | `Haustier`  | project |                               |
-| `living`   | `lebend`    | project | not dead                      |
-| `egg`      | `Ei`        | project | hatches into a pet            |
-| `resource` | `Ressource` | project | plant or insect               |
-| `plant`    | `Pflanze`   | project |                               |
-| `insect`   | `Insekt`    | project |                               |
-| `terrain`  | `Gelände`   | project | ground, rock, water, or trail |
-| `ground`   | `Boden`     | project |                               |
-| `rock`     | `Fels`      | project |                               |
-| `water`    | `Wasser`    | project |                               |
-| `trail`    | `Spur`      | project |                               |
+| en_US           | de_DE                 | Source  | Notes                                               |
+|-----------------|-----------------------|---------|-----------------------------------------------------|
+| `pet`           | `Haustier`            | project |                                                     |
+| `living`        | `lebend`              | project | not dead                                            |
+| `egg`           | `Ei`                  | project | hatches into a pet                                  |
+| `resource`      | `Ressource`           | project | plant or insect                                     |
+| `plant`         | `Pflanze`             | project |                                                     |
+| `insect`        | `Insekt`              | project |                                                     |
+| `terrain`       | `Gelände`             | project | ground, rock, water, or trail                       |
+| `ground`        | `Boden`               | project |                                                     |
+| `rock`          | `Fels`                | project |                                                     |
+| `water`         | `Wasser`              | project |                                                     |
+| `trail`         | `Spur`                | project |                                                     |
+| `trait`         | `Merkmal`             | project | inherited value of a pet, e.g., its max energy      |
+| `mutation`      | `Mutation`            | project | random change of a trait of a child                 |
+| `fertility age` | `Fruchtbarkeitsalter` | project | age from which a pet can reproduce                  |
+| `aging start`   | `Alterungsbeginn`     | project | age from which a pet waits more often and may die   |
 
 ## Forest-Fire Model
 
