@@ -75,9 +75,13 @@ final class EtpetsAgentLogicTest {
         return statistics;
     }
 
+    private static GridCoordinate computePartnerCoordinate(GridStructure structure) {
+        return computeNeighbors(structure, PET_COORDINATE).first();
+    }
+
     private static GridCoordinate placeFertilePair(EtpetsGridModel model) {
         GridStructure structure = model.structure();
-        GridCoordinate partnerCoordinate = computeNeighbors(structure, PET_COORDINATE).first();
+        GridCoordinate partnerCoordinate = computePartnerCoordinate(structure);
         GridCoordinate eggCoordinate = computeCommonNeighbors(structure, PET_COORDINATE, partnerCoordinate).first();
         fillRockExcept(model, List.of(PET_COORDINATE, partnerCoordinate, eggCoordinate));
         model.agentModel().setEntity(PET_COORDINATE, createFertilePet(1));
@@ -265,14 +269,9 @@ final class EtpetsAgentLogicTest {
     @Test
     void testApplyLetsParentsPayBirthEnergyWhenLayingEgg() {
         EtpetsGridModel model = createHexagonGridModel();
-        GridStructure structure = model.structure();
-        GridCoordinate partnerCoordinate = computeNeighbors(structure, PET_COORDINATE).first();
-        GridCoordinate eggCoordinate = computeCommonNeighbors(structure, PET_COORDINATE, partnerCoordinate).first();
-        fillRockExcept(model, List.of(PET_COORDINATE, partnerCoordinate, eggCoordinate));
-        Pet pet = createFertilePet(1);
-        Pet partner = createFertilePet(2);
-        model.agentModel().setEntity(PET_COORDINATE, pet);
-        model.agentModel().setEntity(partnerCoordinate, partner);
+        GridCoordinate eggCoordinate = placeFertilePair(model);
+        Pet pet = (Pet) model.agentModel().getEntity(PET_COORDINATE);
+        Pet partner = (Pet) model.agentModel().getEntity(computePartnerCoordinate(model.structure()));
         int partnerShare = BIRTH_ENERGY / 2;
 
         EtpetsStatistics statistics = apply(model, 2, 0);

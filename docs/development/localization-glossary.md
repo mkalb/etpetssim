@@ -197,6 +197,11 @@ de_DE keeps these English terms (`.claude/rules/i18n.md`, "English terms in de_D
 | `movement cost factor`  | `Bewegungskostenfaktor` | project | trait that scales the energy a move costs           |
 | `reproduction cooldown` | `Vermehrungspause`      | project | trait: steps between two reproductions              |
 | `last action`           | `letzte Aktion`         | project | eat, move, reproduce, or wait                       |
+| `pet ID`                | `Haustier-ID`           | project | identifier of a pet                                 |
+| `parents`               | `Eltern`                | project | the two pets that laid the egg of a pet             |
+| `age`                   | `Alter`                 | project | age of a pet in steps                               |
+| `energy`                | `Energie`               | project | current energy of a pet                             |
+| `max energy`            | `Max. Energie`          | project | trait: largest energy a pet can hold                |
 
 ## Forest-Fire Model
 

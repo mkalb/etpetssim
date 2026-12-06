@@ -157,6 +157,27 @@ public final class EtpetsMainView extends AbstractMainView<
         return List.copyOf(colors);
     }
 
+    /**
+     * Resolves the hue variant of a pet by its genome quality score.
+     *
+     * <p>The score range from {@code 0.0} to {@code 1.0} is split into equal parts, one per variant; a score of
+     * {@code 1.0} belongs to the last variant.
+     *
+     * @param petColors the hue variants ordered by genome quality, or {@code null} if they are not computed yet
+     * @param pet       the pet whose color is resolved
+     * @param baseColor the color returned if {@code petColors} is {@code null}
+     * @return the hue variant of the pet, or {@code baseColor}
+     */
+    static Color resolvePetColor(@Nullable List<Color> petColors,
+                                 Pet pet,
+                                 Color baseColor) {
+        if (petColors == null) {
+            return baseColor;
+        }
+        double groupValue = Math.floor(pet.traits().genomeQualityScore() * petColors.size());
+        return petColors.get(Math.clamp((long) groupValue, 0, petColors.size() - 1));
+    }
+
     private static int clampToMapRange(double value,
                                        int min,
                                        int max) {
@@ -164,16 +185,6 @@ public final class EtpetsMainView extends AbstractMainView<
             return min;
         }
         return Math.clamp(Math.round(value), min, max);
-    }
-
-    private static Color resolvePetColor(@Nullable List<Color> petColors,
-                                         Pet pet,
-                                         Color baseColor) {
-        if (petColors == null) {
-            return baseColor;
-        }
-        double groupValue = Math.floor(pet.traits().genomeQualityScore() * petColors.size());
-        return petColors.get(Math.clamp((long) groupValue, 0, petColors.size() - 1));
     }
 
     private static Color resolveVariantColor(@Nullable Map<Integer, Color> variantColors,
