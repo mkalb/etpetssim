@@ -38,7 +38,8 @@ All planned improvements of ET Pets are collected in this plan, not in #70. They
 - Statistics: three metrics (active pets, eggs, cumulative deaths); `EtpetsStatistics` already assigns the metric of
   the active pets to the primary chart group (window of 1,000 steps), while #58 (open, `needs-refinement`) covers
   further statistics history and charts. The observation view shows no details of the selected pet (TODO in
-  `EtpetsObservationView`).
+  `EtpetsObservationView`). For a cell without a resource and an agent, `EtpetsCell.entity()` returns the terrain,
+  so that the observation view shows "Ground" or "Trail" as its type.
 - Display: pets are circles whose brightness follows their energy; the minimum cell edge length is 5, the maximum grid
   size is 200 x 200.
 - Editing: terrain and resources can be set; pets and eggs cannot be placed or removed.
@@ -46,8 +47,8 @@ All planned improvements of ET Pets are collected in this plan, not in #70. They
 ## Before the 1.0 release
 
 Working part of #70. The findings come from the analysis of 2026-11-10; the decisions are by the maintainer
-(2026-11-10). Each fix changes the behavior of the simulation and the random sequence of a seed; observe the result
-in the running simulation.
+(2026-11-10 and 2026-12-05). Each fix changes the behavior of the simulation and the random sequence of a seed; observe
+the result in the running simulation.
 
 ### Fixes
 
@@ -74,9 +75,10 @@ in the running simulation.
   the probability of the fractional part (e.g., 1.3: cost 1, or 2 with a chance of 30%; 0.5: cost 0 or 1 with a
   chance of 50% each). The minimum cost of 1 is dropped; otherwise, values below 1 have no effect.
 - Affected: `EtpetsAgentLogic.applyMoveAction(..)`, which takes the `Random` of the step as a new parameter, and
-  `EtpetsAgentLogicTest`. A fractional part of 0 (e.g., the default modifier 1.0) needs no random draw; keep this
-  early return and explain it in a comment (`.claude/rules/simulations.md`), because it keeps the random sequence of
-  a seed stable.
+  `EtpetsAgentLogicTest`. A fractional part of 0 needs no random draw; keep this early return and explain it in a
+  comment (`.claude/rules/simulations.md`), because it keeps the random sequence of a seed stable.
+- Decision (2026-12-05): the comment of the early return no longer refers to the default modifier 1.0, because F3
+  removes the default.
 
 #### F3 Traits have hardly any diversity
 
@@ -90,6 +92,14 @@ in the running simulation.
 - Decision: there must be no infertile pets. With random values, `reproductionMinEnergy` (30 to 80) could exceed
   `maxEnergy` (75 to 150). The range of `reproductionMinEnergy` is therefore lowered to 30 to 70
   (`PET_TRAITS_REPRODUCTION_MIN_ENERGY_MAX`), so that it is always below the smallest `maxEnergy`.
+- Decision (2026-12-05): initial pets draw the four traits in the order of the `PetTraits` components, then the age
+  and the energy as today. `movementCostModifier` is drawn uniformly as a `double` without rounding; N1 shows it with
+  two decimals.
+- Decision (2026-12-05): a child draws per trait, in the order of the `PetTraits` components, first the parent that
+  passes it on, then the mutation.
+- Decision (2026-12-05): after F3 and F8, `PET_TRAITS_MOVEMENT_COST_MODIFIER_DEFAULT`,
+  `PET_TRAITS_REPRODUCTION_MIN_ENERGY_DEFAULT`, and `PET_TRAITS_REPRODUCTION_COOLDOWN_DEFAULT` are removed from
+  `EtpetsBalance`; the tests that use them get their own values (e.g., in `EtpetsLogicTestSupport`).
 - Affected: `EtpetsSimulationManager.initializePets(..)`, `PetGenome.fromParents(..)` (Javadoc), `EtpetsBalance`,
   `PetGenomeTest`, and a relation test for the two ranges in `EtpetsBalanceTest`.
 
@@ -102,6 +112,8 @@ in the running simulation.
   is below the minimum of `reproductionMinEnergy`, so that no parent dies from it). The energy is deducted when the
   egg is laid, together with the cooldown. `reproductionMinEnergy` then becomes a real trade-off between early
   reproduction and the risk of starving afterwards.
+- Decision (2026-12-05): the parents pay `round(0.3 x maxEnergy)` of the child together; for an odd amount, the
+  acting pet pays the larger half. The child starts with exactly this amount.
 - Expected effect: the population grows more slowly, because the parents have to eat again after reproducing.
 - Affected: `EtpetsAgentLogic.applyReproduceAction(..)` and `hatchEgg(..)` (the birth energy is computed in one
   place), `EtpetsAgentLogicTest`.
@@ -128,8 +140,9 @@ in the running simulation.
 - Finding: `EtpetsAgentLogic` logs hatching and death at `info` inside the step loop, and it contains one
   commented-out log call in `selectAndApplyAction(..)`. The helper methods `formatActionCandidates(..)` and
   `formatActionCandidate(..)` serve only that call.
-- Decision: the logging stays during the development. Directly before the 1.0 release, the `info` log calls in the
-  step loop and the commented-out log call are removed (exception to the rule in `.claude/rules/java.md` that
+- Decision: the logging stays during the development. As the last code change of #70 (decision of 2026-12-05,
+  instead of directly before the 1.0 release, so that #70 can be closed on its own; the step performance is measured
+  after it), the `info` log calls in the step loop and the commented-out log call are removed (exception to the rule in `.claude/rules/java.md` that
   commented-out `AppLogger` calls may be kept; approved by the maintainer). The commented-out blocks "Only for
   testing / debugging" in `EtpetsSimulationManager` are removed as well.
 - Consequences of the removal: the `log...` methods, the two `format...` methods, the constants `LOG_COMPONENT` and
@@ -163,14 +176,49 @@ their topics follow after the release.
   simulation like an extinction (`EtpetsTerminationCondition` checks the counts of active pets and eggs). Medium
   effort.
 
-Open points:
+Decisions of 2026-12-05 on the features:
 
-- N2: which value determines the color (the ID, one trait such as `maxEnergy`, or a mix of the traits)? Left open
-  by the maintainer (2026-11-10).
-- F10 Type of an empty cell (found in #23, 2026-11-12): the observation view shows `-` as the type of an empty cell,
-  because `NoResource` and `NoAgent` have the descriptor IDs `no_resource` and `no_agent` without an entity
-  descriptor. Sugarscape has the same IDs (#75); decide whether it is fixed before the 1.0 release, and fix it the
-  same way in both simulations.
+- N1: the details of the selected pet are shown in the selected-cell section of the observation view, in English and
+  German.
+- Colors and N2: the pet icon in `assets/icon/etpetssim.svg` is the template.
+    - The pet fill becomes the body color of the icon, `#ec62d2`; living pets have no border.
+    - The brightness by energy is removed; the energy is shown by N1. The dead pet stays darkened (factor 0.2).
+    - N2: the hue of a pet shifts by its genome quality score (after F1), clearly visible, about +-45 to 60 degrees
+      around the magenta, in a few hue groups (e.g., 8 to 10) that are computed once per simulation like the
+      brightness variants today.
+    - The trails brighten less with their intensity (`TRAIL_MAX_FACTOR_DELTA` from 0.5 to about 0.2), so that they
+      stay dark like the background of the icon.
+    - Criterion: every hue variant of a living pet has a contrast of about 3:1 or more to the ground and 2:1 or more
+      to the strongest trail (relative luminance); a test checks it. Today, a pet with low energy has about 1.9:1 to
+      the ground and about 1.1:1 to a strong trail.
+    - Unchanged: the egg, the dead pet, and the white selection ring.
+    - Rejected: a light border around the pets (contradicts the icon) and keeping the brightness by energy together
+      with a small hue spread (individuality hardly visible).
+    - The maintainer checks the colors with the Windows color filters after the implementation (checklist of #24,
+      section 3).
+- N3 limits; the maintainer judges them and the config view after the implementation:
+
+  | Rule                             | Default | Min | Max    | Step | Input                              |
+  |----------------------------------|---------|-----|--------|------|------------------------------------|
+  | Mutation chance per trait        | 8%      | 0%  | 50%    | -    | percent value like the rock share  |
+  | Fertility age                    | 400     | 50  | 2,000  | 50   | spinner                            |
+  | Start of the aging effects (age) | 4,000   | 500 | 20,000 | 500  | spinner                            |
+
+  The three rules follow `neighborhoodMode` in the section `// Rules`, in English and German. The relation of the
+  fertility age and the start of the aging effects is not validated, as for Wa-Tor (F7 of #71). The mutation delta
+  (5%) stays in `EtpetsBalance`.
+- N4: a button "Remove pet or egg" / "Pet oder Ei entfernen" with a tooltip, and a nested enum `FixedAction` in
+  `EtpetsUserActionContext` (like `SugarUserActionContext`). Removing a living pet decreases the active pets,
+  removing an egg decreases the eggs, removing a dead pet changes no count; none counts as a death. An empty cell is
+  not changed, and a trail under the agent stays. Removing the last agent ends the run in the next step by the
+  existing termination condition. If the removed pet is selected, the selected-cell section shows the empty cell.
+
+Closed points:
+
+- N2: the genome quality score determines the hue of a pet (decision of 2026-12-05, see above).
+- F10 Type of an empty cell (found in #23, 2026-11-12): not applicable to ET Pets (decision of 2026-12-05).
+  `EtpetsCell.entity()` returns the terrain for a cell without a resource and an agent, so the observation view shows
+  "Ground" or "Trail", not `-` (see B2 in #75).
 
 ### Verification
 
@@ -178,6 +226,11 @@ Open points:
   simulation. Decision: no manual headless runner is added.
 - The colors (checked in the running application) and the step duration with large grids (checklist of #24, sections
   3 and 4) are tracked in #70; the other checks in the running application belong to #155.
+- Step performance (decision of 2026-12-05): measured after F8 in a subagent as in #77, through
+  `EtpetsSimulationManager.executeSteps`, as the median step duration after warm-up steps, with the default grid
+  (50 x 20 cells, 10 pets) and the largest grid (200 x 200 cells, 100 pets).
+- No knowledge file `docs/development/simulation-docs/etpets.md` (decision of 2026-12-05), because ET Pets has no
+  reference model and this plan holds the rationale.
 
 ### Not changed
 
