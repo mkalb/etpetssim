@@ -161,7 +161,7 @@ final class EtpetsAgentLogicTest {
 
         assertAll(
                 () -> assertInstanceOf(Pet.class, model.agentModel().getEntity(PET_COORDINATE)),
-                () -> assertEquals(NEXT_ID, model.agentModel().getEntity(PET_COORDINATE).id()),
+                () -> assertEquals(1, model.agentModel().getEntity(PET_COORDINATE).id()),
                 () -> assertEquals(BIRTH_ENERGY,
                         ((Pet) model.agentModel().getEntity(PET_COORDINATE)).currentEnergy()),
                 () -> assertInstanceOf(Trail.class, model.terrainModel().getEntity(PET_COORDINATE)),

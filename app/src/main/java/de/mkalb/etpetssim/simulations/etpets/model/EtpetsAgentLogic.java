@@ -63,7 +63,7 @@ public final class EtpetsAgentLogic {
      * @param config     the configuration with the rules of the mutation, the fertility, and the aging
      * @param random     the random source for mortality, scoring, tie-breaking, the movement cost, the egg cell, and
      *                   the inheritance
-     * @param idSequence the id source for new eggs and pets
+     * @param idSequence the id source for new eggs; a hatched pet keeps the id of its egg
      * @param stepIndex  the index of the current step
      * @param statistics the statistics to update with the changed cell counts
      */
@@ -92,7 +92,7 @@ public final class EtpetsAgentLogic {
             if (entity instanceof PetEgg egg) {
                 egg.decrementIncubationRemaining();
                 if (egg.incubationRemaining() < EtpetsBalance.PET_EGG_INCUBATION_REMAINING_MIN) {
-                    Pet newPet = hatchEgg(egg, stepIndex, idSequence);
+                    Pet newPet = hatchEgg(egg, stepIndex);
                     agentModel.setEntity(currentCoordinate, newPet);
                     updateTrailAtCoordinate(gridModel, currentCoordinate);
                     eggCountChange--;
@@ -672,12 +672,12 @@ public final class EtpetsAgentLogic {
     }
 
     private static Pet hatchEgg(PetEgg egg,
-                                int stepIndex,
-                                EtpetsIdSequence idSequence) {
+                                int stepIndex) {
         PetTraits traits = egg.petGenome().traits();
+        // The pet keeps the id of its egg, so that an id identifies an individual from the laying of its egg on.
         // Hatched pets have no reproduction cooldown.
         return new Pet(
-                idSequence.next(),
+                egg.id(),
                 egg.parentAId(),
                 egg.parentBId(),
                 stepIndex,
