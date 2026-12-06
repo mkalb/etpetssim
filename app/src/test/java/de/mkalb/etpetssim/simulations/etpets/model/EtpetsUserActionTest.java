@@ -11,7 +11,6 @@ import de.mkalb.etpetssim.simulations.etpets.model.entity.NoAgent;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.NoResource;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.Pet;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.PetEgg;
-import de.mkalb.etpetssim.simulations.etpets.model.entity.PetTraits;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.Plant;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.ResourceEntity;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.TerrainConstant;
@@ -21,6 +20,7 @@ import de.mkalb.etpetssim.simulations.etpets.shared.EtpetsTerrainChoice;
 import de.mkalb.etpetssim.simulations.etpets.shared.EtpetsUserActionContext;
 import org.junit.jupiter.api.Test;
 
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsLogicTestSupport.createTraits;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -50,11 +50,6 @@ final class EtpetsUserActionTest {
     }
 
     private static Pet createPet() {
-        PetTraits traits = new PetTraits(
-                EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX,
-                EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_DEFAULT,
-                EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_DEFAULT,
-                EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_DEFAULT);
         return new Pet(
                 1,
                 null,
@@ -62,7 +57,7 @@ final class EtpetsUserActionTest {
                 0,
                 EtpetsBalance.PET_CURRENT_ENERGY_MAX,
                 EtpetsBalance.PET_REPRODUCTION_COOLDOWN_REMAINING_MIN,
-                traits);
+                createTraits());
     }
 
     private static void applyRemoveAgent(EtpetsSimulationManager manager, GridCoordinate coordinate) {

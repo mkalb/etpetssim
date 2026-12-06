@@ -27,13 +27,10 @@ import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_REPR
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_REPRODUCTION_SCORE_MINIMUM_QUALITY_WEIGHT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_TRAITS_MAX_ENERGY_MIN;
-import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_DEFAULT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_MAX;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_MIN;
-import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_DEFAULT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_MAX;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_MIN;
-import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_DEFAULT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_MAX;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_MIN;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PLANT_CURRENT_AMOUNT_MAX;
@@ -92,13 +89,7 @@ final class EtpetsBalanceTest {
                 () -> assertWithin("TRAIL_INTENSITY", TRAIL_INTENSITY_DEFAULT, TRAIL_INTENSITY_MIN,
                         TRAIL_INTENSITY_MAX),
                 () -> assertWithin("PET_EGG_INCUBATION_REMAINING", PET_EGG_INCUBATION_REMAINING_DEFAULT,
-                        PET_EGG_INCUBATION_REMAINING_MIN, PET_EGG_INCUBATION_REMAINING_MAX),
-                () -> assertWithin("PET_TRAITS_MOVEMENT_COST_MODIFIER", PET_TRAITS_MOVEMENT_COST_MODIFIER_DEFAULT,
-                        PET_TRAITS_MOVEMENT_COST_MODIFIER_MIN, PET_TRAITS_MOVEMENT_COST_MODIFIER_MAX),
-                () -> assertWithin("PET_TRAITS_REPRODUCTION_MIN_ENERGY", PET_TRAITS_REPRODUCTION_MIN_ENERGY_DEFAULT,
-                        PET_TRAITS_REPRODUCTION_MIN_ENERGY_MIN, PET_TRAITS_REPRODUCTION_MIN_ENERGY_MAX),
-                () -> assertWithin("PET_TRAITS_REPRODUCTION_COOLDOWN", PET_TRAITS_REPRODUCTION_COOLDOWN_DEFAULT,
-                        PET_TRAITS_REPRODUCTION_COOLDOWN_MIN, PET_TRAITS_REPRODUCTION_COOLDOWN_MAX)
+                        PET_EGG_INCUBATION_REMAINING_MIN, PET_EGG_INCUBATION_REMAINING_MAX)
         );
     }
 

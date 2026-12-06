@@ -48,17 +48,14 @@ public final class EtpetsBalance {
     // PetTraits
     public static final int PET_TRAITS_MAX_ENERGY_MIN = 75;
     public static final int PET_TRAITS_MAX_ENERGY_MAX = 150;
-    public static final double PET_TRAITS_MOVEMENT_COST_MODIFIER_DEFAULT = 1.0d;
     public static final double PET_TRAITS_MOVEMENT_COST_MODIFIER_MIN = 0.5d;
     public static final double PET_TRAITS_MOVEMENT_COST_MODIFIER_MAX = 1.5d;
-    public static final int PET_TRAITS_REPRODUCTION_MIN_ENERGY_DEFAULT = 60;
     public static final int PET_TRAITS_REPRODUCTION_MIN_ENERGY_MIN = 30;
     /**
      * Upper limit of {@code reproductionMinEnergy}; below {@link #PET_TRAITS_MAX_ENERGY_MIN}, so that every pet can
      * reach the energy to reproduce.
      */
     public static final int PET_TRAITS_REPRODUCTION_MIN_ENERGY_MAX = 70;
-    public static final int PET_TRAITS_REPRODUCTION_COOLDOWN_DEFAULT = 200;
     public static final int PET_TRAITS_REPRODUCTION_COOLDOWN_MIN = 100;
     public static final int PET_TRAITS_REPRODUCTION_COOLDOWN_MAX = 300;
 

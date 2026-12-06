@@ -11,11 +11,11 @@ import de.mkalb.etpetssim.simulations.etpets.model.entity.NoAgent;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.NoResource;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.PetEgg;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.PetGenome;
-import de.mkalb.etpetssim.simulations.etpets.model.entity.PetTraits;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.Plant;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.TerrainConstant;
 import org.junit.jupiter.api.Test;
 
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsLogicTestSupport.createTraits;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -41,12 +41,7 @@ final class EtpetsCellTest {
     }
 
     private static PetEgg createPetEgg() {
-        PetTraits traits = new PetTraits(
-                EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX,
-                EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_DEFAULT,
-                EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_DEFAULT,
-                EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_DEFAULT);
-        return new PetEgg(7, 1, 2, new PetGenome(traits), 3, 4);
+        return new PetEgg(7, 1, 2, new PetGenome(createTraits()), 3, 4);
     }
 
     @Test
