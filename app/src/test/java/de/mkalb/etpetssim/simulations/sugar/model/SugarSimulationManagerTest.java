@@ -139,7 +139,7 @@ final class SugarSimulationManagerTest {
     }
 
     @Test
-    void testExecuteStepsWithPermadeathShrinksPopulation() {
+    void testExecuteStepsShrinksPopulationWithPermadeath() {
         SugarSimulationManager manager = createManager(v -> v.deathMode = SugarDeathMode.PERMADEATH);
         int agentCellsInitial = manager.statistics().agentCells();
 

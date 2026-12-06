@@ -30,7 +30,7 @@ final class SugarCensusTest {
     }
 
     @Test
-    void testFromEmptyModel() {
+    void testFromReturnsZerosForEmptyModel() {
         assertEquals(new SugarCensus(0, 0, 0, 0), SugarCensus.from(createGridModel(createConfig(1, 1))));
     }
 

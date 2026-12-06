@@ -498,6 +498,10 @@ final class SimulationManagerTest {
                 () -> assertFalse(genericExtrema.minimumValues()
                         .containsKey(SugarStatistics.KEY_CUMULATIVE_STARVATION_DEATH_COUNT)),
                 () -> assertFalse(genericExtrema.maximumValues()
+                        .containsKey(SugarStatistics.KEY_CUMULATIVE_STARVATION_DEATH_COUNT)),
+                () -> assertFalse(genericExtrema.minimumValues()
+                        .containsKey(SugarStatistics.KEY_CUMULATIVE_AGE_DEATH_COUNT)),
+                () -> assertFalse(genericExtrema.maximumValues()
                         .containsKey(SugarStatistics.KEY_CUMULATIVE_AGE_DEATH_COUNT))
         );
     }

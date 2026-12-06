@@ -75,7 +75,7 @@ public final class SugarObservationView extends AbstractObservationView<SugarEnt
                 if (statistics.isPresent()) {
                     setFormattedIntegerValue(ageLabel, agent.ageAtStepCount(statistics.get().stepCount()));
                 }
-                // With permadeath, agents do not age, so the maximum age stays unknown.
+                // With permadeath, agents have no maximum age, so it stays unknown.
                 if (currentConfig.get().deathMode() == SugarDeathMode.REPLACEMENT) {
                     setFormattedIntegerValue(maxAgeLabel, agent.maxAge());
                 }
