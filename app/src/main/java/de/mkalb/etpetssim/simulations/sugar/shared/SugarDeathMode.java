@@ -8,7 +8,7 @@ package de.mkalb.etpetssim.simulations.sugar.shared;
 public enum SugarDeathMode {
 
     /**
-     * Agents do not age and die only by starvation; a dead agent is not replaced, so that the population shrinks to
+     * Agents do not die of age, only by starvation; a dead agent is not replaced, so that the population shrinks to
      * the carrying capacity of the landscape (rules G and M of Epstein and Axtell).
      */
     PERMADEATH("sugardeathmode.permadeath"),

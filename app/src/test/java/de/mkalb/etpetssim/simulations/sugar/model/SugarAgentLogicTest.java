@@ -257,7 +257,7 @@ final class SugarAgentLogicTest {
     }
 
     @Test
-    void testCreateAgentWithEqualLowerAndUpperValues() {
+    void testCreateAgentReturnsSameValuesForEqualBounds() {
         SugarConfig config = createConfig(3, SugarConstraints.SUGAR_REGENERATION_RATE_DEFAULT);
 
         Agent agent = SugarAgentLogic.createAgent(config, new Random(1L), 7);

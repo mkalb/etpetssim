@@ -87,8 +87,8 @@ public final class SugarStatistics extends BaseSimulationStatistics {
     /**
      * Returns the Gini coefficient of the energy of all agents in percent, rounded to an integer.
      *
-     * @return the Gini coefficient from {@code 0} (all agents have the same energy) to {@code 100} (one agent has all
-     * energy); {@code 0} without agents
+     * @return the Gini coefficient from {@code 0} (all agents have the same energy) up to {@code 100} as the energy
+     * concentrates on one agent; {@code 0} without agents
      */
     public int agentEnergyGiniPercent() {
         return agentEnergyGiniPercent;
