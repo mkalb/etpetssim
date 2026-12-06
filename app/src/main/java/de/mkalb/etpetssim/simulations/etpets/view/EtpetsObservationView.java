@@ -29,6 +29,7 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
     private static final String ETPETS_OBSERVATION_CURRENT_ENERGY = "etpets.observation.currentenergy";
     private static final String ETPETS_OBSERVATION_FOOD = "etpets.observation.food";
     private static final String ETPETS_OBSERVATION_LAST_ACTION = "etpets.observation.lastaction";
+    private static final String ETPETS_OBSERVATION_LAST_ACTION_DIED = "etpets.observation.lastaction.died";
     private static final String ETPETS_OBSERVATION_LAST_ACTION_EAT = "etpets.observation.lastaction.eat";
     private static final String ETPETS_OBSERVATION_LAST_ACTION_MOVE = "etpets.observation.lastaction.move";
     private static final String ETPETS_OBSERVATION_LAST_ACTION_REPRODUCE = "etpets.observation.lastaction.reproduce";
@@ -164,9 +165,14 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
         if (statistics.isPresent()) {
             setFormattedIntegerValue(ageLabel, pet.ageAtStepCount(statistics.get().stepCount()));
         }
-        setFormattedIntegerValue(currentEnergyLabel, pet.currentEnergy());
         updateTraitLabels(pet.traits());
 
+        // A dead pet is shown for one step; its energy is meaningless and its last action is from the step before.
+        if (pet.isDead()) {
+            lastActionLabel.setText(AppLocalization.getText(ETPETS_OBSERVATION_LAST_ACTION_DIED));
+            return;
+        }
+        setFormattedIntegerValue(currentEnergyLabel, pet.currentEnergy());
         Pet.PetLastAction lastAction = pet.lastAction();
         if (lastAction != null) {
             lastActionLabel.setText(AppLocalization.getText(lastActionKey(lastAction.type())));
