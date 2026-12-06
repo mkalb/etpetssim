@@ -202,6 +202,8 @@ de_DE keeps these English terms (`.claude/rules/i18n.md`, "English terms in de_D
 | `age`                   | `Alter`                 | project | age of a pet in steps                               |
 | `energy`                | `Energie`               | project | current energy of a pet                             |
 | `max energy`            | `Max. Energie`          | project | trait: largest energy a pet can hold                |
+| `food`                  | `Nahrung`               | project | current amount of a plant or insect                 |
+| `max food`              | `Max. Nahrung`          | project | amount up to which a plant or insect regrows        |
 
 ## Forest-Fire Model
 

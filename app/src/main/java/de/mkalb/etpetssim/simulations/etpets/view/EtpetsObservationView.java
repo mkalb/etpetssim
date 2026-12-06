@@ -12,6 +12,7 @@ import de.mkalb.etpetssim.simulations.etpets.model.entity.Pet;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.PetActionType;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.PetEgg;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.PetTraits;
+import de.mkalb.etpetssim.simulations.etpets.model.entity.ResourceBase;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Region;
 import org.jspecify.annotations.Nullable;
@@ -26,21 +27,25 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
 
     private static final String ETPETS_OBSERVATION_AGE = "etpets.observation.age";
     private static final String ETPETS_OBSERVATION_CURRENT_ENERGY = "etpets.observation.currentenergy";
+    private static final String ETPETS_OBSERVATION_FOOD = "etpets.observation.food";
     private static final String ETPETS_OBSERVATION_LAST_ACTION = "etpets.observation.lastaction";
     private static final String ETPETS_OBSERVATION_LAST_ACTION_EAT = "etpets.observation.lastaction.eat";
     private static final String ETPETS_OBSERVATION_LAST_ACTION_MOVE = "etpets.observation.lastaction.move";
     private static final String ETPETS_OBSERVATION_LAST_ACTION_REPRODUCE = "etpets.observation.lastaction.reproduce";
     private static final String ETPETS_OBSERVATION_LAST_ACTION_WAIT = "etpets.observation.lastaction.wait";
     private static final String ETPETS_OBSERVATION_MAX_ENERGY = "etpets.observation.maxenergy";
+    private static final String ETPETS_OBSERVATION_MAX_FOOD = "etpets.observation.maxfood";
     private static final String ETPETS_OBSERVATION_MOVEMENT_COST_MODIFIER = "etpets.observation.movementcostmodifier";
     private static final String ETPETS_OBSERVATION_PARENTS = "etpets.observation.parents";
     private static final String ETPETS_OBSERVATION_PET_ID = "etpets.observation.petid";
     private static final String ETPETS_OBSERVATION_REPRODUCTION_COOLDOWN = "etpets.observation.reproductioncooldown";
     private static final String ETPETS_OBSERVATION_REPRODUCTION_MIN_ENERGY =
             "etpets.observation.reproductionminenergy";
+    private static final int FOOD_FRACTION_DIGITS = 1;
     private static final int MOVEMENT_COST_MODIFIER_FRACTION_DIGITS = 2;
     private static final String PARENT_ID_SEPARATOR = ", ";
 
+    private final NumberFormat foodFormat;
     private final NumberFormat movementCostModifierFormat;
     private final Label petIdLabel = new Label();
     private final Label parentsLabel = new Label();
@@ -51,15 +56,23 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
     private final Label reproductionMinEnergyLabel = new Label();
     private final Label reproductionCooldownLabel = new Label();
     private final Label lastActionLabel = new Label();
+    private final Label foodLabel = new Label();
+    private final Label maxFoodLabel = new Label();
 
     public EtpetsObservationView(ObservationViewModel<EtpetsEntity, EtpetsCell, EtpetsStatistics> viewModel,
                                  GridEntityDescriptorRegistry entityDescriptorRegistry) {
         super(viewModel, entityDescriptorRegistry);
-        movementCostModifierFormat = NumberFormat.getNumberInstance(AppLocalization.locale());
-        movementCostModifierFormat.setMinimumFractionDigits(MOVEMENT_COST_MODIFIER_FRACTION_DIGITS);
-        movementCostModifierFormat.setMaximumFractionDigits(MOVEMENT_COST_MODIFIER_FRACTION_DIGITS);
+        foodFormat = createFixedFractionFormat(FOOD_FRACTION_DIGITS);
+        movementCostModifierFormat = createFixedFractionFormat(MOVEMENT_COST_MODIFIER_FRACTION_DIGITS);
 
         registerSelectedCellListener(viewModel.selectedGridCellProperty());
+    }
+
+    private static NumberFormat createFixedFractionFormat(int fractionDigits) {
+        NumberFormat format = NumberFormat.getNumberInstance(AppLocalization.locale());
+        format.setMinimumFractionDigits(fractionDigits);
+        format.setMaximumFractionDigits(fractionDigits);
+        return format;
     }
 
     private static String lastActionKey(PetActionType type) {
@@ -83,7 +96,9 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
                 movementCostModifierLabel,
                 reproductionMinEnergyLabel,
                 reproductionCooldownLabel,
-                lastActionLabel);
+                lastActionLabel,
+                foodLabel,
+                maxFoodLabel);
 
         if (gridCell != null) {
             switch (gridCell.agentEntity()) {
@@ -92,6 +107,10 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
                 case NoAgent _ -> {
                     // An empty agent layer keeps the unknown values.
                 }
+            }
+            if (gridCell.resourceEntity() instanceof ResourceBase resource) {
+                foodLabel.setText(foodFormat.format(resource.currentAmount()));
+                maxFoodLabel.setText(foodFormat.format(resource.maxAmount()));
             }
         }
     }
@@ -111,7 +130,9 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
                         ETPETS_OBSERVATION_MOVEMENT_COST_MODIFIER,
                         ETPETS_OBSERVATION_REPRODUCTION_MIN_ENERGY,
                         ETPETS_OBSERVATION_REPRODUCTION_COOLDOWN,
-                        ETPETS_OBSERVATION_LAST_ACTION
+                        ETPETS_OBSERVATION_LAST_ACTION,
+                        ETPETS_OBSERVATION_FOOD,
+                        ETPETS_OBSERVATION_MAX_FOOD
                 },
                 new Label[]{
                         petIdLabel,
@@ -122,7 +143,9 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
                         movementCostModifierLabel,
                         reproductionMinEnergyLabel,
                         reproductionCooldownLabel,
-                        lastActionLabel
+                        lastActionLabel,
+                        foodLabel,
+                        maxFoodLabel
                 }
         );
 
