@@ -47,6 +47,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.StrokeType;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -66,13 +67,13 @@ public final class EtpetsMainView extends AbstractMainView<
         EtpetsObservationView> {
 
     private static final int TRAIL_GROUP_COUNT = 5;
-    private static final double TRAIL_MAX_FACTOR_DELTA = 0.50d;
+    private static final double TRAIL_MAX_FACTOR_DELTA = 0.20d;
     private static final int PLANT_GROUP_COUNT = 6;
     private static final double PLANT_MAX_FACTOR_DELTA = 0.55d;
     private static final int INSECT_GROUP_COUNT = 7;
     private static final double INSECT_MAX_FACTOR_DELTA = 0.40d;
-    private static final int PET_GROUP_COUNT = 5;
-    private static final double PET_MAX_FACTOR_DELTA = 0.65d;
+    private static final int PET_HUE_GROUP_COUNT = 9;
+    private static final double PET_MAX_HUE_SHIFT_DEGREES = 50.0d;
     private static final int PET_EGG_GROUP_COUNT = 5;
     private static final double PET_EGG_MAX_FACTOR_DELTA = 0.30d;
 
@@ -101,7 +102,7 @@ public final class EtpetsMainView extends AbstractMainView<
     private @Nullable Map<Integer, Color> trailColors;
     private @Nullable Map<Integer, Color> plantColors;
     private @Nullable Map<Integer, Color> insectColors;
-    private @Nullable Map<Integer, Color> petColors;
+    private @Nullable List<Color> petColors;
     private @Nullable Map<Integer, Color> petEggColors;
     private @Nullable CellDrawer<TerrainEntity> cellTerrainDrawer;
     private @Nullable CellDrawer<ResourceEntity> cellResourceDrawer;
@@ -122,6 +123,40 @@ public final class EtpetsMainView extends AbstractMainView<
         this.editToolBarViewModel = editToolBarViewModel;
     }
 
+    /**
+     * Computes the brightness variants of the trail color by trail intensity.
+     *
+     * @param baseColor the color of the weakest trail
+     * @return an unmodifiable map from trail intensity to color
+     */
+    static Map<Integer, Color> computeTrailColors(Color baseColor) {
+        return FXPaintFactory.computeBrightnessVariantsMap(
+                baseColor,
+                EtpetsBalance.TRAIL_INTENSITY_MIN,
+                EtpetsBalance.TRAIL_INTENSITY_MAX,
+                TRAIL_GROUP_COUNT,
+                TRAIL_MAX_FACTOR_DELTA);
+    }
+
+    /**
+     * Computes the hue variants of the pet color, evenly spread around the hue of {@code baseColor}.
+     *
+     * <p>The list is ordered by genome quality: the first variant, for the lowest quality, has the largest negative hue
+     * shift, and the last variant has the largest positive one.
+     *
+     * @param baseColor the pet color of the middle genome quality
+     * @return an unmodifiable list of the hue variants, one per hue group
+     */
+    static List<Color> computePetColors(Color baseColor) {
+        double hueStep = (2.0d * PET_MAX_HUE_SHIFT_DEGREES) / (PET_HUE_GROUP_COUNT - 1);
+        List<Color> colors = new ArrayList<>(PET_HUE_GROUP_COUNT);
+        for (int groupIndex = 0; groupIndex < PET_HUE_GROUP_COUNT; groupIndex++) {
+            double hueShift = -PET_MAX_HUE_SHIFT_DEGREES + (groupIndex * hueStep);
+            colors.add(baseColor.deriveColor(hueShift, 1.0d, 1.0d, 1.0d));
+        }
+        return List.copyOf(colors);
+    }
+
     private static int clampToMapRange(double value,
                                        int min,
                                        int max) {
@@ -129,6 +164,16 @@ public final class EtpetsMainView extends AbstractMainView<
             return min;
         }
         return Math.clamp(Math.round(value), min, max);
+    }
+
+    private static Color resolvePetColor(@Nullable List<Color> petColors,
+                                         Pet pet,
+                                         Color baseColor) {
+        if (petColors == null) {
+            return baseColor;
+        }
+        double groupValue = Math.floor(pet.traits().genomeQualityScore() * petColors.size());
+        return petColors.get(Math.clamp((long) groupValue, 0, petColors.size() - 1));
     }
 
     private static Color resolveVariantColor(@Nullable Map<Integer, Color> variantColors,
@@ -144,12 +189,9 @@ public final class EtpetsMainView extends AbstractMainView<
                 .colorOrFallback();
         painters.base().fillCanvasBackground(backgroundColor);
 
-        trailColors = computeBrightnessVariantsMap(
-                entityDescriptorRegistry.requireByDescriptorId(EtpetsEntity.DESCRIPTOR_ID_TRAIL),
-                EtpetsBalance.TRAIL_INTENSITY_MIN,
-                EtpetsBalance.TRAIL_INTENSITY_MAX,
-                TRAIL_GROUP_COUNT,
-                TRAIL_MAX_FACTOR_DELTA);
+        trailColors = computeTrailColors(entityDescriptorRegistry
+                .requireByDescriptorId(EtpetsEntity.DESCRIPTOR_ID_TRAIL)
+                .colorOrFallback());
         plantColors = computeBrightnessVariantsMap(
                 entityDescriptorRegistry.requireByDescriptorId(EtpetsEntity.DESCRIPTOR_ID_PLANT),
                 EtpetsBalance.PLANT_CURRENT_AMOUNT_MIN,
@@ -162,12 +204,9 @@ public final class EtpetsMainView extends AbstractMainView<
                 EtpetsBalance.INSECT_CURRENT_AMOUNT_MAX,
                 INSECT_GROUP_COUNT,
                 INSECT_MAX_FACTOR_DELTA);
-        petColors = computeBrightnessVariantsMap(
-                entityDescriptorRegistry.requireByDescriptorId(EtpetsEntity.DESCRIPTOR_ID_PET),
-                EtpetsBalance.PET_CURRENT_ENERGY_MIN,
-                EtpetsBalance.PET_CURRENT_ENERGY_MAX,
-                PET_GROUP_COUNT,
-                PET_MAX_FACTOR_DELTA);
+        petColors = computePetColors(entityDescriptorRegistry
+                .requireByDescriptorId(EtpetsEntity.DESCRIPTOR_ID_PET)
+                .colorOrFallback());
         petEggColors = computeBrightnessVariantsMap(
                 entityDescriptorRegistry.requireByDescriptorId(EtpetsEntity.DESCRIPTOR_ID_PET_EGG),
                 EtpetsBalance.PET_EGG_INCUBATION_REMAINING_MIN,
@@ -365,11 +404,7 @@ public final class EtpetsMainView extends AbstractMainView<
                                         AgentEntity entity) {
         Color baseColor = descriptor.colorOrFallback();
         return switch (entity) {
-            case Pet pet -> resolveVariantColor(petColors,
-                    clampToMapRange(pet.currentEnergy(),
-                            EtpetsBalance.PET_CURRENT_ENERGY_MIN,
-                            EtpetsBalance.PET_CURRENT_ENERGY_MAX),
-                    baseColor);
+            case Pet pet -> resolvePetColor(petColors, pet, baseColor);
             case PetEgg egg -> resolveVariantColor(petEggColors,
                     clampToMapRange(egg.incubationRemaining(),
                             EtpetsBalance.PET_EGG_INCUBATION_REMAINING_MIN,
