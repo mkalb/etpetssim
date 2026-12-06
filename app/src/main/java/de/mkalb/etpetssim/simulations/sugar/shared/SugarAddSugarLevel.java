@@ -1,7 +1,7 @@
 package de.mkalb.etpetssim.simulations.sugar.shared;
 
 /**
- * Discrete amount levels used by the add sugar action of Sugarscape.
+ * Discrete capacity levels used by the add sugar action of Sugarscape.
  *
  * <p>Each level sets the sugar capacity of the cell to a fixed fraction of the configured maximum sugar amount; the
  * cell starts full.
@@ -25,12 +25,12 @@ public enum SugarAddSugarLevel {
     }
 
     /**
-     * Computes the sugar amount of this level for the given maximum sugar amount.
+     * Computes the sugar capacity that this level gives a cell for the given maximum sugar amount.
      *
      * <p>The fraction of the maximum is rounded to the nearest integer, with ties rounded up.
      *
      * @param maxSugarAmount the configured maximum sugar amount of a cell
-     * @return the rounded sugar amount, at least {@code 1}
+     * @return the rounded sugar capacity, at least {@code 1}
      */
     public int computeSugarAmount(int maxSugarAmount) {
         return Math.max(1, Math.toIntExact(Math.round(maxSugarAmount * factorOfMaxSugarAmount)));
