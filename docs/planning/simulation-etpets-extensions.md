@@ -41,8 +41,8 @@ State after #70.
   one mutation chance applies to all traits (configurable, default 8% per trait, change of 5% of the value).
 - Statistics: three metrics (active pets, eggs, cumulative deaths); `EtpetsStatistics` already assigns the metric of
   the active pets to the primary chart group (window of 1,000 steps), while #58 (open, `needs-refinement`) covers
-  further statistics history and charts. The observation view shows the details of the selected pet (N1). For a cell
-  without a resource and an agent, `EtpetsCell.entity()` returns the terrain, so that the observation view shows
+  further statistics history and charts. The observation view shows the details of the selected pet or egg (N1) and
+  the food of a selected plant or insect. For a cell without a resource and an agent, `EtpetsCell.entity()` returns the terrain, so that the observation view shows
   "Ground" or "Trail" as its type.
 - Display: pets are circles in `#EC62D2` whose hue shifts with their genome quality (N2); the energy is shown only in
   the observation view. The minimum cell edge length is 5, the maximum grid size is 200 x 200.
