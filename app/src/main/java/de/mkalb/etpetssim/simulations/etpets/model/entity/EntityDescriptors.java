@@ -65,7 +65,7 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "etpets.entity.agent.pet.name",
             "etpets.entity.agent.pet.description",
             null,
-            Color.web("#7820CC"),
+            Color.web("#EC62D2"),
             null
     ),
     PET_EGG(
