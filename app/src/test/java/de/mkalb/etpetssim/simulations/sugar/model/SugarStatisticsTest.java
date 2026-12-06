@@ -118,6 +118,20 @@ final class SugarStatisticsTest {
     }
 
     @Test
+    void testAdjustTotalSugar() {
+        SugarStatistics statistics = createStatistics();
+        statistics.initializeStartupCellCounts(CENSUS);
+
+        statistics.adjustTotalSugar(4);
+        statistics.adjustTotalSugar(-6);
+
+        assertAll(
+                () -> assertEquals(28, statistics.totalSugar()),
+                () -> assertEquals(5, statistics.resourceCells())
+        );
+    }
+
+    @Test
     void testAdjustCumulativeStarvationDeathCount() {
         SugarStatistics statistics = createStatistics();
 
