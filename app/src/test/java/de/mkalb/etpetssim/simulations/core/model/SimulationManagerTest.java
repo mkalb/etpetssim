@@ -56,6 +56,7 @@ final class SimulationManagerTest {
     private static final double FOREST_TREE_DENSITY = 0.2d;
     private static final double FOREST_TREE_GROWTH_PROBABILITY = 0.002d;
     private static final double FOREST_LIGHTNING_IGNITION_PROBABILITY = 0.001d;
+    private static final int ETPETS_GOLDEN_VALUES_STEPS = 1_000;
     private static final int SNAKE_GOLDEN_VALUES_STEPS = 200;
     private static final int SUGAR_GOLDEN_VALUES_STEPS = 100;
 
@@ -722,6 +723,39 @@ final class SimulationManagerTest {
                         "singleStep: cumulativeSnakeDeathCount"),
                 () -> assertEquals(63, singleStep.statistics().cumulativeFoodEatenCount(),
                         "singleStep: cumulativeFoodEatenCount")
+        );
+    }
+
+    @Test
+    void testStatisticsForEtpetsMatchesGoldenValues() {
+        EtpetsSimulationManager batch = new EtpetsSimulationManager(createEtpetsConfig());
+        batch.executeSteps(ETPETS_GOLDEN_VALUES_STEPS, false, () -> {
+        });
+
+        EtpetsSimulationManager singleStep = new EtpetsSimulationManager(createEtpetsConfig());
+        for (int i = 0; i < ETPETS_GOLDEN_VALUES_STEPS; i++) {
+            singleStep.executeSteps(1, false, () -> {
+            });
+        }
+
+        assertAll(
+                () -> assertEquals(8,
+                        batch.statisticsExtrema().minimumValues().get(EtpetsStatistics.KEY_ACTIVE_PET_CELLS).value(),
+                        "batch: minActivePetCells"),
+                () -> assertEquals(11,
+                        batch.statisticsExtrema().maximumValues().get(EtpetsStatistics.KEY_ACTIVE_PET_CELLS).value(),
+                        "batch: maxActivePetCells"),
+                () -> assertEquals(1,
+                        batch.statisticsExtrema().maximumValues().get(EtpetsStatistics.KEY_EGG_CELLS).value(),
+                        "batch: maxEggCells"),
+                () -> assertEquals(11, batch.statistics().activePetCells(), "batch: activePetCells"),
+                () -> assertEquals(0, batch.statistics().eggCells(), "batch: eggCells"),
+                () -> assertEquals(5, batch.statistics().cumulativePetDeathCount(),
+                        "batch: cumulativePetDeathCount"),
+                () -> assertEquals(batch.statistics().toString(), singleStep.statistics().toString(),
+                        "singleStep: statistics"),
+                () -> assertEquals(batch.statisticsExtrema(), singleStep.statisticsExtrema(),
+                        "singleStep: statisticsExtrema")
         );
     }
 
