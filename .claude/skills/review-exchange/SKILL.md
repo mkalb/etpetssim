@@ -13,6 +13,11 @@ Workflow" in `AGENTS.md` always apply; "Reviews" defines the severities.
 
 ## Write a review to the file
 
+- Before reviewing, identify every rule in `.claude/rules` whose `paths` match files in the review scope. Read each
+  applicable rule file completely, even if a reference or a summary is already in context. If a tool truncates a
+  file, read the remaining sections until the entire file has been read.
+- Check the changes against those rules as well as `AGENTS.md`. If an applicable rule file could not be read
+  completely, state this limitation in the review block; do not present the review as complete.
 - Only append one block at the end. Never change or remove existing blocks.
 - Do not modify source files or run `git add`, `git commit`, or `git stash`.
 - Start the block with the header `## Review YYYY-MM-DD - <agent and model> - <scope>`, where the scope is the staged
