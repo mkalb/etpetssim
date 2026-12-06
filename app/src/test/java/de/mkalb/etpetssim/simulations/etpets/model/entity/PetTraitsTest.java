@@ -128,16 +128,29 @@ final class PetTraitsTest {
 
     @Test
     void testGenomeQualityScore() {
-        PetTraits mixedTraits = createTraits(
+        PetTraits bestTraits = createTraits(
                 EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX,
                 EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_MIN,
                 EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_MAX,
                 EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_MIN);
+        PetTraits worstTraits = createTraits(
+                EtpetsBalance.PET_TRAITS_MAX_ENERGY_MIN,
+                EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_MAX,
+                EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_MIN,
+                EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_MAX);
+        PetTraits bestTraitsWithOtherReproductionMinEnergy = createTraits(
+                EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX,
+                EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_MIN,
+                EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_MIN,
+                EtpetsBalance.PET_TRAITS_REPRODUCTION_COOLDOWN_MIN);
 
         assertAll(
-                () -> assertEquals(0.0d, createMinTraits().genomeQualityScore(), TOLERANCE),
-                () -> assertEquals(1.0d, createMaxTraits().genomeQualityScore(), TOLERANCE),
-                () -> assertEquals(0.5d, mixedTraits.genomeQualityScore(), TOLERANCE)
+                () -> assertEquals(1.0d, bestTraits.genomeQualityScore(), TOLERANCE),
+                () -> assertEquals(0.0d, worstTraits.genomeQualityScore(), TOLERANCE),
+                () -> assertEquals(2.0d / 3.0d, createMinTraits().genomeQualityScore(), TOLERANCE),
+                () -> assertEquals(1.0d / 3.0d, createMaxTraits().genomeQualityScore(), TOLERANCE),
+                () -> assertEquals(bestTraits.genomeQualityScore(),
+                        bestTraitsWithOtherReproductionMinEnergy.genomeQualityScore(), TOLERANCE)
         );
     }
 
