@@ -123,7 +123,7 @@ final class StatisticsMetricLayoutTest {
                 new ExpectedMetric(SugarStatistics.KEY_RESOURCE_CELLS,
                         StatisticsExtremaMode.NONE, StatisticsChartGroup.NONE),
                 new ExpectedMetric(SugarStatistics.KEY_AGENT_CELLS,
-                        StatisticsExtremaMode.NONE, StatisticsChartGroup.NONE),
+                        StatisticsExtremaMode.MAX, StatisticsChartGroup.NONE),
                 new ExpectedMetric(SugarStatistics.KEY_TOTAL_SUGAR,
                         StatisticsExtremaMode.MIN_AND_MAX, StatisticsChartGroup.PRIMARY),
                 new ExpectedMetric(SugarStatistics.KEY_AGENT_ENERGY_GINI_PERCENT,

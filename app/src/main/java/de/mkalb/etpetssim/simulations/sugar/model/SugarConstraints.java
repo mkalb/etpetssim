@@ -53,7 +53,7 @@ public final class SugarConstraints {
     public static final int SUGAR_PEAKS_STEP = 1;
     public static final int SUGAR_BAND_WIDTH_DEFAULT = 7;
     public static final int SUGAR_BAND_WIDTH_MIN = 1;
-    public static final int SUGAR_BAND_WIDTH_MAX = 20;
+    public static final int SUGAR_BAND_WIDTH_MAX = 50;
     public static final int SUGAR_BAND_WIDTH_STEP = 1;
     public static final int MAX_SUGAR_AMOUNT_DEFAULT = 4;
     public static final int MAX_SUGAR_AMOUNT_MIN = 1;
@@ -81,7 +81,7 @@ public final class SugarConstraints {
     public static final int AGENT_VISION_RANGE_LOWER_DEFAULT = 1;
     public static final int AGENT_VISION_RANGE_UPPER_DEFAULT = 6;
     public static final int AGENT_VISION_RANGE_MIN = 1;
-    public static final int AGENT_VISION_RANGE_MAX = 10;
+    public static final int AGENT_VISION_RANGE_MAX = 20;
     public static final int AGENT_VISION_RANGE_STEP = 1;
     public static final int AGENT_MAX_AGE_LOWER_DEFAULT = 60;
     public static final int AGENT_MAX_AGE_UPPER_DEFAULT = 100;
