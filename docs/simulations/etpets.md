@@ -21,7 +21,7 @@ and eggs hatch into new pets.
 
 - At the start, rock and water cover randomly chosen cells, and plants, insects, and pets are placed on random free
   ground cells. Plants and insects start full, each with its own capacity and regrowth speed, and the pets start with
-  nearly full energy, different energy capacities, and different ages.
+  nearly full energy, different traits, and different ages.
 - In each step, the eggs and pets act one after another in the order in which they were created. An egg comes closer
   to hatching and then hatches into a young pet with little energy.
 - Every living pet loses a little energy in each step. A pet dies when its energy runs out; an old pet also dies with
@@ -38,9 +38,10 @@ and eggs hatch into new pets.
 - Eating takes a bite from the food and gives the pet energy; insects give more energy per bite but hold less food
   and regrow more slowly than plants. Pets only eat food that has enough left for a bite.
 - Two pets can lay an egg when both are old enough, have enough energy, have rested since their last egg, and are not
-  closely related (parent and child or siblings). The egg appears on a free ground cell next to both partners. The
-  child inherits the average traits of its parents (energy capacity, movement cost, energy needed for an egg, and rest
-  time), each with a small chance of mutation; pairs with better traits are more eager to lay eggs.
+  closely related (parent and child or siblings). The egg appears on a free ground or trail cell next to both
+  partners, and both partners pay the energy that the child hatches with. The child inherits each trait (energy
+  capacity, movement cost, energy needed for an egg, and rest time) from one of its parents at random, and each trait
+  may mutate; pairs with better traits are more eager to lay eggs.
 - Pets leave a trail on the ground when they wait, move, or eat, and newly hatched pets do so too; an existing trail
   becomes stronger. After all pets have acted, all plants and insects regrow up to their individual maximum, and every
   trail without a pet or egg on it fades a little until it turns back into ground.
@@ -57,8 +58,9 @@ and eggs hatch into new pets.
   faint border, brighter when it holds more food.
 - **Insect:** food with a small supply but much energy per bite that regrows slowly; a mustard yellow inner circle
   with a faint border, brighter when it holds more food.
-- **Pet:** the extraterrestrial pet that roams, eats, and lays eggs; a purple inner circle that is brighter with more
-  energy. A dead pet is shown as a very dark purple circle for one step.
+- **Pet:** the extraterrestrial pet that roams, eats, and lays eggs; a pink inner circle whose hue shows the quality of
+  its traits, more violet for weaker and more red for stronger traits (energy capacity, movement cost, and rest time).
+  A dead pet is shown as a very dark purple circle for one step.
 - **Egg:** an egg laid by two pets that hatches into a new pet; a pale pink inner circle with a dark purple border
   that becomes darker as hatching approaches.
 
@@ -72,10 +74,13 @@ it. Pets and eggs never share a cell with food.
 - **Set resource:** places the resource selected under **Resource** (None, Plant, Insect) on the selected cell, but
   only on ground cells without a trail, pet, or egg. A placed plant or insect starts full with the largest possible
   supply and replaces any existing food; None removes the food from the cell.
+- **Remove pet or egg:** removes the pet or egg from the selected cell without counting it as a death; a dead pet that
+  is still shown is removed as well.
 
 ## Configuration
 
-You can adjust the size of the grid and its cells, and the initial landscape and population.
+You can adjust the size of the grid and its cells, the initial landscape and population, and the mutation,
+fertility, and aging of the pets.
 
 ### Structure
 
@@ -97,3 +102,9 @@ with food. The shares of rock, water, plants, and insects may add up to at most 
 shown.
 
 **Pets** (0 to 100 pets, default 10) sets the initial number of pets.
+
+### Rules
+
+**Mutation chance** (0% to 50%, default 8%) sets the chance that each trait of a new egg mutates. **Fertility age** (50
+to 2,000 steps in steps of 50, default 400) sets the age from which a pet can lay eggs. **Aging start** (500 to 20,000
+steps in steps of 500, default 4,000) sets the age from which a pet waits more often and may die of old age.
