@@ -59,7 +59,11 @@ Done, one commit each:
 
 - `0ea587b1` plan update with the decisions of 2026-12-05,
 - `828897c1` F1, `4c6b29c5` F2, `c29f190a` F3, `440c0e6a` F4, `cbd566ea` F5,
-- `48cbbaaf` N3, `89ff86a1` N4, `f6a080fa` N1, `179d1934` colors and N2.
+- `48cbbaaf` N3, `89ff86a1` N4, `f6a080fa` N1, `179d1934` colors and N2,
+- `85085dd5` task 5 (tests and the ET Pets golden values in `SimulationManagerTest`, 1,000 steps),
+- `c49468cf` task 6 (F8 and the removal of the three `PET_TRAITS_*_DEFAULT` constants; the random sequence is
+  unchanged),
+- `i18n-consistency` (PASS) and `app:build` (successful) after task 6.
 
 Decisions made during the implementation:
 
@@ -72,11 +76,7 @@ Decisions made during the implementation:
 
 Open tasks:
 
-- Task 5, tests: new test classes for `EtpetsSimulationManager`, `EtpetsStepRunner`, and
-  `EtpetsTerminationCondition`, and the ET Pets golden values in `SimulationManagerTest`.
-- Task 6: F8 and the removal of the three `PET_TRAITS_*_DEFAULT` constants from `EtpetsBalance`.
 - Task 7: performance measurement in a subagent; post the result in #70 after confirmation.
-- `i18n-consistency` for the `etpets.*` keys and `app:build`.
 - Task 9: check the entity descriptions after the maintainer's `/per-simulation-docs etpets` run; propose the
   comments on #87 and #58.
 - Task 10 and 11: final review, plan update (mark F1 to F5 and N1 to N4 as implemented), self-polish, and the proposal
@@ -88,6 +88,8 @@ Notes for the final report:
 - `EtpetsBalanceTest` got no `@SuppressWarnings("ConstantValue")` for its new constant relations, because adding
   suppressions needs the maintainer's review.
 - With the new pet color, the dead pet (darkened by the factor 0.2) is hardly visible on the ground.
+- The test support keeps the former default trait values (1.0, 60, 200) as its own constants
+  (`EtpetsLogicTestSupport`, `PetTraitsTest`), so that the existing tests keep their expectations.
 
 ### Fixes
 
