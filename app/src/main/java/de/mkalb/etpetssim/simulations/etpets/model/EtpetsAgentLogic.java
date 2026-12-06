@@ -59,8 +59,9 @@ public final class EtpetsAgentLogic {
      *
      * <p>Eggs incubate and hatch into pets. Living pets lose energy, may die from energy depletion or age, and
      * otherwise perform the best-scored of their candidate actions (wait, move, eat, or reproduce); ties are broken at
-     * random. Waiting, moving, eating, and hatching leave or reinforce a trail on the cell of the pet. A pet that dies
-     * stays on the grid for one step and is removed in the next step.
+     * random. Waiting, moving, eating, and hatching leave or reinforce a trail on the cell of the pet. The parents pay
+     * the energy with which the child hatches when they lay the egg. A pet that dies stays on the grid for one step and
+     * is removed in the next step.
      *
      * <p>Agents are processed in ascending id order of a snapshot taken at the start of the phase. The statistics are
      * updated once after all agents are processed.
@@ -447,6 +448,12 @@ public final class EtpetsAgentLogic {
         );
         gridModel.agentModel().setEntity(eggCoordinate, egg);
 
+        // The parents pay the birth energy of the child together; the acting pet pays the larger half.
+        int birthEnergy = computeBirthEnergy(genome.traits());
+        int partnerShare = birthEnergy / 2;
+        pet.adjustEnergy(-(birthEnergy - partnerShare));
+        partnerPet.adjustEnergy(-partnerShare);
+
         pet.resetReproductionCooldown();
         partnerPet.resetReproductionCooldown();
 
@@ -694,17 +701,19 @@ public final class EtpetsAgentLogic {
                                 int stepIndex,
                                 EtpetsIdSequence idSequence) {
         PetTraits traits = egg.petGenome().traits();
-        int birthEnergy = Math
-                .toIntExact(Math.round(traits.maxEnergy() * EtpetsBalance.PET_CURRENT_ENERGY_BIRTH_FACTOR));
         // Hatched pets have no reproduction cooldown.
         return new Pet(
                 idSequence.next(),
                 egg.parentAId(),
                 egg.parentBId(),
                 stepIndex,
-                birthEnergy,
+                computeBirthEnergy(traits),
                 EtpetsBalance.PET_REPRODUCTION_COOLDOWN_REMAINING_MIN,
                 traits);
+    }
+
+    private static int computeBirthEnergy(PetTraits childTraits) {
+        return Math.toIntExact(Math.round(childTraits.maxEnergy() * EtpetsBalance.PET_CURRENT_ENERGY_BIRTH_FACTOR));
     }
 
     private static Optional<ResourceBase> toConsumableResource(ResourceEntity resourceEntity) {

@@ -18,7 +18,15 @@ final class EtpetsLogicTestSupport {
     }
 
     static EtpetsGridModel createGridModel() {
-        GridStructure structure = new GridStructure(new GridTopology(CellShape.SQUARE, GridEdgeBehavior.BLOCK_XY),
+        return createGridModel(CellShape.SQUARE);
+    }
+
+    static EtpetsGridModel createHexagonGridModel() {
+        return createGridModel(CellShape.HEXAGON);
+    }
+
+    private static EtpetsGridModel createGridModel(CellShape cellShape) {
+        GridStructure structure = new GridStructure(new GridTopology(cellShape, GridEdgeBehavior.BLOCK_XY),
                 new GridSize(8, 8));
         return new EtpetsGridModel(structure,
                 new SparseGridModel<>(structure, TerrainConstant.GROUND),
@@ -35,8 +43,12 @@ final class EtpetsLogicTestSupport {
     }
 
     static Pet createPet(int stepIndexOfBirth, int currentEnergy) {
+        return createPet(1, stepIndexOfBirth, currentEnergy);
+    }
+
+    static Pet createPet(int id, int stepIndexOfBirth, int currentEnergy) {
         return new Pet(
-                1,
+                id,
                 null,
                 null,
                 stepIndexOfBirth,
