@@ -2,6 +2,10 @@ package de.mkalb.etpetssim.simulations.etpets.model;
 
 import de.mkalb.etpetssim.core.AppLogger;
 import de.mkalb.etpetssim.engine.GridCoordinate;
+import de.mkalb.etpetssim.engine.GridStructure;
+import de.mkalb.etpetssim.engine.neighborhood.CellNeighborhoods;
+import de.mkalb.etpetssim.engine.neighborhood.EdgeBehaviorResult;
+import de.mkalb.etpetssim.engine.neighborhood.NeighborhoodMode;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.Insect;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.NoAgent;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.Pet;
@@ -16,12 +20,15 @@ import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import java.util.SortedSet;
 import java.util.TreeSet;
 
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsLogicTestSupport.createGridModel;
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsLogicTestSupport.createHexagonGridModel;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsLogicTestSupport.createPet;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsLogicTestSupport.createTraits;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -36,6 +43,9 @@ final class EtpetsAgentLogicTest {
     private static final GridCoordinate PET_COORDINATE = new GridCoordinate(3, 3);
     private static final int STEP_INDEX = 10;
     private static final int NEXT_ID = 100;
+    private static final int FERTILE_AGE = 500;
+    private static final int BIRTH_ENERGY = Math.toIntExact(
+            Math.round(EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX * EtpetsBalance.PET_CURRENT_ENERGY_BIRTH_FACTOR));
     private static final long SEED = 42L;
     private static final double MEAN_TOLERANCE = 0.02d;
 
@@ -45,10 +55,45 @@ final class EtpetsAgentLogicTest {
     }
 
     private static EtpetsStatistics apply(EtpetsGridModel model, int activePetCells, int eggCells) {
+        return apply(model, activePetCells, eggCells, new Random(1L));
+    }
+
+    private static EtpetsStatistics apply(EtpetsGridModel model, int activePetCells, int eggCells, Random random) {
         EtpetsStatistics statistics = new EtpetsStatistics(model.structure());
         statistics.initializeStartupCellCounts(activePetCells, eggCells);
-        EtpetsAgentLogic.apply(model, new Random(1L), new EtpetsIdSequence(NEXT_ID), STEP_INDEX, statistics);
+        EtpetsAgentLogic.apply(model, random, new EtpetsIdSequence(NEXT_ID), STEP_INDEX, statistics);
         return statistics;
+    }
+
+    private static SortedSet<GridCoordinate> computeNeighbors(GridStructure structure, GridCoordinate coordinate) {
+        SortedSet<GridCoordinate> neighbors = new TreeSet<>();
+        for (EdgeBehaviorResult result : CellNeighborhoods.neighborEdgeBehaviorResults(coordinate,
+                NeighborhoodMode.EDGES_ONLY, structure)) {
+            if (result.action().isWithinGrid()) {
+                neighbors.add(result.mapped());
+            }
+        }
+        return neighbors;
+    }
+
+    private static SortedSet<GridCoordinate> computeCommonNeighbors(GridStructure structure,
+                                                                    GridCoordinate first,
+                                                                    GridCoordinate second) {
+        SortedSet<GridCoordinate> commonNeighbors = computeNeighbors(structure, first);
+        commonNeighbors.retainAll(computeNeighbors(structure, second));
+        return commonNeighbors;
+    }
+
+    private static void fillRockExcept(EtpetsGridModel model, Collection<GridCoordinate> freeCoordinates) {
+        for (GridCoordinate coordinate : model.structure().coordinatesList()) {
+            if (!freeCoordinates.contains(coordinate)) {
+                model.terrainModel().setEntity(coordinate, TerrainConstant.ROCK);
+            }
+        }
+    }
+
+    private static Pet createFertilePet(int id) {
+        return createPet(id, STEP_INDEX - FERTILE_AGE, EtpetsBalance.PET_CURRENT_ENERGY_MAX);
     }
 
     @Test
@@ -62,6 +107,8 @@ final class EtpetsAgentLogicTest {
         assertAll(
                 () -> assertInstanceOf(Pet.class, model.agentModel().getEntity(PET_COORDINATE)),
                 () -> assertEquals(NEXT_ID, model.agentModel().getEntity(PET_COORDINATE).id()),
+                () -> assertEquals(BIRTH_ENERGY,
+                        ((Pet) model.agentModel().getEntity(PET_COORDINATE)).currentEnergy()),
                 () -> assertInstanceOf(Trail.class, model.terrainModel().getEntity(PET_COORDINATE)),
                 () -> assertEquals(1, statistics.activePetCells()),
                 () -> assertEquals(0, statistics.eggCells())
@@ -161,6 +208,32 @@ final class EtpetsAgentLogicTest {
                 () -> assertSame(NoAgent.NO_AGENT, model.agentModel().getEntity(PET_COORDINATE)),
                 () -> assertSame(pet, model.agentModel().getEntity(freeCoordinate)),
                 () -> assertInstanceOf(Trail.class, model.terrainModel().getEntity(freeCoordinate))
+        );
+    }
+
+    @Test
+    void testApplyLetsParentsPayBirthEnergyWhenLayingEgg() {
+        EtpetsGridModel model = createHexagonGridModel();
+        GridStructure structure = model.structure();
+        GridCoordinate partnerCoordinate = computeNeighbors(structure, PET_COORDINATE).first();
+        GridCoordinate eggCoordinate = computeCommonNeighbors(structure, PET_COORDINATE, partnerCoordinate).first();
+        fillRockExcept(model, List.of(PET_COORDINATE, partnerCoordinate, eggCoordinate));
+        Pet pet = createFertilePet(1);
+        Pet partner = createFertilePet(2);
+        model.agentModel().setEntity(PET_COORDINATE, pet);
+        model.agentModel().setEntity(partnerCoordinate, partner);
+        int partnerShare = BIRTH_ENERGY / 2;
+
+        EtpetsStatistics statistics = apply(model, 2, 0);
+
+        assertAll(
+                () -> assertInstanceOf(PetEgg.class, model.agentModel().getEntity(eggCoordinate)),
+                () -> assertEquals(1, statistics.eggCells()),
+                () -> assertEquals(EtpetsBalance.PET_CURRENT_ENERGY_MAX - EtpetsBalance.PET_STEP_ENERGY_LOSS
+                        - (BIRTH_ENERGY - partnerShare), pet.currentEnergy()),
+                // The partner cannot move afterwards and waits, which costs no energy.
+                () -> assertEquals(EtpetsBalance.PET_CURRENT_ENERGY_MAX - partnerShare
+                        - EtpetsBalance.PET_STEP_ENERGY_LOSS, partner.currentEnergy())
         );
     }
 

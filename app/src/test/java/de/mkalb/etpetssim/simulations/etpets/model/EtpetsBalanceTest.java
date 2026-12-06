@@ -8,6 +8,7 @@ import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.INSECT_M
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.INSECT_MAX_AMOUNT_MIN;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.INSECT_REGENERATION_PER_STEP_BASE;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.INSECT_REGENERATION_PER_STEP_DELTA;
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_CURRENT_ENERGY_BIRTH_FACTOR;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_CURRENT_ENERGY_MAX;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_CURRENT_ENERGY_MIN;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_EAT_SCORE_MAX;
@@ -126,6 +127,14 @@ final class EtpetsBalanceTest {
     @Test
     void testReproductionMinEnergyIsBelowEveryMaxEnergy() {
         assertTrue(PET_TRAITS_REPRODUCTION_MIN_ENERGY_MAX < PET_TRAITS_MAX_ENERGY_MIN);
+    }
+
+    @Test
+    void testLargerBirthEnergyShareIsBelowReproductionMinEnergy() {
+        long maxBirthEnergy = Math.round(PET_TRAITS_MAX_ENERGY_MAX * PET_CURRENT_ENERGY_BIRTH_FACTOR);
+        long largerShare = maxBirthEnergy - (maxBirthEnergy / 2);
+
+        assertTrue(largerShare < PET_TRAITS_REPRODUCTION_MIN_ENERGY_MIN);
     }
 
     @Test
