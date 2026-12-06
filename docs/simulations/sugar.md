@@ -63,9 +63,9 @@ An agent can stand on a sugar cell or on bare terrain; it is drawn on top of the
 
 - **Remove sugar:** removes the sugar from the selected cell and turns it into bare terrain; nothing happens on a
   cell without sugar. An agent on the cell stays.
-- **Add sugar:** puts sugar on the selected cell, also on bare terrain, and replaces any sugar there. The cell can
-  then hold up to the configured **Sugar capacity**. The **Sugar level** option sets how full the cell starts:
-  Low (a quarter of the capacity), Medium (half of it), or High (full).
+- **Add sugar:** puts sugar on the selected cell, also on bare terrain, and replaces any sugar there. The
+  **Sugar level** option sets the capacity of the cell as a share of the configured **Sugar capacity**: Low (a
+  quarter), Medium (half), or High (all of it). The cell starts full and grows back up to this capacity.
 
 ## Configuration
 
@@ -91,7 +91,7 @@ number or any text to repeat a run.
 50, default 5 to 25) sets the range from which every new agent, at the start and as a replacement, draws its starting
 energy.
 
-**Sugar peaks** (1 to 5, default 2) sets the number of sugar hills. **Sugar band width** (1 to 20 cells, default 7)
+**Sugar peaks** (1 to 5, default 2) sets the number of sugar hills. **Sugar band width** (1 to 50 cells, default 7)
 sets after how many cells of distance from a peak the sugar capacity falls by 1. **Sugar capacity** (1 to 20,
 default 4) sets the most sugar a cell at a peak can hold.
 
@@ -103,7 +103,7 @@ replaced.
 **Sugar regeneration** (1 to 10, default 1) sets how much sugar grows back on each sugar cell per step.
 
 Every new agent draws its attributes at random from the ranges of the following controls. **Agent metabolism** (1 to
-10, default 1 to 4) sets the energy an agent uses per step. **Agent vision** (1 to 10 cells, default 1 to 6) sets how
+10, default 1 to 4) sets the energy an agent uses per step. **Agent vision** (1 to 20 cells, default 1 to 6) sets how
 far an agent can see in each direction. **Agent max age** (1 to 1,000 steps, default 60 to 100) sets the age at which
 an agent dies; it applies only with the death mode Replacement.
 

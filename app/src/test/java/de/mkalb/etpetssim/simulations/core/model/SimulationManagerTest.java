@@ -488,7 +488,7 @@ final class SimulationManagerTest {
                 () -> assertFalse(genericExtrema.minimumValues().containsKey(SugarStatistics.KEY_RESOURCE_CELLS)),
                 () -> assertFalse(genericExtrema.maximumValues().containsKey(SugarStatistics.KEY_RESOURCE_CELLS)),
                 () -> assertFalse(genericExtrema.minimumValues().containsKey(SugarStatistics.KEY_AGENT_CELLS)),
-                () -> assertFalse(genericExtrema.maximumValues().containsKey(SugarStatistics.KEY_AGENT_CELLS)),
+                () -> assertTrue(genericExtrema.maximumValues().containsKey(SugarStatistics.KEY_AGENT_CELLS)),
                 () -> assertTrue(genericExtrema.minimumValues().containsKey(SugarStatistics.KEY_TOTAL_SUGAR)),
                 () -> assertTrue(genericExtrema.maximumValues().containsKey(SugarStatistics.KEY_TOTAL_SUGAR)),
                 () -> assertTrue(genericExtrema.minimumValues()
@@ -677,6 +677,9 @@ final class SimulationManagerTest {
                         batch.statisticsExtrema().maximumValues()
                                 .get(SugarStatistics.KEY_AGENT_ENERGY_GINI_PERCENT).value(),
                         "batch: maxAgentEnergyGiniPercent"),
+                () -> assertEquals(250,
+                        batch.statisticsExtrema().maximumValues().get(SugarStatistics.KEY_AGENT_CELLS).value(),
+                        "batch: maxAgentCells"),
                 () -> assertEquals(250, batch.statistics().agentCells(), "batch: agentCells"),
                 () -> assertEquals(249, batch.statistics().cumulativeStarvationDeathCount(),
                         "batch: cumulativeStarvationDeathCount"),

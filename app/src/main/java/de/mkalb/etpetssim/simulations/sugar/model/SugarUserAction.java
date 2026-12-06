@@ -63,10 +63,10 @@ public final class SugarUserAction
                                SugarStatistics statistics,
                                GridCoordinate coordinate,
                                SugarAddSugarLevel addSugarLevel) {
-        int maxSugarAmount = manager.config().maxSugarAmount();
-        int sugarAmount = addSugarLevel.computeSugarAmount(maxSugarAmount);
+        // The level sets the capacity of the cell, which starts full like the cells of the initial landscape.
+        int sugarCapacity = addSugarLevel.computeSugarAmount(manager.config().maxSugarAmount());
         ResourceEntity currentResourceEntity = model.resourceModel().getEntity(coordinate);
-        model.resourceModel().setEntity(coordinate, new Sugar(maxSugarAmount, sugarAmount));
+        model.resourceModel().setEntity(coordinate, new Sugar(sugarCapacity, sugarCapacity));
         if (currentResourceEntity.isEmpty()) {
             statistics.adjustResourceCells(1);
         }

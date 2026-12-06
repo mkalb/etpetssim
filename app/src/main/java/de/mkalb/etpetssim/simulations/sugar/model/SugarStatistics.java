@@ -40,7 +40,7 @@ public final class SugarStatistics extends BaseSimulationStatistics {
                     StatisticsExtremaMode.NONE),
             new StatisticsMetric<>(KEY_AGENT_CELLS, SUGAR_OBSERVATION_CELLS_AGENT,
                     SugarStatistics::agentCells,
-                    StatisticsExtremaMode.NONE),
+                    StatisticsExtremaMode.MAX),
             new StatisticsMetric<>(KEY_TOTAL_SUGAR, SUGAR_OBSERVATION_TOTAL_SUGAR,
                     SugarStatistics::totalSugar,
                     StatisticsExtremaMode.MIN_AND_MAX, StatisticsChartGroup.PRIMARY),

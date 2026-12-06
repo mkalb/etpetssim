@@ -3,7 +3,8 @@ package de.mkalb.etpetssim.simulations.sugar.shared;
 /**
  * Discrete amount levels used by the add sugar action of Sugarscape.
  *
- * <p>Each level adds a fixed fraction of the configured maximum sugar amount.
+ * <p>Each level sets the sugar capacity of the cell to a fixed fraction of the configured maximum sugar amount; the
+ * cell starts full.
  */
 public enum SugarAddSugarLevel {
     LOW("sugar.toolbar.addsugar.level.low", 0.25d),

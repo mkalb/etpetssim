@@ -127,6 +127,8 @@ public final class SugarConfigView extends AbstractConfigView<SugarConfig, Sugar
                 AppLocalization.getText(SimulationLocalizationKeys.CONFIG_TITLE_RULES),
                 deathModeControl, sugarRegenerationRateControl, agentMetabolismRateControl, agentVisionRangeControl,
                 agentMaxAgeControl);
+        bindDisabledWhileUnused(agentMaxAgeControl,
+                viewModel.deathModeProperty().property().isEqualTo(SugarDeathMode.PERMADEATH));
 
         return createConfigMainBox(structurePane, layoutPane, initializationPane, rulesPane);
     }
