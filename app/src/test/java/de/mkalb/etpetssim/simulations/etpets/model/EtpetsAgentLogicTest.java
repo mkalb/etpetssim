@@ -276,8 +276,11 @@ final class EtpetsAgentLogicTest {
 
         EtpetsStatistics statistics = apply(model, 2, 0);
 
+        PetEgg egg = assertInstanceOf(PetEgg.class, model.agentModel().getEntity(eggCoordinate));
         assertAll(
-                () -> assertInstanceOf(PetEgg.class, model.agentModel().getEntity(eggCoordinate)),
+                () -> assertEquals(NEXT_ID, egg.id()),
+                () -> assertEquals(1, egg.parentAId()),
+                () -> assertEquals(2, egg.parentBId()),
                 () -> assertEquals(1, statistics.eggCells()),
                 () -> assertEquals(EtpetsBalance.PET_CURRENT_ENERGY_MAX - EtpetsBalance.PET_STEP_ENERGY_LOSS
                         - (BIRTH_ENERGY - partnerShare), pet.currentEnergy()),
