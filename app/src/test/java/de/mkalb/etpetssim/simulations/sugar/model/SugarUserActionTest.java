@@ -75,21 +75,31 @@ final class SugarUserActionTest {
     void testApplyAddSugarReplacesExistingSugar() {
         SugarSimulationManager manager = new SugarSimulationManager(createConfig());
         SugarUserAction userAction = new SugarUserAction();
+        int expectedAmount = SugarAddSugarLevel.LOW.computeSugarAmount(manager.config().maxSugarAmount());
         GridCoordinate coordinate = manager.currentGridModel()
                 .resourceModel()
-                .filteredCoordinates(ResourceEntity::isNotEmpty)
+                .filteredCoordinates(entity -> (entity instanceof Sugar sugar)
+                        && (sugar.currentAmount() > expectedAmount))
                 .stream()
                 .findFirst()
                 .orElseThrow();
+        Sugar oldSugar = (Sugar) manager.currentGridModel().resourceModel().getEntity(coordinate);
+        int oldAmount = oldSugar.currentAmount();
         int resourceCellsBefore = manager.statistics().resourceCells();
+        int totalSugarBefore = manager.statistics().totalSugar();
 
         userAction.apply(
                 manager,
                 new SugarUserActionContext.AddSugar(SugarAddSugarLevel.LOW),
                 SugarCell.from(manager.currentGridModel(), coordinate));
 
+        Sugar sugar = assertInstanceOf(Sugar.class,
+                manager.currentGridModel().resourceModel().getEntity(coordinate));
         assertAll(
+                () -> assertEquals(expectedAmount, sugar.maxAmount()),
+                () -> assertEquals(expectedAmount, sugar.currentAmount()),
                 () -> assertEquals(resourceCellsBefore, manager.statistics().resourceCells()),
+                () -> assertEquals(totalSugarBefore - oldAmount + expectedAmount, manager.statistics().totalSugar()),
                 () -> assertEquals(SugarCensus.from(manager.currentGridModel()).totalSugar(),
                         manager.statistics().totalSugar())
         );

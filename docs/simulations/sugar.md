@@ -105,7 +105,7 @@ replaced.
 Every new agent draws its attributes at random from the ranges of the following controls. **Agent metabolism** (1 to
 10, default 1 to 4) sets the energy an agent uses per step. **Agent vision** (1 to 20 cells, default 1 to 6) sets how
 far an agent can see in each direction. **Agent max age** (1 to 1,000 steps, default 60 to 100) sets the age at which
-an agent dies; it applies only with the death mode Replacement.
+an agent dies; it applies only with the death mode Replacement and is disabled otherwise.
 
 ## Screenshot
 
