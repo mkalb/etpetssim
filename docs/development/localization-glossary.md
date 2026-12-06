@@ -258,6 +258,7 @@ de_DE keeps these English terms (`.claude/rules/i18n.md`, "English terms in de_D
 | `vision`            | `Sichtweite`         | [Sugar-en], [Sugar-book] |                                                            |
 | `energy`            | `Energie`            | project                  |                                                            |
 | `regeneration`      | `Regeneration`       | project                  | sugar that grows back per step; `growback` in [Sugar-book] |
+| `harvest`           | `ernten`             | [Sugar-book]             | an agent takes all sugar of its cell                       |
 | `terrain`           | `Gelände`            | project                  | ground under sugar and agents                              |
 | `replacement`       | `Ersatz`             | project                  | death mode: a new agent for each dead agent                |
 | `sugar level`       | `Zuckerstufe`        | project                  | low, medium, or high; editing tool                         |
