@@ -39,7 +39,10 @@ final class EtpetsUserActionTest {
                 0.0d,
                 0.0d,
                 0,
-                NeighborhoodMode.EDGES_ONLY
+                NeighborhoodMode.EDGES_ONLY,
+                EtpetsConstraints.MUTATION_CHANCE_PER_TRAIT_DEFAULT,
+                EtpetsConstraints.FERTILITY_AGE_DEFAULT,
+                EtpetsConstraints.AGING_EFFECTS_AGE_DEFAULT
         );
     }
 

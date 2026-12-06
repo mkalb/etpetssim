@@ -63,7 +63,6 @@ public final class EtpetsBalance {
     public static final int PET_TRAITS_REPRODUCTION_COOLDOWN_MAX = 300;
 
     // PetGenome
-    public static final double PET_GENOME_MUTATION_CHANCE_PER_TRAIT = 0.08d;
     public static final double PET_GENOME_MUTATION_DELTA = 0.05d;
 
     // Pet
@@ -77,8 +76,6 @@ public final class EtpetsBalance {
 
     // Pet lifecycle (EtpetsAgentLogic)
     public static final int PET_STEP_ENERGY_LOSS = 1;
-    public static final int PET_FERTILITY_AGE_MIN = 400;
-    public static final int PET_AGING_EFFECTS_AGE_MIN = 4_000;
     public static final double PET_AGING_MORTALITY_CHANCE_BASE = 0.0d;
     public static final double PET_AGING_MORTALITY_CHANCE_INCREASE_PER_STEP = 0.000_001d;
     public static final double PET_AGING_MORTALITY_CHANCE_MAX = 0.005d;

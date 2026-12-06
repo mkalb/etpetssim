@@ -8,15 +8,24 @@ import org.junit.jupiter.api.Test;
 
 import java.util.function.Consumer;
 
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.AGING_EFFECTS_AGE_DEFAULT;
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.AGING_EFFECTS_AGE_MAX;
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.AGING_EFFECTS_AGE_MIN;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.CELL_DISPLAY_MODE_DEFAULT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.CELL_EDGE_LENGTH_DEFAULT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.CELL_SHAPE_DEFAULT;
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.FERTILITY_AGE_DEFAULT;
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.FERTILITY_AGE_MAX;
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.FERTILITY_AGE_MIN;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.GRID_EDGE_BEHAVIOR_DEFAULT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.GRID_HEIGHT_DEFAULT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.GRID_WIDTH_DEFAULT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.INSECT_PERCENT_DEFAULT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.INSECT_PERCENT_MAX;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.INSECT_PERCENT_MIN;
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.MUTATION_CHANCE_PER_TRAIT_DEFAULT;
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.MUTATION_CHANCE_PER_TRAIT_MAX;
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.MUTATION_CHANCE_PER_TRAIT_MIN;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.NEIGHBORHOOD_MODE_DEFAULT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.PET_COUNT_DEFAULT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.PET_COUNT_MAX;
@@ -78,7 +87,13 @@ final class EtpetsConfigTest {
                     v.insectPercent = INSECT_PERCENT_MAX;
                 })),
                 () -> assertTrue(isValidWith(v -> v.petCount = PET_COUNT_MIN)),
-                () -> assertTrue(isValidWith(v -> v.petCount = PET_COUNT_MAX))
+                () -> assertTrue(isValidWith(v -> v.petCount = PET_COUNT_MAX)),
+                () -> assertTrue(isValidWith(v -> v.mutationChancePerTrait = MUTATION_CHANCE_PER_TRAIT_MIN)),
+                () -> assertTrue(isValidWith(v -> v.mutationChancePerTrait = MUTATION_CHANCE_PER_TRAIT_MAX)),
+                () -> assertTrue(isValidWith(v -> v.fertilityAge = FERTILITY_AGE_MIN)),
+                () -> assertTrue(isValidWith(v -> v.fertilityAge = FERTILITY_AGE_MAX)),
+                () -> assertTrue(isValidWith(v -> v.agingEffectsAge = AGING_EFFECTS_AGE_MIN)),
+                () -> assertTrue(isValidWith(v -> v.agingEffectsAge = AGING_EFFECTS_AGE_MAX))
         );
     }
 
@@ -155,6 +170,40 @@ final class EtpetsConfigTest {
     }
 
     @Test
+    void testIsValidRejectsMutationChancePerTraitOutsideRange() {
+        assertAll(
+                () -> assertFalse(isValidWith(v -> v.mutationChancePerTrait =
+                        Math.nextDown(MUTATION_CHANCE_PER_TRAIT_MIN))),
+                () -> assertFalse(isValidWith(v -> v.mutationChancePerTrait =
+                        Math.nextUp(MUTATION_CHANCE_PER_TRAIT_MAX)))
+        );
+    }
+
+    @Test
+    void testIsValidRejectsFertilityAgeOutsideRange() {
+        assertAll(
+                () -> assertFalse(isValidWith(v -> v.fertilityAge = FERTILITY_AGE_MIN - 1)),
+                () -> assertFalse(isValidWith(v -> v.fertilityAge = FERTILITY_AGE_MAX + 1))
+        );
+    }
+
+    @Test
+    void testIsValidRejectsAgingEffectsAgeOutsideRange() {
+        assertAll(
+                () -> assertFalse(isValidWith(v -> v.agingEffectsAge = AGING_EFFECTS_AGE_MIN - 1)),
+                () -> assertFalse(isValidWith(v -> v.agingEffectsAge = AGING_EFFECTS_AGE_MAX + 1))
+        );
+    }
+
+    @Test
+    void testIsValidAcceptsFertilityAgeAboveAgingEffectsAge() {
+        assertTrue(isValidWith(v -> {
+            v.fertilityAge = FERTILITY_AGE_MAX;
+            v.agingEffectsAge = AGING_EFFECTS_AGE_MIN;
+        }));
+    }
+
+    @Test
     void testIsValidAcceptsTotalPercentAtLimit() {
         assertTrue(isValidWith(v -> {
             v.rockPercent = 0.20d;
@@ -185,11 +234,15 @@ final class EtpetsConfigTest {
         double insectPercent = INSECT_PERCENT_DEFAULT;
         int petCount = PET_COUNT_DEFAULT;
         NeighborhoodMode neighborhoodMode = NEIGHBORHOOD_MODE_DEFAULT;
+        double mutationChancePerTrait = MUTATION_CHANCE_PER_TRAIT_DEFAULT;
+        int fertilityAge = FERTILITY_AGE_DEFAULT;
+        int agingEffectsAge = AGING_EFFECTS_AGE_DEFAULT;
 
         EtpetsConfig toConfig() {
             return new EtpetsConfig(cellShape, gridEdgeBehavior, GRID_WIDTH_DEFAULT, GRID_HEIGHT_DEFAULT,
                     CELL_EDGE_LENGTH_DEFAULT, cellDisplayMode, 1L, rockPercent, waterPercent, plantPercent,
-                    insectPercent, petCount, neighborhoodMode);
+                    insectPercent, petCount, neighborhoodMode, mutationChancePerTrait, fertilityAge,
+                    agingEffectsAge);
         }
 
     }

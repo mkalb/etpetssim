@@ -136,7 +136,10 @@ final class SimulationManagerTest {
                 EtpetsConstraints.PLANT_PERCENT_DEFAULT,
                 EtpetsConstraints.INSECT_PERCENT_DEFAULT,
                 EtpetsConstraints.PET_COUNT_DEFAULT,
-                EtpetsConstraints.NEIGHBORHOOD_MODE_DEFAULT
+                EtpetsConstraints.NEIGHBORHOOD_MODE_DEFAULT,
+                EtpetsConstraints.MUTATION_CHANCE_PER_TRAIT_DEFAULT,
+                EtpetsConstraints.FERTILITY_AGE_DEFAULT,
+                EtpetsConstraints.AGING_EFFECTS_AGE_DEFAULT
         );
     }
 

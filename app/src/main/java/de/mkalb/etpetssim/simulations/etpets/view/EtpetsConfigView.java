@@ -26,6 +26,15 @@ public final class EtpetsConfigView extends AbstractConfigView<EtpetsConfig, Etp
     private static final String ETPETS_CONFIG_PET_COUNT = "etpets.config.petcount";
     private static final String ETPETS_CONFIG_PET_COUNT_TOOLTIP = "etpets.config.petcount.tooltip";
 
+    // Rules
+    private static final String ETPETS_CONFIG_MUTATION_CHANCE_PER_TRAIT = "etpets.config.mutationchancepertrait";
+    private static final String ETPETS_CONFIG_MUTATION_CHANCE_PER_TRAIT_TOOLTIP =
+            "etpets.config.mutationchancepertrait.tooltip";
+    private static final String ETPETS_CONFIG_FERTILITY_AGE = "etpets.config.fertilityage";
+    private static final String ETPETS_CONFIG_FERTILITY_AGE_TOOLTIP = "etpets.config.fertilityage.tooltip";
+    private static final String ETPETS_CONFIG_AGING_EFFECTS_AGE = "etpets.config.agingeffectsage";
+    private static final String ETPETS_CONFIG_AGING_EFFECTS_AGE_TOOLTIP = "etpets.config.agingeffectsage.tooltip";
+
     public EtpetsConfigView(EtpetsConfigViewModel viewModel) {
         super(viewModel);
     }
@@ -76,8 +85,29 @@ public final class EtpetsConfigView extends AbstractConfigView<EtpetsConfig, Etp
                 petCountControl);
 
         // Rules
+        var mutationChancePerTraitControl = FXComponentFactory.createLabeledPercentSlider(
+                viewModel.mutationChancePerTraitProperty(),
+                AppLocalization.getText(ETPETS_CONFIG_MUTATION_CHANCE_PER_TRAIT),
+                formatPercentRangeTooltip(ETPETS_CONFIG_MUTATION_CHANCE_PER_TRAIT_TOOLTIP,
+                        viewModel.mutationChancePerTraitProperty()),
+                FXStyleClasses.CONFIG_SLIDER
+        );
+        var fertilityAgeControl = FXComponentFactory.createLabeledIntSpinner(
+                viewModel.fertilityAgeProperty(),
+                AppLocalization.getText(ETPETS_CONFIG_FERTILITY_AGE),
+                formatIntRangeTooltip(ETPETS_CONFIG_FERTILITY_AGE_TOOLTIP, viewModel.fertilityAgeProperty()),
+                FXStyleClasses.CONFIG_SPINNER
+        );
+        var agingEffectsAgeControl = FXComponentFactory.createLabeledIntSpinner(
+                viewModel.agingEffectsAgeProperty(),
+                AppLocalization.getText(ETPETS_CONFIG_AGING_EFFECTS_AGE),
+                formatIntRangeTooltip(ETPETS_CONFIG_AGING_EFFECTS_AGE_TOOLTIP, viewModel.agingEffectsAgeProperty()),
+                FXStyleClasses.CONFIG_SPINNER
+        );
+
         var rulesPane = createConfigTitledPane(
-                AppLocalization.getText(SimulationLocalizationKeys.CONFIG_TITLE_RULES));
+                AppLocalization.getText(SimulationLocalizationKeys.CONFIG_TITLE_RULES),
+                mutationChancePerTraitControl, fertilityAgeControl, agingEffectsAgeControl);
 
         return createConfigMainBox(structurePane, layoutPane, initializationPane, rulesPane);
     }

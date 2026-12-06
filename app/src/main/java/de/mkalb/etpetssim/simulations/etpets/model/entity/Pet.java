@@ -93,12 +93,12 @@ public final class Pet implements AgentEntity {
     }
 
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
-    public boolean hasReachedAgingEffectsAge(int stepIndex) {
-        return ageAtStepIndex(stepIndex) >= EtpetsBalance.PET_AGING_EFFECTS_AGE_MIN;
+    public boolean hasReachedAgingEffectsAge(int stepIndex, int agingEffectsAge) {
+        return ageAtStepIndex(stepIndex) >= agingEffectsAge;
     }
 
-    public int agingStepsAtStepIndex(int stepIndex) {
-        return Math.max(0, ageAtStepIndex(stepIndex) - EtpetsBalance.PET_AGING_EFFECTS_AGE_MIN);
+    public int agingStepsAtStepIndex(int stepIndex, int agingEffectsAge) {
+        return Math.max(0, ageAtStepIndex(stepIndex) - agingEffectsAge);
     }
 
     public void adjustEnergy(int delta) {
@@ -135,11 +135,11 @@ public final class Pet implements AgentEntity {
         );
     }
 
-    public boolean isReproductionEligibleByState(int stepIndex) {
+    public boolean isReproductionEligibleByState(int stepIndex, int fertilityAge) {
         return !dead
                 && (currentEnergy >= traits.reproductionMinEnergy())
                 && (reproductionCooldownRemaining <= EtpetsBalance.PET_REPRODUCTION_COOLDOWN_REMAINING_MIN)
-                && (ageAtStepIndex(stepIndex) >= EtpetsBalance.PET_FERTILITY_AGE_MIN);
+                && (ageAtStepIndex(stepIndex) >= fertilityAge);
     }
 
     public void resetReproductionCooldown() {

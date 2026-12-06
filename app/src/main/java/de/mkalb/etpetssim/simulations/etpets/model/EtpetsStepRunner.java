@@ -10,13 +10,16 @@ import java.util.Random;
 public final class EtpetsStepRunner implements SimulationStepRunner<EtpetsStatistics> {
 
     private final EtpetsGridModel model;
+    private final EtpetsConfig config;
     private final Random random;
     private final EtpetsIdSequence idSequence;
 
     public EtpetsStepRunner(EtpetsGridModel model,
+                            EtpetsConfig config,
                             Random random,
                             EtpetsIdSequence idSequence) {
         this.model = model;
+        this.config = config;
         this.random = random;
         this.idSequence = idSequence;
     }
@@ -27,7 +30,7 @@ public final class EtpetsStepRunner implements SimulationStepRunner<EtpetsStatis
 
     @Override
     public void performStep(int stepIndex, EtpetsStatistics statistics) {
-        EtpetsAgentLogic.apply(model, random, idSequence, stepIndex, statistics);
+        EtpetsAgentLogic.apply(model, config, random, idSequence, stepIndex, statistics);
         EtpetsResourceLogic.apply(model);
         EtpetsTerrainLogic.apply(model);
     }
