@@ -173,8 +173,9 @@ public final class SugarSimulationManager
                 model.resourceModel().setEntity(current, new Sugar(sugarCapacity, sugarCapacity));
                 for (var result : CellNeighborhoods.neighborEdgeBehaviorResults(current, config().neighborhoodMode(),
                         structure)) {
-                    // Only VALID, not WRAPPED: the landscape does not wrap around the grid edges, so that it is the
-                    // same for all edge behaviors and the corners far from both peaks stay desert.
+                    // Rule deviation (simulations.md): only VALID, not WRAPPED; the landscape does not wrap around the
+                    // grid edges, so that it is the same for all edge behaviors and the corners far from both peaks
+                    // stay desert.
                     if ((result.action() == EdgeBehaviorAction.VALID) && visited.add(result.mapped())) {
                         queue.add(result.mapped());
                     }

@@ -5,7 +5,6 @@ import de.mkalb.etpetssim.engine.GridStructure;
 import de.mkalb.etpetssim.engine.model.GridCell;
 import de.mkalb.etpetssim.engine.model.WritableGridModel;
 import de.mkalb.etpetssim.engine.neighborhood.CellNeighborhoods;
-import de.mkalb.etpetssim.engine.neighborhood.EdgeBehaviorAction;
 import de.mkalb.etpetssim.engine.neighborhood.EdgeBehaviorResult;
 import de.mkalb.etpetssim.engine.neighborhood.NeighborhoodMode;
 import de.mkalb.etpetssim.engine.neighborhood.RadiusRingCell;
@@ -630,7 +629,7 @@ public final class EtpetsAgentLogic {
                 CellNeighborhoods.neighborEdgeBehaviorResults(originCoordinate, NeighborhoodMode.EDGES_ONLY, structure);
         List<GridCoordinate> valid = new ArrayList<>(results.size());
         for (EdgeBehaviorResult result : results) {
-            if (result.action() == EdgeBehaviorAction.VALID) {
+            if (result.action().isWithinGrid()) {
                 valid.add(result.mapped());
             }
         }
