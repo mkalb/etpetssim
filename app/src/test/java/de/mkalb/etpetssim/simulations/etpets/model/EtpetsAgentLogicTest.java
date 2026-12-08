@@ -36,6 +36,7 @@ import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsLogicTestSupport
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsLogicTestSupport.createTraits;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -287,6 +288,26 @@ final class EtpetsAgentLogicTest {
                 // The partner cannot move afterwards and waits, which costs no energy.
                 () -> assertEquals(EtpetsBalance.PET_CURRENT_ENERGY_MAX - partnerShare
                         - EtpetsBalance.PET_STEP_ENERGY_LOSS, partner.currentEnergy())
+        );
+    }
+
+    @Test
+    void testApplyLetsBothParentsWaitReproductionInterval() {
+        EtpetsGridModel model = createHexagonGridModel();
+        placeFertilePair(model);
+        Pet pet = (Pet) model.agentModel().getEntity(PET_COORDINATE);
+        Pet partner = (Pet) model.agentModel().getEntity(computePartnerCoordinate(model.structure()));
+        int nextStepIndex = STEP_INDEX + EtpetsLogicTestSupport.REPRODUCTION_COOLDOWN;
+
+        EtpetsStatistics statistics = apply(model, 2, 0);
+
+        // The partner acts after the pet in the same step and must not gain a step.
+        assertAll(
+                () -> assertEquals(1, statistics.eggCells()),
+                () -> assertFalse(pet.isReproductionEligibleByState(nextStepIndex - 1, FERTILE_AGE)),
+                () -> assertFalse(partner.isReproductionEligibleByState(nextStepIndex - 1, FERTILE_AGE)),
+                () -> assertTrue(pet.isReproductionEligibleByState(nextStepIndex, FERTILE_AGE)),
+                () -> assertTrue(partner.isReproductionEligibleByState(nextStepIndex, FERTILE_AGE))
         );
     }
 

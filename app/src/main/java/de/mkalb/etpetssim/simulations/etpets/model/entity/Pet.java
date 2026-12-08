@@ -20,7 +20,7 @@ public final class Pet implements AgentEntity {
     private final PetTraits traits;
     private final Deque<GridCoordinate> movementHistory;
     private int currentEnergy;
-    private int reproductionCooldownRemaining;
+    private @Nullable Integer stepIndexOfLastReproduction;
     private @Nullable PetLastAction lastAction;
     private boolean dead;
 
@@ -29,14 +29,12 @@ public final class Pet implements AgentEntity {
                @Nullable Integer parentBId,
                int stepIndexOfBirth,
                int initialEnergy,
-               int reproductionCooldownRemaining,
                PetTraits traits) {
         this.id = id;
         this.parentAId = parentAId;
         this.parentBId = parentBId;
         this.stepIndexOfBirth = stepIndexOfBirth;
         currentEnergy = initialEnergy;
-        this.reproductionCooldownRemaining = reproductionCooldownRemaining;
         this.traits = traits;
         movementHistory = new ArrayDeque<>();
     }
@@ -105,10 +103,6 @@ public final class Pet implements AgentEntity {
         currentEnergy = Math.min(currentEnergy + delta, traits.maxEnergy());
     }
 
-    public int reproductionCooldownRemaining() {
-        return reproductionCooldownRemaining;
-    }
-
     public boolean hasCoordinateInMovementHistory(GridCoordinate coordinate) {
         return movementHistory.contains(coordinate);
     }
@@ -128,22 +122,15 @@ public final class Pet implements AgentEntity {
         }
     }
 
-    public void decrementReproductionCooldownRemaining() {
-        reproductionCooldownRemaining = Math.max(
-                EtpetsBalance.PET_REPRODUCTION_COOLDOWN_REMAINING_MIN,
-                reproductionCooldownRemaining - 1
-        );
-    }
-
     public boolean isReproductionEligibleByState(int stepIndex, int fertilityAge) {
         return !dead
                 && (currentEnergy >= traits.reproductionMinEnergy())
-                && (reproductionCooldownRemaining <= EtpetsBalance.PET_REPRODUCTION_COOLDOWN_REMAINING_MIN)
+                && hasReproductionIntervalPassed(stepIndex)
                 && (ageAtStepIndex(stepIndex) >= fertilityAge);
     }
 
-    public void resetReproductionCooldown() {
-        reproductionCooldownRemaining = traits.reproductionCooldown();
+    public void recordReproduction(int stepIndex) {
+        stepIndexOfLastReproduction = stepIndex;
     }
 
     public boolean isDead() {
@@ -159,11 +146,14 @@ public final class Pet implements AgentEntity {
         String lastActionDisplay = (lastAction != null)
                 ? (lastAction.type().name() + "@" + lastAction.score())
                 : "-";
-        return String.format(Locale.ROOT, "[PET #%d *%d E=%d C=%d A=%s%s]",
+        String lastReproductionDisplay = (stepIndexOfLastReproduction != null)
+                ? String.valueOf(stepIndexOfLastReproduction)
+                : "-";
+        return String.format(Locale.ROOT, "[PET #%d *%d E=%d R=%s A=%s%s]",
                 id,
                 stepIndexOfBirth,
                 currentEnergy,
-                reproductionCooldownRemaining,
+                lastReproductionDisplay,
                 lastActionDisplay,
                 dead ? " †" : "");
     }
@@ -177,11 +167,23 @@ public final class Pet implements AgentEntity {
                 ", stepIndexOfBirth=" + stepIndexOfBirth +
                 ", traits=" + traits +
                 ", currentEnergy=" + currentEnergy +
-                ", reproductionCooldownRemaining=" + reproductionCooldownRemaining +
+                ", stepIndexOfLastReproduction=" + stepIndexOfLastReproduction +
                 ", movementHistory=" + movementHistory +
                 ", lastAction=" + lastAction +
                 ", dead=" + dead +
                 '}';
+    }
+
+    /**
+     * Returns whether the minimum reproduction interval of the traits has passed since the last reproduction.
+     *
+     * @param stepIndex the index of the current step
+     * @return {@code true} if the pet has not reproduced yet, or if at least {@code reproductionCooldown} steps have
+     * passed since its last reproduction
+     */
+    private boolean hasReproductionIntervalPassed(int stepIndex) {
+        return (stepIndexOfLastReproduction == null)
+                || ((stepIndex - stepIndexOfLastReproduction) >= traits.reproductionCooldown());
     }
 
     /**

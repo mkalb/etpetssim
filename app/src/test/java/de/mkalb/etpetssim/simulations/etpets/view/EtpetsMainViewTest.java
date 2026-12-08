@@ -27,7 +27,7 @@ final class EtpetsMainViewTest {
     private static Pet createPet(int maxEnergy, double movementCostModifier, int reproductionCooldown) {
         PetTraits traits = new PetTraits(maxEnergy, movementCostModifier,
                 EtpetsBalance.PET_TRAITS_REPRODUCTION_MIN_ENERGY_MIN, reproductionCooldown);
-        return new Pet(1, null, null, 0, maxEnergy, EtpetsBalance.PET_REPRODUCTION_COOLDOWN_REMAINING_MIN, traits);
+        return new Pet(1, null, null, 0, maxEnergy, traits);
     }
 
     private static double computeRelativeLuminance(Color color) {
