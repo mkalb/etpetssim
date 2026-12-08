@@ -52,6 +52,7 @@ public final class DefaultSimulationExecutor<
         this(stepRunner, modelSupplier, terminationCondition, context, 0);
     }
 
+    // Rule deviation (java.md): the step count limit is unreachable in a test without presetting the step count
     DefaultSimulationExecutor(
             SimulationStepRunner<C> stepRunner,
             Supplier<GM> modelSupplier,
