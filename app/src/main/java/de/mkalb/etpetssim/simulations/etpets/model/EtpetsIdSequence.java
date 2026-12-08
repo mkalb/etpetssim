@@ -1,6 +1,6 @@
 package de.mkalb.etpetssim.simulations.etpets.model;
 
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Sequence of the ascending IDs of the initial ET Pets pets and of the eggs, starting at the initial value.
@@ -9,13 +9,13 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class EtpetsIdSequence {
 
-    private final AtomicInteger nextValue;
+    private final AtomicLong nextValue;
 
-    public EtpetsIdSequence(int initialValue) {
-        nextValue = new AtomicInteger(initialValue);
+    public EtpetsIdSequence(long initialValue) {
+        nextValue = new AtomicLong(initialValue);
     }
 
-    public int next() {
+    public long next() {
         return nextValue.getAndIncrement();
     }
 

@@ -7,16 +7,16 @@ import java.util.Locale;
  */
 public final class PetEgg implements AgentEntity {
 
-    private final int id;
-    private final int parentAId;
-    private final int parentBId;
+    private final long id;
+    private final long parentAId;
+    private final long parentBId;
     private final PetGenome petGenome;
     private final int stepIndexOfLaying;
     private int incubationRemaining;
 
-    public PetEgg(int id,
-                  int parentAId,
-                  int parentBId,
+    public PetEgg(long id,
+                  long parentAId,
+                  long parentBId,
                   PetGenome petGenome,
                   int stepIndexOfLaying,
                   int incubationRemaining) {
@@ -39,15 +39,15 @@ public final class PetEgg implements AgentEntity {
     }
 
     @Override
-    public int id() {
+    public long id() {
         return id;
     }
 
-    public int parentAId() {
+    public long parentAId() {
         return parentAId;
     }
 
-    public int parentBId() {
+    public long parentBId() {
         return parentBId;
     }
 

@@ -122,7 +122,8 @@ public final class SnakeHead implements SnakeEntity {
         snakeSegments.addFirst(lastHeadCoordinate);
         direction = moveDirection;
         pendingGrowth += additionalGrowth;
-        points += addedPoints;
+        // The points are kept across respawns, so they stop at Integer.MAX_VALUE instead of overflowing in long runs.
+        points = (int) Math.min((long) points + addedPoints, Integer.MAX_VALUE);
         if (pendingGrowth > 0) {
             pendingGrowth--;
             maxSegmentCount = Math.max(maxSegmentCount, segmentCount());

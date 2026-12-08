@@ -41,7 +41,7 @@ import java.util.SortedMap;
 public final class EtpetsAgentLogic {
 
     private static final Comparator<GridCell<AgentEntity>> AGENT_ORDERING_STRATEGY =
-            Comparator.comparingInt(cell -> cell.entity().id());
+            Comparator.comparingLong(cell -> cell.entity().id());
 
     private EtpetsAgentLogic() {
     }
@@ -420,8 +420,8 @@ public final class EtpetsAgentLogic {
                 EtpetsBalance.PET_GENOME_MUTATION_DELTA
         );
 
-        int parentAId = Math.min(pet.id(), partnerPet.id());
-        int parentBId = Math.max(pet.id(), partnerPet.id());
+        long parentAId = Math.min(pet.id(), partnerPet.id());
+        long parentBId = Math.max(pet.id(), partnerPet.id());
 
         PetEgg egg = new PetEgg(
                 idSequence.next(),
@@ -580,7 +580,7 @@ public final class EtpetsAgentLogic {
 
     private static boolean areDirectRelatives(Pet firstPet,
                                               Pet secondPet) {
-        Set<Integer> idsA = new HashSet<>();
+        Set<Long> idsA = new HashSet<>();
         idsA.add(firstPet.id());
         if (firstPet.parentAId() != null) {
             idsA.add(firstPet.parentAId());

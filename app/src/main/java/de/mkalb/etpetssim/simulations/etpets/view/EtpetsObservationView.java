@@ -185,11 +185,11 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
         updateTraitLabels(egg.petGenome().traits());
     }
 
-    private void updateIdLabels(int id,
-                                @Nullable Integer parentAId,
-                                @Nullable Integer parentBId) {
+    private void updateIdLabels(long id,
+                                @Nullable Long parentAId,
+                                @Nullable Long parentBId) {
         // IDs are identifiers, not quantities, so they are shown without grouping separators.
-        petIdLabel.setText(Integer.toString(id));
+        petIdLabel.setText(Long.toString(id));
         if ((parentAId != null) && (parentBId != null)) {
             parentsLabel.setText(parentAId + PARENT_ID_SEPARATOR + parentBId);
         }
