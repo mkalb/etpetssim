@@ -155,7 +155,7 @@ Open points:
 ### 7. Editing
 
 - An edit tool that places an egg from which a new pet hatches. It needs a deliberate design because pets carry IDs,
-  traits, energy, age, cooldown, and parent metadata.
+  traits, energy, age, last reproduction step, and parent metadata.
 - N4 added the edit tool that removes pets and eggs.
 
 Open points:
