@@ -42,13 +42,13 @@ public final class SugarAgentLogic {
      * moves directly to the chosen cell, harvests all its sugar, and consumes energy by its metabolism. An agent that
      * runs out of energy dies. With {@link SugarDeathMode#REPLACEMENT}, an agent also dies at its maximum age, and
      * after all agents have acted, a new agent spawns on a random free cell for each dead agent. With
-     * {@link SugarDeathMode#PERMADEATH}, agents do not die of age and are not replaced.
+     * {@link SugarDeathMode#PERMADEATH}, agents do not die of old age and are not replaced.
      *
      * @param gridModel  the grid model whose agents and sugar are updated
      * @param config     the configuration with the agent parameters
      * @param random     the random source for the agent order, the ties, and the spawn cells
      * @param stepIndex  the index of the current step
-     * @param statistics the statistics to update with the deaths by starvation and by age
+     * @param statistics the statistics to update with the deaths by starvation and by old age
      */
     public static void apply(SugarGridModel gridModel,
                              SugarConfig config,
@@ -60,7 +60,7 @@ public final class SugarAgentLogic {
         GridStructure structure = gridModel.structure();
         List<CompassDirection> directions = CellNeighborhoods.directionRing(config.neighborhoodMode(),
                 structure.cellShape());
-        // With permadeath, agents do not die of age and are not replaced.
+        // With permadeath, agents do not die of old age and are not replaced.
         boolean replacement = config.deathMode() == SugarDeathMode.REPLACEMENT;
 
         List<GridCell<AgentEntity>> agentCells = agentModel.nonDefaultCells();

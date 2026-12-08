@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * Statistics of Sugarscape with the resource and agent cell counts, the total sugar, the Gini coefficient of the agent
- * energy, and the cumulative deaths by starvation and by age.
+ * energy, and the cumulative deaths by starvation and by old age.
  *
  * <p>The step recounts the cell counts, the total sugar, and the Gini coefficient from the whole grid model. A user
  * action adjusts the resource cell count and the total sugar by the change of its cell.

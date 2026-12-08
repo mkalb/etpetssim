@@ -3,14 +3,17 @@
 One term per domain concept and locale for the values of the resource bundles `messages_en_US` and
 `messages_de_DE`. The style rules for the bundles are in `.claude/rules/i18n.md` ("Wording and Style").
 
-- The en_US column lists terms in lowercase unless they are proper names or the visible text of a UI element
-  (`About`); their position in a value decides the capitalization (sentence case). The de_DE column lists terms with
-  German capitalization.
+- The en_US column lists terms in lowercase unless they are proper names, abbreviations, or notations (`JDK`,
+  `S/B notation`) or the name of a dialog (`About`); their position in a value decides the capitalization (sentence
+  case). The de_DE column lists terms with German capitalization.
 - Use the listed term for the concept in labels, tooltips, descriptions, and notifications, and use it in compounds
-  (`grid width`, `Gitterbreite`). German compounds with "Zelle" use `Zell-` (`Zellform`, `Zelltyp`).
+  (`grid width`, `Gitterbreite`). German compounds whose first part is "Zelle" use `Zell-` (`Zellform`, `Zelltyp`).
 - The source names the reference that establishes the term; `general` marks a common word of everyday, mathematical,
   or software vocabulary in its usual meaning, and `project` marks a term that this application chooses or defines.
-- `provisional` marks a domain term of a simulation that its simulation review may complete or correct.
+- `English term` in the notes marks an English term that de_DE keeps (`.claude/rules/i18n.md`, "English terms in
+  de_DE").
+- Terms with the same meaning in several simulations are in "Shared Simulation Terms"; a simulation section repeats
+  one only to add a meaning specific to that simulation.
 - Add a new concept here before using it in a bundle.
 
 ## Application
@@ -24,7 +27,8 @@ The application name `Extraterrestrial Pets Simulation` is not translated.
 | `header`                | `Kopfzeile`              | general | used in the help text                                      |
 | `language`              | `Sprache`                | general |                                                            |
 | `user interface`        | `Benutzeroberfläche`     | general |                                                            |
-| `command-line argument` | `Kommandozeilenargument` | general | `argument`/`Argument` if the context names the full term   |
+| `command-line argument` | `Kommandozeilenargument` | general | `argument`/`Argument` where the context is clear           |
+| `flag`                  | `Flag`                   | general | command-line argument; English term                        |
 | `log`                   | `Protokoll`              | general |                                                            |
 | `log file`              | `Protokolldatei`         | general |                                                            |
 | `logging`               | `Protokollierung`        | general |                                                            |
@@ -34,6 +38,11 @@ The application name `Extraterrestrial Pets Simulation` is not translated.
 | `alert`                 | `Meldung`                | general | error dialog                                               |
 | `default`               | `Standard`               | general | value of an omitted command-line argument                  |
 | `settings file`         | `Einstellungsdatei`      | general | application settings                                       |
+| `commit`                | `Commit`                 | general | About dialog; English term                                 |
+| `JDK`                   | `JDK`                    | general | About dialog; English term                                 |
+| `README`                | `README`                 | general | file name; About dialog; English term                      |
+| `repository`            | `Repository`             | general | GitHub link; English term                                  |
+| `issue`                 | `Issue`                  | general | GitHub link; English term                                  |
 
 ## Simulation Names
 
@@ -66,6 +75,9 @@ the English name; a descriptive title is translated (`Außerirdische Haustiere`)
 |------------------------|-----------------------|------------------|-----------------------------------------------|
 | `grid`                 | `Gitter`              | [CA-de]          |                                               |
 | `cell`                 | `Zelle`               | [CA-en], [CA-de] |                                               |
+| `cell type`            | `Zelltyp`             | project          |                                               |
+| `cell state`           | `Zellzustand`         | [CA-en], [CA-de] | e.g., empty, tree, or burning                 |
+| `selected cell`        | `ausgewählte Zelle`   | project          |                                               |
 | `cell shape`           | `Zellform`            | project          |                                               |
 | `triangle`             | `Dreieck`             | general          | cell shape                                    |
 | `square`               | `Quadrat`             | general          | cell shape                                    |
@@ -77,6 +89,7 @@ the English name; a descriptive title is translated (`Außerirdische Haustiere`)
 | `inner circle`         | `Innenkreis`          | general          | cell display                                  |
 | `shape`                | `Form`                | general          | cell display                                  |
 | `bordered`             | `mit Rand`            | general          | cell display                                  |
+| `emoji`                | `Emoji`               | general          | cell display; English term                    |
 | `neighborhood`         | `Nachbarschaft`       | [CA-de]          |                                               |
 | `neighbor`             | `Nachbar`             | [GoL-de]         | neighboring cell: `Nachbarzelle`              |
 | `neighborhood mode`    | `Nachbarschaftsmodus` | project          | on squares: von Neumann or Moore neighborhood |
@@ -90,55 +103,62 @@ the English name; a descriptive title is translated (`Außerirdische Haustiere`)
 | `wrap`                 | `umlaufend`           | project          | opposite grid edges are connected             |
 | `block`                | `blockiert`           | project          | grid edge stops movement                      |
 | `absorb`               | `absorbierend`        | project          | grid edge removes what crosses it             |
-| `selected cell`        | `ausgewählte Zelle`   | project          |                                               |
-| `cell type`            | `Zelltyp`             | project          |                                               |
-| `cell state`           | `Zellzustand`         | [CA-en], [CA-de] | e.g., empty, tree, or burning                 |
 
 ## Simulation Control and Observation
 
-| en_US                   | de_DE                   | Source    | Notes                                        |
-|-------------------------|-------------------------|-----------|----------------------------------------------|
-| `simulation`            | `Simulation`            | general   |                                              |
-| `configuration`         | `Konfiguration`         | general   | simulation parameters                        |
-| `structure`             | `Struktur`              | project   | configuration section                        |
-| `layout`                | `Layout`                | project   | configuration section                        |
-| `initialization`        | `Initialisierung`       | project   | configuration section                        |
-| `rules`                 | `Regeln`                | project   | configuration section                        |
-| `percentage`            | `Prozentsatz`           | general   | initial share of a cell type                 |
-| `seed`                  | `Seed`                  | [Seed-en] | initial value of the random number generator |
-| `simulation run`        | `Simulationslauf`       | general   | from start to end or cancel                  |
-| `control panel`         | `Bedienfeld`            | general   |                                              |
-| `step`                  | `Schritt`               | project   | one update of the grid                       |
-| `step count`            | `Schrittanzahl`         | project   |                                              |
-| `step duration`         | `Schrittdauer`          | project   |                                              |
-| `simulation mode`       | `Simulationsmodus`      | project   |                                              |
-| `step by step`          | `Schritt für Schritt`   | project   | mode: steps at the step duration             |
-| `jump ahead`            | `vorspringen`           | project   | mode: runs the step count, then pauses       |
-| `fast forward`          | `Schnellvorlauf`        | project   | mode: runs step counts until paused          |
-| `preset rule`           | `voreingestellte Regel` | project   | predefined rule offered by a simulation      |
-| `end of the simulation` | `Simulationsende`       | project   |                                              |
-| `editing tools`         | `Bearbeitungswerkzeuge` | general   | toolbar of a simulation                      |
-| `select`                | `auswählen`             | general   | a cell or an option                          |
-| `metrics`               | `Metriken`              | general   | observation section                          |
-| `charts`                | `Diagramme`             | general   | observation section                          |
-| `status`                | `Status`                | general   | observation section                          |
+| en_US                   | de_DE                   | Source    | Notes                                                      |
+|-------------------------|-------------------------|-----------|------------------------------------------------------------|
+| `simulation`            | `Simulation`            | general   |                                                            |
+| `configuration`         | `Konfiguration`         | general   | simulation parameters                                      |
+| `structure`             | `Struktur`              | project   | configuration section                                      |
+| `layout`                | `Layout`                | project   | configuration section; English term                        |
+| `initialization`        | `Initialisierung`       | project   | configuration section                                      |
+| `rules`                 | `Regeln`                | project   | configuration section                                      |
+| `percentage`            | `Prozentsatz`           | general   | initial share of a cell type                               |
+| `probability`           | `Wahrscheinlichkeit`    | general   | chance per step or per trait                               |
+| `seed`                  | `Seed`                  | [Seed-en] | initial value of the random number generator; English term |
+| `simulation run`        | `Simulationslauf`       | general   | from start to end or cancel                                |
+| `control panel`         | `Bedienfeld`            | general   |                                                            |
+| `step`                  | `Schritt`               | project   | one update of the grid                                     |
+| `step count`            | `Schrittanzahl`         | project   |                                                            |
+| `step duration`         | `Schrittdauer`          | project   |                                                            |
+| `simulation mode`       | `Simulationsmodus`      | project   |                                                            |
+| `step by step`          | `Schritt für Schritt`   | project   | mode: steps at the step duration                           |
+| `jump ahead`            | `vorspringen`           | project   | mode: runs the step count, then pauses                     |
+| `fast forward`          | `Schnellvorlauf`        | project   | mode: runs step counts until paused                        |
+| `preset rule`           | `voreingestellte Regel` | project   | predefined rule offered by a simulation                    |
+| `rule input`            | `Regeleingabe`          | project   | text field for a rule                                      |
+| `checkbox`              | `Kontrollkästchen`      | general   |                                                            |
+| `end of the simulation` | `Simulationsende`       | project   |                                                            |
+| `editing tools`         | `Bearbeitungswerkzeuge` | general   | toolbar of a simulation                                    |
+| `select`                | `auswählen`             | general   | a cell or an option                                        |
+| `metrics`               | `Metriken`              | general   | observation section                                        |
+| `charts`                | `Diagramme`             | general   | observation section                                        |
+| `status`                | `Status`                | general   | observation section                                        |
 
-## English Terms in de_DE
+## Shared Simulation Terms
 
-de_DE keeps these English terms (`.claude/rules/i18n.md`, "English terms in de_DE"); `Seed`, `Layout`, `Respawn`, and
-`Highway` are listed in their sections.
-
-| en_US        | de_DE        | Source  | Notes                   |
-|--------------|--------------|---------|-------------------------|
-| `emoji`      | `Emoji`      | general | cell display            |
-| `flag`       | `Flag`       | general | command-line argument   |
-| `commit`     | `Commit`     | general | About dialog            |
-| `JDK`        | `JDK`        | general | About dialog            |
-| `repository` | `Repository` | general | GitHub link             |
-| `issue`      | `Issue`      | general | GitHub link             |
-| `README`     | `README`     | general | file name; About dialog |
+| en_US                       | de_DE                       | Source     | Notes                                                                               |
+|-----------------------------|-----------------------------|------------|-------------------------------------------------------------------------------------|
+| `age`                       | `Alter`                     | general    | steps since an entity hatched, was born, or spawned                                 |
+| `death`                     | `Tod`                       | general    | `deaths`/`Tode` in metrics                                                          |
+| `death mode`                | `Todesmodus`                | project    | what happens when an entity dies                                                    |
+| `energy`                    | `Energie`                   | general    |                                                                                     |
+| `ground`                    | `Boden`                     | project    | free terrain that entities move on                                                  |
+| `living`                    | `lebend`                    | general    | not dead; adjective of count metrics                                                |
+| `max age`                   | `Max. Alter`                | project    | age at which an entity dies of old age                                              |
+| `min reproduction age`      | `Min. Vermehrungsalter`     | project    | age from which an entity can reproduce                                              |
+| `min reproduction energy`   | `Min. Vermehrungsenergie`   | project    | energy an entity needs to reproduce; ET Pets: a trait                               |
+| `min reproduction interval` | `Min. Vermehrungsintervall` | project    | steps between two reproductions; ET Pets: a trait                                   |
+| `old age`                   | `Altersschwäche`            | general    | cause of death: `die of old age`/`an Altersschwäche sterben`; metrics: `Alterstode` |
+| `permadeath`                | `endgültiger Tod`           | project    | death mode: a dead entity stays dead                                                |
+| `reproduction`              | `Vermehrung`                | [WaTor-de] | verb: `reproduce`/`vermehren`                                                       |
+| `wall`                      | `Wand`                      | [Snake-de] | blocks movement                                                                     |
 
 ## Conway's Game of Life
+
+Pattern names with the source [GoL-de] follow the German Wikipedia; the other German pattern names translate the
+LifeWiki names.
 
 | en_US                          | de_DE                  | Source               | Notes                                                      |
 |--------------------------------|------------------------|----------------------|------------------------------------------------------------|
@@ -157,54 +177,49 @@ de_DE keeps these English terms (`.claude/rules/i18n.md`, "English terms in de_D
 | `methuselah`                   | `Methusalem`           | [LifeWiki]           |                                                            |
 | `replicator`                   | `Replikator`           | [LifeWiki]           |                                                            |
 | `glider gun`                   | `Gleiterkanone`        | [LifeWiki], [GoL-de] |                                                            |
-| `block`                        | `Block`                | [LifeWiki], [GoL-de] |                                                            |
+| `block`                        | `Block`                | [LifeWiki], [GoL-de] | still life; not the edge behavior `block`                  |
 | `beehive`                      | `Bienenstock`          | [LifeWiki], [GoL-de] |                                                            |
 | `loaf`                         | `Brotlaib`             | [LifeWiki], [GoL-de] |                                                            |
 | `boat`                         | `Boot`                 | [LifeWiki], [GoL-de] |                                                            |
 | `tub`                          | `Kübel`                | [LifeWiki], [GoL-de] |                                                            |
 | `blinker`                      | `Blinker`              | [LifeWiki], [GoL-de] |                                                            |
 | `toad`                         | `Kröte`                | [LifeWiki], [GoL-de] |                                                            |
-| `beacon`                       | `Leuchtfeuer`          | [LifeWiki]           | no German source found                                     |
+| `beacon`                       | `Leuchtfeuer`          | [LifeWiki]           |                                                            |
 | `pulsar`                       | `Pulsar`               | [LifeWiki]           |                                                            |
 | `pentadecathlon`               | `Pentadecathlon`       | [LifeWiki]           | de.wikipedia calls it `Pulsator`; kept apart from `Pulsar` |
 | `glider`                       | `Gleiter`              | [LifeWiki], [GoL-de] |                                                            |
 | `lightweight spaceship (LWSS)` | `Segler 1 (LWSS)`      | [LifeWiki], [GoL-de] |                                                            |
 | `R-pentomino`                  | `R-Pentomino`          | [LifeWiki], [GoL-de] |                                                            |
-| `acorn`                        | `Eichel`               | [LifeWiki]           | no German source found                                     |
+| `acorn`                        | `Eichel`               | [LifeWiki]           |                                                            |
 | `HighLife replicator`          | `HighLife-Replikator`  | [LifeWiki]           |                                                            |
 | `Gosper glider gun`            | `Gosper-Gleiterkanone` | [LifeWiki]           | de.wikipedia uses the English name                         |
 
 ## Extraterrestrial Pets
 
-| en_US                   | de_DE                   | Source  | Notes                                               |
-|-------------------------|-------------------------|---------|-----------------------------------------------------|
-| `pet`                   | `Haustier`              | project |                                                     |
-| `living`                | `lebend`                | project | not dead                                            |
-| `egg`                   | `Ei`                    | project | hatches into a pet                                  |
-| `resource`              | `Ressource`             | project | plant or insect                                     |
-| `plant`                 | `Pflanze`               | project |                                                     |
-| `insect`                | `Insekt`                | project |                                                     |
-| `terrain`               | `Gelände`               | project | ground, rock, water, or trail                       |
-| `ground`                | `Boden`                 | project |                                                     |
-| `rock`                  | `Fels`                  | project |                                                     |
-| `water`                 | `Wasser`                | project |                                                     |
-| `trail`                 | `Spur`                  | project |                                                     |
-| `trait`                 | `Merkmal`               | project | inherited value of a pet, e.g., its max energy      |
-| `mutation`              | `Mutation`              | project | random change of a trait of a child                 |
-| `fertility age`         | `Fruchtbarkeitsalter`   | project | age from which a pet can reproduce                  |
-| `aging start`           | `Alterungsbeginn`       | project | age from which a pet waits more often and may die   |
-| `reproduce`             | `vermehren`             | project | lay an egg together with a partner                  |
-| `movement cost factor`  | `Bewegungskostenfaktor` | project | trait that scales the energy a move costs           |
-| `reproduction cooldown` | `Vermehrungspause`      | project | trait: steps between two reproductions              |
-| `last action`           | `letzte Aktion`         | project | eat, move, reproduce, or wait; died for a dead pet  |
-| `died`                  | `gestorben`             | project | last action of a pet that died in this step         |
-| `pet ID`                | `Haustier-ID`           | project | identifier of a pet                                 |
-| `parents`               | `Eltern`                | project | the two pets that laid the egg of a pet             |
-| `age`                   | `Alter`                 | project | age of a pet in steps                               |
-| `energy`                | `Energie`               | project | current energy of a pet                             |
-| `max energy`            | `Max. Energie`          | project | trait: largest energy a pet can hold                |
-| `food`                  | `Nahrung`               | project | current amount of a plant or insect                 |
-| `max food`              | `Max. Nahrung`          | project | amount up to which a plant or insect regrows        |
+| en_US                  | de_DE                   | Source  | Notes                                              |
+|------------------------|-------------------------|---------|----------------------------------------------------|
+| `pet`                  | `Haustier`              | project |                                                    |
+| `egg`                  | `Ei`                    | project | hatches into a pet                                 |
+| `resource`             | `Ressource`             | project | plant or insect                                    |
+| `plant`                | `Pflanze`               | project |                                                    |
+| `insect`               | `Insekt`                | project |                                                    |
+| `terrain`              | `Gelände`               | project | ground, rock, water, or trail                      |
+| `rock`                 | `Fels`                  | project |                                                    |
+| `water`                | `Wasser`                | project | obstacle; not the free water of Wa-Tor             |
+| `trail`                | `Spur`                  | project |                                                    |
+| `trait`                | `Merkmal`               | project | inherited value of a pet, e.g., its max energy     |
+| `mutation`             | `Mutation`              | project | random change of a trait of a child                |
+| `mutation chance`      | `Mutationschance`       | project | probability that a trait of a new egg mutates      |
+| `aging start`          | `Alterungsbeginn`       | project | age from which a pet waits more often and may die  |
+| `reproduce`            | `vermehren`             | project | lay an egg together with a partner                 |
+| `movement cost factor` | `Bewegungskostenfaktor` | project | trait that scales the energy a move costs          |
+| `last action`          | `letzte Aktion`         | project | eat, move, reproduce, or wait; died for a dead pet |
+| `died`                 | `gestorben`             | project | last action of a pet that died in this step        |
+| `pet ID`               | `Haustier-ID`           | project | identifier of a pet                                |
+| `parents`              | `Eltern`                | project | the two pets that laid the egg of a pet            |
+| `max energy`           | `Max. Energie`          | project | trait: largest energy a pet can hold               |
+| `food`                 | `Nahrung`               | project | current amount of a plant or insect; not `Futter`  |
+| `max food`             | `Max. Nahrung`          | project | amount up to which a plant or insect regrows       |
 
 ## Forest-Fire Model
 
@@ -229,7 +244,7 @@ de_DE keeps these English terms (`.claude/rules/i18n.md`, "English terms in de_D
 | `terrain`   | `Gelände`       | project            | cell state that decides the turn; `color` in the sources |
 | `unvisited` | `unbesucht`     | project            |                                                          |
 | `visited`   | `besucht`       | project            | counterpart of `unvisited`                               |
-| `highway`   | `Highway`       | [Ant-en]           | periodic pattern the ant builds after about 10,000 steps |
+| `highway`   | `Highway`       | [Ant-en]           | periodic pattern after about 10,000 steps; English term  |
 
 ## Rebound Arena
 
@@ -237,8 +252,6 @@ de_DE keeps these English terms (`.claude/rules/i18n.md`, "English terms in de_D
 |-------------------------|-----------------------------|---------|------------------------------|
 | `rebounder`             | `Abpraller`                 | project |                              |
 | `knocked-out rebounder` | `ausgeschalteter Abpraller` | project | hit by another rebounder     |
-| `ground`                | `Boden`                     | project |                              |
-| `wall`                  | `Wand`                      | project |                              |
 | `broken wall`           | `zerbrochene Wand`          | project | wall a rebounder bounced off |
 
 ## Snake
@@ -246,77 +259,67 @@ de_DE keeps these English terms (`.claude/rules/i18n.md`, "English terms in de_D
 | en_US               | de_DE               | Source                 | Notes                                    |
 |---------------------|---------------------|------------------------|------------------------------------------|
 | `snake`             | `Schlange`          | [Snake-en], [Snake-de] |                                          |
-| `snake head`        | `Schlangenkopf`     | project                |                                          |
-| `living`            | `lebend`            | project                | not dead; counterpart of `dead`          |
+| `head`              | `Kopf`              | project                | head of a snake                          |
 | `segment`           | `Segment`           | project                | body part of a snake                     |
 | `food`              | `Futter`            | [Snake-de]             | the only food type                       |
 | `growth`            | `Wachstum`          | project                | segments added after eating              |
 | `points`            | `Punkte`            | [Snake-de]             |                                          |
 | `bonus per segment` | `Bonus pro Segment` | project                | extra points per segment for eating food |
 | `strategy`          | `Strategie`         | project                | movement strategy of a snake             |
-| `death mode`        | `Todesmodus`        | project                | permadeath or respawn; also Sugarscape   |
-| `permadeath`        | `endgültiger Tod`   | project                | death mode                               |
-| `respawn`           | `Respawn`           | project                | death mode; gaming term                  |
-| `ground`            | `Boden`             | project                |                                          |
-| `wall`              | `Wand`              | [Snake-de]             |                                          |
+| `respawn`           | `Respawn`           | project                | death mode; gaming term; English term    |
 
 ## Sugarscape
 
-| en_US               | de_DE                | Source                   | Notes                                                      |
-|---------------------|----------------------|--------------------------|------------------------------------------------------------|
-| `agent`             | `Agent`              | [Sugar-en], [ABM-de]     |                                                            |
-| `sugar`             | `Zucker`             | [Sugar-en], [Sugar-book] | the resource of a cell                                     |
-| `sugar cell`        | `Zuckerzelle`        | project                  | cell with a sugar resource, also with 0 sugar              |
-| `sugar peak`        | `Zuckergipfel`       | project                  |                                                            |
-| `sugar band`        | `Zuckerband`         | project                  | cells with the same sugar capacity around a sugar peak     |
-| `sugar capacity`    | `Zuckerkapazität`    | [Sugar-book]             | maximum sugar of a cell                                    |
-| `metabolism`        | `Stoffwechsel`       | [Sugar-en], [Sugar-book] | energy an agent uses per step                              |
-| `vision`            | `Sichtweite`         | [Sugar-en], [Sugar-book] |                                                            |
-| `energy`            | `Energie`            | project                  |                                                            |
-| `regeneration`      | `Regeneration`       | project                  | sugar that grows back per step; `growback` in [Sugar-book] |
-| `harvest`           | `ernten`             | [Sugar-book]             | an agent takes all sugar of its cell                       |
-| `terrain`           | `Gelände`            | project                  | ground under sugar and agents                              |
-| `replacement`       | `Ersatz`             | project                  | death mode: a new agent for each dead agent                |
-| `sugar level`       | `Zuckerstufe`        | project                  | low, medium, or high; editing tool                         |
-| `total sugar`       | `Gesamtzucker`       | project                  | current sugar of all cells; not cumulative                 |
-| `age`               | `Alter`              | project                  | steps since an agent spawned                               |
-| `max age`           | `Max. Alter`         | project                  | age at which an agent dies with replacement                |
-| `starvation`        | `Hungertod`          | project                  | death without energy                                       |
-| `Gini index`        | `Gini-Index`         | project                  | inequality of the agent energy, 0 to 100                   |
+| en_US            | de_DE             | Source                   | Notes                                                      |
+|------------------|-------------------|--------------------------|------------------------------------------------------------|
+| `agent`          | `Agent`           | [Sugar-en], [ABM-de]     |                                                            |
+| `sugar`          | `Zucker`          | [Sugar-en], [Sugar-book] | the resource of a cell                                     |
+| `sugar cell`     | `Zuckerzelle`     | project                  | cell with a sugar resource, also with 0 sugar              |
+| `sugar peak`     | `Zuckergipfel`    | project                  |                                                            |
+| `sugar band`     | `Zuckerband`      | project                  | cells with the same sugar capacity around a sugar peak     |
+| `sugar capacity` | `Zuckerkapazität` | [Sugar-book]             | maximum sugar of a cell                                    |
+| `metabolism`     | `Stoffwechsel`    | [Sugar-en], [Sugar-book] | energy an agent uses per step                              |
+| `vision`         | `Sichtweite`      | [Sugar-en], [Sugar-book] |                                                            |
+| `regeneration`   | `Regeneration`    | project                  | sugar that grows back per step; `growback` in [Sugar-book] |
+| `harvest`        | `ernten`          | [Sugar-book]             | an agent takes all sugar of its cell                       |
+| `terrain`        | `Gelände`         | project                  | ground under sugar and agents                              |
+| `replacement`    | `Ersatz`          | project                  | death mode: a new agent for each dead agent                |
+| `max age`        | `Max. Alter`      | project                  | applies only with the death mode replacement               |
+| `sugar level`    | `Zuckerstufe`     | project                  | low, medium, or high; editing tool                         |
+| `total sugar`    | `Gesamtzucker`    | project                  | current sugar of all cells; not cumulative                 |
+| `starvation`     | `Hungertod`       | project                  | death without energy                                       |
+| `Gini index`     | `Gini-Index`      | project                  | inequality of the agent energy, 0 to 100                   |
 
 ## Wa-Tor
 
-| en_US          | de_DE        | Source                 | Notes                        |
-|----------------|--------------|------------------------|------------------------------|
-| `fish`         | `Fisch`      | [WaTor-en], [WaTor-de] | count label: `fish`/`Fische` |
-| `shark`        | `Hai`        | [WaTor-en], [WaTor-de] | count label: `sharks`/`Haie` |
-| `predator`     | `Räuber`     | [WaTor-en], [WaTor-de] | the sharks                   |
-| `prey`         | `Beute`      | [WaTor-en], [WaTor-de] | the fish                     |
-| `creature`     | `Tier`       | project                | fish or shark                |
-| `water`        | `Wasser`     | [WaTor-de]             | empty cell                   |
-| `energy`       | `Energie`    | [WaTor-de]             |                              |
-| `reproduction` | `Vermehrung` | [WaTor-de]             |                              |
-| `offspring`    | `Nachkommen` | project                | children of a creature       |
-| `age`          | `Alter`      | [WaTor-de]             |                              |
+| en_US       | de_DE        | Source                 | Notes                        |
+|-------------|--------------|------------------------|------------------------------|
+| `fish`      | `Fisch`      | [WaTor-en], [WaTor-de] | count label: `fish`/`Fische` |
+| `shark`     | `Hai`        | [WaTor-en], [WaTor-de] | count label: `sharks`/`Haie` |
+| `predator`  | `Räuber`     | [WaTor-en], [WaTor-de] | the sharks                   |
+| `prey`      | `Beute`      | [WaTor-en], [WaTor-de] | the fish                     |
+| `creature`  | `Tier`       | project                | fish or shark                |
+| `water`     | `Wasser`     | [WaTor-de]             | empty cell                   |
+| `offspring` | `Nachkommen` | project                | children of a creature       |
 
 ## Simulation Lab
 
-| en_US           | de_DE           | Source  | Notes                                                 |
-|-----------------|-----------------|---------|-------------------------------------------------------|
-| `highlighted`   | `hervorgehoben` | project |                                                       |
-| `normal`        | `normal`        | project |                                                       |
-| `color mode`    | `Farbmodus`     | project |                                                       |
-| `base layer`    | `Grundebene`    | project | canvas layer drawn once at the start                  |
-| `checkerboard`  | `Schachbrett`   | general | base layer                                            |
-| `painter test`  | `Zeichentest`   | project | base layer with the drawing variants                  |
-| `cell text`     | `Zelltext`      | project | coordinates and variant numbers of the base layer     |
-| `distribution`  | `Verteilung`    | general | how the highlighted cells are placed at the start     |
-| `ring`          | `Ring`          | project | cells at the same neighborhood distance from a cell   |
-| `shuffle`       | `gemischt`      | general | distribution: the first cells of a shuffled list      |
-| `grid model`    | `Gittermodell`  | project | how the cells of a grid are stored                    |
-| `sparse`        | `dünn besetzt`  | general | grid model that stores only the non-default cells     |
-| `array`         | `Array`         | general | grid model with one entry per cell                    |
-| `test interval` | `Testintervall` | project | demo input of the interval spinners                   |
+| en_US           | de_DE           | Source  | Notes                                               |
+|-----------------|-----------------|---------|-----------------------------------------------------|
+| `highlighted`   | `hervorgehoben` | project |                                                     |
+| `normal`        | `normal`        | project |                                                     |
+| `color mode`    | `Farbmodus`     | project |                                                     |
+| `base layer`    | `Grundebene`    | project | canvas layer drawn once at the start                |
+| `checkerboard`  | `Schachbrett`   | general | base layer                                          |
+| `painter test`  | `Zeichentest`   | project | base layer with the drawing variants                |
+| `cell text`     | `Zelltext`      | project | coordinates and variant numbers of the base layer   |
+| `distribution`  | `Verteilung`    | general | how the highlighted cells are placed at the start   |
+| `ring`          | `Ring`          | project | cells at the same neighborhood distance from a cell |
+| `shuffle`       | `gemischt`      | general | distribution: the first cells of a shuffled list    |
+| `grid model`    | `Gittermodell`  | project | how the cells of a grid are stored                  |
+| `sparse`        | `dünn besetzt`  | general | grid model that stores only the non-default cells   |
+| `array`         | `Array`         | general | grid model with one entry per cell; English term    |
+| `test interval` | `Testintervall` | project | demo input of the interval spinners                 |
 
 ## Sources
 

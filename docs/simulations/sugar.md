@@ -41,7 +41,7 @@ the sugar grows back.
   metabolism. An agent dies when it runs out of energy.
 - With the death mode Replacement, an agent also dies when it reaches its maximum age, and after all agents have
   acted, a new agent appears on a random free cell for every agent that died, so the population stays constant.
-- With the death mode Permadeath, agents do not die of age and dead agents are not replaced, so the population can
+- With the death mode Permadeath, agents do not die of old age and dead agents are not replaced, so the population can
   settle at the number that the landscape can feed.
 - The run ends on its own when no agent is left: with Permadeath when the last agent has starved, with Replacement
   only when the run starts without agents.
@@ -98,7 +98,7 @@ default 4) sets the most sugar a cell at a peak can hold.
 
 ### Rules
 
-**Death mode** (Replacement (default), Permadeath) sets whether agents die of age and whether dead agents are
+**Death mode** (Replacement (default), Permadeath) sets whether agents die of old age and whether dead agents are
 replaced.
 
 **Sugar regeneration** (1 to 10, default 1) sets how much sugar grows back on each sugar cell per step.

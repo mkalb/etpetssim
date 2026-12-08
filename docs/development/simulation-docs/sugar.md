@@ -21,7 +21,7 @@ Deliberate deviations from the reference:
 - The number of sugar peaks (up to 5), the band width, and the maximum capacity can be configured; the reference has
   a fixed landscape with two peaks.
 - Hexagon cells are offered in addition to square cells; an agent then looks in six directions instead of four.
-- The replacement of dead agents is an option (death mode). With "Permadeath", agents do not die of age, only by
+- The replacement of dead agents is an option (death mode). With "Permadeath", agents do not die of old age, only by
   starvation, so that the carrying capacity appears as in the NetLogo model Sugarscape 2 Constant Growback.
 
 ## References

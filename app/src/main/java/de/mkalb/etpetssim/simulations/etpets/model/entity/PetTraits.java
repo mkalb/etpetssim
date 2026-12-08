@@ -11,7 +11,7 @@ import de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance;
  * @param maxEnergy             the maximum energy capacity
  * @param movementCostModifier  the movement energy cost modifier
  * @param reproductionMinEnergy the minimum energy required for reproduction
- * @param reproductionCooldown  the cooldown between reproduction attempts
+ * @param reproductionCooldown  the minimum number of steps between two reproductions
  */
 public record PetTraits(
         int maxEnergy,
