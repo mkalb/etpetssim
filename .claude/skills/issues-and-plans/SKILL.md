@@ -181,22 +181,38 @@ chat before changing anything:
 
 ## Planning documents
 
-- A plan has one of two purposes:
+- A plan has one of three purposes:
     - **Preliminary plan:** research, design, or collected ideas before issues exist; it leads to one or more issues.
     - **Working plan:** a working document for one existing issue whose work is too large for the issue body, e.g.,
       an inventory, a workflow, per-item findings, and decisions collected over several sessions. Agents edit the
       local file faster and more reliably than an issue body, and the maintainer reviews changes as Git diffs.
+    - **Roadmap:** a long-lived plan per simulation, `simulation-<package>-roadmap.md`, that collects the ideas and
+      the direction of one simulation; see "Roadmaps".
 - A working plan is the source of truth for the details of its issue while the work is in progress; the issue links
   the plan.
 - A plan may contain exceptions to `AGENTS.md` or the rules only if the maintainer wrote or approved them.
 - Name a plan in lowercase kebab-case with an area prefix and its topic, not its status (e.g.,
-  `simulation-etpets-extensions.md`, `engine-grid-cell-aggregation.md`).
+  `simulation-triangle-ideas.md`, `engine-grid-cell-aggregation.md`).
 - Start each plan with a `**Status:**` line (`idea`, `planned`, `in progress`, or `done`) and a `**Related issues:**`
   line.
 - Keep vague ideas for the distant future, which may never be implemented, as plans with status `idea` and a short
-  note on priority (e.g. `idea (not planned; after the 1.0 release, possibly never)`), not as issues.
+  note on priority (e.g. `idea (not planned; possibly never)`), not as issues. Vague ideas for
+  one simulation go into its roadmap.
 - A preliminary plan is completed when all its open work is tracked in issues; a working plan when the work of
-  its issue is done. Before setting a completed plan to `done`, document its important information, results,
-  and decisions where they last, e.g., in the issue, Javadoc, `docs/`, or `.claude/rules`. Commit the plan in this
-  final state before deleting it in a separate commit, so that Git history keeps its decisions and rationale, also
-  for issues and other plans that refer to it.
+  its issue is done; a roadmap is never completed. Before setting a completed plan to `done`, document its important
+  information, results, and decisions where they last, e.g., in the issue, Javadoc, `docs/`, or `.claude/rules`.
+  Commit the plan in this final state before deleting it in a separate commit, so that Git history keeps its
+  decisions and rationale, also for issues and other plans that refer to it.
+
+### Roadmaps
+
+- Each simulation, including the Simulation Lab, has one roadmap with the status
+  `idea (roadmap; turn a topic into an issue when it is planned)`.
+- Its minimal structure is a title `# <Simulation name> - Roadmap`, the `**Status:**` and `**Related issues:**`
+  lines, and the sections `## Goal` (one or two sentences on what makes the simulation special and, once known, where
+  it should go), `## Ideas`, `## Maybe in the future` (not planned; possibly never), and `## Discarded` (with a short
+  reason per idea). Add further sections only when a topic needs them, e.g., the current state, numbered topics with
+  open points, or ideas covered elsewhere; `simulation-etpets-roadmap.md` is an example of a grown roadmap.
+- Ideas already tracked in an issue or in another plan are listed with a short sentence and a reference to the issue
+  (`#<number>`) or the plan, not copied. When a topic becomes an issue, shorten it to such a reference; ideas that
+  concern several simulations, the engine, or the UI belong to their own plans or issues.

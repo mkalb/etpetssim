@@ -22,7 +22,8 @@ Other locations:
 - `docs/development`: lasting developer documentation (e.g., versioning and releases, cross-cutting architecture).
 - `docs/development/simulation-docs`: optional knowledge files per simulation that the `per-simulation-docs` skill
   reads as an additional source for `docs/simulations`; its `README.md` describes the format.
-- `docs/planning`: open plans, idea collections, and working documents for large issues; see "Issues and Plans".
+- `docs/planning`: open plans, idea collections, working documents for large issues, and one roadmap per simulation
+  (`simulation-<package>-roadmap.md`); see "Issues and Plans".
 - `docs/generated`: the generated `JavaTypeInventory.csv` and `JavaMethodInventory.csv`. They may be outdated; do not
   update them with code changes. They are regenerated on demand with the `java-code-inventory` skill.
 - `assets`: screenshots and SVG icons.

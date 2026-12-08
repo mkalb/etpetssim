@@ -1,21 +1,17 @@
 # ET Pets - Roadmap
 
-**Status:** idea (roadmap for the time after the 1.0 release; turn a topic into an issue when it is planned)
+**Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
-**Related issues:** #70 (ET Pets review for 1.0, done), #124 (configuration presets), #123 (polygon shapes for
-entities), #122 (connected-area display mode), #58 (statistics history and charts)
+**Related issues:** #70 (ET Pets review, done), #124 (configuration presets), #123 (polygon shapes for entities), #122
+(connected-area display mode), #58 (statistics history and charts)
 
 ## Goal
 
 ET Pets stands out from the more mathematical simulations as a pet simulation: pets have visible individuality,
 inherited traits influence their behavior, and the user can follow single pets over a long time.
 
-All planned improvements of ET Pets are collected in this plan. The review for the 1.0 release is done ("Done in
-#70"); the other improvements are split by time:
-
-- "After the 1.0 release": the larger topics, ordered by their dependencies. Turn a topic into an issue when it is
-  planned.
-- "Maybe in the future": vague ideas that may never be implemented.
+All planned improvements of ET Pets are collected in this plan; "Done in #70" summarizes the finished review. The
+topics under "Ideas" are ordered by their dependencies.
 
 ## Current state
 
@@ -71,7 +67,7 @@ decisions, and commits is in the Git history; its last version is in commit `184
 - Not changed: an initial pet count of 0 or 1 is intended (with 0 pets the run ends at once, one pet cannot
   reproduce), and the relation of the fertility age and the aging start is not validated, as for Wa-Tor.
 
-## After the 1.0 release
+## Ideas
 
 ### 1. Rules and population dynamics
 
@@ -137,7 +133,7 @@ Open points:
 - Draw rock and water as connected areas (#122).
 - Tell plants and insects apart by shape, not only by color: with a blue-yellow color vision deficiency (checked with
   the Windows color filters for #70), the green plant and the yellow insect are hard to tell apart. Both are food,
-  and the observation view names the type, so the colors stay unchanged for 1.0; use the polygon shapes of #123.
+  and the observation view names the type, so #70 kept the colors; use the polygon shapes of #123.
 
 Open points:
 
@@ -181,7 +177,7 @@ Not planned; possibly never.
 ## Discarded
 
 - Day and night, and seasons: too complicated for too little added value.
-- Social behavior (avoidance, grouping, and territory).
+- Social behavior (avoidance, grouping, and territory): too complicated, and hard to make visible on the grid.
 - Population soft or hard cap: rejected; food and free egg cells limit the population.
 - Per-trait mutation rates for resource regeneration: the intent is no longer known.
 
