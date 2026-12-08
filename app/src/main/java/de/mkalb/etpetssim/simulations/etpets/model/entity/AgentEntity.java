@@ -13,7 +13,7 @@ public sealed interface AgentEntity extends EtpetsEntity
      *
      * @return the agent identifier
      */
-    default int id() {
+    default long id() {
         return 0;
     }
 

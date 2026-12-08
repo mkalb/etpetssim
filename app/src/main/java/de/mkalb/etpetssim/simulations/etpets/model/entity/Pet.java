@@ -13,9 +13,9 @@ import java.util.Locale;
  */
 public final class Pet implements AgentEntity {
 
-    private final int id;
-    private final @Nullable Integer parentAId;
-    private final @Nullable Integer parentBId;
+    private final long id;
+    private final @Nullable Long parentAId;
+    private final @Nullable Long parentBId;
     private final int stepIndexOfBirth;
     private final PetTraits traits;
     private final Deque<GridCoordinate> movementHistory;
@@ -24,9 +24,9 @@ public final class Pet implements AgentEntity {
     private @Nullable PetLastAction lastAction;
     private boolean dead;
 
-    public Pet(int id,
-               @Nullable Integer parentAId,
-               @Nullable Integer parentBId,
+    public Pet(long id,
+               @Nullable Long parentAId,
+               @Nullable Long parentBId,
                int stepIndexOfBirth,
                int initialEnergy,
                PetTraits traits) {
@@ -50,15 +50,15 @@ public final class Pet implements AgentEntity {
     }
 
     @Override
-    public int id() {
+    public long id() {
         return id;
     }
 
-    public @Nullable Integer parentAId() {
+    public @Nullable Long parentAId() {
         return parentAId;
     }
 
-    public @Nullable Integer parentBId() {
+    public @Nullable Long parentBId() {
         return parentBId;
     }
 

@@ -18,6 +18,16 @@ final class SnakeHeadTest {
     }
 
     @Test
+    void testMoveStopsPointsAtMaxValue() {
+        SnakeHead snakeHead = createSnakeHead();
+
+        snakeHead.move(new GridCoordinate(1, 2), CompassDirection.N, 0, Integer.MAX_VALUE - 1);
+        snakeHead.move(new GridCoordinate(1, 1), CompassDirection.N, 0, 2);
+
+        assertEquals(Integer.MAX_VALUE, snakeHead.points());
+    }
+
+    @Test
     void testToDisplayString() {
         String strategyName = STRATEGY.displayName();
         String arrow = CompassDirection.N.arrow();
