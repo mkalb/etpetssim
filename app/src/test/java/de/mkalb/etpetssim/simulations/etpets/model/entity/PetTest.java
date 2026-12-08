@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class PetTest {
 
-    private static final int REPRODUCTION_STEP_INDEX = 12;
+    private static final int REPRODUCTION_STEP_INDEX = 15;
 
     private static Pet createPet() {
         return createPet(20);
@@ -51,7 +51,7 @@ final class PetTest {
 
         assertAll(
                 () -> assertEquals("[PET #7 *3 E=20 R=- A=-]", newPet.toDisplayString()),
-                () -> assertEquals("[PET #7 *3 E=20 R=12 A=EAT@12]", activePet.toDisplayString()),
+                () -> assertEquals("[PET #7 *3 E=20 R=15 A=EAT@12]", activePet.toDisplayString()),
                 () -> assertEquals("[PET #7 *3 E=20 R=- A=MOVE@-4 †]", deadPet.toDisplayString())
         );
     }
