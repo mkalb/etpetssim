@@ -145,6 +145,16 @@ final class SugarStatisticsTest {
     }
 
     @Test
+    void testAdjustCumulativeStarvationDeathCountStopsAtMaxValue() {
+        SugarStatistics statistics = createStatistics();
+
+        statistics.adjustCumulativeStarvationDeathCount(Integer.MAX_VALUE - 1);
+        statistics.adjustCumulativeStarvationDeathCount(2);
+
+        assertEquals(Integer.MAX_VALUE, statistics.cumulativeStarvationDeathCount());
+    }
+
+    @Test
     void testAdjustCumulativeAgeDeathCount() {
         SugarStatistics statistics = createStatistics();
 
@@ -155,6 +165,16 @@ final class SugarStatisticsTest {
                 () -> assertEquals(3, statistics.cumulativeAgeDeathCount()),
                 () -> assertEquals(0, statistics.cumulativeStarvationDeathCount())
         );
+    }
+
+    @Test
+    void testAdjustCumulativeAgeDeathCountStopsAtMaxValue() {
+        SugarStatistics statistics = createStatistics();
+
+        statistics.adjustCumulativeAgeDeathCount(Integer.MAX_VALUE - 1);
+        statistics.adjustCumulativeAgeDeathCount(2);
+
+        assertEquals(Integer.MAX_VALUE, statistics.cumulativeAgeDeathCount());
     }
 
     @Test

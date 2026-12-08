@@ -49,10 +49,20 @@ public final class DefaultSimulationExecutor<
             Supplier<GM> modelSupplier,
             SimulationTerminationCondition<ENT, ? super GM, C> terminationCondition,
             C context) {
+        this(stepRunner, modelSupplier, terminationCondition, context, 0);
+    }
+
+    DefaultSimulationExecutor(
+            SimulationStepRunner<C> stepRunner,
+            Supplier<GM> modelSupplier,
+            SimulationTerminationCondition<ENT, ? super GM, C> terminationCondition,
+            C context,
+            int initialStepCount) {
         this.stepRunner = stepRunner;
         this.modelSupplier = modelSupplier;
         this.terminationCondition = terminationCondition;
         this.context = context;
+        stepCount = initialStepCount;
     }
 
     @Override
@@ -72,6 +82,9 @@ public final class DefaultSimulationExecutor<
 
     @Override
     public void executeStep() {
+        if (isExecutorFinished()) {
+            throw new IllegalStateException("Unable to execute step: stepCount=" + stepCount);
+        }
         stepRunner.performStep(stepCount, context);
         stepCount++;
     }

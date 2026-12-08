@@ -170,6 +170,9 @@ final class SimulationExecutorTest {
 
         @Override
         public void executeStep() {
+            if (isExecutorFinished()) {
+                throw new IllegalStateException("Unable to execute step: stepCount=" + stepCount);
+            }
             stepCount++;
         }
 

@@ -6,8 +6,7 @@ import de.mkalb.etpetssim.simulations.snake.model.entity.SnakeEntity;
 import de.mkalb.etpetssim.simulations.snake.shared.SnakeDeathMode;
 
 /**
- * Termination condition of Snake that ends the simulation when no snake is left or the cumulative death count reaches
- * {@code Integer.MAX_VALUE}.
+ * Termination condition of Snake that ends the simulation when no snake is left.
  *
  * <p>With {@link SnakeDeathMode#RESPAWN}, a snake is left as long as it is on the grid, alive or dead, because a dead
  * snake respawns in its next turn. With {@link SnakeDeathMode#PERMADEATH}, only living snakes count, so the final
@@ -28,8 +27,7 @@ public final class SnakeTerminationCondition implements SimulationTerminationCon
             case RESPAWN -> statistics.snakeHeadCells();
             case PERMADEATH -> statistics.livingSnakeHeadCells();
         };
-        return (snakesLeft <= 0)
-                || (statistics.cumulativeSnakeDeathCount() == Integer.MAX_VALUE);
+        return snakesLeft <= 0;
     }
 
 }

@@ -44,6 +44,8 @@ public interface SimulationExecutor<
 
     /**
      * Executes a single simulation step and increments the step counter.
+     *
+     * @throws IllegalStateException if the executor has reached its technical limit ({@link #isExecutorFinished()})
      */
     void executeStep();
 

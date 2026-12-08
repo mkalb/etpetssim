@@ -89,6 +89,19 @@ final class ForestStatisticsTest {
     }
 
     @Test
+    void testSetCellCountsStopsCumulativeCountsAtMaxValue() {
+        ForestStatistics statistics = createStatistics();
+
+        statistics.setCellCounts(5, 2, Integer.MAX_VALUE - 1, Integer.MAX_VALUE);
+        statistics.setCellCounts(4, 1, 2, 1);
+
+        assertAll(
+                () -> assertEquals(Integer.MAX_VALUE, statistics.cumulativeLightningStrikeCount()),
+                () -> assertEquals(Integer.MAX_VALUE, statistics.cumulativeBurnedTreeCount())
+        );
+    }
+
+    @Test
     void testAdjustTreeCells() {
         ForestStatistics statistics = createStatistics();
         statistics.setCellCounts(5, 2, 0, 0);

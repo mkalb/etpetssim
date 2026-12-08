@@ -21,7 +21,7 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 final class SnakeTerminationConditionTest {
 
@@ -102,11 +102,12 @@ final class SnakeTerminationConditionTest {
 
     @ParameterizedTest
     @EnumSource(SnakeDeathMode.class)
-    void testIsFinishedReturnsTrueAtMaximumDeathCount(SnakeDeathMode deathMode) {
+    void testIsFinishedIgnoresSaturatedDeathCount(SnakeDeathMode deathMode) {
         var statistics = createStatistics(3, 3);
         statistics.adjustCumulativeSnakeDeathCount(Integer.MAX_VALUE);
+        statistics.adjustCumulativeSnakeDeathCount(1);
 
-        assertTrue(isFinished(deathMode, statistics));
+        assertFalse(isFinished(deathMode, statistics));
     }
 
 }

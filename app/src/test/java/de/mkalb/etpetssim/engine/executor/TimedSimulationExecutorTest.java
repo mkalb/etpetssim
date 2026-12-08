@@ -89,6 +89,21 @@ final class TimedSimulationExecutorTest {
     }
 
     @Test
+    void testExecuteStepThrowsAtTechnicalLimit() {
+        StubExecutor delegate = new StubExecutor(0);
+        TimedSimulationExecutor<TestEntity, SparseGridModel<TestEntity>> executor =
+                new TimedSimulationExecutor<>(delegate);
+        executor.executeStep();
+        StepTimingStatistics statisticsBefore = executor.stepTimingStatistics();
+        delegate.stepCount = Integer.MAX_VALUE;
+
+        assertThrows(IllegalStateException.class, executor::executeStep);
+        delegate.stepCount = 1;
+
+        assertEquals(statisticsBefore, executor.stepTimingStatistics());
+    }
+
+    @Test
     void testStepTimingStatistics() {
         TimedSimulationExecutor<TestEntity, SparseGridModel<TestEntity>> executor =
                 new TimedSimulationExecutor<>(new StubExecutor(0));
@@ -155,6 +170,9 @@ final class TimedSimulationExecutorTest {
 
         @Override
         public void executeStep() {
+            if (isExecutorFinished()) {
+                throw new IllegalStateException("Unable to execute step: stepCount=" + stepCount);
+            }
             long startNanos = System.nanoTime();
             while ((System.nanoTime() - startNanos) < MIN_STEP_NANOS) {
                 Thread.onSpinWait();

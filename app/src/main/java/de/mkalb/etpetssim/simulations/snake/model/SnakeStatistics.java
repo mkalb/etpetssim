@@ -115,11 +115,11 @@ public final class SnakeStatistics extends BaseSimulationStatistics {
     }
 
     void adjustCumulativeSnakeDeathCount(int cumulativeSnakeDeathCountDelta) {
-        cumulativeSnakeDeathCount += cumulativeSnakeDeathCountDelta;
+        cumulativeSnakeDeathCount = adjustCumulativeCount(cumulativeSnakeDeathCount, cumulativeSnakeDeathCountDelta);
     }
 
     void adjustCumulativeFoodEatenCount(int cumulativeFoodEatenCountDelta) {
-        cumulativeFoodEatenCount += cumulativeFoodEatenCountDelta;
+        cumulativeFoodEatenCount = adjustCumulativeCount(cumulativeFoodEatenCount, cumulativeFoodEatenCountDelta);
     }
 
     @Override

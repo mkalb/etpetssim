@@ -6,7 +6,8 @@ import de.mkalb.etpetssim.engine.GridStructure;
  * Base class for simulation statistics.
  *
  * <p>Subclasses inherit the standard {@link SimulationStatistics} implementation
- * and call {@link #setStepCount} to advance the shared step count.
+ * and call {@link #setStepCount} to advance the shared step count. They update their cumulative counters with
+ * {@link #adjustCumulativeCount(int, int)}, so that all cumulative counters stop at {@code Integer.MAX_VALUE}.
  */
 public class BaseSimulationStatistics implements SimulationStatistics {
 
@@ -16,6 +17,24 @@ public class BaseSimulationStatistics implements SimulationStatistics {
 
     protected BaseSimulationStatistics(GridStructure gridStructure) {
         this.gridStructure = gridStructure;
+    }
+
+    /**
+     * Returns a cumulative count adjusted by the given delta; the result stops at {@code Integer.MAX_VALUE} instead of
+     * overflowing.
+     *
+     * <p>A saturated counter does not end the simulation; it keeps the value {@code Integer.MAX_VALUE}.
+     *
+     * @param cumulativeCount the current cumulative count
+     * @param delta           the change of the count; must be &gt;= 0, because a cumulative count never decreases
+     * @return the adjusted count, at most {@code Integer.MAX_VALUE}
+     * @throws IllegalArgumentException if {@code delta} is negative
+     */
+    protected static int adjustCumulativeCount(int cumulativeCount, int delta) {
+        if (delta < 0) {
+            throw new IllegalArgumentException("delta must be >= 0, but was: " + delta);
+        }
+        return (int) Math.min((long) cumulativeCount + delta, Integer.MAX_VALUE);
     }
 
     @Override

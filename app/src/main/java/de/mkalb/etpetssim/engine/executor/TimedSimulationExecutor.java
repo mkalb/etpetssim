@@ -64,6 +64,9 @@ public final class TimedSimulationExecutor<
     /**
      * Executes a single simulation step via the delegate and measures its duration,
      * updating the timing statistics accordingly.
+     *
+     * @throws IllegalStateException if the delegate has reached its technical limit ({@link #isExecutorFinished()});
+     *                               the timing statistics stay unchanged
      */
     @Override
     public void executeStep() {

@@ -86,11 +86,12 @@ public final class ReboundingStatistics extends BaseSimulationStatistics {
     }
 
     void adjustCumulativeBrokenWallCount(int cumulativeBrokenWallCountDelta) {
-        cumulativeBrokenWallCount += cumulativeBrokenWallCountDelta;
+        cumulativeBrokenWallCount = adjustCumulativeCount(cumulativeBrokenWallCount, cumulativeBrokenWallCountDelta);
     }
 
     void adjustCumulativeKnockedOutRebounderCount(int cumulativeKnockedOutRebounderCountDelta) {
-        cumulativeKnockedOutRebounderCount += cumulativeKnockedOutRebounderCountDelta;
+        cumulativeKnockedOutRebounderCount = adjustCumulativeCount(cumulativeKnockedOutRebounderCount,
+                cumulativeKnockedOutRebounderCountDelta);
     }
 
     @Override
