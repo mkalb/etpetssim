@@ -66,7 +66,6 @@ public final class EtpetsBalance {
     public static final int PET_CURRENT_ENERGY_MIN = 1;
     public static final int PET_CURRENT_ENERGY_MAX = PET_TRAITS_MAX_ENERGY_MAX;
     public static final double PET_CURRENT_ENERGY_BIRTH_FACTOR = 0.3d;
-    public static final int PET_REPRODUCTION_COOLDOWN_REMAINING_MIN = 0;
     public static final int PET_INITIAL_AGE_MIN = 0;
     public static final int PET_INITIAL_AGE_MAX = 100;
     public static final int PET_INITIAL_CURRENT_ENERGY_REDUCTION_DELTA = 10;

@@ -193,14 +193,13 @@ public final class EtpetsSimulationManager
             int currentEnergy = traits.maxEnergy()
                     - random.nextInt(EtpetsBalance.PET_INITIAL_CURRENT_ENERGY_REDUCTION_DELTA + 1);
 
-            // Initial pets have no parents and no reproduction cooldown.
+            // Initial pets have no parents and have not reproduced yet.
             model.agentModel().setEntity(available.get(i), new Pet(
                     idSequence.next(),
                     null,
                     null,
                     stepIndexOfBirth,
                     currentEnergy,
-                    EtpetsBalance.PET_REPRODUCTION_COOLDOWN_REMAINING_MIN,
                     traits
             ));
         }

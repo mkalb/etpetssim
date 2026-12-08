@@ -83,7 +83,6 @@ final class EtpetsLogicTestSupport {
                 null,
                 stepIndexOfBirth,
                 currentEnergy,
-                EtpetsBalance.PET_REPRODUCTION_COOLDOWN_REMAINING_MIN,
                 createTraits());
     }
 

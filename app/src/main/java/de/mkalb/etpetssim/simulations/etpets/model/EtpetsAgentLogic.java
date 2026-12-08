@@ -104,9 +104,7 @@ public final class EtpetsAgentLogic {
                     continue;
                 }
 
-                // Passive energy loss and reproduction cooldown decrement.
                 pet.adjustEnergy(-EtpetsBalance.PET_STEP_ENERGY_LOSS);
-                pet.decrementReproductionCooldownRemaining();
 
                 boolean petDied = false;
                 if (pet.currentEnergy() < EtpetsBalance.PET_CURRENT_ENERGY_MIN) {
@@ -441,8 +439,8 @@ public final class EtpetsAgentLogic {
         pet.adjustEnergy(-(birthEnergy - partnerShare));
         partnerPet.adjustEnergy(-partnerShare);
 
-        pet.resetReproductionCooldown();
-        partnerPet.resetReproductionCooldown();
+        pet.recordReproduction(stepIndex);
+        partnerPet.recordReproduction(stepIndex);
 
         return new ActionEffect(1);
     }
@@ -674,14 +672,12 @@ public final class EtpetsAgentLogic {
                                 int stepIndex) {
         PetTraits traits = egg.petGenome().traits();
         // The pet keeps the id of its egg, so that an id identifies an individual from the laying of its egg on.
-        // Hatched pets have no reproduction cooldown.
         return new Pet(
                 egg.id(),
                 egg.parentAId(),
                 egg.parentBId(),
                 stepIndex,
                 computeBirthEnergy(traits),
-                EtpetsBalance.PET_REPRODUCTION_COOLDOWN_REMAINING_MIN,
                 traits);
     }
 

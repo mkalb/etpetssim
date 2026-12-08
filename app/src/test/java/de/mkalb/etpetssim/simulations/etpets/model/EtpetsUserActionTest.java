@@ -56,7 +56,6 @@ final class EtpetsUserActionTest {
                 null,
                 0,
                 EtpetsBalance.PET_CURRENT_ENERGY_MAX,
-                EtpetsBalance.PET_REPRODUCTION_COOLDOWN_REMAINING_MIN,
                 createTraits());
     }
 

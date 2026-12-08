@@ -85,8 +85,7 @@ final class EtpetsSimulationManagerTest {
                         && (pet.stepIndexOfBirth() <= (-1 - EtpetsBalance.PET_INITIAL_AGE_MIN))
                         && (pet.currentEnergy() <= pet.traits().maxEnergy())
                         && (pet.currentEnergy() >= (pet.traits().maxEnergy()
-                        - EtpetsBalance.PET_INITIAL_CURRENT_ENERGY_REDUCTION_DELTA))
-                        && (pet.reproductionCooldownRemaining() == 0))),
+                        - EtpetsBalance.PET_INITIAL_CURRENT_ENERGY_REDUCTION_DELTA)))),
                 () -> assertEquals(pets.size(), statistics.activePetCells()),
                 () -> assertEquals(0, statistics.eggCells()),
                 () -> assertEquals(0, statistics.cumulativePetDeathCount()),
