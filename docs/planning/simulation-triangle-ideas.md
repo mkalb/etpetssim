@@ -2,11 +2,11 @@
 
 **Status:** idea (not planned; after the 1.0 release)
 
-**Related issues:** #3 (candidate simulations), #158 (Conway's Game of Life rules for triangle cells)
+**Related issues:** #3 (candidate simulations)
 
 Most simulations support triangle cells poorly, and triangle cells are usually their weakest cell shape. This plan
 collects simulation ideas in which triangle cells are the only or the best cell shape. Rule ideas for Conway's Game of
-Life with triangle cells are tracked in #158.
+Life with triangle cells are collected in `simulation-conway-roadmap.md`.
 
 ## Geometry of triangle cells
 
