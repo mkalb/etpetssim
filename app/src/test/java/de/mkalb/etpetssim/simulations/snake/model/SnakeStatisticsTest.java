@@ -136,6 +136,16 @@ final class SnakeStatisticsTest {
     }
 
     @Test
+    void testAdjustCumulativeSnakeDeathCountStopsAtMaxValue() {
+        SnakeStatistics statistics = createInitializedStatistics();
+
+        statistics.adjustCumulativeSnakeDeathCount(Integer.MAX_VALUE - 1);
+        statistics.adjustCumulativeSnakeDeathCount(2);
+
+        assertEquals(Integer.MAX_VALUE, statistics.cumulativeSnakeDeathCount());
+    }
+
+    @Test
     void testAdjustCumulativeFoodEatenCount() {
         SnakeStatistics statistics = createInitializedStatistics();
 
@@ -143,6 +153,16 @@ final class SnakeStatisticsTest {
         statistics.adjustCumulativeFoodEatenCount(2);
 
         assertCounts(3, 3, 5, 2, 0, 7, statistics);
+    }
+
+    @Test
+    void testAdjustCumulativeFoodEatenCountStopsAtMaxValue() {
+        SnakeStatistics statistics = createInitializedStatistics();
+
+        statistics.adjustCumulativeFoodEatenCount(Integer.MAX_VALUE - 1);
+        statistics.adjustCumulativeFoodEatenCount(2);
+
+        assertEquals(Integer.MAX_VALUE, statistics.cumulativeFoodEatenCount());
     }
 
     @Test

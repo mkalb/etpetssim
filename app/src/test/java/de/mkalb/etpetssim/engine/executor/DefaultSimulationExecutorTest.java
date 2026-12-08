@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class DefaultSimulationExecutorTest {
@@ -109,6 +110,23 @@ final class DefaultSimulationExecutorTest {
         executor.executeStep();
 
         assertEquals(List.of(0, 1, 2), context);
+    }
+
+    @Test
+    void testExecuteStepThrowsAtTechnicalLimit() {
+        List<Integer> context = new ArrayList<>();
+        SparseGridModel<TestEntity> model = createModel();
+        DefaultSimulationExecutor<TestEntity, SparseGridModel<TestEntity>, List<Integer>> executor =
+                new DefaultSimulationExecutor<>((stepIndex, stepContext) -> stepContext.add(stepIndex), () -> model,
+                        (_, _, _) -> false, context, Integer.MAX_VALUE - 1);
+
+        executor.executeStep();
+
+        assertAll(
+                () -> assertThrows(IllegalStateException.class, executor::executeStep),
+                () -> assertEquals(Integer.MAX_VALUE, executor.stepCount()),
+                () -> assertEquals(List.of(Integer.MAX_VALUE - 1), context)
+        );
     }
 
     private enum TestEntity implements GridEntity {

@@ -73,15 +73,8 @@ public final class WatorStatistics extends BaseSimulationStatistics {
         sharkCells += sharkCellsDelta;
     }
 
-    /**
-     * Adjusts the cumulative count of fish eaten by sharks.
-     *
-     * @param cumulativeFishEatenCountDelta the change of the count; the count stops at {@code Integer.MAX_VALUE}
-     *                                      instead of overflowing
-     */
     void adjustCumulativeFishEatenCount(int cumulativeFishEatenCountDelta) {
-        cumulativeFishEatenCount = (int) Math.min((long) cumulativeFishEatenCount + cumulativeFishEatenCountDelta,
-                Integer.MAX_VALUE);
+        cumulativeFishEatenCount = adjustCumulativeCount(cumulativeFishEatenCount, cumulativeFishEatenCountDelta);
     }
 
     @Override

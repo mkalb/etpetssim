@@ -126,11 +126,12 @@ public final class SugarStatistics extends BaseSimulationStatistics {
     }
 
     void adjustCumulativeStarvationDeathCount(int starvationDeathCountDelta) {
-        cumulativeStarvationDeathCount += starvationDeathCountDelta;
+        cumulativeStarvationDeathCount = adjustCumulativeCount(cumulativeStarvationDeathCount,
+                starvationDeathCountDelta);
     }
 
     void adjustCumulativeAgeDeathCount(int ageDeathCountDelta) {
-        cumulativeAgeDeathCount += ageDeathCountDelta;
+        cumulativeAgeDeathCount = adjustCumulativeCount(cumulativeAgeDeathCount, ageDeathCountDelta);
     }
 
     @Override

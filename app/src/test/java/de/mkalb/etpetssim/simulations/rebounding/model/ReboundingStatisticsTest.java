@@ -115,6 +115,16 @@ final class ReboundingStatisticsTest {
     }
 
     @Test
+    void testAdjustCumulativeBrokenWallCountStopsAtMaxValue() {
+        ReboundingStatistics statistics = createStatistics();
+
+        statistics.adjustCumulativeBrokenWallCount(Integer.MAX_VALUE - 1);
+        statistics.adjustCumulativeBrokenWallCount(2);
+
+        assertEquals(Integer.MAX_VALUE, statistics.cumulativeBrokenWallCount());
+    }
+
+    @Test
     void testAdjustCumulativeKnockedOutRebounderCount() {
         ReboundingStatistics statistics = createStatistics();
         statistics.initializeStartupCellCounts(5, 2);
@@ -127,6 +137,16 @@ final class ReboundingStatisticsTest {
                 () -> assertEquals(2, statistics.rebounderCells()),
                 () -> assertEquals(0, statistics.cumulativeBrokenWallCount())
         );
+    }
+
+    @Test
+    void testAdjustCumulativeKnockedOutRebounderCountStopsAtMaxValue() {
+        ReboundingStatistics statistics = createStatistics();
+
+        statistics.adjustCumulativeKnockedOutRebounderCount(Integer.MAX_VALUE - 1);
+        statistics.adjustCumulativeKnockedOutRebounderCount(2);
+
+        assertEquals(Integer.MAX_VALUE, statistics.cumulativeKnockedOutRebounderCount());
     }
 
     @Test

@@ -112,6 +112,16 @@ final class EtpetsStatisticsTest {
     }
 
     @Test
+    void testAdjustCumulativePetDeathCountStopsAtMaxValue() {
+        EtpetsStatistics statistics = createStatistics();
+
+        statistics.adjustCumulativePetDeathCount(Integer.MAX_VALUE - 1);
+        statistics.adjustCumulativePetDeathCount(2);
+
+        assertEquals(Integer.MAX_VALUE, statistics.cumulativePetDeathCount());
+    }
+
+    @Test
     void testToString() {
         EtpetsStatistics statistics = createStatistics();
         statistics.initializeStartupCellCounts(5, 2);

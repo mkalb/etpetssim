@@ -74,7 +74,7 @@ public final class EtpetsStatistics extends BaseSimulationStatistics {
     }
 
     void adjustCumulativePetDeathCount(int cumulativePetDeathCountDelta) {
-        cumulativePetDeathCount += cumulativePetDeathCountDelta;
+        cumulativePetDeathCount = adjustCumulativeCount(cumulativePetDeathCount, cumulativePetDeathCountDelta);
     }
 
     @Override

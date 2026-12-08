@@ -92,8 +92,8 @@ public final class ForestStatistics extends BaseSimulationStatistics {
         emptyCells = totalCells() - newTreeCells - newBurningCells;
         treeCells = newTreeCells;
         burningCells = newBurningCells;
-        cumulativeLightningStrikeCount += lightningStrikes;
-        cumulativeBurnedTreeCount += burnedTrees;
+        cumulativeLightningStrikeCount = adjustCumulativeCount(cumulativeLightningStrikeCount, lightningStrikes);
+        cumulativeBurnedTreeCount = adjustCumulativeCount(cumulativeBurnedTreeCount, burnedTrees);
     }
 
     void adjustTreeCells(int treeCellsDelta) {
