@@ -171,8 +171,8 @@ final class ConwayStepLogicTest {
             "WRAP_XY,  3, ALIVE"
     })
     void testPerformSynchronousStepBearsCellAcrossGridEdgeOnlyWhenWrapping(GridEdgeBehavior gridEdgeBehavior,
-                                                                          int expectedAliveCells,
-                                                                          ConwayEntity expectedEntity) {
+                                                                           int expectedAliveCells,
+                                                                           ConwayEntity expectedEntity) {
         ConwayConfig config = createConfig(gridEdgeBehavior);
         var verticalBlinkerAtLeftEdge = coordinates(0, 2, 0, 3, 0, 4);
         var oppositeEdgeCoordinate = new GridCoordinate(GridSize.MIN_SIZE - 1, 3);
@@ -189,7 +189,7 @@ final class ConwayStepLogicTest {
     @ParameterizedTest
     @MethodSource("topologies")
     void testPerformSynchronousStepAppliesRulesForAllTopologies(CellShape cellShape,
-                                                               GridEdgeBehavior gridEdgeBehavior) {
+                                                                GridEdgeBehavior gridEdgeBehavior) {
         ConwayConfig config = createConfig(cellShape, gridEdgeBehavior, GridSize.MIN_SIZE, GridSize.MIN_SIZE,
                 ConwayTransitionRules.parse("2345/234"));
         var random = new Random(1L);

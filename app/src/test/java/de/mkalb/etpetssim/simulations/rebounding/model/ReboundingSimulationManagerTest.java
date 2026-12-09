@@ -112,7 +112,7 @@ final class ReboundingSimulationManagerTest {
         Map<Integer, Long> expected = expectedColumns.isBlank()
                 ? Map.of()
                 : Arrays.stream(expectedColumns.split(" "))
-                        .collect(Collectors.toMap(Integer::valueOf, _ -> (long) GridSize.MIN_SIZE));
+                .collect(Collectors.toMap(Integer::valueOf, _ -> (long) GridSize.MIN_SIZE));
 
         // No walls are placed if the grid is narrower than the number of walls or walls and rebounders do not fit
         assertEquals(expected, countWallCellsByColumn(manager));

@@ -48,8 +48,8 @@ final class CellNeighborhoodsTest {
     }
 
     private static List<EdgeBehaviorResult> computeClockwiseEdgeBehaviorResults(GridCoordinate startCoordinate,
-                                                                                 NeighborhoodMode neighborhoodMode,
-                                                                                 GridStructure structure) {
+                                                                                NeighborhoodMode neighborhoodMode,
+                                                                                GridStructure structure) {
         return CellNeighborhoods.cellNeighborsIgnoringEdgeBehavior(startCoordinate, neighborhoodMode,
                         structure.cellShape())
                 .map(neighbor -> CellNeighborhoods.applyEdgeBehaviorToCoordinate(neighbor.neighborCoordinate(),

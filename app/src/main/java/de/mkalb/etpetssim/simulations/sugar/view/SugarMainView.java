@@ -114,7 +114,7 @@ public final class SugarMainView
      * @return the colors by sugar amount, or {@code null} if the descriptor color is not a {@link Color}
      */
     private static @Nullable Map<Integer, Color> computeSugarColors(GridEntityDescriptor descriptor,
-                                                                   int maxSugarAmount) {
+                                                                    int maxSugarAmount) {
         if (!(descriptor.color() instanceof Color fullColor)) {
             return null;
         }
