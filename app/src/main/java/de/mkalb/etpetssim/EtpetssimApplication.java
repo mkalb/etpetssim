@@ -149,10 +149,10 @@ public final class EtpetssimApplication extends Application {
     /**
      * Starts the JavaFX application.
      *
-     * <p>Loads the application icons, installs uncaught-exception handling that logs the exception and shows it in an
-     * {@link UnexpectedErrorDialog}, resolves the requested simulation type, registers the shutdown of the current
-     * simulation on a close request, and shows the primary stage with that simulation, or with the start screen if no
-     * valid simulation argument is given.
+     * <p>Loads the application icons and installs uncaught-exception handling that logs the exception and shows it in
+     * an {@link UnexpectedErrorDialog}. Resolves the requested simulation type and registers the shutdown of the
+     * current simulation on a close request. Shows the primary stage with that simulation, or with the start screen if
+     * no valid simulation argument is given.
      *
      * @param primaryStage primary stage created by JavaFX
      */
