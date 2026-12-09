@@ -23,6 +23,81 @@ final class ConwayConfigViewModelTest {
         return viewModel;
     }
 
+    @Test
+    void testConstructor() {
+        ConwayConfigViewModel viewModel = new ConwayConfigViewModel(
+                new SimpleObjectProperty<>(SimulationState.READY));
+
+        assertAll(
+                () -> assertEquals(TRANSITION_RULES_DEFAULT.toDisplayString(),
+                        viewModel.ruleProperty().stringProperty().get()),
+                () -> assertEquals(TRANSITION_RULES_DEFAULT, viewModel.transitionRulesProperty().get())
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "23/78, HEXAGON, SQUARE",
+            "B78/S23, HEXAGON, SQUARE",
+            "23/9, SQUARE, TRIANGLE",
+            "9/3, HEXAGON, TRIANGLE"
+    })
+    void testHandleCellShapeChangeAppliesIgnoredInput(String input, CellShape cellShape, CellShape newCellShape) {
+        ConwayConfigViewModel viewModel = createViewModel(cellShape);
+        viewModel.ruleProperty().stringProperty().set(input);
+
+        viewModel.cellShapeProperty().property().setValue(newCellShape);
+
+        assertAll(
+                () -> assertEquals(input, viewModel.ruleProperty().stringProperty().get()),
+                () -> assertEquals(ConwayTransitionRules.parse(input), viewModel.transitionRulesProperty().get())
+        );
+    }
+
+    @Test
+    void testHandleCellShapeChangeKeepsIgnoredInputForCellShapeWithoutCounts() {
+        ConwayConfigViewModel viewModel = createViewModel(CellShape.SQUARE);
+        viewModel.ruleProperty().stringProperty().set("B378/S238");
+        viewModel.ruleProperty().stringProperty().set("23/9");
+
+        viewModel.cellShapeProperty().property().setValue(CellShape.HEXAGON);
+        String hexagonRuleText = viewModel.ruleProperty().stringProperty().get();
+        viewModel.cellShapeProperty().property().setValue(CellShape.TRIANGLE);
+
+        assertAll(
+                () -> assertEquals("23/9", hexagonRuleText),
+                () -> assertEquals(ConwayTransitionRules.parse("23/9"), viewModel.transitionRulesProperty().get())
+        );
+    }
+
+    @Test
+    void testHandleCellShapeChangeIgnoresInputWithParsingError() {
+        ConwayConfigViewModel viewModel = createViewModel(CellShape.HEXAGON);
+        viewModel.ruleProperty().stringProperty().set("23/78");
+        viewModel.ruleProperty().stringProperty().set("23/7x");
+
+        viewModel.cellShapeProperty().property().setValue(CellShape.SQUARE);
+
+        assertAll(
+                () -> assertEquals("23/7x", viewModel.ruleProperty().stringProperty().get()),
+                () -> assertEquals(TRANSITION_RULES_DEFAULT, viewModel.transitionRulesProperty().get())
+        );
+    }
+
+    @Test
+    void testHandleCellShapeChangeDiscardsIgnoredInputAfterCheckboxChange() {
+        ConwayConfigViewModel viewModel = createViewModel(CellShape.HEXAGON);
+        viewModel.ruleProperty().stringProperty().set("23/78");
+
+        viewModel.getBirthProperties().get(6).set(true);
+        viewModel.cellShapeProperty().property().setValue(CellShape.SQUARE);
+
+        assertAll(
+                () -> assertEquals("23/36", viewModel.ruleProperty().stringProperty().get()),
+                () -> assertEquals(ConwayTransitionRules.parse("23/36"), viewModel.transitionRulesProperty().get())
+        );
+    }
+
     @ParameterizedTest
     @CsvSource({
             "TRIANGLE, 9",
@@ -86,6 +161,22 @@ final class ConwayConfigViewModelTest {
         viewModel.ruleProperty().stringProperty().set("34/27");
 
         assertEquals(ConwayTransitionRules.parse("34/2"), viewModel.transitionRulesProperty().get());
+    }
+
+    @Test
+    void testUpdateCheckboxesFromRulesReappliesSelectedPreset() {
+        ConwayConfigViewModel viewModel = createViewModel(CellShape.SQUARE);
+        viewModel.ruleProperty().presetSquareProperty().property().setValue(ConwayRulePresetSquare.HIGHLIFE);
+        viewModel.getBirthProperties().get(6).set(false);
+
+        viewModel.ruleProperty().applyRuleText(ConwayRulePresetSquare.HIGHLIFE.ruleString());
+
+        assertAll(
+                () -> assertEquals(ConwayRulePresetSquare.HIGHLIFE.ruleString(),
+                        viewModel.ruleProperty().stringProperty().get()),
+                () -> assertEquals(ConwayTransitionRules.parse(ConwayRulePresetSquare.HIGHLIFE.ruleString()),
+                        viewModel.transitionRulesProperty().get())
+        );
     }
 
     @Test

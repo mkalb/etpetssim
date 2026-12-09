@@ -15,11 +15,20 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.geometry.HPos;
+import javafx.scene.Node;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.Skin;
 import javafx.scene.control.Tooltip;
+import javafx.scene.control.skin.ComboBoxListViewSkin;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
@@ -51,6 +60,31 @@ public final class ConwayConfigView extends AbstractConfigView<ConwayConfig, Con
 
     public ConwayConfigView(ConwayConfigViewModel viewModel) {
         super(viewModel);
+    }
+
+    private static void registerPresetConfirmationHandlers(@Nullable Skin<?> skin, Runnable reapplyPreset) {
+        if (skin instanceof ComboBoxListViewSkin<?> listViewSkin) {
+            Node popupContent = listViewSkin.getPopupContent();
+            popupContent.addEventFilter(MouseEvent.MOUSE_RELEASED, event -> {
+                if (isInFilledListCell(event.getPickResult().getIntersectedNode())) {
+                    reapplyPreset.run();
+                }
+            });
+            popupContent.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+                if (event.getCode() == KeyCode.ENTER) {
+                    reapplyPreset.run();
+                }
+            });
+        }
+    }
+
+    private static boolean isInFilledListCell(@Nullable Node node) {
+        for (Node current = node; current != null; current = current.getParent()) {
+            if (current instanceof ListCell<?> cell) {
+                return !cell.isEmpty();
+            }
+        }
+        return false;
     }
 
     @Override
@@ -129,6 +163,10 @@ public final class ConwayConfigView extends AbstractConfigView<ConwayConfig, Con
         bindVisibilityToCellShape(presetHexagonControl.label(), presetHexagonControl.controlRegion(),
                 CellShape.HEXAGON);
 
+        registerPresetReapplication(presetTriangleControl.controlRegion());
+        registerPresetReapplication(presetSquareControl.controlRegion());
+        registerPresetReapplication(presetHexagonControl.controlRegion());
+
         var inputControl = FXComponentFactory.createLabeledStringTextBox(
                 viewModel.ruleProperty().stringProperty(),
                 viewModel.ruleProperty().labelProperty(),
@@ -149,6 +187,25 @@ public final class ConwayConfigView extends AbstractConfigView<ConwayConfig, Con
                 presetTriangleControl, presetSquareControl, presetHexagonControl, inputControl, rulesControl);
 
         return createConfigMainBox(structurePane, layoutPane, initializationPane, rulesPane);
+    }
+
+    /**
+     * Registers handlers that apply the selected preset again when the user confirms it in the popup list.
+     *
+     * <p>A {@link ComboBox} reports only a changed selection, so selecting the preset that is already selected would
+     * not restore its rule after the user changed the checkboxes. Applying a newly selected preset a second time has
+     * no effect.
+     *
+     * @param comboBox the combo box of the presets of one cell shape
+     */
+    private void registerPresetReapplication(ComboBox<? extends ConwayRulePreset> comboBox) {
+        Runnable reapplyPreset = () -> {
+            ConwayRulePreset preset = comboBox.getValue();
+            if (preset != null) {
+                viewModel.ruleProperty().applyRuleText(preset.ruleString());
+            }
+        };
+        comboBox.skinProperty().addListener((_, _, skin) -> registerPresetConfirmationHandlers(skin, reapplyPreset));
     }
 
     private Label createRulesLabel(String text, Tooltip tooltip, HPos horizontalAlignment, String styleClass) {

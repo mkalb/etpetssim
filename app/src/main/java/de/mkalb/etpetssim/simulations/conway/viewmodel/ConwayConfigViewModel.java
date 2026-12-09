@@ -14,6 +14,7 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -84,6 +85,7 @@ public final class ConwayConfigViewModel extends AbstractConfigViewModel<ConwayC
             new SimpleObjectProperty<>(TRANSITION_RULES_DEFAULT);
     private final IntegerProperty maxNeighborCount = new SimpleIntegerProperty(0);
     private boolean applyingRuleInput;
+    private @Nullable String ignoredRuleText;
 
     public ConwayConfigViewModel(ReadOnlyObjectProperty<SimulationState> simulationState) {
         super(simulationState, COMMON_CONSTRAINTS);
@@ -102,9 +104,10 @@ public final class ConwayConfigViewModel extends AbstractConfigViewModel<ConwayC
 
         maxNeighborCountProperty().addListener((_, _, _) -> disableUnusedNeighborProperties());
 
-        cellShapeProperty().property().addListener((_, _, _) -> updateMaxNeighborCount());
+        cellShapeProperty().property().addListener((_, _, _) -> handleCellShapeChange());
 
         updateMaxNeighborCount();
+        updateRuleText(transitionRules.get());
     }
 
     @Override
@@ -147,6 +150,17 @@ public final class ConwayConfigViewModel extends AbstractConfigViewModel<ConwayC
         return maxNeighborCount;
     }
 
+    private void handleCellShapeChange() {
+        // The ignored input is applied again only while the text field still shows it; a change of the checkboxes
+        // rewrites the text and thus discards it.
+        String ruleText = ruleProperty.stringProperty().get();
+        boolean showsIgnoredRuleText = (ignoredRuleText != null) && ignoredRuleText.equals(ruleText);
+        updateMaxNeighborCount();
+        if (showsIgnoredRuleText) {
+            ruleProperty.applyRuleText(ruleText);
+        }
+    }
+
     private void updateMaxNeighborCount() {
         int maxNeighbors = Math.min(ConwayTransitionRules.MAX_NEIGHBOR_COUNT,
                 CellNeighborhoods.maxNeighborCount(
@@ -181,11 +195,14 @@ public final class ConwayConfigViewModel extends AbstractConfigViewModel<ConwayC
     }
 
     private void updateCheckboxesFromRules(ConwayTransitionRules rules) {
-        // Rules with neighbor counts that the cell shape does not allow are ignored like a parsing error.
+        // Rules with neighbor counts that the cell shape does not allow are ignored like a parsing error, but their
+        // text is kept so that a change to a cell shape that allows the counts applies it again.
         if (!ConwayConfig.areValidTransitionRules(rules, NEIGHBORHOOD_MODE_DEFAULT,
                 cellShapeProperty().property().getValue())) {
+            ignoredRuleText = ruleProperty.stringProperty().get();
             return;
         }
+        ignoredRuleText = null;
         applyingRuleInput = true;
         try {
             for (int i = ConwayTransitionRules.MIN_NEIGHBOR_COUNT; i <= ConwayTransitionRules.MAX_NEIGHBOR_COUNT; i++) {

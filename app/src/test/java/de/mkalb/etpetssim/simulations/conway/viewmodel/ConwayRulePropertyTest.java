@@ -100,4 +100,54 @@ final class ConwayRulePropertyTest {
         );
     }
 
+    @Test
+    void testPresetPropertiesNotifyForUnchangedRuleText() {
+        ConwayRuleProperty ruleProperty = new ConwayRuleProperty();
+        ruleProperty.stringProperty().set(ConwayRulePresetSquare.HIGHLIFE.ruleString());
+        List<ConwayTransitionRules> recordedRules = recordRules(ruleProperty);
+
+        ruleProperty.presetSquareProperty().property().setValue(ConwayRulePresetSquare.HIGHLIFE);
+
+        assertEquals(List.of(ConwayTransitionRules.parse(ConwayRulePresetSquare.HIGHLIFE.ruleString())),
+                recordedRules);
+    }
+
+    @Test
+    void testApplyRuleText() {
+        ConwayRuleProperty ruleProperty = new ConwayRuleProperty();
+        List<ConwayTransitionRules> recordedRules = recordRules(ruleProperty);
+
+        ruleProperty.applyRuleText("B36/S23");
+
+        assertAll(
+                () -> assertEquals("B36/S23", ruleProperty.stringProperty().get()),
+                () -> assertEquals(List.of(ConwayTransitionRules.parse("23/36")), recordedRules)
+        );
+    }
+
+    @Test
+    void testApplyRuleTextNotifiesForUnchangedText() {
+        ConwayRuleProperty ruleProperty = new ConwayRuleProperty();
+        ruleProperty.stringProperty().set("23/3");
+        List<ConwayTransitionRules> recordedRules = recordRules(ruleProperty);
+
+        ruleProperty.applyRuleText("23/3");
+        ruleProperty.applyRuleText("23/3");
+
+        assertEquals(List.of(ConwayTransitionRules.parse("23/3"), ConwayTransitionRules.parse("23/3")),
+                recordedRules);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "  ", "23", "B3/23"})
+    void testApplyRuleTextIgnoresBlankAndInvalidInput(String input) {
+        ConwayRuleProperty ruleProperty = new ConwayRuleProperty();
+        ruleProperty.stringProperty().set(input);
+        List<ConwayTransitionRules> recordedRules = recordRules(ruleProperty);
+
+        ruleProperty.applyRuleText(input);
+
+        assertTrue(recordedRules.isEmpty());
+    }
+
 }
