@@ -152,7 +152,7 @@ public record InputIntegerIntervalProperty(
      * Holds the two properties created by {@link #of(int, int, int, int, int)}, so that each one can check its new
      * value against the other one.
      */
-    @SuppressWarnings("ClassNestingDepth")
+    @SuppressWarnings("InnerClassTooDeeplyNested")
     private static final class LoggingIntervalValues {
 
         private final IntegerProperty lower;
