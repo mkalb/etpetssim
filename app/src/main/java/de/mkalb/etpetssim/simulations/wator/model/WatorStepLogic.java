@@ -41,6 +41,7 @@ public final class WatorStepLogic implements AgentStepLogic<WatorEntity, WatorSt
                 || ((stepIndex - stepIndexOfLastReproduction.getAsInt()) >= minInterval);
     }
 
+    @SuppressWarnings("ObjectEquality")
     @Override
     public void performAgentStep(GridCell<WatorEntity> agentCell, WritableGridModel<WatorEntity> model, int stepIndex,
                                  WatorStatistics statistics) {
