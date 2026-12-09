@@ -211,8 +211,7 @@ public final class ConwayConfigView extends AbstractConfigView<ConwayConfig, Con
     }
 
     private Label createRulesLabel(String text, Tooltip tooltip, HPos horizontalAlignment, String styleClass) {
-        Label label = new Label(text);
-        label.getStyleClass().add(styleClass);
+        Label label = FXComponentFactory.createLabel(text, styleClass);
         label.setTooltip(tooltip);
         GridPane.setHalignment(label, horizontalAlignment);
 
