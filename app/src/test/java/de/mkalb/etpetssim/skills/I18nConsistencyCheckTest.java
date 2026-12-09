@@ -657,7 +657,7 @@ final class I18nConsistencyCheckTest {
     @ParameterizedTest
     @ValueSource(strings = {"CR", "CRLF"})
     void testReportRejectsUnsupportedLineEndings(String style) throws Exception {
-        String lineEnding = style.equals("CR") ? "\r" : "\r\n";
+        String lineEnding = "CR".equals(style) ? "\r" : "\r\n";
         byte[] bundleBytes = bytesWithLineEnding(lineEnding, "alpha = one", "beta  = two");
         writeBundles(bundleBytes, bundleBytes);
 
