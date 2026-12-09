@@ -23,6 +23,7 @@ final class TerrainConstantTest {
     private static final double MIN_CONTRAST_RATIO = 3.0d;
     private static final int LAST_STATE_WITH_MIN_CONTRAST = 11;
 
+    @SuppressWarnings("InsertLiteralUnderscores")
     private static double computeRelativeLuminance(TerrainConstant constant) {
         Color color = Objects.requireNonNull(constant.descriptorSpec().color());
         return (0.2126d * computeLinearChannel(color.getRed()))
@@ -30,6 +31,7 @@ final class TerrainConstantTest {
                 + (0.0722d * computeLinearChannel(color.getBlue()));
     }
 
+    @SuppressWarnings("InsertLiteralUnderscores")
     private static double computeLinearChannel(double channel) {
         return (channel <= 0.04045d) ? (channel / 12.92d) : Math.pow((channel + 0.055d) / 1.055d, 2.4d);
     }

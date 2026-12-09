@@ -31,12 +31,14 @@ final class EtpetsMainViewTest {
         return new Pet(1, null, null, 0, maxEnergy, traits);
     }
 
+    @SuppressWarnings("InsertLiteralUnderscores")
     private static double computeRelativeLuminance(Color color) {
         return (0.2126d * computeLinearChannel(color.getRed()))
                 + (0.7152d * computeLinearChannel(color.getGreen()))
                 + (0.0722d * computeLinearChannel(color.getBlue()));
     }
 
+    @SuppressWarnings("InsertLiteralUnderscores")
     private static double computeLinearChannel(double channel) {
         return (channel <= 0.04045d) ? (channel / 12.92d) : Math.pow((channel + 0.055d) / 1.055d, 2.4d);
     }
