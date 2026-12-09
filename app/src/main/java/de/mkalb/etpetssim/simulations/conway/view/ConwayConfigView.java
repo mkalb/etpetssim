@@ -62,11 +62,12 @@ public final class ConwayConfigView extends AbstractConfigView<ConwayConfig, Con
         super(viewModel);
     }
 
-    private static void registerPresetConfirmationHandlers(@Nullable Skin<?> skin, Runnable reapplyPreset) {
+    static void registerPresetConfirmationHandlers(@Nullable Skin<?> skin, Runnable reapplyPreset) {
         if (skin instanceof ComboBoxListViewSkin<?> listViewSkin) {
             Node popupContent = listViewSkin.getPopupContent();
+            // The target of a release is the pressed node, so dragging the scrollbar does not count as a confirmation.
             popupContent.addEventFilter(MouseEvent.MOUSE_RELEASED, event -> {
-                if (isInFilledListCell(event.getPickResult().getIntersectedNode())) {
+                if ((event.getTarget() instanceof Node target) && isInFilledListCell(target)) {
                     reapplyPreset.run();
                 }
             });
@@ -78,7 +79,7 @@ public final class ConwayConfigView extends AbstractConfigView<ConwayConfig, Con
         }
     }
 
-    private static boolean isInFilledListCell(@Nullable Node node) {
+    private static boolean isInFilledListCell(Node node) {
         for (Node current = node; current != null; current = current.getParent()) {
             if (current instanceof ListCell<?> cell) {
                 return !cell.isEmpty();
@@ -199,13 +200,14 @@ public final class ConwayConfigView extends AbstractConfigView<ConwayConfig, Con
      * @param comboBox the combo box of the presets of one cell shape
      */
     private void registerPresetReapplication(ComboBox<? extends ConwayRulePreset> comboBox) {
-        Runnable reapplyPreset = () -> {
-            ConwayRulePreset preset = comboBox.getValue();
-            if (preset != null) {
-                viewModel.ruleProperty().applyRuleText(preset.ruleString());
-            }
-        };
+        Runnable reapplyPreset = () -> reapplyPreset(comboBox.getValue());
         comboBox.skinProperty().addListener((_, _, skin) -> registerPresetConfirmationHandlers(skin, reapplyPreset));
+    }
+
+    private void reapplyPreset(@Nullable ConwayRulePreset preset) {
+        if (preset != null) {
+            viewModel.ruleProperty().applyRuleText(preset.ruleString());
+        }
     }
 
     private Label createRulesLabel(String text, Tooltip tooltip, HPos horizontalAlignment, String styleClass) {

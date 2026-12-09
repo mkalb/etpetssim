@@ -18,7 +18,7 @@ import java.util.function.Consumer;
  * (one per {@link de.mkalb.etpetssim.engine.CellShape}). Selecting a preset applies the corresponding S/B rule
  * string with {@link #applyRuleText(String)}, which triggers the registered
  * {@link #setRulesChangedListener(Consumer) rulesChangedListener} callback, also if the string equals the current
- * text, so the ViewModel can update the checkbox grid.
+ * text, so the ViewModel can update the checkbox grid. Selecting an {@code EMPTY} preset keeps the current text.
  *
  * <p>Manual text in S/B or B/S notation entered in the text field also triggers the callback; parsing errors
  * are silently ignored and the checkbox grid remains unchanged.
@@ -57,7 +57,8 @@ public final class ConwayRuleProperty {
 
     /**
      * Sets the callback that is invoked whenever a valid {@link ConwayTransitionRules} is
-     * derived from a preset selection or a text-field change; replaces any previous callback.
+     * derived from a preset selection, a text-field change, or {@link #applyRuleText(String)}; replaces any previous
+     * callback.
      *
      * <p>The parsed rules are not checked against the cell shape; the callback decides whether to apply them.
      *
@@ -100,11 +101,15 @@ public final class ConwayRuleProperty {
     /**
      * Sets the rule text and applies it like a text-field change, also if it equals the current text.
      *
-     * <p>Blank text and text with a parsing error are ignored like a text-field change.
+     * <p>Blank text, such as the rule string of an {@code EMPTY} preset, is ignored and keeps the current text. Text
+     * with a parsing error is set but ignored like a text-field change.
      *
      * @param text the rule text in S/B or B/S notation
      */
     public void applyRuleText(String text) {
+        if (text.isBlank()) {
+            return;
+        }
         if (text.equals(ruleString.get())) {
             handleRuleTextChange(text);
         } else {
