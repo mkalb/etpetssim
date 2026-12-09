@@ -168,6 +168,7 @@ public final class EtpetsMainView extends AbstractMainView<
      * @param baseColor the color returned if {@code petColors} is {@code null}
      * @return the hue variant of the pet, or {@code baseColor}
      */
+    @SuppressWarnings("CastThatLosesPrecision")
     static Color resolvePetColor(@Nullable List<Color> petColors,
                                  Pet pet,
                                  Color baseColor) {

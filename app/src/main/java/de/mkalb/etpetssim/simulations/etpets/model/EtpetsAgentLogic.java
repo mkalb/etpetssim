@@ -150,6 +150,7 @@ public final class EtpetsAgentLogic {
      * @param random               the random source for the rounding
      * @return the non-negative energy cost of the move
      */
+    @SuppressWarnings("CastThatLosesPrecision")
     static int computeMovementCost(double movementCostModifier,
                                    Random random) {
         int integerPart = (int) Math.floor(movementCostModifier);

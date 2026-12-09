@@ -425,6 +425,7 @@ final class EtpetsAgentLogicTest {
         );
     }
 
+    @SuppressWarnings("CastThatLosesPrecision")
     @ParameterizedTest
     @ValueSource(doubles = {0.5d, 0.75d, 1.3d, 1.5d})
     void testComputeMovementCostRoundsAtRandomWithModifierAsExpectedValue(double movementCostModifier) {
