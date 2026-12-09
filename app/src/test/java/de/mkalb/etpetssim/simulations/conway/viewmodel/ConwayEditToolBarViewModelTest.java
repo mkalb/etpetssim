@@ -10,6 +10,7 @@ import de.mkalb.etpetssim.simulations.conway.shared.ConwayTransitionRules;
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayUserActionContext;
 import org.junit.jupiter.api.Test;
 
+import java.util.Objects;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -123,8 +124,8 @@ final class ConwayEditToolBarViewModelTest {
 
         Optional<ConwayUserActionContext.PlacePattern> context = viewModel.resolveSelectedPatternContext();
 
-        assertEquals(Optional.of(new ConwayUserActionContext.PlacePattern(viewModel.getSelectedPatternChoice())),
-                context);
+        assertEquals(Optional.of(new ConwayUserActionContext.PlacePattern(
+                Objects.requireNonNull(viewModel.getSelectedPatternChoice()))), context);
     }
 
     @Test

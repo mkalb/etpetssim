@@ -6,6 +6,7 @@ import org.junit.jupiter.api.function.Executable;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -23,7 +24,7 @@ final class TerrainConstantTest {
     private static final int LAST_STATE_WITH_MIN_CONTRAST = 11;
 
     private static double computeRelativeLuminance(TerrainConstant constant) {
-        Color color = constant.descriptorSpec().color();
+        Color color = Objects.requireNonNull(constant.descriptorSpec().color());
         return (0.2126d * computeLinearChannel(color.getRed()))
                 + (0.7152d * computeLinearChannel(color.getGreen()))
                 + (0.0722d * computeLinearChannel(color.getBlue()));

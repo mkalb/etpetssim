@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -52,14 +53,15 @@ final class EtpetsMainViewTest {
     }
 
     private static Color computeStrongestTrailColor() {
-        return EtpetsMainView.computeTrailColors(EntityDescriptors.TRAIL.color()).values().stream()
+        return EtpetsMainView.computeTrailColors(Objects.requireNonNull(EntityDescriptors.TRAIL.color()))
+                .values().stream()
                 .max(Comparator.comparingDouble(EtpetsMainViewTest::computeRelativeLuminance))
                 .orElseThrow();
     }
 
     @Test
     void testComputePetColors() {
-        Color baseColor = EntityDescriptors.PET.color();
+        Color baseColor = Objects.requireNonNull(EntityDescriptors.PET.color());
 
         List<Color> petColors = EtpetsMainView.computePetColors(baseColor);
 
@@ -79,7 +81,7 @@ final class EtpetsMainViewTest {
         Color groundColor = EntityDescriptors.GROUND.color();
         Color strongestTrailColor = computeStrongestTrailColor();
 
-        List<Color> petColors = EtpetsMainView.computePetColors(EntityDescriptors.PET.color());
+        List<Color> petColors = EtpetsMainView.computePetColors(Objects.requireNonNull(EntityDescriptors.PET.color()));
 
         for (Color petColor : petColors) {
             assertAll(
@@ -94,7 +96,7 @@ final class EtpetsMainViewTest {
 
     @Test
     void testResolvePetColor() {
-        Color baseColor = EntityDescriptors.PET.color();
+        Color baseColor = Objects.requireNonNull(EntityDescriptors.PET.color());
         List<Color> petColors = EtpetsMainView.computePetColors(baseColor);
         Pet worstPet = createPet(EtpetsBalance.PET_TRAITS_MAX_ENERGY_MIN,
                 EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_MAX,

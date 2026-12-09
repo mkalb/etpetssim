@@ -10,6 +10,7 @@ import de.mkalb.etpetssim.simulations.etpets.model.entity.TerrainConstant;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.Trail;
 import org.junit.jupiter.api.Test;
 
+import java.util.Objects;
 import java.util.Random;
 
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsLogicTestSupport.createConfig;
@@ -55,7 +56,7 @@ final class EtpetsStepRunnerTest {
                 () -> assertSame(pet, model.agentModel().getEntity(PET_COORDINATE)),
                 () -> assertEquals(EtpetsBalance.PET_CURRENT_ENERGY_MAX - EtpetsBalance.PET_STEP_ENERGY_LOSS,
                         pet.currentEnergy()),
-                () -> assertEquals(PetActionType.WAIT, pet.lastAction().type()),
+                () -> assertEquals(PetActionType.WAIT, Objects.requireNonNull(pet.lastAction()).type()),
                 () -> assertEquals(EtpetsBalance.TRAIL_INTENSITY_DEFAULT,
                         assertInstanceOf(Trail.class, model.terrainModel().getEntity(PET_COORDINATE)).intensity()),
                 () -> assertSame(egg, model.agentModel().getEntity(EGG_COORDINATE)),
