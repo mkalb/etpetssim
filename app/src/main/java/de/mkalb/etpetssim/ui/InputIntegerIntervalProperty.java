@@ -162,8 +162,8 @@ public record InputIntegerIntervalProperty(
             lower = new SimpleIntegerProperty(initialLower) {
                 @Override
                 public void set(int newValue) {
-                    // Qualified access, because upper is assigned after this property; set is called only later.
-                    logIfInvalid(newValue, LoggingIntervalValues.this.upper.get(), min, max, step);
+                    // upper is assigned after this property, but set is called only after construction.
+                    logIfInvalid(newValue, upper.get(), min, max, step);
                     // The value is set even if it is invalid.
                     super.set(newValue);
                 }
