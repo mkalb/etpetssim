@@ -157,6 +157,7 @@ public record InputIntegerIntervalProperty(
         private final IntegerProperty lower;
         private final IntegerProperty upper;
 
+        @SuppressWarnings("ClassNestingDepth")
         private LoggingIntervalValues(int initialLower, int initialUpper, int min, int max, int step) {
             lower = new SimpleIntegerProperty(initialLower) {
                 @Override
