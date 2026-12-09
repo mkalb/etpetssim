@@ -111,11 +111,12 @@ final class SugarSimulationManagerTest {
     void testConstructorPlacesSameSugarForAllEdgeBehaviors() {
         List<String> expected = describeCells(createManager(v -> v.agentPercent = 0.0d));
 
-        assertAll(SugarConstraints.GRID_EDGE_BEHAVIOR_VALUES.stream()
-                .<Executable>map(gridEdgeBehavior -> () -> assertEquals(expected, describeCells(createManager(v -> {
+        Stream<Executable> checks = SugarConstraints.GRID_EDGE_BEHAVIOR_VALUES.stream()
+                .map(gridEdgeBehavior -> () -> assertEquals(expected, describeCells(createManager(v -> {
                     v.gridEdgeBehavior = gridEdgeBehavior;
                     v.agentPercent = 0.0d;
-                })), gridEdgeBehavior.name())));
+                })), gridEdgeBehavior.name()));
+        assertAll(checks);
     }
 
     @Test
