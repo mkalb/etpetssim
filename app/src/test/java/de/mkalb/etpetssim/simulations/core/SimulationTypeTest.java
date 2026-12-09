@@ -75,7 +75,7 @@ final class SimulationTypeTest {
         assertEquals(Optional.of(SimulationType.SIMULATION_LAB), SimulationType.fromCliArgument("lab"));
 
         assertEquals(Optional.empty(), SimulationType.fromCliArgument("start"));
-        assertEquals(Optional.empty(), SimulationType.fromCliArgument("notfound"));
+        assertEquals(Optional.empty(), SimulationType.fromCliArgument("unknown"));
     }
 
     @Test

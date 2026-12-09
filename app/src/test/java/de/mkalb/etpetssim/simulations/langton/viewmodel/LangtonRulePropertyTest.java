@@ -41,6 +41,7 @@ final class LangtonRulePropertyTest {
         );
     }
 
+    @SuppressWarnings("SpellCheckingInspection")
     @ParameterizedTest
     @CsvSource({
             "RL,          SQUARE,   RL",
