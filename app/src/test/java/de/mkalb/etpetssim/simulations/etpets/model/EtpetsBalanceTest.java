@@ -117,7 +117,8 @@ final class EtpetsBalanceTest {
 
     @Test
     void testReproductionMinEnergyIsBelowEveryMaxEnergy() {
-        assertTrue(PET_TRAITS_REPRODUCTION_MIN_ENERGY_MAX < PET_TRAITS_MAX_ENERGY_MIN);
+        assertOrdered("PET_TRAITS_REPRODUCTION_MIN_ENERGY", PET_TRAITS_REPRODUCTION_MIN_ENERGY_MAX,
+                PET_TRAITS_MAX_ENERGY_MIN);
     }
 
     @Test
