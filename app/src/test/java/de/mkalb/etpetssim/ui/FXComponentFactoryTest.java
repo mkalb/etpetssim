@@ -450,8 +450,8 @@ final class FXComponentFactoryTest {
                     () -> assertTrue(upperSpinner.isEditable()),
                     () -> assertTrue(lowerSpinner.getStyleClass().contains(STYLE_CLASS)),
                     () -> assertTrue(upperSpinner.getStyleClass().contains(STYLE_CLASS)),
-                    () -> assertEquals(Integer.valueOf(5), lowerSpinner.getValue()),
-                    () -> assertEquals(Integer.valueOf(15), upperSpinner.getValue()),
+                    () -> assertEquals(5, lowerSpinner.getValue()),
+                    () -> assertEquals(15, upperSpinner.getValue()),
                     () -> assertEquals("Age", control.label().getText()),
                     () -> assertSame(lowerSpinner, control.label().getLabelFor()),
                     () -> assertEquals(TOOLTIP, control.label().getTooltip().getText()),
@@ -508,7 +508,7 @@ final class FXComponentFactoryTest {
             assertAll(
                     () -> assertEquals(expectedLower, property.getLower()),
                     () -> assertEquals(expectedUpper, property.getUpper()),
-                    () -> assertEquals(Integer.valueOf(expectedValue), spinner.getValue()),
+                    () -> assertEquals(expectedValue, spinner.getValue()),
                     () -> assertEquals(String.valueOf(expectedValue), spinner.getEditor().getText())
             );
         });
@@ -531,7 +531,7 @@ final class FXComponentFactoryTest {
             assertAll(
                     () -> assertEquals(15, lowerAfterCommit),
                     () -> assertEquals(15, property.getUpper()),
-                    () -> assertEquals(Integer.valueOf(15), upperSpinner.getValue())
+                    () -> assertEquals(15, upperSpinner.getValue())
             );
         });
     }
@@ -556,8 +556,8 @@ final class FXComponentFactoryTest {
                     () -> assertEquals(15, upperAfterDecrement),
                     () -> assertEquals(0, property.getLower()),
                     () -> assertEquals(20, property.getUpper()),
-                    () -> assertEquals(Integer.valueOf(0), lowerSpinner.getValue()),
-                    () -> assertEquals(Integer.valueOf(20), upperSpinner.getValue()),
+                    () -> assertEquals(0, lowerSpinner.getValue()),
+                    () -> assertEquals(20, upperSpinner.getValue()),
                     () -> assertEquals("0", lowerSpinner.getEditor().getText()),
                     () -> assertEquals("20", upperSpinner.getEditor().getText())
             );
@@ -579,8 +579,8 @@ final class FXComponentFactoryTest {
             assertAll(
                     () -> assertEquals(15, property.getLower()),
                     () -> assertEquals(20, property.getUpper()),
-                    () -> assertEquals(Integer.valueOf(15), lowerSpinner.getValue()),
-                    () -> assertEquals(Integer.valueOf(20), upperSpinner.getValue())
+                    () -> assertEquals(15, lowerSpinner.getValue()),
+                    () -> assertEquals(20, upperSpinner.getValue())
             );
         });
     }
