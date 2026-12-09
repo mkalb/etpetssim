@@ -15,10 +15,10 @@ import java.util.function.Consumer;
  * Rule input of Conway's Game of Life with one preset selection per cell shape and the editable rule string.
  *
  * <p>Three {@link InputChoiceProperty} instances hold shape-specific preset selections
- * (one per {@link de.mkalb.etpetssim.engine.CellShape}). Selecting a preset sets the
- * {@link #stringProperty()} to the corresponding S/B rule string, which in turn
- * triggers the registered {@link #setRulesChangedListener(Consumer) rulesChangedListener} callback
- * so the ViewModel can update the checkbox grid.
+ * (one per {@link de.mkalb.etpetssim.engine.CellShape}). Selecting a preset applies the corresponding S/B rule
+ * string with {@link #applyRuleText(String)}, which triggers the registered
+ * {@link #setRulesChangedListener(Consumer) rulesChangedListener} callback, also if the string equals the current
+ * text, so the ViewModel can update the checkbox grid.
  *
  * <p>Manual text in S/B or B/S notation entered in the text field also triggers the callback; parsing errors
  * are silently ignored and the checkbox grid remains unchanged.
@@ -48,23 +48,11 @@ public final class ConwayRuleProperty {
         presetHexagon = InputChoiceProperty.ofEnum(PRESET_HEXAGON_DEFAULT, ConwayRulePresetHexagon.class,
                 ConwayRulePresetHexagon::displayName);
 
-        presetTriangle.property().addListener((_, _, newVal) -> ruleString.set(newVal.ruleString()));
-        presetSquare.property().addListener((_, _, newVal) -> ruleString.set(newVal.ruleString()));
-        presetHexagon.property().addListener((_, _, newVal) -> ruleString.set(newVal.ruleString()));
+        presetTriangle.property().addListener((_, _, newVal) -> applyRuleText(newVal.ruleString()));
+        presetSquare.property().addListener((_, _, newVal) -> applyRuleText(newVal.ruleString()));
+        presetHexagon.property().addListener((_, _, newVal) -> applyRuleText(newVal.ruleString()));
 
-        ruleString.addListener((_, _, newVal) -> {
-            if ((newVal == null) || newVal.isBlank()) {
-                return;
-            }
-            try {
-                ConwayTransitionRules rules = ConwayTransitionRules.parse(newVal);
-                if (rulesChangedListener != null) {
-                    rulesChangedListener.accept(rules);
-                }
-            } catch (IllegalArgumentException _) {
-                // Silently ignore invalid rule input; the checkbox grid remains unchanged.
-            }
-        });
+        ruleString.addListener((_, _, newVal) -> handleRuleTextChange(newVal));
     }
 
     /**
@@ -107,6 +95,35 @@ public final class ConwayRuleProperty {
 
     public InputChoiceProperty<ConwayRulePresetHexagon> presetHexagonProperty() {
         return presetHexagon;
+    }
+
+    /**
+     * Sets the rule text and applies it like a text-field change, also if it equals the current text.
+     *
+     * <p>Blank text and text with a parsing error are ignored like a text-field change.
+     *
+     * @param text the rule text in S/B or B/S notation
+     */
+    public void applyRuleText(String text) {
+        if (text.equals(ruleString.get())) {
+            handleRuleTextChange(text);
+        } else {
+            ruleString.set(text);
+        }
+    }
+
+    private void handleRuleTextChange(@Nullable String text) {
+        if ((text == null) || text.isBlank()) {
+            return;
+        }
+        try {
+            ConwayTransitionRules rules = ConwayTransitionRules.parse(text);
+            if (rulesChangedListener != null) {
+                rulesChangedListener.accept(rules);
+            }
+        } catch (IllegalArgumentException _) {
+            // Silently ignore invalid rule input; the checkbox grid remains unchanged.
+        }
     }
 
 }
