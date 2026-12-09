@@ -64,10 +64,6 @@ final class EtpetsAgentLogicTest {
         return apply(model, createConfig(), activePetCells, eggCells, new Random(1L));
     }
 
-    private static EtpetsStatistics apply(EtpetsGridModel model, int activePetCells, int eggCells, Random random) {
-        return apply(model, createConfig(), activePetCells, eggCells, random);
-    }
-
     private static EtpetsStatistics apply(EtpetsGridModel model, EtpetsConfig config, int activePetCells,
                                           int eggCells, Random random) {
         EtpetsStatistics statistics = new EtpetsStatistics(model.structure());
@@ -344,7 +340,7 @@ final class EtpetsAgentLogicTest {
             model.agentModel().setEntity(PET_COORDINATE, createFertilePet(1));
             model.agentModel().setEntity(partnerCoordinate, createFertilePet(2));
 
-            apply(model, 2, 0, new Random(seeds.nextLong()));
+            apply(model, createConfig(), 2, 0, new Random(seeds.nextLong()));
 
             for (GridCoordinate coordinate : commonNeighbors) {
                 if (model.agentModel().getEntity(coordinate) instanceof PetEgg) {
