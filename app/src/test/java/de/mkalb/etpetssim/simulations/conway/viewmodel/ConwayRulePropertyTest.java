@@ -113,6 +113,20 @@ final class ConwayRulePropertyTest {
     }
 
     @Test
+    void testPresetPropertiesKeepTextForEmptyPreset() {
+        ConwayRuleProperty ruleProperty = new ConwayRuleProperty();
+        ruleProperty.presetSquareProperty().property().setValue(ConwayRulePresetSquare.HIGHLIFE);
+        List<ConwayTransitionRules> recordedRules = recordRules(ruleProperty);
+
+        ruleProperty.presetSquareProperty().property().setValue(ConwayRulePresetSquare.EMPTY);
+
+        assertAll(
+                () -> assertEquals(ConwayRulePresetSquare.HIGHLIFE.ruleString(), ruleProperty.stringProperty().get()),
+                () -> assertTrue(recordedRules.isEmpty())
+        );
+    }
+
+    @Test
     void testApplyRuleText() {
         ConwayRuleProperty ruleProperty = new ConwayRuleProperty();
         List<ConwayTransitionRules> recordedRules = recordRules(ruleProperty);
@@ -139,8 +153,23 @@ final class ConwayRulePropertyTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "  ", "23", "B3/23"})
-    void testApplyRuleTextIgnoresBlankAndInvalidInput(String input) {
+    @ValueSource(strings = {"", "  "})
+    void testApplyRuleTextKeepsTextForBlankText(String input) {
+        ConwayRuleProperty ruleProperty = new ConwayRuleProperty();
+        ruleProperty.stringProperty().set("23/3");
+        List<ConwayTransitionRules> recordedRules = recordRules(ruleProperty);
+
+        ruleProperty.applyRuleText(input);
+
+        assertAll(
+                () -> assertEquals("23/3", ruleProperty.stringProperty().get()),
+                () -> assertTrue(recordedRules.isEmpty())
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"23", "B3/23"})
+    void testApplyRuleTextIgnoresInvalidInput(String input) {
         ConwayRuleProperty ruleProperty = new ConwayRuleProperty();
         ruleProperty.stringProperty().set(input);
         List<ConwayTransitionRules> recordedRules = recordRules(ruleProperty);
