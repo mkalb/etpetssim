@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 final class SnakeHeadTest {
 
@@ -25,6 +26,14 @@ final class SnakeHeadTest {
         snakeHead.move(new GridCoordinate(1, 1), CompassDirection.N, 0, 2);
 
         assertEquals(Integer.MAX_VALUE, snakeHead.points());
+    }
+
+    @Test
+    void testMoveRejectsNegativeAddedPoints() {
+        SnakeHead snakeHead = createSnakeHead();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> snakeHead.move(new GridCoordinate(1, 2), CompassDirection.N, 0, -1));
     }
 
     @Test

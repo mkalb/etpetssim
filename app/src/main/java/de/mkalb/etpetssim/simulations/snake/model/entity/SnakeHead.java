@@ -119,6 +119,9 @@ public final class SnakeHead implements SnakeEntity {
                                          CompassDirection moveDirection,
                                          int additionalGrowth,
                                          int addedPoints) {
+        if (addedPoints < 0) {
+            throw new IllegalArgumentException("addedPoints must be >= 0, but was: " + addedPoints);
+        }
         snakeSegments.addFirst(lastHeadCoordinate);
         direction = moveDirection;
         pendingGrowth += additionalGrowth;
