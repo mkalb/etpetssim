@@ -238,8 +238,8 @@ final class WatorStepLogicTest {
         assertAll(
                 () -> assertSame(shark, model.getEntity(EAST)),
                 () -> assertEquals(TerrainConstant.WATER, model.getEntity(CENTER)),
-                () -> assertEquals(WatorConstraints.SHARK_BIRTH_ENERGY_DEFAULT
-                                - WatorConstraints.SHARK_ENERGY_LOSS_PER_STEP_DEFAULT
+                () -> assertEquals((WatorConstraints.SHARK_BIRTH_ENERGY_DEFAULT
+                                - WatorConstraints.SHARK_ENERGY_LOSS_PER_STEP_DEFAULT)
                                 + WatorConstraints.SHARK_ENERGY_GAIN_PER_FISH_DEFAULT,
                         shark.currentEnergy()),
                 () -> assertEquals(0, statistics.fishCells()),

@@ -99,7 +99,7 @@ final class SugarUserActionTest {
                 () -> assertEquals(expectedAmount, sugar.maxAmount()),
                 () -> assertEquals(expectedAmount, sugar.currentAmount()),
                 () -> assertEquals(resourceCellsBefore, manager.statistics().resourceCells()),
-                () -> assertEquals(totalSugarBefore - oldAmount + expectedAmount, manager.statistics().totalSugar()),
+                () -> assertEquals((totalSugarBefore - oldAmount) + expectedAmount, manager.statistics().totalSugar()),
                 () -> assertEquals(SugarCensus.from(manager.currentGridModel()).totalSugar(),
                         manager.statistics().totalSugar())
         );
