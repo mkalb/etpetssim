@@ -14,7 +14,6 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.Region;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
@@ -71,10 +70,8 @@ public final class SugarObservationView extends AbstractObservationView<SugarEnt
         if (gridCell != null) {
             if (gridCell.agentEntity() instanceof Agent agent) {
                 setFormattedIntegerValue(currentEnergyLabel, agent.currentEnergy());
-                Optional<SugarStatistics> statistics = viewModel.getStatistics();
-                if (statistics.isPresent()) {
-                    setFormattedIntegerValue(ageLabel, agent.ageAtStepCount(statistics.get().stepCount()));
-                }
+                viewModel.getStatistics().ifPresent(
+                        statistics -> setFormattedIntegerValue(ageLabel, agent.ageAtStepCount(statistics.stepCount())));
                 // With permadeath, agents have no maximum age, so it stays unknown.
                 if (currentConfig.get().deathMode() == SugarDeathMode.REPLACEMENT) {
                     setFormattedIntegerValue(maxAgeLabel, agent.maxAge());

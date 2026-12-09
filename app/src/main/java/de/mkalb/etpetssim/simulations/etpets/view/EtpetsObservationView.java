@@ -18,7 +18,6 @@ import javafx.scene.layout.Region;
 import org.jspecify.annotations.Nullable;
 
 import java.text.NumberFormat;
-import java.util.Optional;
 
 /**
  * Observation view of ET Pets.
@@ -161,10 +160,8 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
 
     private void updatePetLabels(Pet pet) {
         updateIdLabels(pet.id(), pet.parentAId(), pet.parentBId());
-        Optional<EtpetsStatistics> statistics = viewModel.getStatistics();
-        if (statistics.isPresent()) {
-            setFormattedIntegerValue(ageLabel, pet.ageAtStepCount(statistics.get().stepCount()));
-        }
+        viewModel.getStatistics().ifPresent(
+                statistics -> setFormattedIntegerValue(ageLabel, pet.ageAtStepCount(statistics.stepCount())));
         updateTraitLabels(pet.traits());
 
         // A dead pet is shown for one step; its energy is meaningless and its last action is from the step before.

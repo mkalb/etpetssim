@@ -100,10 +100,8 @@ public final class SugarAgentLogic {
             return;
         }
         for (int i = 0; i < diedAgents; i++) {
-            Optional<GridCoordinate> spawnCoordinate = findRandomFreeCell(structure, random, agentModel);
-            if (spawnCoordinate.isPresent()) {
-                agentModel.setEntity(spawnCoordinate.get(), createAgent(config, random, stepIndex));
-            }
+            findRandomFreeCell(structure, random, agentModel).ifPresent(
+                    spawnCoordinate -> agentModel.setEntity(spawnCoordinate, createAgent(config, random, stepIndex)));
         }
     }
 
