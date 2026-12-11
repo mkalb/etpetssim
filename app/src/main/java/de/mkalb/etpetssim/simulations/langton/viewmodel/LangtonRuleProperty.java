@@ -83,7 +83,16 @@ public final class LangtonRuleProperty {
         return rules;
     }
 
-    private void applyPreset(LangtonRulePreset preset) {
+    /**
+     * Sets the rule text to the rule string of the preset and clears the label; called when a preset is selected and
+     * when the selected preset is confirmed again. An {@code EMPTY} preset keeps the current rule text and label.
+     *
+     * @param preset the preset to apply
+     */
+    public void applyPreset(LangtonRulePreset preset) {
+        if (preset.ruleString().isBlank()) {
+            return;
+        }
         ruleString.set(preset.ruleString());
         label.set("");
     }

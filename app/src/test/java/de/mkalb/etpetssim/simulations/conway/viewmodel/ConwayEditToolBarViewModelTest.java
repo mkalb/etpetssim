@@ -47,47 +47,15 @@ final class ConwayEditToolBarViewModelTest {
     }
 
     @Test
-    void testSetSelectedPatternChoice() {
-        ConwayEditToolBarViewModel viewModel = createViewModel(createConfig(CellShape.SQUARE));
-        ConwayPatternChoice lastChoice = viewModel.availablePatternChoices().getLast();
-
-        viewModel.setSelectedPatternChoice(lastChoice);
-
-        assertSame(lastChoice, viewModel.getSelectedPatternChoice());
-    }
-
-    @Test
-    void testSetSelectedPatternChoiceAcceptsNull() {
-        ConwayEditToolBarViewModel viewModel = createViewModel(createConfig(CellShape.SQUARE));
-
-        viewModel.setSelectedPatternChoice(null);
-
-        assertNull(viewModel.getSelectedPatternChoice());
-    }
-
-    @Test
-    void testSetSelectedPatternChoiceIgnoresUnavailableChoice() {
-        ConwayEditToolBarViewModel viewModel = createViewModel(createConfig(CellShape.SQUARE));
-        ConwayPatternChoice selectedChoice = viewModel.getSelectedPatternChoice();
-        ConwayPatternChoice unavailableChoice = ConwayPatterns.choices().stream()
-                .filter(choice -> !viewModel.availablePatternChoices().contains(choice))
-                .findFirst()
-                .orElseThrow();
-
-        viewModel.setSelectedPatternChoice(unavailableChoice);
-
-        assertSame(selectedChoice, viewModel.getSelectedPatternChoice());
-    }
-
-    @Test
     void testUpdateAvailablePatternChoices() {
         ConwayConfig config = createConfig(CellShape.SQUARE);
 
         ConwayEditToolBarViewModel viewModel = createViewModel(config);
 
+        var patternChoices = viewModel.patternChoices();
         assertAll(
-                () -> assertEquals(ConwayPatterns.availableChoices(config), viewModel.availablePatternChoices()),
-                () -> assertSame(viewModel.availablePatternChoices().getFirst(), viewModel.getSelectedPatternChoice())
+                () -> assertEquals(ConwayPatterns.availableChoices(config), patternChoices.availableChoices()),
+                () -> assertSame(patternChoices.availableChoices().getFirst(), patternChoices.getSelectedChoice())
         );
     }
 
@@ -98,14 +66,28 @@ final class ConwayEditToolBarViewModelTest {
         viewModel.updateAvailablePatternChoices(createConfig(CellShape.HEXAGON));
 
         assertAll(
-                () -> assertTrue(viewModel.availablePatternChoices().isEmpty()),
-                () -> assertNull(viewModel.getSelectedPatternChoice())
+                () -> assertTrue(viewModel.patternChoices().availableChoices().isEmpty()),
+                () -> assertNull(viewModel.patternChoices().getSelectedChoice())
         );
+    }
+
+    @Test
+    void testUpdateAvailablePatternChoicesKeepsSelectionForSameConfig() {
+        ConwayConfig config = createConfig(CellShape.SQUARE);
+        ConwayEditToolBarViewModel viewModel = createViewModel(config);
+        ConwayPatternChoice lastChoice = viewModel.patternChoices().availableChoices().getLast();
+        viewModel.patternChoices().setSelectedChoice(lastChoice);
+
+        viewModel.updateAvailablePatternChoices(config);
+
+        assertSame(lastChoice, viewModel.patternChoices().getSelectedChoice());
     }
 
     @Test
     void testUpdateAvailablePatternChoicesReplacesChoicesForOtherRules() {
         ConwayEditToolBarViewModel viewModel = createViewModel(createConfig(CellShape.SQUARE));
+        var patternChoices = viewModel.patternChoices();
+        patternChoices.setSelectedChoice(patternChoices.availableChoices().getLast());
         ConwayConfig highlifeConfig = createConfig(CellShape.SQUARE,
                 ConwayTransitionRules.parse(ConwayRulePresetSquare.HIGHLIFE.ruleString()));
 
@@ -113,8 +95,8 @@ final class ConwayEditToolBarViewModelTest {
 
         assertAll(
                 () -> assertEquals(ConwayPatterns.availableChoices(highlifeConfig),
-                        viewModel.availablePatternChoices()),
-                () -> assertSame(viewModel.availablePatternChoices().getFirst(), viewModel.getSelectedPatternChoice())
+                        patternChoices.availableChoices()),
+                () -> assertSame(patternChoices.availableChoices().getFirst(), patternChoices.getSelectedChoice())
         );
     }
 
@@ -125,24 +107,12 @@ final class ConwayEditToolBarViewModelTest {
         Optional<ConwayUserActionContext.PlacePattern> context = viewModel.resolveSelectedPatternContext();
 
         assertEquals(Optional.of(new ConwayUserActionContext.PlacePattern(
-                Objects.requireNonNull(viewModel.getSelectedPatternChoice()))), context);
+                Objects.requireNonNull(viewModel.patternChoices().getSelectedChoice()))), context);
     }
 
     @Test
     void testResolveSelectedPatternContextReturnsEmptyWithoutSelection() {
         ConwayEditToolBarViewModel viewModel = createViewModel(createConfig(CellShape.HEXAGON));
-
-        assertTrue(viewModel.resolveSelectedPatternContext().isEmpty());
-    }
-
-    @Test
-    void testResolveSelectedPatternContextReturnsEmptyForUnavailableSelection() {
-        ConwayEditToolBarViewModel viewModel = createViewModel(createConfig(CellShape.SQUARE));
-        ConwayPatternChoice unavailableChoice = ConwayPatterns.choices().stream()
-                .filter(choice -> !viewModel.availablePatternChoices().contains(choice))
-                .findFirst()
-                .orElseThrow();
-        viewModel.selectedPatternChoiceProperty().set(unavailableChoice);
 
         assertTrue(viewModel.resolveSelectedPatternContext().isEmpty());
     }

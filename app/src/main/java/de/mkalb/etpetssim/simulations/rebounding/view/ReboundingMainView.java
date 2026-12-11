@@ -5,7 +5,6 @@ import de.mkalb.etpetssim.core.AppLogger;
 import de.mkalb.etpetssim.engine.model.GridCell;
 import de.mkalb.etpetssim.engine.model.WritableGridModel;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorRegistry;
-import de.mkalb.etpetssim.engine.neighborhood.CompassDirection;
 import de.mkalb.etpetssim.simulations.core.shared.CellDisplayMode;
 import de.mkalb.etpetssim.simulations.core.view.AbstractMainView;
 import de.mkalb.etpetssim.simulations.core.view.CanvasPainters;
@@ -21,18 +20,9 @@ import de.mkalb.etpetssim.simulations.rebounding.model.entity.ReboundingEntity;
 import de.mkalb.etpetssim.simulations.rebounding.shared.ReboundingUserActionContext;
 import de.mkalb.etpetssim.simulations.rebounding.viewmodel.ReboundingEditToolBarViewModel;
 import de.mkalb.etpetssim.ui.CellDimension;
-import de.mkalb.etpetssim.ui.FXComponentFactory;
 import de.mkalb.etpetssim.ui.FXGridCanvasPainter;
-import de.mkalb.etpetssim.ui.FXStyleClasses;
-import javafx.beans.binding.Bindings;
 import javafx.beans.property.ObjectProperty;
-import javafx.beans.value.ChangeListener;
-import javafx.collections.ObservableList;
 import javafx.scene.Node;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
-import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.StrokeType;
 import org.jspecify.annotations.Nullable;
@@ -56,7 +46,6 @@ public final class ReboundingMainView
 
     private static final Color SELECTED_STROKE_COLOR = Color.WHITE;
     private static final double SELECTED_STROKE_LINE_WIDTH = 1.5d;
-    private static final double EDIT_OPTION_BOX_SPACING = 6.0d;
     private static final String REBOUNDING_TOOL_ID_ADD_REBOUNDER = "rebounding.addRebounder";
     private static final String REBOUNDING_TOOL_ID_ADD_WALL = "rebounding.addWall";
     private static final String REBOUNDING_TOOL_ID_FILL_WALLS = "rebounding.fillWalls";
@@ -196,64 +185,13 @@ public final class ReboundingMainView
 
     @Override
     protected Node createEditToolBarOptionPanel(ObjectProperty<String> selectedToolId) {
-        ObservableList<CompassDirection> availableDirections = editToolBarViewModel.availableDirections();
-        ComboBox<CompassDirection> directionComboBox = new ComboBox<>();
-        directionComboBox.setItems(availableDirections);
-        directionComboBox.setMaxWidth(Double.MAX_VALUE);
-        directionComboBox.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_COMBOBOX);
-        directionComboBox.setCellFactory(_ -> createDirectionCell());
-        directionComboBox.setButtonCell(createDirectionCell());
-        CompassDirection selectedDirection = editToolBarViewModel.getSelectedDirection();
-        if (selectedDirection != null) {
-            directionComboBox.setValue(selectedDirection);
-        }
-
-        Label directionLabel = FXComponentFactory.createLabeledControl(
-                directionComboBox,
-                AppLocalization.getText(REBOUNDING_TOOLBAR_ADD_REBOUNDER_DIRECTION),
-                AppLocalization.getText(REBOUNDING_TOOLBAR_ADD_REBOUNDER_DIRECTION_TOOLTIP),
-                FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_LABEL).label();
-
-        ChangeListener<@Nullable CompassDirection> comboSelectionListener =
-                (_, _, newValue) -> editToolBarViewModel.setSelectedDirection(newValue);
-        ChangeListener<@Nullable CompassDirection> viewModelSelectionListener = (_, _, newValue) -> {
-            if (directionComboBox.getValue() != newValue) {
-                if (newValue == null) {
-                    directionComboBox.getSelectionModel().clearSelection();
-                } else {
-                    directionComboBox.setValue(newValue);
-                }
-            }
-        };
-        var selectedDirectionProperty = editToolBarViewModel.selectedDirectionProperty();
-        directionComboBox.valueProperty().addListener(comboSelectionListener);
-        selectedDirectionProperty.addListener(viewModelSelectionListener);
-        registerEditToolBarCleanup(() -> {
-            directionComboBox.valueProperty().removeListener(comboSelectionListener);
-            selectedDirectionProperty.removeListener(viewModelSelectionListener);
-        });
-
-        var enabledBinding = Bindings.createBooleanBinding(
-                () -> REBOUNDING_TOOL_ID_ADD_REBOUNDER.equals(selectedToolId.get())
-                        && !availableDirections.isEmpty(),
-                selectedToolId,
-                availableDirections);
-        directionLabel.disableProperty().bind(enabledBinding.not());
-        directionComboBox.disableProperty().bind(enabledBinding.not());
-        registerEditToolBarCleanup(() -> {
-            directionLabel.disableProperty().unbind();
-            directionComboBox.disableProperty().unbind();
-            enabledBinding.dispose();
-        });
-
-        HBox optionPanel = new HBox(directionLabel, directionComboBox);
-        optionPanel.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_PANEL);
-        optionPanel.setSpacing(EDIT_OPTION_BOX_SPACING);
-        return optionPanel;
-    }
-
-    private ListCell<CompassDirection> createDirectionCell() {
-        return FXComponentFactory.createTextListCell(direction -> AppLocalization.getText(direction.nameResourceKey()));
+        return createOptionPanel(createConfigDependentChoiceOptionBox(
+                editToolBarViewModel.directionChoices(),
+                direction -> AppLocalization.getText(direction.nameResourceKey()),
+                REBOUNDING_TOOLBAR_ADD_REBOUNDER_DIRECTION,
+                REBOUNDING_TOOLBAR_ADD_REBOUNDER_DIRECTION_TOOLTIP,
+                REBOUNDING_TOOL_ID_ADD_REBOUNDER,
+                selectedToolId));
     }
 
 }

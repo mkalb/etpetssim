@@ -9,7 +9,6 @@ import de.mkalb.etpetssim.simulations.conway.model.ConwayConfig;
 import de.mkalb.etpetssim.simulations.conway.model.ConwaySimulationManager;
 import de.mkalb.etpetssim.simulations.conway.model.ConwayStatistics;
 import de.mkalb.etpetssim.simulations.conway.model.entity.ConwayEntity;
-import de.mkalb.etpetssim.simulations.conway.shared.ConwayPatternChoice;
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayUserActionContext;
 import de.mkalb.etpetssim.simulations.conway.viewmodel.ConwayEditToolBarViewModel;
 import de.mkalb.etpetssim.simulations.core.view.AbstractMainView;
@@ -20,25 +19,14 @@ import de.mkalb.etpetssim.simulations.core.viewmodel.MainViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionDescriptor;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionScope;
 import de.mkalb.etpetssim.ui.CellDimension;
-import de.mkalb.etpetssim.ui.FXComponentFactory;
 import de.mkalb.etpetssim.ui.FXGridCanvasPainter;
-import de.mkalb.etpetssim.ui.FXStyleClasses;
-import javafx.beans.binding.Bindings;
 import javafx.beans.property.ObjectProperty;
-import javafx.beans.value.ChangeListener;
-import javafx.collections.ObservableList;
-import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
-import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.StrokeType;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.function.Function;
 
 /**
@@ -57,7 +45,6 @@ public final class ConwayMainView
 
     private static final Color SELECTED_STROKE_COLOR = Color.BLACK;
     private static final double SELECTED_STROKE_LINE_WIDTH = 1.5d;
-    private static final double EDIT_OPTION_BOX_SPACING = 6.0d;
     private static final String CONWAY_TOOL_ID_CLEAR_GRID = "conway.clearGrid";
     private static final String CONWAY_TOOL_ID_PLACE_PATTERN = "conway.placePattern";
     private static final String CONWAY_TOOL_ID_TOGGLE_CELL = "conway.toggleCell";
@@ -193,66 +180,13 @@ public final class ConwayMainView
 
     @Override
     protected Node createEditToolBarOptionPanel(ObjectProperty<String> selectedToolId) {
-        ObservableList<ConwayPatternChoice> availablePatternChoices = editToolBarViewModel.availablePatternChoices();
-        ComboBox<ConwayPatternChoice> patternComboBox = new ComboBox<>();
-        patternComboBox.setItems(availablePatternChoices);
-        patternComboBox.setMaxWidth(Double.MAX_VALUE);
-        patternComboBox.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_COMBOBOX);
-        patternComboBox.setCellFactory(_ -> createPatternChoiceCell());
-        patternComboBox.setButtonCell(createPatternChoiceCell());
-        ConwayPatternChoice selectedPatternChoice = editToolBarViewModel.getSelectedPatternChoice();
-        if (selectedPatternChoice != null) {
-            patternComboBox.setValue(selectedPatternChoice);
-        }
-
-        Label patternLabel = FXComponentFactory.createLabeledControl(
-                patternComboBox,
-                AppLocalization.getText(CONWAY_TOOLBAR_PATTERN),
-                AppLocalization.getText(CONWAY_TOOLBAR_PATTERN_TOOLTIP),
-                FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_LABEL).label();
-
-        ChangeListener<@Nullable ConwayPatternChoice> comboSelectionListener =
-                (_, _, newValue) -> editToolBarViewModel.setSelectedPatternChoice(newValue);
-        ChangeListener<@Nullable ConwayPatternChoice> viewModelSelectionListener = (_, _, newValue) -> {
-            if (!Objects.equals(patternComboBox.getValue(), newValue)) {
-                if (newValue == null) {
-                    patternComboBox.getSelectionModel().clearSelection();
-                } else {
-                    patternComboBox.setValue(newValue);
-                }
-            }
-        };
-        var selectedPatternChoiceProperty = editToolBarViewModel.selectedPatternChoiceProperty();
-        patternComboBox.valueProperty().addListener(comboSelectionListener);
-        selectedPatternChoiceProperty.addListener(viewModelSelectionListener);
-        registerEditToolBarCleanup(() -> {
-            patternComboBox.valueProperty().removeListener(comboSelectionListener);
-            selectedPatternChoiceProperty.removeListener(viewModelSelectionListener);
-        });
-
-        var enabledBinding = Bindings.createBooleanBinding(
-                () -> CONWAY_TOOL_ID_PLACE_PATTERN.equals(selectedToolId.get())
-                        && !availablePatternChoices.isEmpty(),
-                selectedToolId,
-                availablePatternChoices);
-        patternLabel.disableProperty().bind(enabledBinding.not());
-        patternComboBox.disableProperty().bind(enabledBinding.not());
-        registerEditToolBarCleanup(() -> {
-            patternLabel.disableProperty().unbind();
-            patternComboBox.disableProperty().unbind();
-            enabledBinding.dispose();
-        });
-
-        HBox optionPanel = new HBox(patternLabel, patternComboBox);
-        optionPanel.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_PANEL);
-        optionPanel.setAlignment(Pos.CENTER_LEFT);
-        optionPanel.setSpacing(EDIT_OPTION_BOX_SPACING);
-
-        return optionPanel;
-    }
-
-    private ListCell<ConwayPatternChoice> createPatternChoiceCell() {
-        return FXComponentFactory.createTextListCell(choice -> AppLocalization.getText(choice.labelKey()));
+        return createOptionPanel(createConfigDependentChoiceOptionBox(
+                editToolBarViewModel.patternChoices(),
+                choice -> AppLocalization.getText(choice.labelKey()),
+                CONWAY_TOOLBAR_PATTERN,
+                CONWAY_TOOLBAR_PATTERN_TOOLTIP,
+                CONWAY_TOOL_ID_PLACE_PATTERN,
+                selectedToolId));
     }
 
 }

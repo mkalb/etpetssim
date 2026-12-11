@@ -4,13 +4,8 @@ import de.mkalb.etpetssim.simulations.conway.model.ConwayConfig;
 import de.mkalb.etpetssim.simulations.conway.model.ConwayPatterns;
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayPatternChoice;
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayUserActionContext;
-import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.SimpleObjectProperty;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
-import org.jspecify.annotations.Nullable;
+import de.mkalb.etpetssim.simulations.core.viewmodel.ConfigDependentChoices;
 
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -18,45 +13,19 @@ import java.util.Optional;
  */
 public final class ConwayEditToolBarViewModel {
 
-    private final ObservableList<ConwayPatternChoice> availablePatternChoices = FXCollections.observableArrayList();
-    private final ObjectProperty<@Nullable ConwayPatternChoice> selectedPatternChoice = new SimpleObjectProperty<>();
+    private final ConfigDependentChoices<ConwayPatternChoice> patternChoices = new ConfigDependentChoices<>();
 
-    public ObservableList<ConwayPatternChoice> availablePatternChoices() {
-        return availablePatternChoices;
-    }
-
-    public ObjectProperty<@Nullable ConwayPatternChoice> selectedPatternChoiceProperty() {
-        return selectedPatternChoice;
-    }
-
-    public @Nullable ConwayPatternChoice getSelectedPatternChoice() {
-        return selectedPatternChoice.get();
-    }
-
-    public void setSelectedPatternChoice(@Nullable ConwayPatternChoice patternChoice) {
-        if ((patternChoice == null) || containsChoiceId(patternChoice.choiceId())) {
-            selectedPatternChoice.set(patternChoice);
-        }
+    public ConfigDependentChoices<ConwayPatternChoice> patternChoices() {
+        return patternChoices;
     }
 
     public void updateAvailablePatternChoices(ConwayConfig config) {
-        List<ConwayPatternChoice> availableChoices = ConwayPatterns.availableChoices(config);
-        availablePatternChoices.setAll(availableChoices);
-        selectedPatternChoice.set(availableChoices.isEmpty() ? null : availableChoices.getFirst());
+        patternChoices.updateAvailableChoices(ConwayPatterns.availableChoices(config));
     }
 
     public Optional<ConwayUserActionContext.PlacePattern> resolveSelectedPatternContext() {
-        ConwayPatternChoice patternChoice = selectedPatternChoice.get();
-        if ((patternChoice == null) || !containsChoiceId(patternChoice.choiceId())) {
-            return Optional.empty();
-        }
-        return Optional.of(new ConwayUserActionContext.PlacePattern(patternChoice));
-    }
-
-    private boolean containsChoiceId(String choiceId) {
-        return availablePatternChoices.stream()
-                .map(ConwayPatternChoice::choiceId)
-                .anyMatch(choiceId::equals);
+        return Optional.ofNullable(patternChoices.getSelectedChoice())
+                .map(ConwayUserActionContext.PlacePattern::new);
     }
 
 }

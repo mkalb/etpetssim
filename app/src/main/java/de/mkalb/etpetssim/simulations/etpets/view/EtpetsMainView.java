@@ -1,6 +1,5 @@
 package de.mkalb.etpetssim.simulations.etpets.view;
 
-import de.mkalb.etpetssim.core.AppLocalization;
 import de.mkalb.etpetssim.core.AppLogger;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptor;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorRegistry;
@@ -32,17 +31,10 @@ import de.mkalb.etpetssim.simulations.etpets.model.entity.Trail;
 import de.mkalb.etpetssim.simulations.etpets.shared.EtpetsUserActionContext;
 import de.mkalb.etpetssim.simulations.etpets.viewmodel.EtpetsEditToolBarViewModel;
 import de.mkalb.etpetssim.ui.CellDimension;
-import de.mkalb.etpetssim.ui.FXComponentFactory;
 import de.mkalb.etpetssim.ui.FXGridCanvasPainter;
 import de.mkalb.etpetssim.ui.FXPaintFactory;
-import de.mkalb.etpetssim.ui.FXStyleClasses;
-import de.mkalb.etpetssim.ui.InputChoiceProperty;
-import javafx.beans.binding.Bindings;
 import javafx.beans.property.ObjectProperty;
-import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.StrokeType;
 import org.jspecify.annotations.Nullable;
@@ -78,7 +70,6 @@ public final class EtpetsMainView extends AbstractMainView<
     private static final double PET_EGG_MAX_FACTOR_DELTA = 0.30d;
 
     private static final double DEAD_PET_BRIGHTNESS_FACTOR = 0.20d;
-    private static final double EDIT_OPTION_BOX_SPACING = 6.0d;
     private static final String ETPETS_TOOL_ID_REMOVE_AGENT = "etpets.removeAgent";
     private static final String ETPETS_TOOL_ID_SET_RESOURCE = "etpets.setResource";
     private static final String ETPETS_TOOL_ID_SET_TERRAIN = "etpets.setTerrain";
@@ -365,20 +356,17 @@ public final class EtpetsMainView extends AbstractMainView<
 
     @Override
     protected Node createEditToolBarOptionPanel(ObjectProperty<String> selectedToolId) {
-        HBox optionPanel = new HBox(
-                createOptionBox(editToolBarViewModel.selectedTerrainChoiceProperty(),
+        return createOptionPanel(
+                createChoiceOptionBox(editToolBarViewModel.selectedTerrainChoiceProperty(),
                         ETPETS_TOOLBAR_SET_TERRAIN_OPTION,
                         ETPETS_TOOLBAR_SET_TERRAIN_OPTION_TOOLTIP,
                         ETPETS_TOOL_ID_SET_TERRAIN,
                         selectedToolId),
-                createOptionBox(editToolBarViewModel.selectedResourceChoiceProperty(),
+                createChoiceOptionBox(editToolBarViewModel.selectedResourceChoiceProperty(),
                         ETPETS_TOOLBAR_SET_RESOURCE_OPTION,
                         ETPETS_TOOLBAR_SET_RESOURCE_OPTION_TOOLTIP,
                         ETPETS_TOOL_ID_SET_RESOURCE,
                         selectedToolId));
-        optionPanel.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_PANEL);
-        optionPanel.setSpacing(EDIT_OPTION_BOX_SPACING);
-        return optionPanel;
     }
 
     private Color resolveTerrainFillColor(GridEntityDescriptor descriptor,
@@ -424,35 +412,6 @@ public final class EtpetsMainView extends AbstractMainView<
                     baseColor);
             case NoAgent _ -> baseColor;
         };
-    }
-
-    private <T> HBox createOptionBox(InputChoiceProperty<T> choiceProperty,
-                                     String labelKey,
-                                     String tooltipKey,
-                                     String toolId,
-                                     ObjectProperty<String> selectedToolId) {
-        var control = FXComponentFactory.createLabeledChoiceComboBox(
-                choiceProperty,
-                AppLocalization.getText(labelKey),
-                AppLocalization.getText(tooltipKey),
-                FXStyleClasses.SIMULATION_EDIT_TOOLBAR_COMBOBOX,
-                this::registerEditToolBarCleanup);
-        Label label = control.label();
-        label.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_LABEL);
-        var comboBox = control.controlRegion();
-
-        var disableWhenToolNotSelected = Bindings.not(selectedToolId.isEqualTo(toolId));
-        label.disableProperty().bind(disableWhenToolNotSelected);
-        comboBox.disableProperty().bind(disableWhenToolNotSelected);
-        registerEditToolBarCleanup(() -> {
-            label.disableProperty().unbind();
-            comboBox.disableProperty().unbind();
-        });
-
-        HBox optionBox = new HBox(label, comboBox);
-        optionBox.setAlignment(Pos.CENTER_LEFT);
-        optionBox.setSpacing(EDIT_OPTION_BOX_SPACING);
-        return optionBox;
     }
 
 }

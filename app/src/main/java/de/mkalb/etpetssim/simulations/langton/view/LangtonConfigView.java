@@ -39,34 +39,17 @@ public final class LangtonConfigView extends AbstractConfigView<LangtonConfig, L
         var layoutPane = createLayoutPane();
 
         // Rules
-        var presetTriangleControl = FXComponentFactory.createLabeledChoiceComboBox(
-                viewModel.ruleProperty().presetTriangleProperty(),
-                AppLocalization.getText(LANGTON_CONFIG_PRESET_TRIANGLE),
-                AppLocalization.getText(LANGTON_CONFIG_PRESET_TRIANGLE_TOOLTIP),
-                FXStyleClasses.CONFIG_COMBOBOX
-        );
-        var presetSquareControl = FXComponentFactory.createLabeledChoiceComboBox(
-                viewModel.ruleProperty().presetSquareProperty(),
-                AppLocalization.getText(LANGTON_CONFIG_PRESET_SQUARE),
-                AppLocalization.getText(LANGTON_CONFIG_PRESET_SQUARE_TOOLTIP),
-                FXStyleClasses.CONFIG_COMBOBOX
-        );
-        var presetHexagonControl = FXComponentFactory.createLabeledChoiceComboBox(
-                viewModel.ruleProperty().presetHexagonProperty(),
-                AppLocalization.getText(LANGTON_CONFIG_PRESET_HEXAGON),
-                AppLocalization.getText(LANGTON_CONFIG_PRESET_HEXAGON_TOOLTIP),
-                FXStyleClasses.CONFIG_COMBOBOX
-        );
-
-        bindVisibilityToCellShape(presetTriangleControl.label(), presetTriangleControl.controlRegion(),
-                CellShape.TRIANGLE);
-        bindVisibilityToCellShape(presetSquareControl.label(), presetSquareControl.controlRegion(), CellShape.SQUARE);
-        bindVisibilityToCellShape(presetHexagonControl.label(), presetHexagonControl.controlRegion(),
-                CellShape.HEXAGON);
+        var ruleProperty = viewModel.ruleProperty();
+        var presetTriangleControl = createRulePresetControl(CellShape.TRIANGLE, ruleProperty.presetTriangleProperty(),
+                LANGTON_CONFIG_PRESET_TRIANGLE, LANGTON_CONFIG_PRESET_TRIANGLE_TOOLTIP, ruleProperty::applyPreset);
+        var presetSquareControl = createRulePresetControl(CellShape.SQUARE, ruleProperty.presetSquareProperty(),
+                LANGTON_CONFIG_PRESET_SQUARE, LANGTON_CONFIG_PRESET_SQUARE_TOOLTIP, ruleProperty::applyPreset);
+        var presetHexagonControl = createRulePresetControl(CellShape.HEXAGON, ruleProperty.presetHexagonProperty(),
+                LANGTON_CONFIG_PRESET_HEXAGON, LANGTON_CONFIG_PRESET_HEXAGON_TOOLTIP, ruleProperty::applyPreset);
 
         var ruleControl = FXComponentFactory.createLabeledStringTextBox(
-                viewModel.ruleProperty().stringProperty(),
-                viewModel.ruleProperty().labelProperty(),
+                ruleProperty.stringProperty(),
+                ruleProperty.labelProperty(),
                 AppLocalization.getText(LANGTON_CONFIG_RULE),
                 AppLocalization.getText(LANGTON_CONFIG_RULE_PROMPT),
                 AppLocalization.getText(LANGTON_CONFIG_RULE_TOOLTIP),

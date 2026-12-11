@@ -74,7 +74,8 @@ size of the grid.
 
 One preset list is shown for each cell shape, labeled **Triangle**, **Square**, or **Hexagon**; only the list for the
 selected cell shape is visible, and each offers well-known turn rules that suit that shape. No preset is selected by
-default. Selecting a preset fills in the turn rule.
+default. Selecting a preset fills in the turn rule; choosing the selected preset again restores its rule after a
+manual change.
 
 **Turn rule** (default RL) sets one turn per terrain color with L (left), R (right), L2 (left twice), R2 (right twice),
 N (no turn), and U (U-turn), with 2 to 16 turns in total; triangle cells allow only L, R, and U. An empty rule or one

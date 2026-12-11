@@ -969,6 +969,11 @@ ScrollPane .decrement-arrow {
     -fx-spacing: 4;
 }
 
+.simulation-edit-toolbar-option-box {
+    -fx-alignment: center-left;
+    -fx-spacing: 4;
+}
+
 .simulation-edit-toolbar-option-label {
     -fx-text-fill: #aeefff;
     -fx-font-size: 11;

@@ -21,6 +21,7 @@ import de.mkalb.etpetssim.simulations.conway.view.ConwayObservationView;
 import de.mkalb.etpetssim.simulations.conway.viewmodel.ConwayConfigViewModel;
 import de.mkalb.etpetssim.simulations.core.SimulationShutdownHandle;
 import de.mkalb.etpetssim.simulations.core.shared.CellDisplayMode;
+import de.mkalb.etpetssim.simulations.core.viewmodel.ConfigDependentChoices;
 import de.mkalb.etpetssim.simulations.core.viewmodel.ControlViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.MainViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.ObservationViewModel;
@@ -35,11 +36,14 @@ import de.mkalb.etpetssim.testsupport.FXTestSupport;
 import de.mkalb.etpetssim.ui.CellDimension;
 import de.mkalb.etpetssim.ui.FXGridCanvasPainter;
 import de.mkalb.etpetssim.ui.FXPaintFactory;
+import de.mkalb.etpetssim.ui.FXStyleClasses;
 import de.mkalb.etpetssim.ui.GridGeometry;
+import de.mkalb.etpetssim.ui.InputChoiceProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.geometry.Orientation;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.SplitPane;
@@ -78,6 +82,10 @@ final class AbstractMainViewTest {
 
     private static final GridCoordinate SELECTED_COORDINATE = new GridCoordinate(1, 2);
     private static final String TOOL_ID_GLOBAL = "test.global";
+    private static final String TOOL_ID_OPTION = "test.option";
+    private static final String TOOL_ID_OTHER = "test.other";
+    private static final String OPTION_LABEL_KEY = "conway.toolbar.pattern";
+    private static final String OPTION_TOOLTIP_KEY = "conway.toolbar.pattern.tooltip";
 
     @BeforeAll
     static void setUpBeforeAll() {
@@ -243,6 +251,79 @@ final class AbstractMainViewTest {
             SimulationShutdownHandle secondShutdownHandle = view.shutdownSimulation();
 
             assertSame(firstShutdownHandle, secondShutdownHandle);
+        });
+    }
+
+    @Test
+    void testCreateOptionPanel() {
+        FXTestSupport.runAndWait(() -> {
+            AbstractMainView<?, ?, ?, ?, ?, ?, ?, ?> view = createMainView();
+            HBox optionBox = new HBox();
+
+            HBox optionPanel = view.createOptionPanel(optionBox);
+
+            assertAll(
+                    () -> assertEquals(List.of(optionBox), optionPanel.getChildren()),
+                    () -> assertEquals(List.of(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_PANEL),
+                            optionPanel.getStyleClass())
+            );
+            view.shutdownSimulation();
+        });
+    }
+
+    @Test
+    void testCreateChoiceOptionBox() {
+        FXTestSupport.runAndWait(() -> {
+            AbstractMainView<?, ?, ?, ?, ?, ?, ?, ?> view = createMainView();
+            ObjectProperty<String> selectedToolId = new SimpleObjectProperty<>(TOOL_ID_OTHER);
+            InputChoiceProperty<String> choiceProperty = InputChoiceProperty.ofList(
+                    "first", List.of("first", "second"), String::toUpperCase);
+
+            HBox optionBox = view.createChoiceOptionBox(choiceProperty, OPTION_LABEL_KEY, OPTION_TOOLTIP_KEY,
+                    TOOL_ID_OPTION, selectedToolId);
+            boolean disabledForOtherTool = optionBox.isDisabled();
+            selectedToolId.set(TOOL_ID_OPTION);
+
+            assertAll(
+                    () -> assertTrue(disabledForOtherTool),
+                    () -> assertFalse(optionBox.isDisabled()),
+                    () -> assertEquals(List.of(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_BOX),
+                            optionBox.getStyleClass()),
+                    () -> assertTrue(optionBox.getChildren().getFirst().getStyleClass()
+                            .contains(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_LABEL))
+            );
+            view.shutdownSimulation();
+        });
+    }
+
+    @Test
+    void testCreateConfigDependentChoiceOptionBox() {
+        FXTestSupport.runAndWait(() -> {
+            AbstractMainView<?, ?, ?, ?, ?, ?, ?, ?> view = createMainView();
+            ObjectProperty<String> selectedToolId = new SimpleObjectProperty<>(TOOL_ID_OPTION);
+            ConfigDependentChoices<String> choices = new ConfigDependentChoices<>();
+
+            HBox optionBox = view.createConfigDependentChoiceOptionBox(choices, String::toUpperCase,
+                    OPTION_LABEL_KEY, OPTION_TOOLTIP_KEY, TOOL_ID_OPTION, selectedToolId);
+            ComboBox<?> comboBox = assertInstanceOf(ComboBox.class, optionBox.getChildren().get(1));
+            boolean visibleWithoutChoices = optionBox.isVisible() || optionBox.isManaged();
+            choices.updateAvailableChoices(List.of("first", "second"));
+            Object comboBoxValueAfterUpdate = comboBox.getValue();
+            comboBox.getSelectionModel().select(1);
+            String selectedChoiceAfterComboBoxSelection = choices.getSelectedChoice();
+            selectedToolId.set(TOOL_ID_OTHER);
+
+            assertAll(
+                    () -> assertFalse(visibleWithoutChoices),
+                    () -> assertTrue(optionBox.isVisible()),
+                    () -> assertTrue(optionBox.isManaged()),
+                    () -> assertEquals("first", comboBoxValueAfterUpdate),
+                    () -> assertEquals("second", selectedChoiceAfterComboBoxSelection),
+                    () -> assertTrue(optionBox.isDisabled()),
+                    () -> assertEquals(List.of(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_BOX),
+                            optionBox.getStyleClass())
+            );
+            view.shutdownSimulation();
         });
     }
 

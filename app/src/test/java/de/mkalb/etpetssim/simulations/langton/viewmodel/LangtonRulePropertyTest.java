@@ -103,4 +103,30 @@ final class LangtonRulePropertyTest {
         );
     }
 
+    @Test
+    void testApplyPresetReappliesSelectedPreset() {
+        LangtonRuleProperty ruleProperty = new LangtonRuleProperty();
+        ruleProperty.presetSquareProperty().property().setValue(LangtonRulePresetSquare.RLR);
+        ruleProperty.stringProperty().set("RL");
+
+        ruleProperty.applyPreset(LangtonRulePresetSquare.RLR);
+
+        assertEquals(LangtonRulePresetSquare.RLR.ruleString(), ruleProperty.stringProperty().get());
+    }
+
+    @Test
+    void testApplyPresetKeepsRuleTextForEmptyPreset() {
+        LangtonRuleProperty ruleProperty = new LangtonRuleProperty();
+        ruleProperty.presetSquareProperty().property().setValue(LangtonRulePresetSquare.RLR);
+        ruleProperty.stringProperty().set("RL");
+        ruleProperty.labelProperty().set("RL");
+
+        ruleProperty.presetSquareProperty().property().setValue(LangtonRulePresetSquare.EMPTY);
+
+        assertAll(
+                () -> assertEquals("RL", ruleProperty.stringProperty().get()),
+                () -> assertEquals("RL", ruleProperty.labelProperty().get())
+        );
+    }
+
 }

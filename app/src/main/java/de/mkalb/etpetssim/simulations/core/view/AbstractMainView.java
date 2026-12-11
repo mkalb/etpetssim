@@ -17,15 +17,19 @@ import de.mkalb.etpetssim.simulations.core.model.SimulationConfig;
 import de.mkalb.etpetssim.simulations.core.model.SimulationStatistics;
 import de.mkalb.etpetssim.simulations.core.shared.CellDisplayMode;
 import de.mkalb.etpetssim.simulations.core.shared.SimulationUserActionContext;
+import de.mkalb.etpetssim.simulations.core.viewmodel.ConfigDependentChoices;
 import de.mkalb.etpetssim.simulations.core.viewmodel.MainViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationNotificationType;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationStepEvent;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionDescriptor;
 import de.mkalb.etpetssim.ui.CellDimension;
+import de.mkalb.etpetssim.ui.FXComponentFactory;
 import de.mkalb.etpetssim.ui.FXGridCanvasPainter;
 import de.mkalb.etpetssim.ui.FXPaintFactory;
 import de.mkalb.etpetssim.ui.FXStyleClasses;
 import de.mkalb.etpetssim.ui.GridGeometry;
+import de.mkalb.etpetssim.ui.InputChoiceProperty;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.geometry.Orientation;
@@ -33,11 +37,13 @@ import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.canvas.Canvas;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.SplitPane;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -49,7 +55,9 @@ import org.jspecify.annotations.Nullable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 
 /**
  * Abstract base of the main views of the regular 2D simulations.
@@ -279,6 +287,99 @@ public abstract class AbstractMainView<
         editToolBar.registerCleanup(cleanupAction);
     }
 
+    /**
+     * Creates the option panel of the edit toolbar, e.g., for {@link #createEditToolBarOptionPanel(ObjectProperty)}.
+     *
+     * <p>The layout of the panel and of its option boxes comes from the style sheet.
+     *
+     * @param optionBoxes the option boxes in display order, e.g., created with
+     *                    {@link #createChoiceOptionBox(InputChoiceProperty, String, String, String, ObjectProperty)}
+     * @return the option panel
+     */
+    protected final HBox createOptionPanel(Node... optionBoxes) {
+        HBox optionPanel = new HBox(optionBoxes);
+        optionPanel.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_PANEL);
+        return optionPanel;
+    }
+
+    /**
+     * Creates an option box with a labeled combo box for a fixed catalog of choices.
+     *
+     * <p>The box is enabled only while the tool with the given id is selected.
+     *
+     * @param choiceProperty the choice property of the edit toolbar ViewModel
+     * @param labelKey       the localization key of the label
+     * @param tooltipKey     the localization key of the tooltip
+     * @param toolId         the id of the tool that uses the choice
+     * @param selectedToolId the id of the selected tool
+     * @param <T>            the choice type
+     * @return the option box
+     */
+    protected final <T> HBox createChoiceOptionBox(InputChoiceProperty<T> choiceProperty,
+                                                   String labelKey,
+                                                   String tooltipKey,
+                                                   String toolId,
+                                                   ObjectProperty<String> selectedToolId) {
+        var control = FXComponentFactory.createLabeledChoiceComboBox(
+                choiceProperty,
+                AppLocalization.getText(labelKey),
+                AppLocalization.getText(tooltipKey),
+                FXStyleClasses.SIMULATION_EDIT_TOOLBAR_COMBOBOX,
+                this::registerEditToolBarCleanup);
+        control.label().getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_LABEL);
+        return createOptionBox(control.label(), control.controlRegion(), toolId, selectedToolId);
+    }
+
+    /**
+     * Creates an option box with a labeled combo box for choices that depend on the config.
+     *
+     * <p>The box is hidden while the choice list is empty and enabled only while the tool with the given id is
+     * selected. The combo box and the selection of the choices are kept in sync in both directions.
+     *
+     * @param choices        the choices of the edit toolbar ViewModel
+     * @param textProvider   returns the display text of a choice
+     * @param labelKey       the localization key of the label
+     * @param tooltipKey     the localization key of the tooltip
+     * @param toolId         the id of the tool that uses the choice
+     * @param selectedToolId the id of the selected tool
+     * @param <T>            the choice type
+     * @return the option box
+     */
+    protected final <T> HBox createConfigDependentChoiceOptionBox(ConfigDependentChoices<T> choices,
+                                                                  Function<T, String> textProvider,
+                                                                  String labelKey,
+                                                                  String tooltipKey,
+                                                                  String toolId,
+                                                                  ObjectProperty<String> selectedToolId) {
+        ComboBox<T> comboBox = new ComboBox<>(choices.availableChoices());
+        comboBox.setMaxWidth(Double.MAX_VALUE);
+        comboBox.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_COMBOBOX);
+        comboBox.setCellFactory(_ -> FXComponentFactory.createTextListCell(textProvider));
+        comboBox.setButtonCell(FXComponentFactory.createTextListCell(textProvider));
+        T selectedChoice = choices.getSelectedChoice();
+        if (selectedChoice != null) {
+            comboBox.setValue(selectedChoice);
+        }
+        registerSelectionListeners(comboBox, choices);
+
+        Label label = FXComponentFactory.createLabeledControl(
+                comboBox,
+                AppLocalization.getText(labelKey),
+                AppLocalization.getText(tooltipKey),
+                FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_LABEL).label();
+
+        HBox optionBox = createOptionBox(label, comboBox, toolId, selectedToolId);
+        var notEmptyBinding = Bindings.isNotEmpty(choices.availableChoices());
+        optionBox.visibleProperty().bind(notEmptyBinding);
+        optionBox.managedProperty().bind(optionBox.visibleProperty());
+        registerEditToolBarCleanup(() -> {
+            optionBox.visibleProperty().unbind();
+            optionBox.managedProperty().unbind();
+            notEmptyBinding.dispose();
+        });
+        return optionBox;
+    }
+
     protected final Canvas overlayCanvas() {
         return overlayCanvas;
     }
@@ -375,6 +476,34 @@ public abstract class AbstractMainView<
             }
         };
         viewModel.selectedGridCellProperty().addListener(selectedGridCellListener);
+    }
+
+    private HBox createOptionBox(Label label, Region control, String toolId, ObjectProperty<String> selectedToolId) {
+        HBox optionBox = new HBox(label, control);
+        optionBox.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_BOX);
+        optionBox.disableProperty().bind(selectedToolId.isNotEqualTo(toolId));
+        registerEditToolBarCleanup(() -> optionBox.disableProperty().unbind());
+        return optionBox;
+    }
+
+    private <T> void registerSelectionListeners(ComboBox<T> comboBox, ConfigDependentChoices<T> choices) {
+        ChangeListener<@Nullable T> comboBoxSelectionListener =
+                (_, _, newValue) -> choices.setSelectedChoice(newValue);
+        ChangeListener<@Nullable T> choicesSelectionListener = (_, _, newValue) -> {
+            if (!Objects.equals(comboBox.getValue(), newValue)) {
+                if (newValue == null) {
+                    comboBox.getSelectionModel().clearSelection();
+                } else {
+                    comboBox.setValue(newValue);
+                }
+            }
+        };
+        comboBox.valueProperty().addListener(comboBoxSelectionListener);
+        choices.selectedChoiceProperty().addListener(choicesSelectionListener);
+        registerEditToolBarCleanup(() -> {
+            comboBox.valueProperty().removeListener(comboBoxSelectionListener);
+            choices.selectedChoiceProperty().removeListener(choicesSelectionListener);
+        });
     }
 
     private void handleMouseClickedCoordinate(GridCoordinate mouseCoordinate) {

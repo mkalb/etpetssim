@@ -16,16 +16,26 @@ import de.mkalb.etpetssim.ui.InputIntegerIntervalProperty;
 import de.mkalb.etpetssim.ui.InputIntegerProperty;
 import javafx.beans.binding.Bindings;
 import javafx.beans.value.ObservableBooleanValue;
+import javafx.scene.Node;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Skin;
 import javafx.scene.control.TitledPane;
+import javafx.scene.control.skin.ComboBoxListViewSkin;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * Base class for building simulation configuration views.
@@ -39,6 +49,32 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
 
     protected AbstractConfigView(VM viewModel) {
         this.viewModel = viewModel;
+    }
+
+    static void registerPresetConfirmationHandlers(@Nullable Skin<?> skin, Runnable reapplyPreset) {
+        if (skin instanceof ComboBoxListViewSkin<?> listViewSkin) {
+            Node popupContent = listViewSkin.getPopupContent();
+            // The target of a release is the pressed node, so dragging the scrollbar does not count as a confirmation.
+            popupContent.addEventFilter(MouseEvent.MOUSE_RELEASED, event -> {
+                if ((event.getTarget() instanceof Node target) && isInFilledListCell(target)) {
+                    reapplyPreset.run();
+                }
+            });
+            popupContent.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+                if (event.getCode() == KeyCode.ENTER) {
+                    reapplyPreset.run();
+                }
+            });
+        }
+    }
+
+    private static boolean isInFilledListCell(Node node) {
+        for (Node current = node; current != null; current = current.getParent()) {
+            if (current instanceof ListCell<?> cell) {
+                return !cell.isEmpty();
+            }
+        }
+        return false;
     }
 
     /**
@@ -120,6 +156,47 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
         label.managedProperty().bind(label.visibleProperty());
         controlRegion.visibleProperty().bind(viewModel.cellShapeProperty().property().isEqualTo(cellShape));
         controlRegion.managedProperty().bind(controlRegion.visibleProperty());
+    }
+
+    /**
+     * Creates the rule preset selection of one cell shape, which is visible only while this cell shape is selected.
+     *
+     * <p>Confirming the selected preset again in the popup list (click or Enter) passes it to {@code reapplyPreset}. A
+     * {@link ComboBox} reports only a changed selection, so selecting the preset that is already selected would not
+     * restore its rule after the user changed the rule. Applying a newly selected preset a second time must have no
+     * effect.
+     *
+     * @param cellShape      the cell shape for which the selection is visible
+     * @param presetProperty the preset property of the cell shape
+     * @param labelKey       the localization key of the label
+     * @param tooltipKey     the localization key of the tooltip
+     * @param reapplyPreset  applies the confirmed preset again
+     * @param <P>            the preset type of the cell shape
+     * @return the labeled preset combo box
+     */
+    protected final <P> FXComponentFactory.LabeledControl<ComboBox<P>> createRulePresetControl(
+            CellShape cellShape,
+            InputChoiceProperty<P> presetProperty,
+            String labelKey,
+            String tooltipKey,
+            Consumer<? super P> reapplyPreset) {
+        var presetControl = FXComponentFactory.createLabeledChoiceComboBox(
+                presetProperty,
+                AppLocalization.getText(labelKey),
+                AppLocalization.getText(tooltipKey),
+                FXStyleClasses.CONFIG_COMBOBOX
+        );
+        ComboBox<P> comboBox = presetControl.controlRegion();
+        bindVisibilityToCellShape(presetControl.label(), comboBox, cellShape);
+        Runnable reapplySelectedPreset = () -> {
+            P preset = comboBox.getValue();
+            if (preset != null) {
+                reapplyPreset.accept(preset);
+            }
+        };
+        comboBox.skinProperty().addListener(
+                (_, _, skin) -> registerPresetConfirmationHandlers(skin, reapplySelectedPreset));
+        return presetControl;
     }
 
     /**

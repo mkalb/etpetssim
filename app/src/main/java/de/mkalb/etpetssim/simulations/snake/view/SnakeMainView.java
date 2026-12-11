@@ -1,6 +1,5 @@
 package de.mkalb.etpetssim.simulations.snake.view;
 
-import de.mkalb.etpetssim.core.AppLocalization;
 import de.mkalb.etpetssim.engine.GridCoordinate;
 import de.mkalb.etpetssim.engine.model.GridCell;
 import de.mkalb.etpetssim.engine.model.WritableGridModel;
@@ -20,14 +19,9 @@ import de.mkalb.etpetssim.simulations.snake.model.entity.SnakeHead;
 import de.mkalb.etpetssim.simulations.snake.shared.SnakeUserActionContext;
 import de.mkalb.etpetssim.simulations.snake.viewmodel.SnakeEditToolBarViewModel;
 import de.mkalb.etpetssim.ui.CellDimension;
-import de.mkalb.etpetssim.ui.FXComponentFactory;
 import de.mkalb.etpetssim.ui.FXGridCanvasPainter;
-import de.mkalb.etpetssim.ui.FXStyleClasses;
-import javafx.beans.binding.Bindings;
 import javafx.beans.property.ObjectProperty;
 import javafx.scene.Node;
-import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.StrokeType;
 import org.jspecify.annotations.Nullable;
@@ -95,7 +89,6 @@ public final class SnakeMainView
 
     private static final Color SELECTED_STROKE_COLOR = Color.PINK;
     private static final double SELECTED_STROKE_LINE_WIDTH = 1.5d;
-    private static final double EDIT_OPTION_BOX_SPACING = 6.0d;
 
     private final SnakeEditToolBarViewModel editToolBarViewModel;
     private final SnakeColors aliveColors;
@@ -262,28 +255,12 @@ public final class SnakeMainView
 
     @Override
     protected Node createEditToolBarOptionPanel(ObjectProperty<String> selectedToolId) {
-        var strategyControl = FXComponentFactory.createLabeledChoiceComboBox(
+        return createOptionPanel(createChoiceOptionBox(
                 editToolBarViewModel.selectedStrategyProperty(),
-                AppLocalization.getText(SNAKE_TOOLBAR_ADD_SNAKE_STRATEGY),
-                AppLocalization.getText(SNAKE_TOOLBAR_ADD_SNAKE_STRATEGY_TOOLTIP),
-                FXStyleClasses.SIMULATION_EDIT_TOOLBAR_COMBOBOX,
-                this::registerEditToolBarCleanup);
-        Label strategyLabel = strategyControl.label();
-        strategyLabel.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_LABEL);
-        var strategyComboBox = strategyControl.controlRegion();
-
-        var disableWhenNoAddSnakeToolSelected = Bindings.not(selectedToolId.isEqualTo(SNAKE_TOOL_ID_ADD_SNAKE));
-        strategyLabel.disableProperty().bind(disableWhenNoAddSnakeToolSelected);
-        strategyComboBox.disableProperty().bind(disableWhenNoAddSnakeToolSelected);
-        registerEditToolBarCleanup(() -> {
-            strategyLabel.disableProperty().unbind();
-            strategyComboBox.disableProperty().unbind();
-        });
-
-        HBox optionPanel = new HBox(strategyLabel, strategyComboBox);
-        optionPanel.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_PANEL);
-        optionPanel.setSpacing(EDIT_OPTION_BOX_SPACING);
-        return optionPanel;
+                SNAKE_TOOLBAR_ADD_SNAKE_STRATEGY,
+                SNAKE_TOOLBAR_ADD_SNAKE_STRATEGY_TOOLTIP,
+                SNAKE_TOOL_ID_ADD_SNAKE,
+                selectedToolId));
     }
 
     private void drawSnake(FXGridCanvasPainter painter, CellDimension cellDimension,

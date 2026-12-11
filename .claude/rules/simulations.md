@@ -191,8 +191,10 @@ one simulation (see "Entity Design").
 - Do not mutate a bound property directly; update its source.
 - Offer a fixed catalog of choices in an edit toolbar ViewModel (e.g., the constants of an enum) as an
   `InputChoiceProperty` that selects the first choice at its field declaration, without an explicit constructor, and
-  show it with `FXComponentFactory.createLabeledChoiceComboBox(..)`. Use an observable list with a `@Nullable`
-  selection only for choices that depend on the config (e.g., the patterns of `ConwayEditToolBarViewModel`).
+  show it with `AbstractMainView.createChoiceOptionBox(..)`. Use a `ConfigDependentChoices` field only for choices
+  that depend on the config (e.g., the patterns of `ConwayEditToolBarViewModel`), and show it with
+  `AbstractMainView.createConfigDependentChoiceOptionBox(..)`. Lay out the option panel of the edit toolbar with
+  `AbstractMainView.createOptionPanel(..)` and the style sheet only.
 
 ### Threading
 

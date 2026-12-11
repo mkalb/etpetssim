@@ -53,7 +53,8 @@ With **Cell display** set to **Bordered shape**, walls and rebounders get a thin
 - **Add rebounder:** places a new rebounder on the selected cell, but only on a free ground cell. Its **Direction**
   option sets the direction of the new rebounder: North, Northeast, East, Southeast, South, Southwest, West, and
   Northwest for square cells with the neighborhood mode Edges and vertices; North, East, South, and West for square
-  cells with Edges only; and North, Northeast, Southeast, South, Southwest, and Northwest for hexagon cells.
+  cells with Edges only; and North, Northeast, Southeast, South, Southwest, and Northwest for hexagon cells. After a
+  restart, the chosen direction stays selected if it is still available.
 
 ## Configuration
 
