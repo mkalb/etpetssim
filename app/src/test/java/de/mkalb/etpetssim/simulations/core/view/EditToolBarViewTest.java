@@ -325,7 +325,7 @@ final class EditToolBarViewTest {
             Fixture fixture = createRebuiltFixture(new Label());
             BooleanProperty available = new SimpleBooleanProperty(true);
             fixture.rebuild(List.of(CELL_DESCRIPTOR,
-                    createDescriptor(TOOL_ID_OTHER_CELL, SimulationUserActionScope.SELECTED_CELL, available)),
+                            createDescriptor(TOOL_ID_OTHER_CELL, SimulationUserActionScope.SELECTED_CELL, available)),
                     new Label());
             fixture.toggleButton(2).fire();
 

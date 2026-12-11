@@ -257,6 +257,9 @@ public abstract class AbstractMainView<
     /**
      * Returns user-action descriptors used to build edit controls above the canvas.
      *
+     * <p>Called for each rebuild of the edit toolbar and for each clicked cell. Implementations should pass an existing
+     * property as the availability condition of a descriptor instead of creating a binding on each call.
+     *
      * @return descriptor list; empty when the simulation has no user-edit actions
      */
     protected List<SimulationUserActionDescriptor<CTX>> createUserActionDescriptors() {
