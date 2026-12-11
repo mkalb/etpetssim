@@ -150,6 +150,29 @@ final class AbstractConfigViewTest {
     }
 
     @Test
+    void testCreateConfigTitledPaneKeepsExistingDisableBinding() {
+        FXTestSupport.runAndWait(() -> {
+            TestConfigView view = createView(true);
+            var labeledControl = createLabeledTextField();
+            var unused = new SimpleBooleanProperty(true);
+            view.bindDisabledWhileUnused(labeledControl, unused);
+            view.createConfigTitledPane(TITLE, labeledControl);
+            boolean disabledWhileUnused = labeledControl.controlRegion().isDisabled();
+
+            unused.set(false);
+            boolean disabledWhileUsed = labeledControl.controlRegion().isDisabled();
+
+            view.viewModel.simulationState().set(SimulationState.PAUSED);
+
+            assertAll(
+                    () -> assertTrue(disabledWhileUnused),
+                    () -> assertFalse(disabledWhileUsed),
+                    () -> assertTrue(labeledControl.controlRegion().isDisabled())
+            );
+        });
+    }
+
+    @Test
     void testBindVisibilityToCellShape() {
         FXTestSupport.runAndWait(() -> {
             TestConfigView view = createView(true);
