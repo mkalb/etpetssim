@@ -284,6 +284,38 @@ final class AbstractConfigViewTest {
     }
 
     @Test
+    void testCreateNeighborhoodModeControlDisablesForHexagonCells() {
+        FXTestSupport.runAndWait(() -> {
+            TestConfigView view = createView(true);
+            InputChoiceProperty<NeighborhoodMode> neighborhoodMode = InputChoiceProperty.ofList(
+                    NeighborhoodMode.EDGES_AND_VERTICES, List.of(NeighborhoodMode.values()), NeighborhoodMode::name);
+            var neighborhoodModeControl = view.createNeighborhoodModeControl(neighborhoodMode);
+            view.createConfigTitledPane(TITLE, neighborhoodModeControl);
+            boolean disabledForSquare = neighborhoodModeControl.label().isDisabled()
+                    || neighborhoodModeControl.controlRegion().isDisabled();
+
+            view.viewModel.cellShapeProperty().setValue(CellShape.HEXAGON);
+            boolean labelDisabledForHexagon = neighborhoodModeControl.label().isDisabled();
+            boolean controlDisabledForHexagon = neighborhoodModeControl.controlRegion().isDisabled();
+
+            view.viewModel.cellShapeProperty().setValue(CellShape.SQUARE);
+            boolean disabledAfterChangeBack = neighborhoodModeControl.label().isDisabled()
+                    || neighborhoodModeControl.controlRegion().isDisabled();
+            view.viewModel.simulationState().set(SimulationState.PAUSED);
+
+            assertAll(
+                    () -> assertFalse(disabledForSquare),
+                    () -> assertTrue(labelDisabledForHexagon),
+                    () -> assertTrue(controlDisabledForHexagon),
+                    () -> assertFalse(disabledAfterChangeBack),
+                    () -> assertEquals(NeighborhoodMode.EDGES_AND_VERTICES, neighborhoodMode.getValue()),
+                    // The control stays disabled while the simulation state is not startable.
+                    () -> assertTrue(neighborhoodModeControl.controlRegion().isDisabled())
+            );
+        });
+    }
+
+    @Test
     void testFormatPercentRangeTooltip() {
         String tooltip = createView(true).formatPercentRangeTooltip("conway.config.alivepercent.tooltip",
                 InputDoubleProperty.of(0.1d, 0.0d, 0.5d));

@@ -82,7 +82,7 @@ number or any text to repeat a run.
 
 **Neighborhood mode** (Edges and vertices (default), Edges only) sets the directions in which rebounders can move:
 for square cells, Edges only limits them to the four straight directions, while hexagon cells offer the same six
-directions in both modes.
+directions in both modes, so the selection is disabled for hexagon cells.
 
 ## Screenshot
 

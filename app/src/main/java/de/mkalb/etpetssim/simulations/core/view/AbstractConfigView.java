@@ -76,8 +76,9 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
     /**
      * Creates a titled config pane that stacks the labels and control regions of the given controls.
      *
-     * <p>The control regions are disabled while the simulation state is not startable. A pane without controls is
-     * disabled and not collapsible.
+     * <p>The control regions are disabled while the simulation state is not startable. A control region whose
+     * disable property is already bound, e.g., by {@link #bindDisabledWhileUnused(FXComponentFactory.LabeledControl,
+     * ObservableBooleanValue)}, keeps its binding. A pane without controls is disabled and not collapsible.
      *
      * @param title   the pane title
      * @param content the labeled controls in display order
@@ -89,10 +90,12 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
         VBox box = new VBox();
         for (FXComponentFactory.LabeledControl<? extends Region> labeledControl : content) {
             box.getChildren().addAll(labeledControl.label(), labeledControl.controlRegion());
-            labeledControl.controlRegion().disableProperty().bind(Bindings.createBooleanBinding(
-                    () -> !viewModel.getSimulationState().isStartable(),
-                    viewModel.simulationStateProperty()
-            ));
+            if (!labeledControl.controlRegion().disableProperty().isBound()) {
+                labeledControl.controlRegion().disableProperty().bind(Bindings.createBooleanBinding(
+                        () -> !viewModel.getSimulationState().isStartable(),
+                        viewModel.simulationStateProperty()
+                ));
+            }
         }
         box.getStyleClass().add(FXStyleClasses.CONFIG_VBOX);
 
@@ -123,9 +126,9 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
      * Disables the label and the control region of a labeled control while the given condition is {@code true},
      * e.g., while the selection of another control does not use it.
      *
-     * <p>The control region also stays disabled while the simulation state is not startable. This replaces the
-     * binding that {@link #createConfigTitledPane(String, FXComponentFactory.LabeledControl[])} creates, so call this
-     * method after the control has been added to its pane.
+     * <p>The control region also stays disabled while the simulation state is not startable. This method may be
+     * called before or after the control is added to its pane with
+     * {@link #createConfigTitledPane(String, FXComponentFactory.LabeledControl[])}; its binding takes precedence.
      *
      * @param labeledControl the labeled control to disable
      * @param unused         the condition under which the control is not used
@@ -233,14 +236,24 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
         );
     }
 
+    /**
+     * Creates the neighborhood mode selection, which is disabled while hexagon cells are selected, because hexagon
+     * cells have the same neighbors in all neighborhood modes. The selected value stays unchanged.
+     *
+     * @param neighborhoodModeProperty the neighborhood mode property of the config ViewModel
+     * @return the labeled neighborhood mode control
+     */
     protected final FXComponentFactory.LabeledControl<? extends Region> createNeighborhoodModeControl(
             InputChoiceProperty<NeighborhoodMode> neighborhoodModeProperty) {
-        return FXComponentFactory.createLabeledChoiceComboBox(
+        var neighborhoodModeControl = FXComponentFactory.createLabeledChoiceComboBox(
                 neighborhoodModeProperty,
                 AppLocalization.getText(NeighborhoodMode.labelResourceKey()),
                 AppLocalization.getText(SimulationLocalizationKeys.CONFIG_NEIGHBORHOOD_MODE_TOOLTIP),
                 FXStyleClasses.CONFIG_COMBOBOX
         );
+        bindDisabledWhileUnused(neighborhoodModeControl,
+                viewModel.cellShapeProperty().property().isEqualTo(CellShape.HEXAGON));
+        return neighborhoodModeControl;
     }
 
     /**
