@@ -491,11 +491,7 @@ public abstract class AbstractMainView<
                 (_, _, newValue) -> choices.setSelectedChoice(newValue);
         ChangeListener<@Nullable T> choicesSelectionListener = (_, _, newValue) -> {
             if (!Objects.equals(comboBox.getValue(), newValue)) {
-                if (newValue == null) {
-                    comboBox.getSelectionModel().clearSelection();
-                } else {
-                    comboBox.setValue(newValue);
-                }
+                comboBox.setValue(newValue);
             }
         };
         comboBox.valueProperty().addListener(comboBoxSelectionListener);

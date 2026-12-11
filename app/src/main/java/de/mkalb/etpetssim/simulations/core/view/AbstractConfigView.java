@@ -188,12 +188,7 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
         );
         ComboBox<P> comboBox = presetControl.controlRegion();
         bindVisibilityToCellShape(presetControl.label(), comboBox, cellShape);
-        Runnable reapplySelectedPreset = () -> {
-            P preset = comboBox.getValue();
-            if (preset != null) {
-                reapplyPreset.accept(preset);
-            }
-        };
+        Runnable reapplySelectedPreset = () -> reapplyPreset.accept(comboBox.getValue());
         comboBox.skinProperty().addListener(
                 (_, _, skin) -> registerPresetConfirmationHandlers(skin, reapplySelectedPreset));
         return presetControl;

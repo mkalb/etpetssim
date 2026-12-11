@@ -28,7 +28,6 @@ final class ConfigDependentChoicesTest {
         );
     }
 
-    @SuppressWarnings("DataFlowIssue")
     @Test
     void testAvailableChoicesRejectsModification() {
         ConfigDependentChoices<String> choices = createChoices("a");
