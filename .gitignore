@@ -29,5 +29,5 @@ Desktop.ini
 # Ignore Claude Code personal settings
 .claude/settings.local.json
 
-# Ignore the agent review exchange folder
-.review/
+# Ignore the local exchange folder between the maintainer and agents
+.exchange/

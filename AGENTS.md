@@ -38,6 +38,9 @@ Other locations:
   `.claude/skills` in IntelliJ and VS Code.
 - `.github/instructions`: GitHub Copilot reference files for IntelliJ that point to `.claude/rules`; when adding or
   renaming a rule, add or update its reference file with a matching `applyTo`.
+- `.exchange`: optional local folder for exchanging temporary files between the maintainer and agents (e.g.,
+  `.exchange/review.md` of the `review-exchange` skill). It is ignored by Git and may be missing; create it when
+  needed.
 
 ## Package Boundaries
 
@@ -261,7 +264,7 @@ Changes are reviewed in tiers.
 
   For changes to Markdown files only, step 2 does not apply, and step 4 is limited to affected documentation and
   outdated text. When asked directly to review its own changes, the editing agent reports the result in the chat,
-  not in `.review/review.md`.
+  not in `.exchange/review.md`.
 - **Reviewer subagent** (Claude Code, `.claude/agents/reviewer.md`): after a larger change, the editing agent proposes
   a review by the subagent in one line and starts it only after the maintainer agrees. A larger change is any of: a
   public API in `core` or `engine`; new or changed behavior with tests; more than about three Java source files;
@@ -272,4 +275,4 @@ Changes are reviewed in tiers.
 - **`/code-review` and `/simplify`** (Claude Code): only on request; the `max` and `ultra` levels of `/code-review`
   only when explicitly asked. `/simplify` applies its changes itself.
 - **Another tool on the same machine** (e.g., GitHub Copilot): use the `review-exchange` skill when asked to write a
-  review to `.review/review.md` or to process that file.
+  review to `.exchange/review.md` or to process that file.
