@@ -328,6 +328,34 @@ final class AbstractMainViewTest {
     }
 
     @Test
+    void testCreateConfigDependentChoiceOptionBoxKeepsSelectionAfterUpdate() {
+        FXTestSupport.runAndWait(() -> {
+            AbstractMainView<?, ?, ?, ?, ?, ?, ?, ?> view = createMainView();
+            ConfigDependentChoices<String> choices = new ConfigDependentChoices<>();
+            choices.updateAvailableChoices(List.of("first", "second"));
+            HBox optionBox = view.createConfigDependentChoiceOptionBox(choices, String::toUpperCase,
+                    OPTION_LABEL_KEY, OPTION_TOOLTIP_KEY, TOOL_ID_OPTION, new SimpleObjectProperty<>(TOOL_ID_OPTION));
+            ComboBox<?> comboBox = assertInstanceOf(ComboBox.class, optionBox.getChildren().get(1));
+            comboBox.getSelectionModel().select(1);
+
+            choices.updateAvailableChoices(List.of("third", "second"));
+            String selectedChoiceAfterUpdate = choices.getSelectedChoice();
+            Object comboBoxValueAfterUpdate = comboBox.getValue();
+            choices.updateAvailableChoices(List.of());
+
+            assertAll(
+                    () -> assertEquals("second", selectedChoiceAfterUpdate),
+                    () -> assertEquals("second", comboBoxValueAfterUpdate),
+                    () -> assertNull(choices.getSelectedChoice()),
+                    () -> assertNull(comboBox.getValue()),
+                    () -> assertFalse(optionBox.isVisible()),
+                    () -> assertFalse(optionBox.isManaged())
+            );
+            view.shutdownSimulation();
+        });
+    }
+
+    @Test
     void testComputeBrightnessVariantsMap() {
         FXTestSupport.runAndWait(() -> {
             AbstractMainView<?, ?, ?, ?, ?, ?, ?, ?> view = createMainView();
