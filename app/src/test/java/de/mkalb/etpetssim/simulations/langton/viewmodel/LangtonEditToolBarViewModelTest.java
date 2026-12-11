@@ -37,8 +37,8 @@ final class LangtonEditToolBarViewModelTest {
         viewModel.updateAvailableDirections(createConfig(CellShape.TRIANGLE));
 
         assertAll(
-                () -> assertTrue(viewModel.availableDirections().isEmpty()),
-                () -> assertNull(viewModel.getSelectedDirection())
+                () -> assertTrue(viewModel.directionChoices().availableChoices().isEmpty()),
+                () -> assertNull(viewModel.directionChoices().getSelectedChoice())
         );
     }
 

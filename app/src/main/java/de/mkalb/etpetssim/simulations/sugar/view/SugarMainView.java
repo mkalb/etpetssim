@@ -1,6 +1,5 @@
 package de.mkalb.etpetssim.simulations.sugar.view;
 
-import de.mkalb.etpetssim.core.AppLocalization;
 import de.mkalb.etpetssim.core.AppLogger;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptor;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorRegistry;
@@ -26,15 +25,10 @@ import de.mkalb.etpetssim.simulations.sugar.model.entity.SugarEntity;
 import de.mkalb.etpetssim.simulations.sugar.shared.SugarUserActionContext;
 import de.mkalb.etpetssim.simulations.sugar.viewmodel.SugarEditToolBarViewModel;
 import de.mkalb.etpetssim.ui.CellDimension;
-import de.mkalb.etpetssim.ui.FXComponentFactory;
 import de.mkalb.etpetssim.ui.FXGridCanvasPainter;
 import de.mkalb.etpetssim.ui.FXPaintFactory;
-import de.mkalb.etpetssim.ui.FXStyleClasses;
-import javafx.beans.binding.Bindings;
 import javafx.beans.property.ObjectProperty;
 import javafx.scene.Node;
-import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.StrokeType;
 import org.jspecify.annotations.Nullable;
@@ -67,7 +61,6 @@ public final class SugarMainView
     private static final double NEW_AGENT_STROKE_LINE_WIDTH_FACTOR = 2.0d;
     private static final Color SELECTED_STROKE_COLOR = Color.rgb(255, 120, 120);
     private static final double SELECTED_STROKE_LINE_WIDTH = 1.5d;
-    private static final double EDIT_OPTION_BOX_SPACING = 6.0d;
     private static final String SUGAR_TOOLBAR_ADD_SUGAR = "sugar.toolbar.addsugar";
     private static final String SUGAR_TOOLBAR_ADD_SUGAR_LEVEL = "sugar.toolbar.addsugar.level";
     private static final String SUGAR_TOOLBAR_ADD_SUGAR_LEVEL_TOOLTIP = "sugar.toolbar.addsugar.level.tooltip";
@@ -237,28 +230,12 @@ public final class SugarMainView
 
     @Override
     protected Node createEditToolBarOptionPanel(ObjectProperty<String> selectedToolId) {
-        var levelControl = FXComponentFactory.createLabeledChoiceComboBox(
+        return createOptionPanel(createChoiceOptionBox(
                 editToolBarViewModel.selectedAddSugarLevelProperty(),
-                AppLocalization.getText(SUGAR_TOOLBAR_ADD_SUGAR_LEVEL),
-                AppLocalization.getText(SUGAR_TOOLBAR_ADD_SUGAR_LEVEL_TOOLTIP),
-                FXStyleClasses.SIMULATION_EDIT_TOOLBAR_COMBOBOX,
-                this::registerEditToolBarCleanup);
-        Label levelLabel = levelControl.label();
-        levelLabel.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_LABEL);
-        var levelComboBox = levelControl.controlRegion();
-
-        var disableWhenNoAddSugarToolSelected = Bindings.not(selectedToolId.isEqualTo(SUGAR_TOOL_ID_ADD_SUGAR));
-        levelLabel.disableProperty().bind(disableWhenNoAddSugarToolSelected);
-        levelComboBox.disableProperty().bind(disableWhenNoAddSugarToolSelected);
-        registerEditToolBarCleanup(() -> {
-            levelLabel.disableProperty().unbind();
-            levelComboBox.disableProperty().unbind();
-        });
-
-        HBox optionPanel = new HBox(levelLabel, levelComboBox);
-        optionPanel.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_PANEL);
-        optionPanel.setSpacing(EDIT_OPTION_BOX_SPACING);
-        return optionPanel;
+                SUGAR_TOOLBAR_ADD_SUGAR_LEVEL,
+                SUGAR_TOOLBAR_ADD_SUGAR_LEVEL_TOOLTIP,
+                SUGAR_TOOL_ID_ADD_SUGAR,
+                selectedToolId));
     }
 
     private Color resolveResourceFillColor(GridEntityDescriptor entityDescriptor,

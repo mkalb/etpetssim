@@ -45,7 +45,8 @@ the population settles down or dies out.
 
 The **Pattern** option offers classic still lifes, oscillators, methuselahs, a replicator, spaceships, and a glider
 gun. Patterns are available only for square cells and only for the rules they are made for: the replicator for the
-HighLife rule 23/36, all other patterns for Conway's rule 23/3. For other cell shapes or rules, the list is empty.
+HighLife rule 23/36, all other patterns for Conway's rule 23/3. For other cell shapes or rules, the option is hidden.
+After a restart, the chosen pattern stays selected if it is still available.
 
 ## Configuration
 
@@ -73,7 +74,7 @@ number or any text to repeat a run.
 
 Depending on the cell shape, one preset list is shown: the **Triangle**, **Square**, or **Hexagon** preset list. Each
 offers well-known rules for its cell shape; no preset is selected by default. Selecting a preset fills in the
-transition rule.
+transition rule; choosing the selected preset again restores its rule after a manual change.
 
 **Rule input** (default 23/3) takes a rule in S/B notation, with single-digit survival counts, a slash, and
 single-digit birth counts (e.g. 23/3), or in B/S notation (e.g. B3/S23). A valid entry updates the checkboxes of the

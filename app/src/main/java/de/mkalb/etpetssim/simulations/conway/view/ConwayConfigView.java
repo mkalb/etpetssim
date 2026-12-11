@@ -15,20 +15,11 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.geometry.HPos;
-import javafx.scene.Node;
 import javafx.scene.control.CheckBox;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
-import javafx.scene.control.Skin;
 import javafx.scene.control.Tooltip;
-import javafx.scene.control.skin.ComboBoxListViewSkin;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyEvent;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
-import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
@@ -60,32 +51,6 @@ public final class ConwayConfigView extends AbstractConfigView<ConwayConfig, Con
 
     public ConwayConfigView(ConwayConfigViewModel viewModel) {
         super(viewModel);
-    }
-
-    static void registerPresetConfirmationHandlers(@Nullable Skin<?> skin, Runnable reapplyPreset) {
-        if (skin instanceof ComboBoxListViewSkin<?> listViewSkin) {
-            Node popupContent = listViewSkin.getPopupContent();
-            // The target of a release is the pressed node, so dragging the scrollbar does not count as a confirmation.
-            popupContent.addEventFilter(MouseEvent.MOUSE_RELEASED, event -> {
-                if ((event.getTarget() instanceof Node target) && isInFilledListCell(target)) {
-                    reapplyPreset.run();
-                }
-            });
-            popupContent.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
-                if (event.getCode() == KeyCode.ENTER) {
-                    reapplyPreset.run();
-                }
-            });
-        }
-    }
-
-    private static boolean isInFilledListCell(Node node) {
-        for (Node current = node; current != null; current = current.getParent()) {
-            if (current instanceof ListCell<?> cell) {
-                return !cell.isEmpty();
-            }
-        }
-        return false;
     }
 
     @Override
@@ -139,34 +104,15 @@ public final class ConwayConfigView extends AbstractConfigView<ConwayConfig, Con
                 seedControl, alivePercentControl, densityHintControl);
 
         // Rules
-        var presetTriangleControl = FXComponentFactory.createLabeledChoiceComboBox(
+        var presetTriangleControl = createRulePresetControl(CellShape.TRIANGLE,
                 viewModel.ruleProperty().presetTriangleProperty(),
-                AppLocalization.getText(CONWAY_CONFIG_PRESET_TRIANGLE),
-                AppLocalization.getText(CONWAY_CONFIG_PRESET_TRIANGLE_TOOLTIP),
-                FXStyleClasses.CONFIG_COMBOBOX
-        );
-        var presetSquareControl = FXComponentFactory.createLabeledChoiceComboBox(
+                CONWAY_CONFIG_PRESET_TRIANGLE, CONWAY_CONFIG_PRESET_TRIANGLE_TOOLTIP, this::reapplyPreset);
+        var presetSquareControl = createRulePresetControl(CellShape.SQUARE,
                 viewModel.ruleProperty().presetSquareProperty(),
-                AppLocalization.getText(CONWAY_CONFIG_PRESET_SQUARE),
-                AppLocalization.getText(CONWAY_CONFIG_PRESET_SQUARE_TOOLTIP),
-                FXStyleClasses.CONFIG_COMBOBOX
-        );
-        var presetHexagonControl = FXComponentFactory.createLabeledChoiceComboBox(
+                CONWAY_CONFIG_PRESET_SQUARE, CONWAY_CONFIG_PRESET_SQUARE_TOOLTIP, this::reapplyPreset);
+        var presetHexagonControl = createRulePresetControl(CellShape.HEXAGON,
                 viewModel.ruleProperty().presetHexagonProperty(),
-                AppLocalization.getText(CONWAY_CONFIG_PRESET_HEXAGON),
-                AppLocalization.getText(CONWAY_CONFIG_PRESET_HEXAGON_TOOLTIP),
-                FXStyleClasses.CONFIG_COMBOBOX
-        );
-
-        bindVisibilityToCellShape(presetTriangleControl.label(), presetTriangleControl.controlRegion(),
-                CellShape.TRIANGLE);
-        bindVisibilityToCellShape(presetSquareControl.label(), presetSquareControl.controlRegion(), CellShape.SQUARE);
-        bindVisibilityToCellShape(presetHexagonControl.label(), presetHexagonControl.controlRegion(),
-                CellShape.HEXAGON);
-
-        registerPresetReapplication(presetTriangleControl.controlRegion());
-        registerPresetReapplication(presetSquareControl.controlRegion());
-        registerPresetReapplication(presetHexagonControl.controlRegion());
+                CONWAY_CONFIG_PRESET_HEXAGON, CONWAY_CONFIG_PRESET_HEXAGON_TOOLTIP, this::reapplyPreset);
 
         var inputControl = FXComponentFactory.createLabeledStringTextBox(
                 viewModel.ruleProperty().stringProperty(),
@@ -190,24 +136,8 @@ public final class ConwayConfigView extends AbstractConfigView<ConwayConfig, Con
         return createConfigMainBox(structurePane, layoutPane, initializationPane, rulesPane);
     }
 
-    /**
-     * Registers handlers that apply the selected preset again when the user confirms it in the popup list.
-     *
-     * <p>A {@link ComboBox} reports only a changed selection, so selecting the preset that is already selected would
-     * not restore its rule after the user changed the checkboxes. Applying a newly selected preset a second time has
-     * no effect.
-     *
-     * @param comboBox the combo box of the presets of one cell shape
-     */
-    private void registerPresetReapplication(ComboBox<? extends ConwayRulePreset> comboBox) {
-        Runnable reapplyPreset = () -> reapplyPreset(comboBox.getValue());
-        comboBox.skinProperty().addListener((_, _, skin) -> registerPresetConfirmationHandlers(skin, reapplyPreset));
-    }
-
-    private void reapplyPreset(@Nullable ConwayRulePreset preset) {
-        if (preset != null) {
-            viewModel.ruleProperty().applyRuleText(preset.ruleString());
-        }
+    private void reapplyPreset(ConwayRulePreset preset) {
+        viewModel.ruleProperty().applyRuleText(preset.ruleString());
     }
 
     private Label createRulesLabel(String text, Tooltip tooltip, HPos horizontalAlignment, String styleClass) {

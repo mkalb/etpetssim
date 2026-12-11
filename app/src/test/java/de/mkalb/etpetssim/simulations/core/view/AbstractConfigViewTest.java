@@ -18,22 +18,38 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ObservableBooleanValue;
+import javafx.event.Event;
 import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TitledPane;
+import javafx.scene.control.skin.ComboBoxListViewSkin;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -71,6 +87,68 @@ final class AbstractConfigViewTest {
 
     private static List<Node> paneContent(TitledPane pane) {
         return assertInstanceOf(VBox.class, pane.getContent()).getChildren();
+    }
+
+    private static ListView<?> createPopupList(AtomicInteger confirmationCount) {
+        ComboBox<String> comboBox = new ComboBox<>();
+        comboBox.getItems().addAll("first", "second");
+        var skin = new ComboBoxListViewSkin<>(comboBox);
+        AbstractConfigView.registerPresetConfirmationHandlers(skin, confirmationCount::incrementAndGet);
+        ListView<?> listView = (ListView<?>) skin.getPopupContent();
+        new Scene(new StackPane(listView), 200, 200);
+        listView.applyCss();
+        listView.resize(200, 200);
+        listView.layout();
+        return listView;
+    }
+
+    private static ListCell<?> findListCell(ListView<?> listView, boolean empty) {
+        return listView.lookupAll(".list-cell").stream()
+                .map(ListCell.class::cast)
+                .filter(cell -> cell.isEmpty() == empty)
+                .findFirst()
+                .orElseThrow();
+    }
+
+    private static void fireMouseReleased(Node target) {
+        Event.fireEvent(target, new MouseEvent(MouseEvent.MOUSE_RELEASED, 0, 0, 0, 0, MouseButton.PRIMARY, 1,
+                false, false, false, false, false, false, false, false, false, true, null));
+    }
+
+    private static void fireKeyPressed(Node target, KeyCode keyCode) {
+        Event.fireEvent(target, new KeyEvent(KeyEvent.KEY_PRESSED, "", "", keyCode, false, false, false, false));
+    }
+
+    private static int countConfirmations(Consumer<ListView<?>> action) {
+        AtomicInteger confirmationCount = new AtomicInteger();
+        FXTestSupport.runAndWait(() -> action.accept(createPopupList(confirmationCount)));
+        return confirmationCount.get();
+    }
+
+    @Test
+    void testRegisterPresetConfirmationHandlersConfirmsReleaseOnFilledCell() {
+        assertEquals(1, countConfirmations(listView -> fireMouseReleased(findListCell(listView, false))));
+    }
+
+    @Test
+    void testRegisterPresetConfirmationHandlersIgnoresReleaseOnEmptyCell() {
+        assertEquals(0, countConfirmations(listView -> fireMouseReleased(findListCell(listView, true))));
+    }
+
+    @Test
+    void testRegisterPresetConfirmationHandlersIgnoresReleaseOutsideCells() {
+        assertEquals(0, countConfirmations(AbstractConfigViewTest::fireMouseReleased));
+    }
+
+    @Test
+    void testRegisterPresetConfirmationHandlersConfirmsEnterKey() {
+        assertEquals(1, countConfirmations(listView -> fireKeyPressed(listView, KeyCode.ENTER)));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = KeyCode.class, names = {"SPACE", "ESCAPE", "DOWN"})
+    void testRegisterPresetConfirmationHandlersIgnoresOtherKeys(KeyCode keyCode) {
+        assertEquals(0, countConfirmations(listView -> fireKeyPressed(listView, keyCode)));
     }
 
     @Test
@@ -190,6 +268,36 @@ final class AbstractConfigViewTest {
                     () -> assertTrue(label.isManaged()),
                     () -> assertTrue(controlRegion.isVisible()),
                     () -> assertTrue(controlRegion.isManaged())
+            );
+        });
+    }
+
+    @Test
+    void testCreateRulePresetControl() {
+        FXTestSupport.runAndWait(() -> {
+            TestConfigView view = createView(true);
+            InputChoiceProperty<String> presetProperty = InputChoiceProperty.ofList(
+                    "first", List.of("first", "second"), String::toUpperCase);
+            List<String> reappliedPresets = new ArrayList<>();
+
+            var presetControl = view.createRulePresetControl(CellShape.HEXAGON, presetProperty,
+                    SimulationLocalizationKeys.CONFIG_SEED, SimulationLocalizationKeys.CONFIG_SEED_TOOLTIP,
+                    reappliedPresets::add);
+            boolean visibleForSquare = presetControl.label().isVisible()
+                    || presetControl.controlRegion().isVisible();
+            view.viewModel.cellShapeProperty().setValue(CellShape.HEXAGON);
+            var skin = new ComboBoxListViewSkin<>(presetControl.controlRegion());
+            presetControl.controlRegion().setSkin(skin);
+            fireKeyPressed(skin.getPopupContent(), KeyCode.ENTER);
+
+            assertAll(
+                    () -> assertEquals(List.of("first"), reappliedPresets),
+                    () -> assertFalse(visibleForSquare),
+                    () -> assertTrue(presetControl.label().isVisible()),
+                    () -> assertTrue(presetControl.controlRegion().isVisible()),
+                    () -> assertEquals(List.of("first", "second"), presetControl.controlRegion().getItems()),
+                    () -> assertEquals(AppLocalization.getText(SimulationLocalizationKeys.CONFIG_SEED_TOOLTIP),
+                            tooltipText(presetControl))
             );
         });
     }
