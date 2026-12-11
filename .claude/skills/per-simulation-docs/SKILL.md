@@ -436,6 +436,9 @@ Before reporting completion, validate the finished document:
   link targets `docs/simulations/<package>.md`; if the row or link is missing
   or incorrect, report it without modifying the README unless the user
   requested that change,
+- the matched `SimulationType` constant names `<package>.md` as its doc file;
+  if it is missing or incorrect, report it without modifying the Java source
+  unless the user requested that change,
 - in update mode, all factual sections inspected during the update either
   remain supported by the code or were corrected and included in the drift
   report,
@@ -457,6 +460,8 @@ After validation, report completion:
   entry, and its heading.
 - Report a missing README simulation-table row or an incorrect or missing Docs
   link.
+- Report a missing or incorrect doc file name in `SimulationType`; the header
+  link to the manual uses it, and `SimulationTypeTest` fails without it.
 - If a screenshot was missing, note that the Screenshot section was omitted.
 - If the `simulation.<name>.url` value was empty, omit the **References**
   section entirely (do not leave an empty heading) and note this in your reply.

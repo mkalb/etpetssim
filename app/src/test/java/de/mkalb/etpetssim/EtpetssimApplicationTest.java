@@ -3,6 +3,7 @@ package de.mkalb.etpetssim;
 import de.mkalb.etpetssim.core.AppLocalization;
 import de.mkalb.etpetssim.core.AppLocalizationKeys;
 import de.mkalb.etpetssim.core.AppLogger;
+import de.mkalb.etpetssim.core.AppRepository;
 import de.mkalb.etpetssim.simulations.core.SimulationScreen;
 import de.mkalb.etpetssim.simulations.core.SimulationShutdownHandle;
 import de.mkalb.etpetssim.simulations.core.SimulationType;
@@ -57,6 +58,21 @@ final class EtpetssimApplicationTest {
     void setUpBeforeEach() {
         // Rule deviation (junit.md): stop() shuts down the AppLogger
         AppLogger.initializeForTesting();
+    }
+
+    @Test
+    void testResolveManualUrl() {
+        String url = EtpetssimApplication.resolveManualUrl(SimulationType.WATOR).orElseThrow();
+
+        assertAll(
+                () -> assertTrue(url.startsWith(AppRepository.REPOSITORY_URL + "/blob/"), url),
+                () -> assertTrue(url.endsWith("/docs/simulations/wator.md"), url)
+        );
+    }
+
+    @Test
+    void testResolveManualUrlReturnsEmptyForSimulationLab() {
+        assertTrue(EtpetssimApplication.resolveManualUrl(SimulationType.SIMULATION_LAB).isEmpty());
     }
 
     @Test
