@@ -1,11 +1,14 @@
 package de.mkalb.etpetssim;
 
+import de.mkalb.etpetssim.core.AppLocalization;
+import de.mkalb.etpetssim.core.AppLocalizationKeys;
 import de.mkalb.etpetssim.core.AppLogger;
 import de.mkalb.etpetssim.simulations.core.SimulationScreen;
 import de.mkalb.etpetssim.simulations.core.SimulationShutdownHandle;
 import de.mkalb.etpetssim.simulations.core.SimulationType;
 import de.mkalb.etpetssim.simulations.core.view.SimulationMainView;
 import de.mkalb.etpetssim.testsupport.FXTestSupport;
+import javafx.scene.control.Hyperlink;
 import javafx.scene.layout.Region;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.BeforeAll;
@@ -14,6 +17,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 
+import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -30,6 +35,18 @@ final class EtpetssimApplicationTest {
     @BeforeAll
     static void setUpBeforeAll() {
         FXTestSupport.ensureStarted();
+        AppLogger.initializeForTesting();
+        if (!AppLocalization.isInitialized()) {
+            AppLocalization.initialize("en_US", Locale.US);
+        }
+    }
+
+    private static List<Hyperlink> createDocumentLinks(SimulationType simulationType) {
+        return FXTestSupport.supplyAndWait(() -> new EtpetssimApplication().createDocumentLinkRow(simulationType)
+                .orElseThrow()
+                .getChildren().stream()
+                .map(Hyperlink.class::cast)
+                .toList());
     }
 
     private static SimulationScreen createScreen(SimulationType simulationType, SimulationMainView view) {
@@ -174,6 +191,34 @@ final class EtpetssimApplicationTest {
                 () -> assertTrue(
                         secondShutdownHandle.awaitedTimeoutNanos() < firstShutdownHandle.awaitedTimeoutNanos())
         );
+    }
+
+    @Test
+    void testCreateDocumentLinkRow() {
+        List<Hyperlink> links = createDocumentLinks(SimulationType.WATOR);
+
+        assertAll(
+                () -> assertEquals(
+                        List.of(AppLocalization.getText(AppLocalizationKeys.HEADER_MANUAL_LINK),
+                                AppLocalization.getText(AppLocalizationKeys.HEADER_WIKIPEDIA_LINK)),
+                        links.stream().map(Hyperlink::getText).toList()),
+                () -> assertEquals(
+                        List.of(AppLocalization.getText(AppLocalizationKeys.HEADER_MANUAL_TOOLTIP),
+                                SimulationType.WATOR.url().orElseThrow()),
+                        links.stream().map(link -> link.getTooltip().getText()).toList())
+        );
+    }
+
+    @Test
+    void testCreateDocumentLinkRowOmitsMissingWikipediaLink() {
+        assertEquals(List.of(AppLocalization.getText(AppLocalizationKeys.HEADER_MANUAL_LINK)),
+                createDocumentLinks(SimulationType.ET_PETS).stream().map(Hyperlink::getText).toList());
+    }
+
+    @Test
+    void testCreateDocumentLinkRowReturnsEmptyForSimulationLab() {
+        assertTrue(FXTestSupport.supplyAndWait(
+                () -> new EtpetssimApplication().createDocumentLinkRow(SimulationType.SIMULATION_LAB)).isEmpty());
     }
 
     private enum TerminationAwaitOutcome {

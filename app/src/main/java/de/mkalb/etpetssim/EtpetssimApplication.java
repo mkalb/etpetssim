@@ -5,6 +5,7 @@ import de.mkalb.etpetssim.core.AppLocalization;
 import de.mkalb.etpetssim.core.AppLocalization.CountryLocale;
 import de.mkalb.etpetssim.core.AppLocalizationKeys;
 import de.mkalb.etpetssim.core.AppLogger;
+import de.mkalb.etpetssim.core.AppRepository;
 import de.mkalb.etpetssim.core.AppResources;
 import de.mkalb.etpetssim.core.AppSettings;
 import de.mkalb.etpetssim.simulations.core.SimulationFactory;
@@ -23,6 +24,7 @@ import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Hyperlink;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -63,6 +65,7 @@ public final class EtpetssimApplication extends Application {
             "etpetssim64.png",
             "etpetssim128.png"
     };
+    private static final String SIMULATION_DOCS_PATH = "docs/simulations/";
     private static final double FALLBACK_WINDOW_DECORATION_WIDTH = 16.0d;
     private static final double FALLBACK_WINDOW_DECORATION_HEIGHT = 39.0d;
     private static final double DEFAULT_WINDOW_MARGIN = 8.0d;
@@ -230,6 +233,27 @@ public final class EtpetssimApplication extends Application {
     }
 
     /**
+     * Creates the header row with the links to the manual and the Wikipedia article of a simulation.
+     *
+     * @param simulationType simulation type whose documents are linked
+     * @return an {@link Optional} containing the row with the available links, or empty if there are none
+     */
+    Optional<HBox> createDocumentLinkRow(SimulationType simulationType) {
+        HBox linkRow = FXComponentFactory.createHBox(FXStyleClasses.HEADER_LINK_HBOX);
+        simulationType.docFileName()
+                .ifPresent(docFileName -> linkRow.getChildren().add(createDocumentLink(
+                        AppLocalization.getText(AppLocalizationKeys.HEADER_MANUAL_LINK),
+                        AppLocalization.getText(AppLocalizationKeys.HEADER_MANUAL_TOOLTIP),
+                        AppRepository.resolveFileUrl(SIMULATION_DOCS_PATH + docFileName))));
+        simulationType.uri()
+                .ifPresent(uri -> linkRow.getChildren().add(createDocumentLink(
+                        AppLocalization.getText(AppLocalizationKeys.HEADER_WIKIPEDIA_LINK),
+                        uri.toString(),
+                        uri.toString())));
+        return linkRow.getChildren().isEmpty() ? Optional.empty() : Optional.of(linkRow);
+    }
+
+    /**
      * Loads the application icons, keeps them for the dialogs, and applies them to a stage.
      *
      * @param stage stage to update
@@ -283,9 +307,7 @@ public final class EtpetssimApplication extends Application {
         linkNodes.add(createHeaderLink(AppLocalization.getText(AppLocalizationKeys.HEADER_STARTSCREEN_LINK),
                 () -> switchToStartScreen(stage)));
         linkNodes.add(createAboutLink());
-        simulationType.uri()
-                .ifPresent(uri -> linkNodes.add(
-                        createHeaderLink(uri.toString(), () -> getHostServices().showDocument(uri.toString()))));
+        createDocumentLinkRow(simulationType).ifPresent(linkNodes::add);
 
         String title = simulationType.title();
         Node headerNode = createHeaderNode(title, simulationType.subtitle().orElse(null), linkNodes);
@@ -483,6 +505,12 @@ public final class EtpetssimApplication extends Application {
                     stage.getX(),
                     stage.getY());
         }
+    }
+
+    private Hyperlink createDocumentLink(String text, String tooltip, String url) {
+        Hyperlink link = createHeaderLink(text, () -> getHostServices().showDocument(url));
+        link.setTooltip(new Tooltip(tooltip));
+        return link;
     }
 
     private Hyperlink createAboutLink() {
