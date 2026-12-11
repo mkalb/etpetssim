@@ -175,7 +175,8 @@ public final class ConwayMainView
                         CONWAY_TOOLBAR_PLACE_PATTERN,
                         CONWAY_TOOLBAR_PLACE_PATTERN_TOOLTIP,
                         () -> editToolBarViewModel.resolveSelectedPatternContext()
-                                .map(Function.identity())));
+                                .map(Function.identity()),
+                        editToolBarViewModel.patternChoices().choicesAvailableProperty()));
     }
 
     @Override

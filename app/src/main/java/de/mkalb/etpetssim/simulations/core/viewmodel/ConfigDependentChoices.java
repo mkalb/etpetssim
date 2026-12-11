@@ -1,5 +1,7 @@
 package de.mkalb.etpetssim.simulations.core.viewmodel;
 
+import javafx.beans.property.ReadOnlyBooleanProperty;
+import javafx.beans.property.ReadOnlyBooleanWrapper;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.collections.FXCollections;
@@ -22,6 +24,7 @@ public final class ConfigDependentChoices<T> {
     private final ObservableList<T> availableChoices = FXCollections.observableArrayList();
     private final ObservableList<T> availableChoicesView =
             FXCollections.unmodifiableObservableList(availableChoices);
+    private final ReadOnlyBooleanWrapper choicesAvailable = new ReadOnlyBooleanWrapper();
     private final ReadOnlyObjectWrapper<@Nullable T> selectedChoice = new ReadOnlyObjectWrapper<>();
 
     /**
@@ -31,6 +34,16 @@ public final class ConfigDependentChoices<T> {
      */
     public ObservableList<T> availableChoices() {
         return availableChoicesView;
+    }
+
+    /**
+     * Returns the property that says whether at least one choice fits the config, e.g., as the availability condition
+     * of a {@link SimulationUserActionDescriptor}.
+     *
+     * @return the read-only property; always the same object
+     */
+    public ReadOnlyBooleanProperty choicesAvailableProperty() {
+        return choicesAvailable.getReadOnlyProperty();
     }
 
     public ReadOnlyObjectProperty<@Nullable T> selectedChoiceProperty() {
@@ -71,6 +84,7 @@ public final class ConfigDependentChoices<T> {
         T newChoice = resolveSelectedChoice(choices);
         availableChoices.setAll(choices);
         selectedChoice.set(newChoice);
+        choicesAvailable.set(!choices.isEmpty());
     }
 
     private @Nullable T resolveSelectedChoice(List<? extends T> choices) {
