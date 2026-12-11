@@ -220,7 +220,8 @@ sections apply as well.
       push, a check, or the merge fails, stop and report it, and abort a conflicting rebase with `git rebase --abort`.
       Merge with `gh pr merge <number> --rebase --delete-branch`, which keeps the commits on a linear history and also
       deletes the local branch; squash only when the maintainer asks. Then update the local `main` with
-      `git pull --ff-only`; if that fails, stop and report it.
+      `git pull --ff-only --prune`, which also removes the stale remote-tracking reference of the branch; if that
+      fails, stop and report it.
     - **Local merge:** for changes without user-visible effect. The confirmation covers `git rebase main` on the
       branch, `git merge --ff-only <branch>` on `main`, and deleting the branch with `git branch -d <branch>`; if the
       rebase or the merge fails, stop and report it, and abort a conflicting rebase with `git rebase --abort`. `main`
