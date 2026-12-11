@@ -79,7 +79,7 @@ or a shark. If both shares together exceed 100%, a validation message appears.
 ### Rules
 
 **Neighborhood mode** (Edges only (default), Edges and vertices) sets which neighboring cells fish and sharks can
-swim to and hunt in.
+swim to and hunt in; it is disabled for hexagon cells, which have the same six neighbors in both modes.
 
 In the **Fish rules** section, **Max age** (1 to 1,000 steps, default 20) sets the age at which a fish dies,
 **Min reproduction age** (1 to 1,000 steps, default 5) sets the age from which it can have offspring, and

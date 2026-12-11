@@ -69,8 +69,9 @@ number or any text to repeat a run.
 ### Rules
 
 **Neighborhood mode** (Edges only (default), Edges and vertices) decides which cells count as neighbors when fire
-spreads. **Tree growth** (0% to 5%, default 1.0%) is the probability that a new tree grows on an empty cell in a
-step. **Lightning** (0% to 0.01%, default 0.0020%) is the probability that lightning sets a tree on fire in a step.
+spreads; it is disabled for hexagon cells, which have the same six neighbors in both modes. **Tree growth** (0% to 5%,
+default 1.0%) is the probability that a new tree grows on an empty cell in a step. **Lightning** (0% to 0.01%,
+default 0.0020%) is the probability that lightning sets a tree on fire in a step.
 
 ## Screenshot
 

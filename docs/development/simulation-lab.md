@@ -27,7 +27,8 @@ The alias `simulationlab` works as well.
 - Rules: neighborhood mode.
 
 As in the other simulations, the config controls are disabled while the simulation cannot start. The percentage is
-disabled while the distribution is not random, the pattern while the distribution is not "Pattern".
+disabled while the distribution is not random, the pattern while the distribution is not "Pattern". The neighborhood
+mode is disabled while hexagon cells are selected, as in all simulations that offer it (`AbstractConfigView`).
 
 ## Grid Models
 
