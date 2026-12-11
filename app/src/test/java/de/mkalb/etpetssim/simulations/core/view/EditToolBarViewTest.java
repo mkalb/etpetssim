@@ -11,6 +11,7 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.value.ObservableBooleanValue;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
@@ -26,6 +27,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -40,6 +42,7 @@ final class EditToolBarViewTest {
 
     private static final String TOOL_ID_CELL = "test.cell";
     private static final String TOOL_ID_GLOBAL = "test.global";
+    private static final String TOOL_ID_OTHER_CELL = "test.otherCell";
     private static final String TOOL_ID_UNKNOWN = "test.unknown";
     private static final String LABEL_KEY_CELL = "conway.toolbar.togglecell";
     private static final String TOOLTIP_KEY_CELL = "conway.toolbar.togglecell.tooltip";
@@ -72,6 +75,12 @@ final class EditToolBarViewTest {
                 new SimpleObjectProperty<>(SimulationState.PAUSED), new ArrayList<>());
         fixture.rebuild(List.of(CELL_DESCRIPTOR, GLOBAL_DESCRIPTOR), optionPanel);
         return fixture;
+    }
+
+    private static SimulationUserActionDescriptor<NoUserActionContext> createDescriptor(
+            String toolId, SimulationUserActionScope scope, ObservableBooleanValue available) {
+        return new SimulationUserActionDescriptor<>(toolId, scope, LABEL_KEY_CELL, TOOLTIP_KEY_CELL,
+                () -> Optional.of(NoUserActionContext.NO_CONTEXT), available);
     }
 
     private static void assertTooltip(String expectedTooltipKey, ButtonBase button) {
@@ -138,6 +147,22 @@ final class EditToolBarViewTest {
                     () -> assertTrue(toolbarBox(fixture.view()).getChildren().isEmpty()),
                     () -> assertFalse(cellButton.isSelected(), "listener of the selected tool id must be removed")
             );
+        });
+    }
+
+    @Test
+    void testClearRemovesAvailabilityListener() {
+        FXTestSupport.runAndWait(() -> {
+            Fixture fixture = createRebuiltFixture(new Label());
+            BooleanProperty available = new SimpleBooleanProperty(true);
+            fixture.rebuild(List.of(
+                    createDescriptor(TOOL_ID_CELL, SimulationUserActionScope.SELECTED_CELL, available)), new Label());
+            fixture.selectedToolId().set(TOOL_ID_CELL);
+
+            fixture.view().clear();
+            available.set(false);
+
+            assertEquals(TOOL_ID_CELL, fixture.selectedToolId().get());
         });
     }
 
@@ -242,6 +267,89 @@ final class EditToolBarViewTest {
                             nodes.stream().map(Node::isVisible).toList()),
                     () -> assertEquals(List.of(false, true, true, true, true),
                             nodes.stream().map(Node::isManaged).toList())
+            );
+        });
+    }
+
+    @Test
+    void testRebuildHidesUnavailableActions() {
+        FXTestSupport.runAndWait(() -> {
+            Fixture fixture = createRebuiltFixture(new Label());
+            BooleanProperty available = new SimpleBooleanProperty(false);
+            fixture.rebuild(List.of(
+                    createDescriptor(TOOL_ID_CELL, SimulationUserActionScope.SELECTED_CELL, available),
+                    createDescriptor(TOOL_ID_GLOBAL, SimulationUserActionScope.GLOBAL, available)), new Label());
+            List<Node> nodes = toolbarBox(fixture.view()).getChildren();
+
+            fixture.editMode().set(true);
+            List<Boolean> visibleWhenUnavailable = nodes.stream().map(Node::isVisible).toList();
+            List<Boolean> managedWhenUnavailable = nodes.stream().map(Node::isManaged).toList();
+            available.set(true);
+            List<Boolean> visibleWhenAvailable = nodes.stream().map(Node::isVisible).toList();
+            fixture.editMode().set(false);
+
+            assertAll(
+                    () -> assertEquals(List.of(false, true, false, false, true), visibleWhenUnavailable),
+                    () -> assertEquals(List.of(false, true, false, false, true), managedWhenUnavailable),
+                    () -> assertEquals(List.of(false, true, true, true, true), visibleWhenAvailable),
+                    () -> assertEquals(List.of(true, false, false, false, false),
+                            nodes.stream().map(Node::isVisible).toList())
+            );
+        });
+    }
+
+    @Test
+    void testRebuildResetsSelectedToolWhenItBecomesUnavailable() {
+        FXTestSupport.runAndWait(() -> {
+            Fixture fixture = createRebuiltFixture(new Label());
+            BooleanProperty available = new SimpleBooleanProperty(true);
+            fixture.rebuild(List.of(
+                    createDescriptor(TOOL_ID_CELL, SimulationUserActionScope.SELECTED_CELL, available)), new Label());
+            fixture.toggleButton(2).fire();
+            String toolIdWhenAvailable = fixture.selectedToolId().get();
+
+            available.set(false);
+
+            assertAll(
+                    () -> assertEquals(TOOL_ID_CELL, toolIdWhenAvailable),
+                    () -> assertEquals(SimulationUserActionDescriptor.SELECT_TOOL_ID, fixture.selectedToolId().get()),
+                    () -> assertTrue(fixture.toggleButton(1).isSelected()),
+                    () -> assertFalse(fixture.toggleButton(2).isSelected())
+            );
+        });
+    }
+
+    @Test
+    void testRebuildKeepsSelectedToolWhenOtherToolBecomesUnavailable() {
+        FXTestSupport.runAndWait(() -> {
+            Fixture fixture = createRebuiltFixture(new Label());
+            BooleanProperty available = new SimpleBooleanProperty(true);
+            fixture.rebuild(List.of(CELL_DESCRIPTOR,
+                    createDescriptor(TOOL_ID_OTHER_CELL, SimulationUserActionScope.SELECTED_CELL, available)),
+                    new Label());
+            fixture.toggleButton(2).fire();
+
+            available.set(false);
+
+            assertAll(
+                    () -> assertEquals(TOOL_ID_CELL, fixture.selectedToolId().get()),
+                    () -> assertTrue(fixture.toggleButton(2).isSelected())
+            );
+        });
+    }
+
+    @Test
+    void testRebuildResetsSelectedToolThatIsAlreadyUnavailable() {
+        FXTestSupport.runAndWait(() -> {
+            Fixture fixture = createRebuiltFixture(new Label());
+            fixture.selectedToolId().set(TOOL_ID_CELL);
+
+            fixture.rebuild(List.of(createDescriptor(TOOL_ID_CELL, SimulationUserActionScope.SELECTED_CELL,
+                    new SimpleBooleanProperty(false))), new Label());
+
+            assertAll(
+                    () -> assertEquals(SimulationUserActionDescriptor.SELECT_TOOL_ID, fixture.selectedToolId().get()),
+                    () -> assertTrue(fixture.toggleButton(1).isSelected())
             );
         });
     }

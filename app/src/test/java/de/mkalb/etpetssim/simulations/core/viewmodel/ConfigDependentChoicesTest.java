@@ -6,7 +6,9 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -24,6 +26,7 @@ final class ConfigDependentChoicesTest {
 
         assertAll(
                 () -> assertTrue(choices.availableChoices().isEmpty()),
+                () -> assertFalse(choices.choicesAvailableProperty().get()),
                 () -> assertNull(choices.getSelectedChoice())
         );
     }
@@ -33,6 +36,22 @@ final class ConfigDependentChoicesTest {
         ConfigDependentChoices<String> choices = createChoices("a");
 
         assertThrows(UnsupportedOperationException.class, () -> choices.availableChoices().add("b"));
+    }
+
+    @Test
+    void testChoicesAvailableProperty() {
+        ConfigDependentChoices<String> choices = new ConfigDependentChoices<>();
+        var choicesAvailable = choices.choicesAvailableProperty();
+
+        choices.updateAvailableChoices(List.of("a"));
+        boolean availableWithChoice = choicesAvailable.get();
+        choices.updateAvailableChoices(List.of());
+
+        assertAll(
+                () -> assertTrue(availableWithChoice),
+                () -> assertFalse(choicesAvailable.get()),
+                () -> assertSame(choicesAvailable, choices.choicesAvailableProperty())
+        );
     }
 
     @Test

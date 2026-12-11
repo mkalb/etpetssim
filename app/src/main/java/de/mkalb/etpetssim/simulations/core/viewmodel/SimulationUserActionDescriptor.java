@@ -1,6 +1,8 @@
 package de.mkalb.etpetssim.simulations.core.viewmodel;
 
 import de.mkalb.etpetssim.simulations.core.shared.SimulationUserActionContext;
+import javafx.beans.property.ReadOnlyBooleanWrapper;
+import javafx.beans.value.ObservableBooleanValue;
 
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -8,8 +10,11 @@ import java.util.function.Supplier;
 /**
  * UI-facing descriptor for a simulation user action.
  *
- * <p>The descriptor holds metadata and context resolution only; it does not own JavaFX nodes. Simulation-specific
- * option controls are created by the simulation view. An empty resolved context means the action is not applied.
+ * <p>The descriptor holds metadata, context resolution, and an availability condition only; it does not own JavaFX
+ * nodes. Simulation-specific option controls are created by the simulation view. An empty resolved context means the
+ * action is not applied.
+ *
+ * <p>The record holds the availability condition without copying it; its value may change after the creation.
  *
  * @param <CTX>           simulation-specific action context type
  * @param toolId          stable tool identifier used for selection and matching
@@ -17,13 +22,16 @@ import java.util.function.Supplier;
  * @param labelKey        localization key for the control label
  * @param tooltipKey      localization key for the control tooltip
  * @param contextResolver apply-time resolver for the current action context
+ * @param available       condition whether the action is available for the current config; the edit toolbar hides the
+ *                        action while it is {@code false}
  */
 public record SimulationUserActionDescriptor<CTX extends SimulationUserActionContext>(
         String toolId,
         SimulationUserActionScope scope,
         String labelKey,
         String tooltipKey,
-        Supplier<Optional<CTX>> contextResolver) {
+        Supplier<Optional<CTX>> contextResolver,
+        ObservableBooleanValue available) {
 
     /**
      * Reserved stable tool id for the built-in Select tool.
@@ -31,7 +39,7 @@ public record SimulationUserActionDescriptor<CTX extends SimulationUserActionCon
     public static final String SELECT_TOOL_ID = "core.select";
 
     /**
-     * Creates a descriptor with a fixed action context.
+     * Creates a descriptor of an always available action with a fixed action context.
      *
      * @param toolId     stable tool identifier used for selection and matching
      * @param context    fixed action context forwarded to model-side action application
@@ -50,7 +58,27 @@ public record SimulationUserActionDescriptor<CTX extends SimulationUserActionCon
     }
 
     /**
-     * Creates a descriptor with an apply-time context resolver.
+     * Creates a descriptor of an always available action with an apply-time context resolver.
+     *
+     * @param toolId          stable tool identifier used for selection and matching
+     * @param scope           action scope that determines UI behavior
+     * @param labelKey        localization key for the control label
+     * @param tooltipKey      localization key for the control tooltip
+     * @param contextResolver apply-time resolver for the current action context
+     * @throws IllegalArgumentException if {@code toolId}, {@code labelKey}, or {@code tooltipKey} is blank, or if
+     *                                  {@code toolId} is {@link #SELECT_TOOL_ID}
+     */
+    public SimulationUserActionDescriptor(String toolId,
+                                          SimulationUserActionScope scope,
+                                          String labelKey,
+                                          String tooltipKey,
+                                          Supplier<Optional<CTX>> contextResolver) {
+        this(toolId, scope, labelKey, tooltipKey, contextResolver,
+                new ReadOnlyBooleanWrapper(true).getReadOnlyProperty());
+    }
+
+    /**
+     * Creates a descriptor with an apply-time context resolver and an availability condition.
      *
      * @throws IllegalArgumentException if {@code toolId}, {@code labelKey}, or {@code tooltipKey} is blank, or if
      *                                  {@code toolId} is {@link #SELECT_TOOL_ID}

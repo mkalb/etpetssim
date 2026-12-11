@@ -29,7 +29,6 @@ import de.mkalb.etpetssim.ui.FXPaintFactory;
 import de.mkalb.etpetssim.ui.FXStyleClasses;
 import de.mkalb.etpetssim.ui.GridGeometry;
 import de.mkalb.etpetssim.ui.InputChoiceProperty;
-import javafx.beans.binding.Bindings;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.geometry.Orientation;
@@ -369,13 +368,11 @@ public abstract class AbstractMainView<
                 FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_LABEL).label();
 
         HBox optionBox = createOptionBox(label, comboBox, toolId, selectedToolId);
-        var notEmptyBinding = Bindings.isNotEmpty(choices.availableChoices());
-        optionBox.visibleProperty().bind(notEmptyBinding);
+        optionBox.visibleProperty().bind(choices.choicesAvailableProperty());
         optionBox.managedProperty().bind(optionBox.visibleProperty());
         registerEditToolBarCleanup(() -> {
             optionBox.visibleProperty().unbind();
             optionBox.managedProperty().unbind();
-            notEmptyBinding.dispose();
         });
         return optionBox;
     }

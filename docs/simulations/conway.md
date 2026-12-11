@@ -45,8 +45,8 @@ the population settles down or dies out.
 
 The **Pattern** option offers classic still lifes, oscillators, methuselahs, a replicator, spaceships, and a glider
 gun. Patterns are available only for square cells and only for the rules they are made for: the replicator for the
-HighLife rule 23/36, all other patterns for Conway's rule 23/3. For other cell shapes or rules, the option is hidden.
-After a restart, the chosen pattern stays selected if it is still available.
+HighLife rule 23/36, all other patterns for Conway's rule 23/3. For other cell shapes or rules, the **Place pattern**
+button and the option are hidden. After a restart, the chosen pattern stays selected if it is still available.
 
 ## Configuration
 

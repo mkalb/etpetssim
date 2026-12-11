@@ -1,6 +1,8 @@
 package de.mkalb.etpetssim.simulations.core.viewmodel;
 
 import de.mkalb.etpetssim.simulations.core.shared.NoUserActionContext;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.value.ObservableBooleanValue;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -34,6 +36,29 @@ final class SimulationUserActionDescriptorTest {
     @Test
     void testRecord() {
         Supplier<Optional<NoUserActionContext>> contextResolver = Optional::empty;
+        ObservableBooleanValue available = new SimpleBooleanProperty(false);
+
+        SimulationUserActionDescriptor<NoUserActionContext> descriptor = new SimulationUserActionDescriptor<>(
+                TOOL_ID_SAMPLE,
+                SimulationUserActionScope.SELECTED_CELL,
+                LABEL_KEY_SAMPLE,
+                TOOLTIP_KEY_SAMPLE,
+                contextResolver,
+                available);
+
+        assertAll(
+                () -> assertEquals(TOOL_ID_SAMPLE, descriptor.toolId()),
+                () -> assertEquals(SimulationUserActionScope.SELECTED_CELL, descriptor.scope()),
+                () -> assertEquals(LABEL_KEY_SAMPLE, descriptor.labelKey()),
+                () -> assertEquals(TOOLTIP_KEY_SAMPLE, descriptor.tooltipKey()),
+                () -> assertSame(contextResolver, descriptor.contextResolver()),
+                () -> assertSame(available, descriptor.available())
+        );
+    }
+
+    @Test
+    void testConstructorWithContextResolver() {
+        Supplier<Optional<NoUserActionContext>> contextResolver = Optional::empty;
 
         SimulationUserActionDescriptor<NoUserActionContext> descriptor = new SimulationUserActionDescriptor<>(
                 TOOL_ID_SAMPLE,
@@ -47,7 +72,8 @@ final class SimulationUserActionDescriptorTest {
                 () -> assertEquals(SimulationUserActionScope.SELECTED_CELL, descriptor.scope()),
                 () -> assertEquals(LABEL_KEY_SAMPLE, descriptor.labelKey()),
                 () -> assertEquals(TOOLTIP_KEY_SAMPLE, descriptor.tooltipKey()),
-                () -> assertSame(contextResolver, descriptor.contextResolver())
+                () -> assertSame(contextResolver, descriptor.contextResolver()),
+                () -> assertTrue(descriptor.available().get())
         );
     }
 
@@ -65,7 +91,8 @@ final class SimulationUserActionDescriptorTest {
                 () -> assertEquals(SimulationUserActionScope.GLOBAL, descriptor.scope()),
                 () -> assertEquals(LABEL_KEY_SAMPLE, descriptor.labelKey()),
                 () -> assertEquals(TOOLTIP_KEY_SAMPLE, descriptor.tooltipKey()),
-                () -> assertEquals(Optional.of(NoUserActionContext.NO_CONTEXT), descriptor.resolveContext())
+                () -> assertEquals(Optional.of(NoUserActionContext.NO_CONTEXT), descriptor.resolveContext()),
+                () -> assertTrue(descriptor.available().get())
         );
     }
 

@@ -7,6 +7,7 @@ import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationState;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionDescriptor;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionScope;
 import de.mkalb.etpetssim.ui.FXStyleClasses;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyObjectProperty;
@@ -161,14 +162,15 @@ final class EditToolBarView<CTX extends SimulationUserActionContext> {
                 ToggleButton actionButton = new ToggleButton(AppLocalization.getText(descriptor.labelKey()));
                 configureEditToolBarButton(actionButton, descriptor.tooltipKey());
                 actionButton.setToggleGroup(cellActionToggleGroup);
-                bindVisibility(actionButton, editModeProperty);
+                bindVisibility(actionButton, Bindings.and(editModeProperty, descriptor.available()));
                 nodes.add(actionButton);
                 descriptorByToggle.put(actionButton, descriptor);
+                registerUnavailableToolReset(descriptor, selectedToolId);
             } else if (descriptor.scope() == SimulationUserActionScope.GLOBAL) {
                 Button actionButton = new Button(AppLocalization.getText(descriptor.labelKey()));
                 configureEditToolBarButton(actionButton, descriptor.tooltipKey());
                 actionButton.setOnAction(_ -> globalActionHandler.accept(descriptor));
-                bindVisibility(actionButton, editModeProperty);
+                bindVisibility(actionButton, Bindings.and(editModeProperty, descriptor.available()));
                 nodes.add(actionButton);
             }
         }
@@ -208,6 +210,22 @@ final class EditToolBarView<CTX extends SimulationUserActionContext> {
         });
 
         return nodes;
+    }
+
+    private void registerUnavailableToolReset(SimulationUserActionDescriptor<CTX> descriptor,
+                                              ObjectProperty<String> selectedToolId) {
+        resetSelectedToolIfUnavailable(descriptor, selectedToolId);
+        ChangeListener<Boolean> availabilityListener =
+                (_, _, _) -> resetSelectedToolIfUnavailable(descriptor, selectedToolId);
+        descriptor.available().addListener(availabilityListener);
+        registerCleanup(() -> descriptor.available().removeListener(availabilityListener));
+    }
+
+    private void resetSelectedToolIfUnavailable(SimulationUserActionDescriptor<CTX> descriptor,
+                                                ObjectProperty<String> selectedToolId) {
+        if (!descriptor.available().get() && descriptor.toolId().equals(selectedToolId.get())) {
+            selectedToolId.set(SimulationUserActionDescriptor.SELECT_TOOL_ID);
+        }
     }
 
     private void configureEditToolBarButton(ButtonBase button, String tooltipKey) {
