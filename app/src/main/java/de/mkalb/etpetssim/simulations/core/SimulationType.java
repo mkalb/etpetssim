@@ -13,8 +13,9 @@ import java.util.Optional;
 /**
  * Available simulation types.
  *
- * <p>Each constant describes its category, localization keys, an optional CSS resource, and accepted command-line
- * aliases. A type appears on the start screen if and only if it has a category.
+ * <p>Each constant describes its category, localization keys, an optional manual, an optional CSS resource, and
+ * accepted command-line aliases. The manual is the user documentation of the simulation in {@code docs/simulations}
+ * of the repository. A type appears on the start screen if and only if it has a category.
  *
  * <p>The declaration order defines the order of the simulations within a category on the start screen.
  */
@@ -28,6 +29,7 @@ public enum SimulationType {
             "simulation.etpets.title",
             "simulation.etpets.subtitle",
             "simulation.etpets.url",
+            "etpets.md",
             "etpets.css",
             List.of("etpets")
     ),
@@ -40,6 +42,7 @@ public enum SimulationType {
             "simulation.wator.title",
             "simulation.wator.subtitle",
             "simulation.wator.url",
+            "wator.md",
             "",
             List.of("wator", "wa-tor")
     ),
@@ -52,6 +55,7 @@ public enum SimulationType {
             "simulation.sugar.title",
             "simulation.sugar.subtitle",
             "simulation.sugar.url",
+            "sugar.md",
             "",
             List.of("sugarscape", "sugar")
     ),
@@ -65,6 +69,7 @@ public enum SimulationType {
             "simulation.langton.title",
             "simulation.langton.subtitle",
             "simulation.langton.url",
+            "langton.md",
             "",
             List.of("langton", "langtonsant", "langtons-ant", "ant")
     ),
@@ -77,6 +82,7 @@ public enum SimulationType {
             "simulation.snake.title",
             "simulation.snake.subtitle",
             "simulation.snake.url",
+            "snake.md",
             "",
             List.of("snake", "snakes")
     ),
@@ -89,6 +95,7 @@ public enum SimulationType {
             "simulation.rebounding.title",
             "simulation.rebounding.subtitle",
             "simulation.rebounding.url",
+            "rebounding.md",
             "",
             List.of("reboundarena", "rebound-arena", "reboundingentities", "rebounding-entities",
                     "rebounding-entity", "rebounding", "rebound", "rebounders")
@@ -103,6 +110,7 @@ public enum SimulationType {
             "simulation.conway.title",
             "simulation.conway.subtitle",
             "simulation.conway.url",
+            "conway.md",
             "conway.css",
             List.of("conwayslife", "conways-life", "conway", "conways", "life", "cgol")
     ),
@@ -115,6 +123,7 @@ public enum SimulationType {
             "simulation.forest.title",
             "simulation.forest.subtitle",
             "simulation.forest.url",
+            "forest.md",
             "",
             List.of("forestfire", "forest-fire", "forest", "fire", "forestfiremodel")
     ),
@@ -129,6 +138,7 @@ public enum SimulationType {
             "simulation.lab.title",
             "simulation.lab.subtitle",
             "simulation.lab.url",
+            "",
             "lab.css",
             List.of("simulationlab", "lab")
     );
@@ -137,6 +147,7 @@ public enum SimulationType {
     private final String titleKey;
     private final String subtitleKey;
     private final String urlKey;
+    private final String docFileName;
     private final String cssPath;
     private final List<String> cliArguments;
 
@@ -144,12 +155,14 @@ public enum SimulationType {
                    String titleKey,
                    String subtitleKey,
                    String urlKey,
+                   String docFileName,
                    String cssPath,
                    List<String> cliArguments) {
         this.category = category;
         this.titleKey = titleKey;
         this.subtitleKey = subtitleKey;
         this.urlKey = urlKey;
+        this.docFileName = docFileName;
         this.cssPath = cssPath;
         this.cliArguments = cliArguments;
     }
@@ -194,15 +207,24 @@ public enum SimulationType {
     }
 
     /**
-     * Returns the localization key for the external URL.
+     * Returns the localization key for the URL of the Wikipedia article.
      *
-     * <p>The key exists in all resource bundles. An empty value means that the simulation has no link in this
+     * <p>The key exists in all resource bundles. An empty value means that there is no article in this
      * locale; {@link #url()} is then empty.
      *
      * @return URL resource key
      */
     public String urlKey() {
         return urlKey;
+    }
+
+    /**
+     * Returns the file name of the manual in {@code docs/simulations} of the repository.
+     *
+     * @return an {@link Optional} containing the file name, or empty if the simulation has no manual
+     */
+    public Optional<String> docFileName() {
+        return docFileName.isBlank() ? Optional.empty() : Optional.of(docFileName);
     }
 
     /**
@@ -242,7 +264,7 @@ public enum SimulationType {
     }
 
     /**
-     * Returns the localized external URL, if available.
+     * Returns the URL of the Wikipedia article in the active locale, if available.
      *
      * @return an {@link Optional} containing non-blank URL text
      */
@@ -251,7 +273,7 @@ public enum SimulationType {
     }
 
     /**
-     * Converts the localized URL to a {@link URI}.
+     * Converts the localized URL of the Wikipedia article to a {@link URI}.
      *
      * @return an {@link Optional} containing the parsed URI, or empty if missing or invalid
      */

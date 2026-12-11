@@ -126,6 +126,11 @@ tasks.named<Test>("test") {
         "-Dprism.order=sw",
         "-Dglass.platform=headless"
     )
+
+    // SimulationTypeTest checks the simulation docs against the simulation types.
+    val simulationDocsDirectory = rootProject.layout.projectDirectory.dir("docs/simulations")
+    inputs.dir(simulationDocsDirectory)
+    systemProperty("simulationDocs.directory", simulationDocsDirectory.asFile.absolutePath)
 }
 
 tasks.register<Test>("skillTest") {

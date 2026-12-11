@@ -158,6 +158,11 @@ ScrollPane .decrement-arrow {
     -fx-background-color: transparent;
 }
 
+.header-link-hbox {
+    -fx-spacing: 12;
+    -fx-alignment: center-right;
+}
+
 .header-language-hbox {
     -fx-alignment: center-right;
     -fx-spacing: 6;

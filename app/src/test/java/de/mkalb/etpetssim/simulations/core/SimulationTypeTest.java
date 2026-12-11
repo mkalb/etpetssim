@@ -2,16 +2,24 @@ package de.mkalb.etpetssim.simulations.core;
 
 import de.mkalb.etpetssim.core.AppLocalization;
 import de.mkalb.etpetssim.core.AppLogger;
+import de.mkalb.etpetssim.core.AppResources;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.ResourceBundle;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static de.mkalb.etpetssim.testsupport.LocalizationTestSupport.assertKeysInAllBundles;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -63,6 +71,46 @@ final class SimulationTypeTest {
     @Test
     void testUrlKey() {
         assertKeysInAllBundles(Arrays.stream(SimulationType.values()).map(SimulationType::urlKey).toList());
+    }
+
+    @ParameterizedTest
+    @EnumSource(AppLocalization.CountryLocale.class)
+    void testUrlKeyRefersToWikipediaOfLocale(AppLocalization.CountryLocale countryLocale) {
+        Locale locale = countryLocale.countryLocale();
+        ResourceBundle bundle = AppResources.getBundle(locale).orElseThrow();
+        String wikipediaUrl = "https://" + locale.getLanguage() + ".wikipedia.org/";
+
+        assertAll(Arrays.stream(SimulationType.values())
+                .map(simulationType -> () -> {
+                    String url = bundle.getString(simulationType.urlKey());
+                    assertTrue(url.isEmpty() || url.startsWith(wikipediaUrl),
+                            () -> simulationType.name() + ": " + url);
+                }));
+    }
+
+    @Test
+    void testDocFileNameMatchesSimulationDocs() throws IOException {
+        List<String> linkedFileNames = Arrays.stream(SimulationType.values())
+                .flatMap(simulationType -> simulationType.docFileName().stream())
+                .sorted()
+                .toList();
+
+        try (Stream<Path> files = Files.list(Path.of(System.getProperty("simulationDocs.directory")))) {
+            List<String> existingFileNames = files
+                    .map(file -> file.getFileName().toString())
+                    .filter(fileName -> fileName.endsWith(".md"))
+                    .sorted()
+                    .toList();
+            assertEquals(existingFileNames, linkedFileNames);
+        }
+    }
+
+    @Test
+    void testDocFileNameIsEmptyOnlyForSimulationLab() {
+        assertEquals(List.of(SimulationType.SIMULATION_LAB),
+                Arrays.stream(SimulationType.values())
+                        .filter(simulationType -> simulationType.docFileName().isEmpty())
+                        .toList());
     }
 
     @Test

@@ -5,6 +5,7 @@ import de.mkalb.etpetssim.core.AppLocalization;
 import de.mkalb.etpetssim.core.AppLocalizationKeys;
 import de.mkalb.etpetssim.core.AppLogger;
 import de.mkalb.etpetssim.core.AppManifest;
+import de.mkalb.etpetssim.core.AppRepository;
 import de.mkalb.etpetssim.core.AppResources;
 import de.mkalb.etpetssim.core.AppSettings;
 import javafx.application.HostServices;
@@ -42,8 +43,7 @@ import java.util.regex.Pattern;
  */
 public final class AboutDialog {
 
-    private static final String REPOSITORY_URL = "https://github.com/mkalb/etpetssim";
-    private static final String ISSUES_URL = REPOSITORY_URL + "/issues";
+    private static final String ISSUES_URL = AppRepository.REPOSITORY_URL + "/issues";
     private static final double HEADER_ICON_SIZE = 64.0d;
     private static final int DEFAULT_TEXT_AREA_COLUMNS = 120;
     private static final int DEFAULT_TEXT_AREA_ROWS = 30;
@@ -249,7 +249,8 @@ public final class AboutDialog {
 
     private HBox createLinkBox() {
         HBox linkBox = new HBox(
-                createLink(AppLocalization.getText(AppLocalizationKeys.ABOUT_LINK_REPOSITORY), REPOSITORY_URL),
+                createLink(AppLocalization.getText(AppLocalizationKeys.ABOUT_LINK_REPOSITORY),
+                        AppRepository.REPOSITORY_URL),
                 createLink(AppLocalization.getText(AppLocalizationKeys.ABOUT_LINK_ISSUES), ISSUES_URL));
         linkBox.getStyleClass().add(FXStyleClasses.ABOUT_LINK_HBOX);
         return linkBox;

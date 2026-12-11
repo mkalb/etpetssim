@@ -25,6 +25,7 @@ The application name `Extraterrestrial Pets Simulation` is not translated.
 | `start screen`          | `Startbildschirm`        | general |                                                            |
 | `About`                 | `Info`                   | general | dialog title and header link text; common German menu term |
 | `header`                | `Kopfzeile`              | general | used in the help text                                      |
+| `manual`                | `Anleitung`              | general | simulation docs on GitHub; header link text                |
 | `language`              | `Sprache`                | general |                                                            |
 | `user interface`        | `Benutzeroberfläche`     | general |                                                            |
 | `command-line argument` | `Kommandozeilenargument` | general | `argument`/`Argument` where the context is clear           |
