@@ -486,6 +486,7 @@ public abstract class AbstractMainView<
         return optionBox;
     }
 
+    @SuppressWarnings("DataFlowIssue")
     private <T> void registerSelectionListeners(ComboBox<T> comboBox, ConfigDependentChoices<T> choices) {
         ChangeListener<@Nullable T> comboBoxSelectionListener =
                 (_, _, newValue) -> choices.setSelectedChoice(newValue);
