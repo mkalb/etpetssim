@@ -77,6 +77,17 @@ public final class EtpetssimApplication extends Application {
     private boolean terminationAwaited;
 
     /**
+     * Resolves the URL of the manual of a simulation in the version of the running application.
+     *
+     * @param simulationType simulation type whose manual is linked
+     * @return an {@link Optional} containing the URL, or empty if the simulation has no manual
+     */
+    static Optional<String> resolveManualUrl(SimulationType simulationType) {
+        return simulationType.docFileName()
+                .map(docFileName -> AppRepository.resolveFileUrl(SIMULATION_DOCS_PATH + docFileName));
+    }
+
+    /**
      * Resolves the initial simulation type from parsed arguments, restricted to implemented simulations.
      *
      * <p>An unknown simulation argument is ignored with a warning.
@@ -240,11 +251,11 @@ public final class EtpetssimApplication extends Application {
      */
     Optional<HBox> createDocumentLinkRow(SimulationType simulationType) {
         HBox linkRow = FXComponentFactory.createHBox(FXStyleClasses.HEADER_LINK_HBOX);
-        simulationType.docFileName()
-                .ifPresent(docFileName -> linkRow.getChildren().add(createDocumentLink(
+        resolveManualUrl(simulationType)
+                .ifPresent(url -> linkRow.getChildren().add(createDocumentLink(
                         AppLocalization.getText(AppLocalizationKeys.HEADER_MANUAL_LINK),
                         AppLocalization.getText(AppLocalizationKeys.HEADER_MANUAL_TOOLTIP),
-                        AppRepository.resolveFileUrl(SIMULATION_DOCS_PATH + docFileName))));
+                        url)));
         simulationType.uri()
                 .ifPresent(uri -> linkRow.getChildren().add(createDocumentLink(
                         AppLocalization.getText(AppLocalizationKeys.HEADER_WIKIPEDIA_LINK),
