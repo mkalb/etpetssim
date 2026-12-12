@@ -11,6 +11,7 @@ import de.mkalb.etpetssim.simulations.snake.shared.SnakeDeathMode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Comparator;
 import java.util.List;
@@ -111,6 +112,31 @@ final class SnakeSimulationManagerTest {
                 () -> assertEquals(expectedFoodCells, manager.statistics().foodCells()),
                 () -> assertEquals(expectedFoodCells, manager.currentGridModel().countEntities(SnakeEntity::isFood)),
                 () -> assertEquals(0, manager.currentGridModel().countEntities(SnakeEntity::isGround))
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, SnakeConstraints.VERTICAL_WALLS_DEFAULT})
+    void testConstructorLimitsSnakesToFreeCells(int verticalWalls) {
+        SnakeSimulationManager manager = createManager(v -> {
+            v.gridWidth = 30;
+            v.gridHeight = 30;
+            v.verticalWalls = verticalWalls;
+            v.snakes = SnakeConstraints.SNAKES_MAX;
+        });
+        var model = manager.currentGridModel();
+        SnakeStatistics statistics = manager.statistics();
+        int wallCells = Math.toIntExact(model.countEntities(SnakeEntity::isWall));
+        int expectedSnakes = (30 * 30) - wallCells;
+
+        assertAll(
+                () -> assertEquals(verticalWalls > 0, wallCells > 0),
+                () -> assertEquals(IntStream.range(0, expectedSnakes).boxed().toList(),
+                        snakeHeads(manager).stream().map(SnakeHead::id).toList()),
+                () -> assertEquals(expectedSnakes, manager.nextSnakeId()),
+                () -> assertEquals(expectedSnakes, statistics.snakeHeadCells()),
+                () -> assertEquals(expectedSnakes, statistics.livingSnakeHeadCells()),
+                () -> assertEquals(0, statistics.foodCells())
         );
     }
 
