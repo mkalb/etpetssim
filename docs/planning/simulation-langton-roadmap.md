@@ -64,13 +64,23 @@ Open points:
 
 ### 3. Several ants
 
-From #51.
+From #51 and #195.
 
+- Number and arrangement of the initial ants: today, every run starts with exactly one ant, and further ants must be
+  added one by one in the edit mode. Offer a number of ants and an arrangement, e.g., random, in a row, or symmetric
+  around the middle. A random arrangement would use the seed.
 - A turn rule and a color per ant, set when the ant is added in the edit mode.
 - Further collision rules as alternatives to removing the moving ant (e.g., the ant waits or turns).
+- Simultaneous moves as a further collision rule: today, the ants move one after another in row order, and an ant is
+  removed even if the other ant would leave the target cell in the same step. An ant directly behind another one
+  therefore survives when both move north or west, but is removed when they move east or south. With simultaneous moves,
+  ants would collide only if they have the same target cell or swap their cells. In a simplified copy of the rules
+  (200 x 200 square cells, `RL`, `WRAP_XY`, random start, mean of 20 runs), about 13 of 50 ants are left after 10,000
+  steps and about 4 after 50,000; almost 40% of the removed ants only followed another ant.
 
 Open points:
 
+- Which arrangements of the initial ants are useful, and which directions do the ants get?
 - Which collision rules are useful, and is the collision rule part of the configuration?
 - Do ants with their own rules share the terrain colors, or does each rule get its own colors?
 
@@ -81,6 +91,21 @@ From #51 and #73.
 - Replace the direction arrow with an ant symbol rotated to the ant's direction: a custom graphic or the Unicode emoji
   U+1F41C. Consider all three cell shapes, the different base orientation of the emoji across fonts, and readability at
   small cell sizes. Polygon shapes for entities are planned in #123.
+
+### 5. Edit mode
+
+From #195.
+
+- Add ants to visited cells: today, an ant can be added only to an unvisited cell, so the pattern itself is excluded
+  (with `RL`, 1,379 cells after 10,000 steps). An ant cannot be placed on a highway, and a removed ant cannot be put
+  back on its cell.
+- Set the color of a cell, e.g., to disturb a highway with a single cell. Ground patterns for the initialization belong
+  to #52.
+
+Open points:
+
+- Does a visited cell keep its color when an ant is added to it?
+- Can a cell also be set back to unvisited?
 
 ## Maybe in the future
 
@@ -98,7 +123,7 @@ Not planned; possibly never.
 ## Discarded
 
 - A fixed seed or an optional `seed()` in `SimulationConfig`: decided in #73; the seed stays unused, and its Javadoc
-  says so.
+  says so. A random arrangement of the initial ants (topic 3) would give the seed a purpose.
 - Removing the additional rule characters (`C`, `F`, `B`, `L1`, `R1`): decided in #73; the tooltip names them.
 
 ## Covered elsewhere
