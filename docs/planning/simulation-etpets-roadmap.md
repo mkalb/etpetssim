@@ -3,7 +3,7 @@
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
 **Related issues:** #70 (ET Pets review, done), #124 (configuration presets), #123 (polygon shapes for entities), #122
-(connected-area display mode), #58 (statistics history and charts)
+(connected-area display mode), #58 (statistics history and charts), #197 (following the selected agent)
 
 ## Goal
 
@@ -146,8 +146,8 @@ Open points:
 
 ### 6. Following a pet
 
-- Select a pet and follow it over a long time, with its own statistics such as age, number of children, and consumed
-  resources.
+- Keeping a selected pet selected while the simulation is running: #197.
+- Statistics of the followed pet, such as the number of children and the consumed resources.
 - More details for the selected cell in the observation view, beyond N1.
 - F7 More metrics: births, resources, average energy, and trait averages; candidates for #58.
 - Lineage visualization and analytics; may build on the statistics history (#58).
