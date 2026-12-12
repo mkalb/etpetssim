@@ -44,13 +44,16 @@ Open points:
 
 ### 2. Original model and model variants
 
-From #71.
+From #71 and #195.
 
 - Unlimited maximum age, so that the original model (immortal fish; sharks die only by starvation) can be reproduced.
   The initial random age up to the maximum age then needs another rule.
 - Energy split on reproduction: the parent shark passes part of its energy to its child, as in the Mesa and NetLogo
   models, instead of the child getting the birth energy in addition.
 - Random processing order of the creatures in each step instead of the order by position.
+- Configurable reproduction chance per step: today, a creature that meets all conditions and moves always gets exactly
+  one child. With the default configuration, a fish gets at most 6 children and a shark at most 9, and creatures of the
+  same age stay in step with each other.
 
 Open points:
 
@@ -58,9 +61,17 @@ Open points:
 
 ### 3. Behavior of fish and sharks
 
-From #71.
+From #71 and #195.
 
 - Swarm behavior and escape of the fish, and hunting of the sharks (e.g., moving toward fish that are farther away).
+- Configurable hunting success: today, a shark next to a fish always eats exactly one fish per step, so the user can
+  change the success of the sharks only indirectly through their energy values.
+- Own speed or neighborhood mode per species: today, fish and sharks both move at most one cell per step and share one
+  neighborhood mode.
+- Configurable maximum energy of the sharks, optionally with sharks that do not hunt while they are full: today, the
+  energy has no upper limit, and sharks hunt regardless of it. This matters little with the default energy gain of 2
+  per fish; with a gain of 5, a newborn shark that eats a fish in each of its first 8 steps can no longer starve before
+  its maximum age.
 
 ### 4. References
 
@@ -81,12 +92,19 @@ Not from #71; proposed by the agent during the roadmap update.
 
 - Random initial energy of the sharks: today, all initial sharks start with the birth energy, so many of them may
   starve in the same step early in the run. A random initial energy, like the random initial age, would spread this.
+  With the default configuration, all initial sharks that find no fish starve in step 8.
+- Random time since the last reproduction of the initial creatures: today, they start with a random age, but count as
+  never having reproduced, so the reproduction interval does not delay their first child. With the default
+  configuration, 80% of the initial fish and 65% of the initial sharks are old enough to reproduce in the first step,
+  which causes a wave of births that does not come from the hunting.
 - Phase plot: a chart of the shark count over the fish count, which shows the predator-prey cycles as a closed curve,
   as known from the Lotka-Volterra equations. Check whether it belongs to #58 as a general chart type.
 
 ## Maybe in the future
 
 Not planned; possibly never.
+
+- Islands as obstacles, and reefs that only fish can enter as a refuge: today, the whole grid is open water.
 
 ## Discarded
 
