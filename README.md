@@ -59,7 +59,7 @@ scientific classification.
 
 #### ET Pets
 
-(Screenshots will be added once the simulation is fully implemented.)
+![ET Pets](assets/screenshots/screenshot_etpets_01.png)
 
 #### Wa-Tor
 

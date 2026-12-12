@@ -109,3 +109,7 @@ shown.
 **Min reproduction age** (50 to 2,000 steps in steps of 50, default 400) sets the minimum age at which a pet can lay
 eggs. **Aging start** (500 to 20,000 steps in steps of 500, default 4,000) sets the age from which a pet waits more
 often and may die of old age.
+
+## Screenshot
+
+![Extraterrestrial pets screenshot](../../assets/screenshots/screenshot_etpets_01.png)
