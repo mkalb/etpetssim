@@ -23,12 +23,16 @@ distributions, the patterns, the base layers, the mouse, the large grids, and th
 
 ## Ideas
 
-### 1. Further patterns
+### 1. Patterns
 
-From #139.
+The first idea is from #139.
 
 - Add further patterns to `LabPatterns` when a `GridPatterns` or `GridPattern` method needs a visual check; #139 left
   this to the maintainer, iteratively.
+- Place the selected pattern at the selected cell with an edit action. Today, a pattern is always at the center of the
+  grid, at an even column and row, and scaled so that it fits; the edit mode switches only single cells. The lab
+  therefore cannot show that `GridInitializers.placePattern` skips cells outside the grid and does not continue a
+  pattern across wrapping edges, and only the pattern "Parity" shows the effect of an odd column or row.
 
 ### 2. Agent proposals
 
@@ -41,6 +45,29 @@ Not from #139; proposed by the agent during the roadmap update.
 - Repeatable measurement runs: a permanent way to repeat the measurement tables of #139 and #153 with fixed
   configurations (e.g., a test tagged like the skill tests and excluded from `app:test`), instead of temporary
   measurement code for each issue.
+
+### 3. Neighborhood highlights
+
+- Configurable radii, and a selection of the highlights that are drawn. Today, the rings 3 and 5 and the neighbor
+  coordinates within radius 2 are fixed, and all highlights are always drawn together, so that they partly cover each
+  other. The rings 1, 2, and 4 are not drawn, and the hover shows only `> 5` beyond radius 5, while the engine allows
+  radii up to 100 (`CellNeighborhoods.MAX_RADIUS`). On the default grid (16 x 8 with wrapping edges), ring 5 is already
+  incomplete: with square cells and the neighbors at edges and vertices, it has 16 instead of 40 cells.
+- Make the edge behavior results `BLOCKED` and `ABSORBED` visible within the grid, e.g., as an arrow or a marked edge of
+  the selected cell. Today, `BLOCKED` is drawn at the coordinate outside the grid, and `ABSORBED` is not drawn. With
+  square cells, both are invisible, so that `BLOCK_XY` and `ABSORB_XY` look the same; with triangle and hexagon cells,
+  only parts of the blocked cells appear in the gaps at the border of the grid.
+
+Open points:
+
+- Which maximum radius is useful? While a cell is selected, the hover computes all rings again for each mouse movement;
+  radius 100 means up to 40,401 square cells. A larger radius needs a low limit or stored rings.
+
+### 4. Painter test
+
+- Add variants that draw an emoji. Today, none of the 34 variants does, and the lab does not offer the cell display mode
+  `EMOJI`, so the size, the centering, and the font of emojis can be checked only in other simulations (e.g., Wa-Tor).
+  This also helps to check the fonts on Linux (#160).
 
 ## Maybe in the future
 
