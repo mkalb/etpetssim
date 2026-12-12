@@ -50,9 +50,14 @@ The topic is concrete enough to become an issue.
 
 ### 2. Rules of the later chapters of *Growing Artificial Societies*
 
-From #75.
+From #75 and #195.
 
 - Environment: seasons and pollution.
+- Slower growback, as a basis for the seasons: today, the sugar of a cell grows by at least 1 per step, so with the
+  default configuration, an empty cell is full again after at most 4 steps. Growth by 1 only every n steps would make
+  sugar scarce. In a simplified copy of the rules (50 x 50 square cells, "Permadeath", 1,000 initial agents), about 445
+  agents are left after 500 steps with growth in every step, about 320 with growth in every second step, and about 173
+  in every eighth step.
 - Society: reproduction, inheritance, culture, and combat.
 - Economy: a second resource (spice) and trade between agents.
 
@@ -62,7 +67,37 @@ Open points:
 - Are they options of Sugarscape (e.g., like the death mode), or do some of them need a separate simulation?
 - Which observation values and colors does each rule need (e.g., culture as an agent color)?
 
-### 3. Agent proposals
+### 3. Sugar landscape
+
+From #195. The numbers apply to the default grid of 50 x 50 square cells and the distance in steps; topic 1 changes
+them.
+
+- Position and shape of the peaks: today, the peaks are at fixed positions (one quarter, the middle, and three
+  quarters of the grid), and all have the same height and width. Another seed changes only the agents, never the
+  landscape. With 4 or 5 peaks and otherwise default values, no desert is left, compared with 20% of the cells with 2
+  peaks. Offer random positions and different heights and widths as an option; the distributions belong to #52.
+- Separate height and size of the peaks: today, the capacity falls by exactly 1 per band, so the radius of a hill is
+  the maximum capacity times the band width. Raising only the maximum capacity from 4 to 20 gives larger instead of
+  steeper hills: the poorest cell then has a capacity of 13, and the desert disappears. Make the radius or the decrease
+  per band configurable.
+
+Open points:
+
+- Are random peaks an additional choice next to the fixed positions, and may they overlap?
+- Which value is easier to understand: the radius of a hill or the decrease per band?
+
+### 4. Initial agents
+
+From #195.
+
+- Random initial age: today, all initial agents start with age 0. With "Replacement" and the default configuration, no
+  agent dies of old age before step 60, and all initial agents that are still alive die by step 100. In a simplified
+  copy of the rules, the mean energy falls from about 65 to about 38 in this time, and a weaker second wave follows
+  around steps 160 to 180; a random initial age largely removes both.
+- Start area: today, the initial agents are always placed uniformly at random on the whole grid. A start in a corner or
+  in a block would show how the agents migrate to the sugar and spread over the landscape.
+
+### 5. Agent proposals
 
 Not from #75; proposed by the agent during the roadmap update.
 
