@@ -264,7 +264,7 @@ final class AbstractMainViewTest {
 
             assertAll(
                     () -> assertEquals(List.of(optionBox), optionPanel.getChildren()),
-                    () -> assertEquals(List.of(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_PANEL),
+                    () -> assertEquals(List.of(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_PANEL_HBOX),
                             optionPanel.getStyleClass())
             );
             view.shutdownSimulation();
@@ -287,7 +287,7 @@ final class AbstractMainViewTest {
             assertAll(
                     () -> assertTrue(disabledForOtherTool),
                     () -> assertFalse(optionBox.isDisabled()),
-                    () -> assertEquals(List.of(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_BOX),
+                    () -> assertEquals(List.of(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_HBOX),
                             optionBox.getStyleClass()),
                     () -> assertTrue(optionBox.getChildren().getFirst().getStyleClass()
                             .contains(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_LABEL))
@@ -320,7 +320,7 @@ final class AbstractMainViewTest {
                     () -> assertEquals("first", comboBoxValueAfterUpdate),
                     () -> assertEquals("second", selectedChoiceAfterComboBoxSelection),
                     () -> assertTrue(optionBox.isDisabled()),
-                    () -> assertEquals(List.of(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_BOX),
+                    () -> assertEquals(List.of(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_HBOX),
                             optionBox.getStyleClass())
             );
             view.shutdownSimulation();

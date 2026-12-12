@@ -214,7 +214,7 @@ public abstract class AbstractMainView<
 
         SplitPane centerSplitPane = new SplitPane();
         centerSplitPane.setOrientation(Orientation.HORIZONTAL);
-        centerSplitPane.getStyleClass().add(FXStyleClasses.CENTER_SPLITPANE);
+        centerSplitPane.getStyleClass().add(FXStyleClasses.MAIN_SPLITPANE);
         centerSplitPane.getItems().addAll(simulationRegion, observationRegion);
         centerSplitPane.setDividerPositions(CENTER_SPLIT_PANE_DIVIDER_POSITION);
         SplitPane.setResizableWithParent(observationRegion, false);
@@ -300,7 +300,7 @@ public abstract class AbstractMainView<
      */
     protected final HBox createOptionPanel(Node... optionBoxes) {
         HBox optionPanel = new HBox(optionBoxes);
-        optionPanel.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_PANEL);
+        optionPanel.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_PANEL_HBOX);
         return optionPanel;
     }
 
@@ -480,7 +480,7 @@ public abstract class AbstractMainView<
 
     private HBox createOptionBox(Label label, Region control, String toolId, ObjectProperty<String> selectedToolId) {
         HBox optionBox = new HBox(label, control);
-        optionBox.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_BOX);
+        optionBox.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_OPTION_HBOX);
         optionBox.disableProperty().bind(selectedToolId.isNotEqualTo(toolId));
         registerEditToolBarCleanup(() -> optionBox.disableProperty().unbind());
         return optionBox;
@@ -754,13 +754,13 @@ public abstract class AbstractMainView<
 
     private void updateCanvasBorderPane(GridStructure structure) {
         canvasBorderPane.setLeft((structure.edgeBehaviorX() == EdgeBehavior.WRAP) ? null :
-                createBorderRegion(FXStyleClasses.SIMULATION_LEFT_BORDERPANE));
+                createBorderRegion(FXStyleClasses.SIMULATION_LEFT_BORDER_REGION));
         canvasBorderPane.setRight((structure.edgeBehaviorX() == EdgeBehavior.WRAP) ? null :
-                createBorderRegion(FXStyleClasses.SIMULATION_RIGHT_BORDERPANE));
+                createBorderRegion(FXStyleClasses.SIMULATION_RIGHT_BORDER_REGION));
         canvasBorderPane.setTop((structure.edgeBehaviorY() == EdgeBehavior.WRAP) ? null :
-                createBorderRegion(FXStyleClasses.SIMULATION_TOP_BORDERPANE));
+                createBorderRegion(FXStyleClasses.SIMULATION_TOP_BORDER_REGION));
         canvasBorderPane.setBottom((structure.edgeBehaviorY() == EdgeBehavior.WRAP) ? null :
-                createBorderRegion(FXStyleClasses.SIMULATION_BOTTOM_BORDERPANE));
+                createBorderRegion(FXStyleClasses.SIMULATION_BOTTOM_BORDER_REGION));
     }
 
     private Point2D computeVisibleCanvasCenter() {

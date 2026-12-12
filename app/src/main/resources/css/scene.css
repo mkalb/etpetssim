@@ -202,41 +202,41 @@ ScrollPane .decrement-arrow {
 }
 
 /* Dialogs (About dialog and alerts) */
-.app-dialog-pane {
+.app-dialogpane {
     -fx-background-color: #263a4d;
     -fx-background: #263a4d;
     -fx-padding: 0;
 }
 
-.app-dialog-pane .label {
+.app-dialogpane .label {
     -fx-text-fill: #eaf6fb;
 }
 
-.app-dialog-pane > .header-panel,
+.app-dialogpane > .header-panel,
 .about-header-hbox {
     -fx-background-color: linear-gradient(to bottom, #263a4d, #2e485c);
     -fx-border-color: #00eaff;
     -fx-border-width: 0 0 1 0;
 }
 
-.app-dialog-pane > .header-panel {
+.app-dialogpane > .header-panel {
     -fx-padding: 12 14 12 14;
 }
 
-.app-dialog-pane > .header-panel .label {
+.app-dialogpane > .header-panel .label {
     -fx-font-size: 16;
     -fx-font-weight: bold;
 }
 
-.app-dialog-pane > .content {
+.app-dialogpane > .content {
     -fx-padding: 14;
 }
 
-.app-dialog-pane > .button-bar > .container {
+.app-dialogpane > .button-bar > .container {
     -fx-padding: 10 14 12 14;
 }
 
-.app-dialog-pane .button {
+.app-dialogpane .button {
     -fx-font-size: 13;
     -fx-font-weight: bold;
     -fx-background-color: linear-gradient(to bottom, #263a4d, #35516b);
@@ -249,25 +249,25 @@ ScrollPane .decrement-arrow {
     -fx-cursor: hand;
 }
 
-.app-dialog-pane .button:hover {
+.app-dialogpane .button:hover {
     -fx-background-color: linear-gradient(to bottom, #347ca3, #00bfff);
     -fx-text-fill: #1a2233;
 }
 
-.app-dialog-pane .button:pressed {
+.app-dialogpane .button:pressed {
     -fx-background-color: #00eaff;
     -fx-text-fill: #1a2233;
 }
 
-.app-dialog-pane .button:focused {
+.app-dialogpane .button:focused {
     -fx-border-color: #00ff99;
 }
 
-.app-dialog-pane .tab-pane > .tab-header-area > .tab-header-background {
+.app-dialogpane .tab-pane > .tab-header-area > .tab-header-background {
     -fx-background-color: #263a4d;
 }
 
-.app-dialog-pane .tab-pane > .tab-header-area > .headers-region > .tab {
+.app-dialogpane .tab-pane > .tab-header-area > .headers-region > .tab {
     -fx-background-color: #2e3b50;
     -fx-background-insets: 0 1 0 0;
     -fx-background-radius: 4 4 0 0;
@@ -277,30 +277,30 @@ ScrollPane .decrement-arrow {
     -fx-padding: 3 10;
 }
 
-.app-dialog-pane .tab-pane > .tab-header-area > .headers-region > .tab:selected {
+.app-dialogpane .tab-pane > .tab-header-area > .headers-region > .tab:selected {
     -fx-background-color: #347ca3;
     -fx-border-color: #00eaff;
 }
 
-.app-dialog-pane .tab-pane > .tab-header-area > .headers-region > .tab .tab-label {
+.app-dialogpane .tab-pane > .tab-header-area > .headers-region > .tab .tab-label {
     -fx-text-fill: #aeefff;
 }
 
-.app-dialog-pane .tab-pane > .tab-header-area > .headers-region > .tab:selected .tab-label {
+.app-dialogpane .tab-pane > .tab-header-area > .headers-region > .tab:selected .tab-label {
     -fx-text-fill: #eaf6fb;
 }
 
-.app-dialog-pane .tab-pane > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+.app-dialogpane .tab-pane > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
     -fx-border-color: transparent;
 }
 
-.app-dialog-pane .tab-pane > .tab-content-area {
+.app-dialogpane .tab-pane > .tab-content-area {
     -fx-background-color: #263a4d;
     -fx-border-color: #00eaff;
     -fx-border-width: 1 0 0 0;
 }
 
-.app-dialog-pane .text-area {
+.app-dialogpane .text-area {
     -fx-font-family: 'Monospaced';
     -fx-font-size: 13;
     -fx-text-fill: #eaf6fb;
@@ -311,7 +311,7 @@ ScrollPane .decrement-arrow {
     -fx-highlight-text-fill: #eaf6fb;
 }
 
-.app-dialog-pane .text-area .content {
+.app-dialogpane .text-area .content {
     -fx-background-color: #1a2233;
 }
 
@@ -326,18 +326,18 @@ ScrollPane .decrement-arrow {
     -fx-alignment: center-left;
 }
 
-.app-dialog-pane .about-title-label {
+.app-dialogpane .about-title-label {
     -fx-font-size: 24;
     -fx-font-weight: bold;
     -fx-text-fill: #eaf6fb;
 }
 
-.app-dialog-pane .about-author-label {
+.app-dialogpane .about-author-label {
     -fx-font-size: 13;
     -fx-text-fill: #aeefff;
 }
 
-.app-dialog-pane .about-version-label {
+.app-dialogpane .about-version-label {
     -fx-font-size: 13;
     -fx-text-fill: #aeefff;
 }
@@ -471,21 +471,21 @@ ScrollPane .decrement-arrow {
     -fx-effect: null;
 }
 
-.center-splitpane {
+.main-splitpane {
     -fx-background-color: #263a4d;
     -fx-padding: 0;
     -fx-border-width: 0;
     -fx-border-radius: 0;
 }
 
-.center-splitpane > .split-pane-divider {
+.main-splitpane > .split-pane-divider {
     -fx-background-color: #00eaff;
     -fx-padding: 0 2 0 2;
     -fx-background-insets: 0;
     -fx-background-radius: 0;
 }
 
-.center-splitpane > .split-pane-divider:hover {
+.main-splitpane > .split-pane-divider:hover {
     -fx-effect: dropshadow(gaussian, #00eaff, 6, 0.2, 0, 0);
 }
 
@@ -692,16 +692,16 @@ ScrollPane .decrement-arrow {
 }
 
 /* Two spinners side by side take the width of one */
-.config-spinner-box {
+.config-spinner-hbox {
     -fx-spacing: 6;
 }
 
-.config-spinner-box > .config-spinner {
+.config-spinner-hbox > .config-spinner {
     -fx-min-width: 122;
     -fx-pref-width: 122;
 }
 
-.config-textbox {
+.config-text-hbox {
     -fx-background-color: #2e3b50;
     -fx-background-insets: 0;
     -fx-background-radius: 0;
@@ -715,7 +715,7 @@ ScrollPane .decrement-arrow {
     -fx-pref-width: 250;
 }
 
-.config-textbox > .text-field {
+.config-text-hbox > .text-field {
     -fx-background-color: #c2d6e6;
     -fx-background-radius: 4 0 0 4;
     -fx-padding: 6 8;
@@ -728,7 +728,7 @@ ScrollPane .decrement-arrow {
     -fx-min-width: 200;
 }
 
-.config-textbox > .button {
+.config-text-hbox > .button {
     -fx-background-color: #35516b;
     -fx-background-insets: 0;
     -fx-background-radius: 0 4 4 0;
@@ -741,7 +741,7 @@ ScrollPane .decrement-arrow {
     -fx-font-weight: normal;
 }
 
-.config-textbox > .button:hover {
+.config-text-hbox > .button:hover {
     -fx-background-color: #00bfff;
 }
 
@@ -806,8 +806,8 @@ ScrollPane .decrement-arrow {
     -fx-border-color: transparent;
 }
 
-.simulation-left-borderpane,
-.simulation-right-borderpane {
+.simulation-left-border-region,
+.simulation-right-border-region {
     -fx-background-color: #00eaff;
     -fx-border-color: #005c73;
     -fx-border-width: 4;
@@ -816,8 +816,8 @@ ScrollPane .decrement-arrow {
     -fx-max-width: 10;
 }
 
-.simulation-top-borderpane,
-.simulation-bottom-borderpane {
+.simulation-top-border-region,
+.simulation-bottom-border-region {
     -fx-background-color: #00eaff;
     -fx-border-color: #005c73;
     -fx-border-width: 4;
@@ -861,7 +861,7 @@ ScrollPane .decrement-arrow {
     -fx-pref-width: infinity;
 }
 
-.simulation-edit-toolbar {
+.simulation-edit-toolbar-hbox {
     -fx-alignment: center-left;
     -fx-background-color: #1a2233;
     -fx-background: #1a2233;
@@ -968,13 +968,13 @@ ScrollPane .decrement-arrow {
     -fx-text-fill: #aeefff;
 }
 
-.simulation-edit-toolbar-option-panel {
+.simulation-edit-toolbar-option-panel-hbox {
     -fx-alignment: center-left;
     -fx-padding: 0 0 0 2;
     -fx-spacing: 4;
 }
 
-.simulation-edit-toolbar-option-box {
+.simulation-edit-toolbar-option-hbox {
     -fx-alignment: center-left;
     -fx-spacing: 4;
 }
@@ -1137,7 +1137,7 @@ ScrollPane .decrement-arrow {
     -fx-border-radius: 6;
 }
 
-.observation-section-vbox > .observation-grid {
+.observation-section-vbox > .observation-gridpane {
     -fx-padding: 0;
     -fx-hgap: 6;
     -fx-vgap: 6;
@@ -1178,7 +1178,7 @@ ScrollPane .decrement-arrow {
     -fx-min-width: 55;
 }
 
-.observation-chart-section {
+.observation-chart-titledpane {
     -fx-background-color: linear-gradient(to bottom, #35516b, #2e485c);
     -fx-background-insets: 0;
     -fx-background-radius: 6;
@@ -1188,7 +1188,7 @@ ScrollPane .decrement-arrow {
     -fx-padding: 0;
 }
 
-.observation-chart-section > .title {
+.observation-chart-titledpane > .title {
     -fx-background-color: linear-gradient(to right, #347ca3, #35516b 80%, #2e485c 100%);
     -fx-background-radius: 6 6 0 0;
     -fx-font-size: 12;
@@ -1198,16 +1198,16 @@ ScrollPane .decrement-arrow {
     -fx-cursor: hand;
 }
 
-.observation-chart-section > .title:hover {
+.observation-chart-titledpane > .title:hover {
     -fx-background-color: linear-gradient(to right, #3f92bd, #3d6183 80%, #365571 100%);
     -fx-text-fill: #eaf6fb;
 }
 
-.observation-chart-section:collapsed > .title {
+.observation-chart-titledpane:collapsed > .title {
     -fx-background-radius: 6;
 }
 
-.observation-chart-section > .content {
+.observation-chart-titledpane > .content {
     -fx-background-color: #2e485c;
     -fx-background-radius: 0 0 6 6;
     -fx-border-color: #00eaff;
@@ -1215,7 +1215,7 @@ ScrollPane .decrement-arrow {
     -fx-padding: 6;
 }
 
-.observation-chart-section > .title > .arrow-button > .arrow {
+.observation-chart-titledpane > .title > .arrow-button > .arrow {
     -fx-background-color: #aeefff;
 }
 

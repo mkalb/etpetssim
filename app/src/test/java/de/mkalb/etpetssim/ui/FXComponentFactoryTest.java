@@ -445,7 +445,7 @@ final class FXComponentFactoryTest {
 
             assertAll(
                     () -> assertEquals(2, hBox.getChildren().size()),
-                    () -> assertTrue(hBox.getStyleClass().contains(FXStyleClasses.CONFIG_SPINNER_BOX)),
+                    () -> assertTrue(hBox.getStyleClass().contains(FXStyleClasses.CONFIG_SPINNER_HBOX)),
                     () -> assertTrue(lowerSpinner.isEditable()),
                     () -> assertTrue(upperSpinner.isEditable()),
                     () -> assertTrue(lowerSpinner.getStyleClass().contains(STYLE_CLASS)),

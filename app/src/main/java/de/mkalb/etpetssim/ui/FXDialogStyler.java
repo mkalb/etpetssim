@@ -29,7 +29,7 @@ public final class FXDialogStyler {
     public static void applyAppStyle(Dialog<?> dialog, List<Image> icons) {
         DialogPane dialogPane = dialog.getDialogPane();
         AppResources.getCssUrl("scene.css").ifPresent(dialogPane.getStylesheets()::add);
-        dialogPane.getStyleClass().add(FXStyleClasses.APP_DIALOG_PANE);
+        dialogPane.getStyleClass().add(FXStyleClasses.APP_DIALOGPANE);
         if (!icons.isEmpty() && (dialogPane.getScene().getWindow() instanceof Stage stage)) {
             stage.getIcons().addAll(icons);
         }
