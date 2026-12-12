@@ -52,9 +52,14 @@ From #76.
 
 ### 4. Strategy weights set by the user
 
-From #76.
+From #76 and #195.
 
 - Let the user set the strategy weights instead of choosing among the 15 predefined strategies.
+- Show what the weights cause, because their effect is hard to predict. Examples of today:
+    - `M` never turns toward food while the way straight on is free: a turn to food scores 1 + 1, straight on scores 3.
+    - `F M C+` eats much less than `F M` (see topic 5). It probably often circles around its own body: a small turn next
+      to its own segments scores 1 + 2, straight on without contact to them only 2.
+    - `H` prefers all four slanted directions on hexagon cells, because they have no horizontal edge neighbors.
 
 Open points:
 
@@ -63,7 +68,7 @@ Open points:
 
 ### 5. Strategy names and new strategies
 
-From the maintainer during the roadmap update.
+From the maintainer during the roadmap update, and from #195.
 
 - Better names: the strategies are shown by codes of abbreviations (e.g., `F M C+`), which only the Javadoc of
   `SnakeMoveStrategies` explains; the docs describe the preferences, but not the codes. Give them clear names that say
@@ -71,6 +76,9 @@ From the maintainer during the roadmap update.
 - Clearly better and different strategies: the 15 strategies are variants of one scoring of the neighbors of the head
   and differ only in their weights, so they behave similarly. Add strategies that follow other approaches and survive
   and score clearly better; topic 6 lists examples.
+- Check the weak strategies of today. In a simplified copy of the rules (default configuration, mean of 20 runs with
+  10,000 steps), a snake with `F H C-` eats about 456 times, with `F M` 413 times, with `F M C+` only 66 times, and with
+  `G` or `G M` about once.
 
 Open points:
 
@@ -86,6 +94,56 @@ Not from #76; proposed by the agent during the roadmap update.
   flood fill), so that they get trapped less often. Examples for topic 5.
 - Evolution of strategies: a respawned snake takes the weights of a successful snake with a small random change, so
   that good strategies spread over time. Builds on topic 4.
+
+### 7. Initialization
+
+From #195.
+
+- Arrangement of the walls: today, only the number of walls is configurable. They are always vertical and evenly
+  spaced, with a random start row and a random length. Offer the length and further patterns, e.g., horizontal walls,
+  blocks, rooms, or a frame. On a grid with a height of 40, a wall is only about 11 cells long on average, and the upper
+  rows rarely get walls. The 6 default walls cover about 2% of the grid and have almost no effect: in a simplified copy
+  of the rules (mean of 20 runs with 10,000 steps), 313 snakes die per run with them and 312 without walls.
+- A hint or a clamped value instead of silently placing no walls when they do not fit. At most (width - 2) / 3 walls
+  fit: with the default width of 80, 26 walls are placed, but 27 or more result in no wall at all. The maximum of 100
+  walls needs a width of 302.
+- Selection of the strategies: today, the 15 strategies are assigned to the initial snakes in turn, so a single snake
+  always gets `M`, and with 10 snakes, the last five strategies are missing. Let the user select them, e.g., all, a
+  single one, or two for a comparison. Other mixtures are possible today only by adding snakes one by one in the edit
+  mode.
+
+Open points:
+
+- Which wall patterns are useful, and do they share code with the wall patterns of the Rebound arena
+  (`simulation-rebounding-roadmap.md`)?
+- How are the strategies selected in the config view (see the names in topic 5)?
+
+### 8. Life and death
+
+From #195.
+
+- Hunger: a snake never has to eat and never becomes shorter. With "Permadeath", the last snake can therefore survive
+  for a very long time: in a simplified copy of the rules (default configuration), 12 of 20 runs were still running
+  after 100,000 steps, each with exactly one snake. Let a snake shrink or die after a configurable number of steps
+  without food.
+- Remains of a dead snake: today, its body disappears in its next turn. Optionally turn it into food or walls.
+- Number of lives: today, a snake has either one life or an unlimited number, and a run with "Respawn" never ends on its
+  own unless the user removes all snakes. Offer a configurable number of lives.
+- Configurable delay before a dead snake respawns; today, it always respawns in its next turn.
+
+Open points:
+
+- Does a hungry snake shrink, die, or shrink first and then die?
+- Is the number of lives a further death mode, or does it replace the two modes of today?
+
+### 9. Food supply
+
+From #195.
+
+- Configurable supply: today, eaten food reappears immediately on a random free cell, so the amount of food stays
+  constant. Only when no cell is free is the food lost for the rest of the run. Offer a delay or a rate.
+- Food that appears in groups, so that snakes compete for the same area. A non-uniform distribution at the start belongs
+  to #52.
 
 ## Maybe in the future
 
