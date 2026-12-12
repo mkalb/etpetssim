@@ -79,6 +79,8 @@ exists. The defaults come from the user agent stylesheet Modena (`modena.css` in
   interface (e.g., `header`, `config`, `observation`) or the simulation (`conway`).
 - Each own style class has a constant in `ui.FXStyleClasses` or in the `<Simulation>StyleClasses` class of its
   simulation; add, rename, and remove both together. Classes that JavaFX assigns itself have no constant.
+- `StylesheetsTest` checks that all stylesheets parse without errors and that constants and selectors match. When a
+  selector uses a further JavaFX class or the last use of one is removed, update `JAVAFX_STYLE_CLASSES` in the test.
 - Select by style class, not by node type (`.scroll-pane`, not `ScrollPane`) and not by ID.
 - Use the child combinator (`>`) for a direct child in the own layout (`.config-vbox > .label`), so that the rule does
   not reach into nested containers and popups. Select the parts of a control with a descendant selector
