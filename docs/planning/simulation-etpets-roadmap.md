@@ -72,21 +72,34 @@ decisions, and commits is in the Git history; its last version is in commit `184
 ### 1. Rules and population dynamics
 
 - Make the rules configurable like in the other simulations: move selected values from `EtpetsBalance` into
-  `EtpetsConfig`. N3 is the first step.
+  `EtpetsConfig`. N3 is the first step. Candidates:
+    - Food supply: the regeneration, the energy gain, and the maximum amount of plants and insects. They limit the
+      population: with the default configuration, all plants together supply up to about 60 energy per step, all insects
+      only about 3.
+    - Reproduction: the incubation time (20 steps), the birth energy (30% of the `maxEnergy` of the child), and the
+      number of eggs (always one).
+    - Initial pets: the age (0 to 100), the energy (at most 10 below `maxEnergy`), and the random traits. All initial
+      pets become fertile at almost the same time. The maximum of 100 pets is very few for a grid of 200 x 200.
+- Relatives: parents, children, and full and half siblings never reproduce with each other. A run with exactly two
+  initial pets therefore always dies out, without a hint to the user. Make the restriction optional, or show a hint.
 - Lifespan: pets with personality may live longer. A longer life means fewer generations, so reproduction must be
-  slowed down accordingly.
+  slowed down accordingly. Only the age from which the aging effects start is configurable; the increase and the
+  maximum of the mortality and of the waiting chance are fixed. Aging alone kills half of the pets within about 1,200
+  steps after that age.
 - Presets that set up a complete experience, built on #124: e.g., "Evolution" (fast-changing populations, frequent
   inheritance, small cells) and "Pets" (few long-living pets, rare inheritance, large display).
 
 Open points:
 
-- Which further `EtpetsBalance` values become configurable, and which stay fixed?
+- Which of the candidates become configurable, and as single values or combined (e.g., one factor for the food supply)?
 - How are lifespan and reproduction balanced in both presets?
 
 ### 2. Individuality and inheritance
 
 - Inherited traits have a real influence on behavior first; making them visible comes second. F1 to F4 are the
   first steps.
+- Configurable mutation strength: only the mutation chance is configurable, while a mutation always changes a trait by
+  5% of its value.
 - Per-trait mutation rates; reproduction history and lineage tracking.
 - Optional names for pets.
 - Make inheritance visible in the observation view and the statistics (e.g., trait averages over time, building on
@@ -94,7 +107,9 @@ Open points:
 
 Open points:
 
-- Which traits exist beyond the four of today, and how does each one change the behavior measurably?
+- Which traits exist beyond the four of today, and how does each one change the behavior measurably? Candidates are the
+  weights of the move score that are the same for all pets today: exploration (curious), partner and crowding
+  (sociable), and the trail bonus (following trails).
 - Are names generated, inherited, or both?
 
 ### 3. Perception and movement
@@ -103,6 +118,9 @@ Open points:
   neighboring cells.
 - Line of sight: rock blocks the sight, pets can see across water.
 - Optional memory of places with resources.
+- Configurable durability of the trails: a new trail starts with intensity 50, gains 20 whenever a pet enters the cell,
+  waits, or eats there, and loses 1 per step without a pet or an egg. A trail that is used once disappears after about
+  50 steps.
 
 Open points:
 
@@ -117,6 +135,9 @@ Open points:
 - Distinguish rock and water beyond the line of sight (see topic 3).
 - Water as a source: fish (or water plants) as a third resource that pets hunt from the shore, water as a drinking
   source, or both.
+- Resources that change their place: plants spread to neighboring cells, and insects move. Today, all resources start
+  with their maximum amount, stay on their cell, and never disappear, so the food map is the same for the whole run
+  unless the user edits it.
 - Terrain compatibility per resource type.
 - Better terrain generation: clustered obstacles and organic patterns instead of uniform random placement.
 
