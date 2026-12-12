@@ -282,19 +282,19 @@ public final class ConwayPatterns {
     private static GridPattern<ConwayEntity> pulsar() {
         return createPattern(
                 "DDDDDDDDDDDDDDD",
-                "DDDAAADDDDAAADD",
+                "DDDAAADDDAAADDD",
                 "DDDDDDDDDDDDDDD",
                 "DADDDDADADDDDAD",
                 "DADDDDADADDDDAD",
                 "DADDDDADADDDDAD",
-                "DDDAAADDDDAAADD",
+                "DDDAAADDDAAADDD",
                 "DDDDDDDDDDDDDDD",
-                "DDDAAADDDDAAADD",
+                "DDDAAADDDAAADDD",
                 "DADDDDADADDDDAD",
                 "DADDDDADADDDDAD",
                 "DADDDDADADDDDAD",
                 "DDDDDDDDDDDDDDD",
-                "DDDAAADDDDAAADD",
+                "DDDAAADDDAAADDD",
                 "DDDDDDDDDDDDDDD");
     }
 

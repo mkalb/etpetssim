@@ -3,6 +3,7 @@ package de.mkalb.etpetssim.simulations.conway.model;
 import de.mkalb.etpetssim.engine.CellShape;
 import de.mkalb.etpetssim.engine.GridCoordinate;
 import de.mkalb.etpetssim.engine.GridEdgeBehavior;
+import de.mkalb.etpetssim.engine.GridOffset;
 import de.mkalb.etpetssim.engine.GridSize;
 import de.mkalb.etpetssim.engine.model.ReadableGridModel;
 import de.mkalb.etpetssim.engine.model.SparseGridModel;
@@ -17,9 +18,11 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
@@ -88,6 +91,24 @@ final class ConwayStepLogicTest {
             coordinates.add(new GridCoordinate(xyPairs[i], xyPairs[i + 1]));
         }
         return coordinates;
+    }
+
+    private static Set<GridCoordinate> patternCoordinates(String choiceId, GridCoordinate origin) {
+        ConwayPatternChoice patternChoice = ConwayPatterns.choices().stream()
+                .filter(choice -> choice.choiceId().equals(choiceId))
+                .findFirst()
+                .orElseThrow();
+        return patternChoice.pattern().offsetMap().entrySet().stream()
+                .filter(entry -> entry.getValue().isAlive())
+                .map(entry -> origin.offset(entry.getKey()))
+                .collect(Collectors.toSet());
+    }
+
+    private static Set<GridOffset> toShape(Set<GridCoordinate> coordinates) {
+        int minX = coordinates.stream().mapToInt(GridCoordinate::x).min().orElse(0);
+        int minY = coordinates.stream().mapToInt(GridCoordinate::y).min().orElse(0);
+        var corner = new GridCoordinate(minX, minY);
+        return coordinates.stream().map(corner::offsetTo).collect(Collectors.toSet());
     }
 
     private static int countAliveNeighbors(GridCoordinate coordinate, ReadableGridModel<ConwayEntity> gridModel) {
@@ -227,18 +248,49 @@ final class ConwayStepLogicTest {
         );
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "conway.beehive,         1,  0, 0",
+            "conway.block,           1,  0, 0",
+            "conway.boat,            1,  0, 0",
+            "conway.loaf,            1,  0, 0",
+            "conway.tub,             1,  0, 0",
+            "conway.beacon,          2,  0, 0",
+            "conway.blinker,         2,  0, 0",
+            "conway.pentadecathlon, 15,  0, 0",
+            "conway.pulsar,          3,  0, 0",
+            "conway.toad,            2,  0, 0",
+            "conway.glider,          4,  1, 1",
+            "conway.lwss,            4, -2, 0"
+    })
+    void testPerformSynchronousStepRepeatsCatalogPatternAfterPeriod(String choiceId, int period, int dx, int dy) {
+        ConwayConfig config = createConfig(CellShape.SQUARE, GridEdgeBehavior.BLOCK_XY, 32, 32, CONWAYS_LIFE_RULES);
+        Set<GridCoordinate> start = patternCoordinates(choiceId, new GridCoordinate(8, 8));
+        Set<GridCoordinate> shiftedStart = start.stream()
+                .map(coordinate -> coordinate.offset(dx, dy))
+                .collect(Collectors.toSet());
+        var statistics = new ConwayStatistics(config.createGridStructure());
+
+        ReadableGridModel<ConwayEntity> gridModel = createGridModel(config, start);
+        List<Integer> repetitionSteps = new ArrayList<>();
+        for (int step = 1; step <= period; step++) {
+            gridModel = performStep(config, gridModel, statistics);
+            if (toShape(gridModel.nonDefaultCoordinates()).equals(toShape(start))) {
+                repetitionSteps.add(step);
+            }
+        }
+
+        Set<GridCoordinate> aliveAfterPeriod = gridModel.nonDefaultCoordinates();
+        assertAll(
+                () -> assertEquals(List.of(period), repetitionSteps, "The shape should repeat only after the period"),
+                () -> assertEquals(shiftedStart, aliveAfterPeriod)
+        );
+    }
+
     @Test
     void testPerformSynchronousStepEmitsGliderFromGosperGliderGun() {
         ConwayConfig config = createConfig(CellShape.SQUARE, GridEdgeBehavior.BLOCK_XY, 48, 24, CONWAYS_LIFE_RULES);
-        ConwayPatternChoice gunChoice = ConwayPatterns.choices().stream()
-                .filter(choice -> choice.choiceId().equals(GOSPER_GLIDER_GUN_ID))
-                .findFirst()
-                .orElseThrow();
-        Set<GridCoordinate> gun = gunChoice.pattern().offsetMap().entrySet().stream()
-                .filter(entry -> entry.getValue().isAlive())
-                .map(Map.Entry::getKey)
-                .map(offset -> new GridCoordinate(offset.dx(), offset.dy()))
-                .collect(Collectors.toSet());
+        Set<GridCoordinate> gun = patternCoordinates(GOSPER_GLIDER_GUN_ID, GridCoordinate.ORIGIN);
         var statistics = new ConwayStatistics(config.createGridStructure());
 
         ReadableGridModel<ConwayEntity> gridModel = createGridModel(config, gun);
