@@ -78,9 +78,9 @@ public final class SnakeSimulationManager
                 terminationCondition, statistics));
 
         initializeGrid(model, random, cancellation);
-        nextSnakeId = config.snakes();
         cancellation.checkCanceled();
         initializeStatistics(model);
+        nextSnakeId = statistics.snakeHeadCells();
         recordInitialStatisticsSample();
     }
 
@@ -116,7 +116,7 @@ public final class SnakeSimulationManager
                                 Random random,
                                 SimulationInitializationCancellation cancellation) {
         createWallInitializer(random, cancellation).initialize(model);
-        createSnakeInitializer(random, cancellation).initialize(model);
+        createSnakeInitializer(model, random, cancellation).initialize(model);
         createFoodInitializer(model, random, cancellation).initialize(model);
     }
 
@@ -163,10 +163,12 @@ public final class SnakeSimulationManager
         return GridInitializers.identity();
     }
 
-    private GridInitializer<SnakeEntity> createSnakeInitializer(Random random,
+    private GridInitializer<SnakeEntity> createSnakeInitializer(WritableGridModel<SnakeEntity> model,
+                                                                Random random,
                                                                 SimulationInitializationCancellation cancellation) {
-        int snakeCount = config().snakes();
-        if (snakeCount > 0) {
+        if (config().snakes() > 0) {
+            int freeGroundCells = Math.toIntExact(model.countEntities(SnakeEntity::isGround));
+            int snakeCount = Math.min(config().snakes(), freeGroundCells);
             var strategies = SnakeMoveStrategies.strategies();
             List<SnakeEntity> snakeHeads = new ArrayList<>(snakeCount);
             for (int i = 0; i < snakeCount; i++) {

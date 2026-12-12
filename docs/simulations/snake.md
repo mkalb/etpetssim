@@ -79,8 +79,9 @@ number or any text to repeat a run.
 **Vertical walls** (0 to 100 walls, default 6) and **Food cells** (0 to 10,000 cells, default 50) set how many walls and
 food cells are placed at the start.
 
-**Snakes** (0 to 1,000 snakes, default 15) sets how many snakes are placed at the start. **Initial growth** (0 to 1,000
-segments, default 2) sets how many segments a new or respawned snake grows after it starts.
+**Snakes** (0 to 1,000 snakes, default 15) sets how many snakes are placed at the start; if there are fewer free cells
+than snakes, only as many snakes as fit are placed. **Initial growth** (0 to 1,000 segments, default 2) sets how many
+segments a new or respawned snake grows after it starts.
 
 ### Rules
 
