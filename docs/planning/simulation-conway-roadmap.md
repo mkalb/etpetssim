@@ -31,9 +31,12 @@ State after #72.
 
 ## Ideas
 
+The measured values below come from a simplified copy of the rules, not from the application: the default configuration
+(200 x 100 square cells, `WRAP_XY`, 30% living cells, rule 23/3) unless stated otherwise.
+
 ### 1. Neighborhood mode and growth presets for triangle cells
 
-From #158.
+From #158 and #195.
 
 - Add a selectable neighborhood mode (`NeighborhoodMode.EDGES_ONLY` and `EDGES_AND_VERTICES`, both already in
   `engine.neighborhood`) to the configuration. The maximum neighbor count of the rule input follows the cell shape
@@ -52,9 +55,14 @@ Open points:
 
 - How can a single living cell in the center be offered as a start for the growth presets (e.g., an initialization
   option or a pattern)? Check whether it relates to #124.
+- Should the initialization also offer a random start area in the center? Today, the living cells are always spread
+  evenly over the whole grid, and the share is set in steps of 1%, so a run starts with at least 200 living cells (or
+  none). Growth from a small center is interesting for several rules: with "Life Without Death", a random block of
+  10 x 10 cells grows for about 520 steps (median), while a grid with 30% living cells stops changing after about 11.
+  Non-uniform distributions in general: #52.
 - A true Sierpinski triangle needs directed growth (e.g., a start row at the edge instead of a single cell): add a
   preset or start pattern for it, or leave it out? Check whether the name of the existing preset "Sierpinski" (`/1`)
-  still fits.
+  still fits: a single living cell dies out after 2 steps with this rule, so it cannot produce a Sierpinski triangle.
 
 ### 2. Weighted triangle neighbors
 
@@ -94,10 +102,20 @@ Open points:
 - Add further patterns for square cells, e.g., Diehard (from #158).
 - Add patterns for hexagon and triangle cells. First find out which rules have gliders, oscillators, or stable shapes
   on these cell shapes; this overlaps with the analysis of topic 2.
+- Offer a pattern for all rules with which it works: today, each pattern is available for exactly one rule, the
+  replicator for 23/36 and the other 15 for 23/3. Ten of these 15 behave the same with HighLife (23/36), among them the
+  glider and the lightweight spaceship, nine with "Coagulations", and the five still lifes also with "Maze",
+  "Mazectric", and "Life Without Death".
+- Rotate and mirror patterns before they are placed: today, their orientation is fixed, so a glider always flies to the
+  lower right.
+- Place patterns across wrapping edges, and show a hint when a pattern does not fit: today, a pattern that does not fit
+  completely into the grid is not placed, without a hint, also with `WRAP_XY`. The Gosper glider gun cannot be placed at
+  about 27% of the cells of the default grid.
 
 Open points:
 
 - Which patterns are added?
+- Is the list of rules per pattern maintained by hand, or determined by running the pattern?
 
 ## Maybe in the future
 
@@ -107,7 +125,8 @@ Not planned; possibly never.
   to the cell shapes; probably only for square cells.
 - Cycle detection as a termination condition: end the run, or report it, when the grid repeats an earlier state with a
   short period (e.g., only oscillators are left). #72 kept the termination condition as it is; the user can pause the
-  run.
+  run. None of 200 runs ended by itself; all of them reached a repeating state, after about 2,650 steps (median) and at
+  most 11,749 steps, with a period of 2 (197 runs) or 6 (3 runs).
 
 ## Discarded
 
