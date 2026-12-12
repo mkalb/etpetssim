@@ -285,7 +285,7 @@ public abstract class AbstractObservationView<
         genericMetricLabels = labels;
 
         GridPane grid = new GridPane();
-        grid.getStyleClass().add(FXStyleClasses.OBSERVATION_GRID);
+        grid.getStyleClass().add(FXStyleClasses.OBSERVATION_GRIDPANE);
 
         ColumnConstraints nameColumn = new ColumnConstraints();
         nameColumn.setHgrow(Priority.ALWAYS);
@@ -450,7 +450,7 @@ public abstract class AbstractObservationView<
         }
 
         GridPane grid = new GridPane();
-        grid.getStyleClass().add(FXStyleClasses.OBSERVATION_GRID);
+        grid.getStyleClass().add(FXStyleClasses.OBSERVATION_GRIDPANE);
 
         ColumnConstraints nameColumn = new ColumnConstraints();
         ColumnConstraints valueColumn = new ColumnConstraints();

@@ -121,7 +121,7 @@ public final class ConwayConfigView extends AbstractConfigView<ConwayConfig, Con
                 AppLocalization.getText(CONWAY_CONFIG_RULES_INPUT_PROMPT),
                 AppLocalization.getText(CONWAY_CONFIG_RULES_INPUT_TOOLTIP),
                 AppLocalization.getText(CONWAY_CONFIG_RULES_INPUT_CLEAR_TOOLTIP),
-                FXStyleClasses.CONFIG_TEXTBOX
+                FXStyleClasses.CONFIG_TEXT_HBOX
         );
 
         var rulesControl = createTransitionRulesControl(viewModel.getSurviveProperties(),

@@ -37,7 +37,7 @@ final class FXDialogStylerTest {
             Stage stage = (Stage) dialogPane.getScene().getWindow();
             assertAll(
                     () -> assertTrue(dialogPane.getStylesheets().stream().anyMatch(url -> url.endsWith("scene.css"))),
-                    () -> assertTrue(dialogPane.getStyleClass().contains(FXStyleClasses.APP_DIALOG_PANE)),
+                    () -> assertTrue(dialogPane.getStyleClass().contains(FXStyleClasses.APP_DIALOGPANE)),
                     () -> assertEquals(List.of(icon), stage.getIcons())
             );
         });

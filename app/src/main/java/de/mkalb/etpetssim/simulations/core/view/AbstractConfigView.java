@@ -304,7 +304,7 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
                 AppLocalization.getText(SimulationLocalizationKeys.CONFIG_SEED_TOOLTIP),
                 AppLocalization.getText(SimulationLocalizationKeys.CONFIG_SEED_ADOPT_TOOLTIP),
                 AppLocalization.getText(SimulationLocalizationKeys.CONFIG_SEED_CLEAR_TOOLTIP),
-                FXStyleClasses.CONFIG_TEXTBOX
+                FXStyleClasses.CONFIG_TEXT_HBOX
         );
     }
 

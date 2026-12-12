@@ -46,7 +46,7 @@ final class EditToolBarView<CTX extends SimulationUserActionContext> {
 
     EditToolBarView() {
         editAffordanceBox = new HBox();
-        editAffordanceBox.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR);
+        editAffordanceBox.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_HBOX);
 
         editAffordanceScrollPane = new ScrollPane();
         editAffordanceScrollPane.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_SCROLLPANE);

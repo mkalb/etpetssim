@@ -54,7 +54,7 @@ public final class LangtonConfigView extends AbstractConfigView<LangtonConfig, L
                 AppLocalization.getText(LANGTON_CONFIG_RULE_PROMPT),
                 AppLocalization.getText(LANGTON_CONFIG_RULE_TOOLTIP),
                 AppLocalization.getText(LANGTON_CONFIG_RULE_CLEAR_TOOLTIP),
-                FXStyleClasses.CONFIG_TEXTBOX
+                FXStyleClasses.CONFIG_TEXT_HBOX
         );
 
         var rulesPane = createConfigTitledPane(
