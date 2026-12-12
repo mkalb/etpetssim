@@ -206,13 +206,11 @@ one simulation (see "Entity Design").
 
 ### CSS and Styling
 
-- Put CSS under `app/src/main/resources/css/`: global rules in the shared `scene.css`, simulation-specific CSS only
-  when needed beyond it.
 - Style with CSS classes, not in Java code or with inline `setStyle(...)`; Canvas rendering and other APIs that CSS
   cannot style are exempt.
-- Reference style classes via constants: `FXStyleClasses` for shared names, `<Simulation>StyleClasses` (e.g.,
-  `ConwayStyleClasses`) for simulation-local names.
-- Use lower-kebab-case style class names and JavaFX looked-up colors (`-fx-*`) for shared theme values.
+- Reference style classes via the constants in `FXStyleClasses` or `<Simulation>StyleClasses` (e.g.,
+  `ConwayStyleClasses`), not as literals.
+- Read `css.md` before adding a style class or a stylesheet; it describes the stylesheets and the style class names.
 
 ### Resources and Internationalization
 

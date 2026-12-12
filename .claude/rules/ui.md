@@ -22,7 +22,7 @@ Rules for production code in `de.mkalb.etpetssim.ui`: reusable UI infrastructure
 - `FXComponentFactory` creates styled controls and returns `LabeledControl<R>` when a label/control pair is needed.
 - Keep labels connected with `setLabelFor(...)`; share tooltips between labels and controls when the factory pattern
   does so.
-- Use and extend the `FXStyleClasses` constants for CSS class names instead of literals.
+- Use and extend the `FXStyleClasses` constants for CSS class names instead of literals; `css.md` describes the names.
 - Provide or preserve cleanup registration for factory-created listeners and bindings that can outlive the control.
 - `FXPaintFactory` is for reusable paint/color calculations; validate numeric ranges before creating colors or maps.
 
