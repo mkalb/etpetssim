@@ -68,8 +68,10 @@ exists. The defaults come from the user agent stylesheet Modena (`modena.css` in
 - `scene.css` contains the styles shared by the application and all simulations. A simulation has its own
   `<simulation>.css` only when it needs additional styles; `SimulationType` names it, and it is loaded after
   `scene.css`. Do not keep empty stylesheets.
-- A simulation stylesheet styles only classes with the prefix of its simulation (`conway-`) and does not override
-  shared classes. Name a shared class as an ancestor (`.config-vbox .conway-density-hint-label`) only when a more
+- A simulation stylesheet styles its own classes with the prefix of its simulation (`conway-`). It may override a
+  shared class to change the look of this simulation on purpose (e.g., the border regions in `lab.css`); repeat the
+  selector of `scene.css` and declare only the properties that differ. Changes meant for all simulations belong in
+  `scene.css`. Name a shared class as an ancestor (`.config-vbox .conway-density-hint-label`) only when a more
   specific shared rule (e.g., for the labels in `.config-vbox`) would win otherwise.
 
 ### Style Classes and Selectors
