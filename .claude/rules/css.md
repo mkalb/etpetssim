@@ -166,8 +166,8 @@ All interactive controls show their states in the same way:
   `-app-accent-hover`; text fields do not change.
 - Exceptions for the focus: links use text in `-app-focus`, and menu items, which get the focus under the mouse, the
   background `-app-surface-raised` with text in `-app-accent`.
-- The arrow buttons of a spinner count as buttons. The focus border of a slider is on its thumb, that of a titled pane
-  on its title.
+- The arrow buttons of a spinner and of a scroll bar count as buttons. The focus border of a slider is on its thumb,
+  that of a titled pane on its title.
 - Use `:focused`, not `:focus-visible`, so that the control that reacts to the space key is also visible after a mouse
   click. An editable spinner passes the focus to its text field; use `:focus-within` for it.
 - The focus must not move or resize a control. Add a control with a border of 1 to the shared focus rule, which

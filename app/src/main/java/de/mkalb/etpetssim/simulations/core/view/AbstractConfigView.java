@@ -96,14 +96,11 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
 
         VBox configContentVBox = new VBox(configHBox, configValidationLabel);
 
-        ScrollPane configScrollPane = new ScrollPane();
+        ScrollPane configScrollPane = new HorizontalScrollPane(configContentVBox);
         configScrollPane.getStyleClass().add(FXStyleClasses.CONFIG_SCROLLPANE);
-        configScrollPane.setContent(configContentVBox);
         configScrollPane.setFitToHeight(false);
         configScrollPane.setFitToWidth(false);
-        configScrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-        configScrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        configScrollPane.setPannable(false);
+        configScrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
 
         return configScrollPane;
     }

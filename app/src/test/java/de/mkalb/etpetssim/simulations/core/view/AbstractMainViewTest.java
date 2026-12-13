@@ -42,6 +42,7 @@ import de.mkalb.etpetssim.ui.InputChoiceProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.geometry.Orientation;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -68,7 +69,6 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -169,17 +169,24 @@ final class AbstractMainViewTest {
     }
 
     @Test
-    void testBuildMainRegionUsesObservationWidthSplit() {
+    void testBuildMainRegionUsesFixedInitialObservationWidth() {
         FXTestSupport.runAndWait(() -> {
             SimulationMainView view = ConwayFactory.createMainView();
             BorderPane mainRegion = assertInstanceOf(BorderPane.class, view.buildMainRegion());
             SplitPane centerSplitPane = assertInstanceOf(SplitPane.class, mainRegion.getCenter());
+            Region observationRegion = assertInstanceOf(Region.class, centerSplitPane.getItems().get(1));
+            new Scene(mainRegion, 1_200.0d, 900.0d);
+            mainRegion.applyCss();
+            mainRegion.layout();
+            double initialWidth = observationRegion.getWidth();
+            mainRegion.resize(1_600.0d, 900.0d);
+            mainRegion.layout();
 
             assertAll(
                     () -> assertEquals(Orientation.HORIZONTAL, centerSplitPane.getOrientation()),
                     () -> assertEquals(2, centerSplitPane.getItems().size()),
-                    () -> assertArrayEquals(new double[]{0.65d}, centerSplitPane.getDividerPositions(), 0.0d),
-                    () -> assertFalse(SplitPane.isResizableWithParent(centerSplitPane.getItems().get(1)))
+                    () -> assertEquals(460.0d, initialWidth, 1.0d),
+                    () -> assertEquals(460.0d, observationRegion.getWidth(), 1.0d)
             );
         });
     }

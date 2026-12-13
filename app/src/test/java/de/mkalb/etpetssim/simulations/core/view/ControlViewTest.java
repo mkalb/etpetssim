@@ -9,6 +9,7 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -186,6 +187,28 @@ final class ControlViewTest {
             assertAll(
                     () -> assertTrue(fixture.viewModel().actionButtonRequestedProperty().get()),
                     () -> assertTrue(fixture.viewModel().cancelButtonRequestedProperty().get())
+            );
+        });
+    }
+
+    @Test
+    void testBuildControlRegionScrollsInsteadOfShrinkingContent() {
+        FXTestSupport.runAndWait(() -> {
+            var viewModel = new ControlViewModel(new SimpleObjectProperty<>(SimulationState.READY));
+            ScrollPane controlRegion = assertInstanceOf(ScrollPane.class,
+                    new ControlView(viewModel).buildControlRegion());
+            Region content = assertInstanceOf(Region.class, controlRegion.getContent());
+            new Scene(controlRegion);
+            controlRegion.applyCss();
+            double contentWidth = content.prefWidth(-1);
+            double narrowWidth = contentWidth - 20.0d;
+
+            controlRegion.resize(narrowWidth, controlRegion.prefHeight(narrowWidth));
+            controlRegion.layout();
+
+            assertAll(
+                    () -> assertTrue(content.getWidth() >= contentWidth),
+                    () -> assertTrue(controlRegion.getViewportBounds().getHeight() >= content.getHeight())
             );
         });
     }

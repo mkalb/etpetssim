@@ -69,6 +69,8 @@ public final class EtpetssimApplication extends Application {
     private static final double FALLBACK_WINDOW_DECORATION_WIDTH = 16.0d;
     private static final double FALLBACK_WINDOW_DECORATION_HEIGHT = 39.0d;
     private static final double DEFAULT_WINDOW_MARGIN = 8.0d;
+    private static final double MIN_WINDOW_WIDTH = 960.0d;
+    private static final double MIN_WINDOW_HEIGHT = 600.0d;
     private static final long TERMINATION_TIMEOUT_SECONDS = 5L;
 
     private final List<SimulationShutdownHandle> pendingShutdownHandles = new ArrayList<>();
@@ -418,7 +420,8 @@ public final class EtpetssimApplication extends Application {
      *
      * <p>Iconified stages are left unchanged, full-screen stages adopt the visual bounds,
      * and maximized or normal stages are resized and repositioned with decoration and
-     * margin handling.
+     * margin handling. The minimum size of a stage that is not iconified is set to 960x600 pixels including the
+     * decoration, or to the visual bounds where these are smaller.
      *
      * <p>Intended to run from {@link Platform#runLater(Runnable)} after
      * JavaFX has completed the initial layout pass.
@@ -437,6 +440,9 @@ public final class EtpetssimApplication extends Application {
         Screen screen = resolveScreenContainingStage(stage);
         Rectangle2D visualBounds = screen.getVisualBounds();
         AppLogger.infof("EtpetssimApplication: Using visual bounds of screen: %s", visualBounds);
+
+        stage.setMinWidth(Math.min(MIN_WINDOW_WIDTH, visualBounds.getWidth()));
+        stage.setMinHeight(Math.min(MIN_WINDOW_HEIGHT, visualBounds.getHeight()));
 
         if (stage.isFullScreen()) {
             root.setMaxWidth(visualBounds.getWidth());
