@@ -178,7 +178,8 @@ final class GridCoordinateTest {
         GridCoordinate coordinate = new GridCoordinate(15, -5);
         assertAll(
                 () -> assertEquals(new GridCoordinate(9, 0), coordinate.clampToBounds(0, 0, 10, 10)),
-                () -> assertEquals(new GridCoordinate(5, 5), new GridCoordinate(5, 5).clampToBounds(0, 0, 10, 10))
+                () -> assertEquals(new GridCoordinate(5, 5), new GridCoordinate(5, 5).clampToBounds(0, 0, 10, 10)),
+                () -> assertEquals(new GridCoordinate(3, 4), coordinate.clampToBounds(3, 4, 4, 5))
         );
     }
 
@@ -187,7 +188,11 @@ final class GridCoordinateTest {
         GridCoordinate coordinate = new GridCoordinate(5, 5);
         assertAll(
                 () -> assertThrows(IllegalArgumentException.class, () -> coordinate.clampToBounds(3, 0, 3, 10)),
-                () -> assertThrows(IllegalArgumentException.class, () -> coordinate.clampToBounds(0, 4, 10, 2))
+                () -> assertThrows(IllegalArgumentException.class, () -> coordinate.clampToBounds(0, 4, 10, 2)),
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> coordinate.clampToBounds(0, 0, Integer.MIN_VALUE, 1)),
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> coordinate.clampToBounds(0, 0, 1, Integer.MIN_VALUE))
         );
     }
 
@@ -215,8 +220,32 @@ final class GridCoordinateTest {
     }
 
     @Test
+    void testIncrementedRejectsOverflow() {
+        assertAll(
+                () -> assertEquals(new GridCoordinate(Integer.MAX_VALUE, Integer.MAX_VALUE),
+                        new GridCoordinate(Integer.MAX_VALUE - 1, Integer.MAX_VALUE - 1).incremented()),
+                () -> assertThrows(ArithmeticException.class,
+                        () -> new GridCoordinate(Integer.MAX_VALUE, 0).incremented()),
+                () -> assertThrows(ArithmeticException.class,
+                        () -> new GridCoordinate(0, Integer.MAX_VALUE).incremented())
+        );
+    }
+
+    @Test
     void testDecremented() {
         assertEquals(new GridCoordinate(2, 3), new GridCoordinate(3, 4).decremented());
+    }
+
+    @Test
+    void testDecrementedRejectsOverflow() {
+        assertAll(
+                () -> assertEquals(new GridCoordinate(Integer.MIN_VALUE, Integer.MIN_VALUE),
+                        new GridCoordinate(Integer.MIN_VALUE + 1, Integer.MIN_VALUE + 1).decremented()),
+                () -> assertThrows(ArithmeticException.class,
+                        () -> new GridCoordinate(Integer.MIN_VALUE, 0).decremented()),
+                () -> assertThrows(ArithmeticException.class,
+                        () -> new GridCoordinate(0, Integer.MIN_VALUE).decremented())
+        );
     }
 
     @Test
@@ -267,6 +296,11 @@ final class GridCoordinateTest {
                 () -> assertEquals(new GridOffset(-1, 3), coordinate.offsetTo(new GridCoordinate(2, 7))),
                 () -> assertEquals(new GridOffset(-3, -4), coordinate.offsetTo(new GridCoordinate(0, 0)))
         );
+    }
+
+    @Test
+    void testOffsetToRejectsOverflow() {
+        assertThrows(ArithmeticException.class, () -> GridCoordinate.ILLEGAL.offsetTo(GridCoordinate.ORIGIN));
     }
 
     @Test

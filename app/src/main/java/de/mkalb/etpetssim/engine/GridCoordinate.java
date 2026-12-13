@@ -183,6 +183,14 @@ public record GridCoordinate(int x, int y) implements Comparable<GridCoordinate>
      *                                  greater than {@code minY}
      */
     public GridCoordinate clampToBounds(int minX, int minY, int maxX, int maxY) {
+        if (maxX <= minX) {
+            throw new IllegalArgumentException("maxX must be greater than minX, but was: minX=" + minX
+                    + ", maxX=" + maxX);
+        }
+        if (maxY <= minY) {
+            throw new IllegalArgumentException("maxY must be greater than minY, but was: minY=" + minY
+                    + ", maxY=" + maxY);
+        }
         int clampedX = Math.clamp(x, minX, maxX - 1);
         int clampedY = Math.clamp(y, minY, maxY - 1);
         return new GridCoordinate(clampedX, clampedY);
@@ -220,9 +228,10 @@ public record GridCoordinate(int x, int y) implements Comparable<GridCoordinate>
      * Useful when converting bounds (inclusive &lt;-&gt; exclusive).
      *
      * @return a new GridCoordinate with x + 1 and y + 1
+     * @throws ArithmeticException if a component of the result does not fit in an {@code int}
      */
     public GridCoordinate incremented() {
-        return new GridCoordinate(x + 1, y + 1);
+        return new GridCoordinate(Math.incrementExact(x), Math.incrementExact(y));
     }
 
     /**
@@ -230,9 +239,10 @@ public record GridCoordinate(int x, int y) implements Comparable<GridCoordinate>
      * Useful when converting bounds (inclusive &lt;-&gt; exclusive).
      *
      * @return a new GridCoordinate with x - 1 and y - 1
+     * @throws ArithmeticException if a component of the result does not fit in an {@code int}
      */
     public GridCoordinate decremented() {
-        return new GridCoordinate(x - 1, y - 1);
+        return new GridCoordinate(Math.decrementExact(x), Math.decrementExact(y));
     }
 
     /**
@@ -267,6 +277,7 @@ public record GridCoordinate(int x, int y) implements Comparable<GridCoordinate>
      *
      * @param target the target coordinate
      * @return a new GridOffset representing the difference from this to the target coordinate
+     * @throws ArithmeticException if a component of the result does not fit in an {@code int}
      * @see GridOffset#between(GridCoordinate, GridCoordinate)
      */
     public GridOffset offsetTo(GridCoordinate target) {

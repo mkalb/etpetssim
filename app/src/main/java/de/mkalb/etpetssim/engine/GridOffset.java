@@ -26,9 +26,10 @@ public record GridOffset(int dx, int dy) {
      * @param from the starting coordinate
      * @param to   the target coordinate
      * @return a new {@code GridOffset} representing the difference between the two coordinates
+     * @throws ArithmeticException if a component of the result does not fit in an {@code int}
      */
     public static GridOffset between(GridCoordinate from, GridCoordinate to) {
-        return new GridOffset(to.x() - from.x(), to.y() - from.y());
+        return new GridOffset(Math.subtractExact(to.x(), from.x()), Math.subtractExact(to.y(), from.y()));
     }
 
     /**
@@ -47,18 +48,20 @@ public record GridOffset(int dx, int dy) {
      *
      * @param other the offset to subtract
      * @return a new GridOffset representing the difference
+     * @throws ArithmeticException if a component of the result does not fit in an {@code int}
      */
     public GridOffset subtract(GridOffset other) {
-        return new GridOffset(dx - other.dx, dy - other.dy);
+        return new GridOffset(Math.subtractExact(dx, other.dx), Math.subtractExact(dy, other.dy));
     }
 
     /**
      * Returns a new GridOffset that is the negation of this offset.
      *
      * @return a new GridOffset with both dx and dy negated
+     * @throws ArithmeticException if a component of the result does not fit in an {@code int}
      */
     public GridOffset negate() {
-        return new GridOffset(-dx, -dy);
+        return new GridOffset(Math.negateExact(dx), Math.negateExact(dy));
     }
 
     /**
@@ -66,9 +69,10 @@ public record GridOffset(int dx, int dy) {
      *
      * @param factor the scale factor
      * @return a new GridOffset with dx and dy multiplied by factor
+     * @throws ArithmeticException if a component of the result does not fit in an {@code int}
      */
     public GridOffset scale(int factor) {
-        return new GridOffset(dx * factor, dy * factor);
+        return new GridOffset(Math.multiplyExact(dx, factor), Math.multiplyExact(dy, factor));
     }
 
     /**
@@ -86,9 +90,10 @@ public record GridOffset(int dx, int dy) {
      * <p>Only meaningful for grids with {@link CellShape#SQUARE}.
      *
      * @return the sum of the absolute values of dx and dy
+     * @throws ArithmeticException if the result does not fit in an {@code int}
      */
     public int manhattanLength() {
-        return Math.abs(dx) + Math.abs(dy);
+        return Math.addExact(Math.absExact(dx), Math.absExact(dy));
     }
 
     /**
