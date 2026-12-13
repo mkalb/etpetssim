@@ -147,12 +147,8 @@ public abstract class AbstractMainView<
         baseCanvas = new Canvas(INITIAL_CANVAS_WIDTH, INITIAL_CANVAS_HEIGHT);
         dynamicCanvas = new Canvas(INITIAL_CANVAS_WIDTH, INITIAL_CANVAS_HEIGHT);
         overlayCanvas = new Canvas(INITIAL_CANVAS_WIDTH, INITIAL_CANVAS_HEIGHT);
-        baseCanvas.getStyleClass().add(FXStyleClasses.SIMULATION_CANVAS);
-        dynamicCanvas.getStyleClass().add(FXStyleClasses.SIMULATION_CANVAS);
-        overlayCanvas.getStyleClass().add(FXStyleClasses.SIMULATION_CANVAS);
 
         canvasBorderPane = new BorderPane();
-        canvasBorderPane.getStyleClass().add(FXStyleClasses.SIMULATION_CENTER_BORDERPANE);
 
         canvasScrollPane = new ScrollPane();
         canvasScrollPane.getStyleClass().add(FXStyleClasses.SIMULATION_SCROLLPANE);
@@ -796,7 +792,6 @@ public abstract class AbstractMainView<
         StackPane.setAlignment(baseCanvas, Pos.TOP_LEFT);
         StackPane.setAlignment(dynamicCanvas, Pos.TOP_LEFT);
         StackPane.setAlignment(overlayCanvas, Pos.TOP_LEFT);
-        stackPane.getStyleClass().add(FXStyleClasses.SIMULATION_STACKPANE);
 
         canvasBorderPane.setCenter(stackPane);
 

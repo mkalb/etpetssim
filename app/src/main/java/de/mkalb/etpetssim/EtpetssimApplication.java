@@ -133,7 +133,6 @@ public final class EtpetssimApplication extends Application {
      */
     private static Node createHeaderNode(String title, @Nullable String subtitle, List<Node> linkNodes) {
         VBox titleBox = new VBox(FXComponentFactory.createLabel(title, FXStyleClasses.HEADER_TITLE_LABEL));
-        titleBox.getStyleClass().add(FXStyleClasses.HEADER_TITLE_VBOX);
 
         if (subtitle != null) {
             titleBox.getChildren().add(FXComponentFactory.createLabel(subtitle, FXStyleClasses.HEADER_SUBTITLE_LABEL));
@@ -141,7 +140,6 @@ public final class EtpetssimApplication extends Application {
 
         VBox linkBox = new VBox();
         linkBox.setAlignment(Pos.TOP_RIGHT);
-        linkBox.getStyleClass().add(FXStyleClasses.HEADER_LINK_VBOX);
         linkBox.getChildren().addAll(linkNodes);
 
         Region spacer = new Region();

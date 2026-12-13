@@ -94,8 +94,7 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
         configValidationLabel.managedProperty().bind(configValidationLabel.visibleProperty());
         configValidationLabel.setWrapText(true);
 
-        VBox configContentVBox = FXComponentFactory.createVBox(FXStyleClasses.CONFIG_CONTENT_VBOX);
-        configContentVBox.getChildren().addAll(configHBox, configValidationLabel);
+        VBox configContentVBox = new VBox(configHBox, configValidationLabel);
 
         ScrollPane configScrollPane = new ScrollPane();
         configScrollPane.getStyleClass().add(FXStyleClasses.CONFIG_SCROLLPANE);
