@@ -17,10 +17,11 @@
 .config-vbox .conway-transitionrules-digit-label,
 .config-vbox .conway-transitionrules-label {
     -fx-min-width: 10;
+    -fx-font-size: 12;
     -fx-text-fill: -app-text;
 }
 
 .config-vbox .conway-transitionrules-digit-label {
     -fx-alignment: center;
-    -fx-font-size: 13;
+    -fx-font-weight: bold;
 }

@@ -40,6 +40,7 @@
     -fx-border-width: 1;
     -fx-border-radius: 4;
     -fx-font-size: 12;
+    -fx-font-weight: normal;
     -fx-text-fill: -app-text;
 }
 
@@ -312,7 +313,6 @@
     -fx-border-color: -app-accent;
     -fx-border-width: 1;
     -fx-border-radius: 4;
-    -fx-font-size: 13;
     -fx-font-weight: bold;
     -fx-text-fill: -app-accent;
     -fx-cursor: hand;
@@ -379,7 +379,7 @@
     -fx-border-color: transparent;
     -fx-border-width: 2;
     -fx-font-family: 'Monospaced';
-    -fx-font-size: 13;
+    -fx-font-size: 12;
     -fx-text-fill: -app-text;
     -fx-highlight-fill: -app-accent;
     -fx-highlight-text-fill: -app-text-on-accent;
@@ -411,7 +411,7 @@
 
 .app-dialogpane .about-author-label,
 .app-dialogpane .about-version-label {
-    -fx-font-size: 13;
+    -fx-font-size: 12;
 }
 
 .about-content-vbox {
@@ -427,7 +427,7 @@
 .about-link-hyperlink {
     -fx-padding: 2 0;
     -fx-border-color: transparent;
-    -fx-font-size: 13;
+    -fx-font-size: 12;
     -fx-text-fill: -app-accent;
     -fx-underline: true;
 }
@@ -508,7 +508,7 @@
 }
 
 .start-card-subtitle-label {
-    -fx-font-size: 13;
+    -fx-font-size: 12;
     -fx-text-fill: -app-text;
 }
 
@@ -666,6 +666,10 @@
     -fx-background-radius: 0;
 }
 
+.config-slider .axis {
+    -fx-tick-label-font-size: 12;
+}
+
 .config-slider .axis-tick-mark {
     -fx-stroke: -app-text;
     -fx-stroke-width: 2;
@@ -820,7 +824,7 @@
     -fx-border-color: -app-accent;
     -fx-border-width: 1;
     -fx-border-radius: 4;
-    -fx-font-size: 11;
+    -fx-font-size: 12;
     -fx-font-weight: bold;
     -fx-text-fill: -app-accent;
     -fx-cursor: hand;
@@ -859,7 +863,7 @@
 .simulation-edit-toolbar-option-label {
     -fx-alignment: center-right;
     -fx-padding: 0 2 0 0;
-    -fx-font-size: 11;
+    -fx-font-size: 12;
     -fx-text-fill: -app-text;
 }
 
@@ -868,7 +872,7 @@
     -fx-pref-height: 24;
     -fx-max-height: 24;
     -fx-padding: 1 8;
-    -fx-font-size: 11;
+    -fx-font-size: 12;
 }
 
 .simulation-scrollpane {
@@ -931,7 +935,7 @@
     -fx-border-color: -app-accent;
     -fx-border-width: 1;
     -fx-border-radius: 6;
-    -fx-font-size: 15;
+    -fx-font-size: 16;
     -fx-font-weight: bold;
     -fx-text-fill: -app-text-on-accent;
     -fx-cursor: hand;
@@ -1003,7 +1007,6 @@
 
 .observation-section-title-label {
     -fx-padding: 0 0 3 0;
-    -fx-font-size: 12;
     -fx-font-weight: bold;
     -fx-text-fill: -app-text;
 }
@@ -1015,7 +1018,6 @@
 
 .observation-name-label {
     -fx-padding: 1 4 1 0;
-    -fx-font-size: 13;
     -fx-text-fill: -app-text;
 }
 
@@ -1029,7 +1031,6 @@
 .observation-value-label {
     -fx-min-width: 55;
     -fx-padding: 1 4 1 0;
-    -fx-font-size: 13;
     -fx-text-fill: -app-value;
 }
 
@@ -1041,7 +1042,6 @@
     -fx-padding: 4 10 4 10;
     -fx-background-color: -app-surface-raised;
     -fx-background-radius: 6 6 0 0;
-    -fx-font-size: 12;
     -fx-font-weight: bold;
     -fx-cursor: hand;
 }
@@ -1088,6 +1088,7 @@
 
 .observation-chart .axis {
     -fx-font-size: 10;
+    -fx-tick-label-font-size: 10;
     -fx-tick-label-fill: -app-text-secondary;
 }
 
@@ -1107,7 +1108,7 @@
 }
 
 .observation-chart .chart-legend-item {
-    -fx-font-size: 11;
+    -fx-font-size: 12;
     -fx-text-fill: -app-text;
 }
 
