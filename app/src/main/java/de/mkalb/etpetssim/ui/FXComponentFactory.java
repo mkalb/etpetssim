@@ -445,7 +445,8 @@ public final class FXComponentFactory {
      *
      * <p>This method is suitable for percent values between 0.0 and 1.0 (inclusive).
      * The range is limited to 0.0..1.0 and rounded inward to the step, so that the slider stays within the range of
-     * the property. As a side effect, the current value of the property is rounded and clamped to this range.
+     * the property. As a side effect, the current value and each later value of the property are rounded and clamped
+     * to this range.
      *
      * @param inputDoubleProperty the InputDoubleProperty defining range and value binding
      * @param decimalPlaces       the number of decimal places of the percent value, in the range 0..7
@@ -470,8 +471,9 @@ public final class FXComponentFactory {
         }
         long stepsPerPercent = Math.round(Math.pow(10.0d, decimalPlaces));
         long stepsPerUnit = 100L * stepsPerPercent;
-        long minSteps = Math.max(0L, roundInwardToSteps(inputDoubleProperty.min(), stepsPerUnit, true));
-        long maxSteps = Math.min(stepsPerUnit, roundInwardToSteps(inputDoubleProperty.max(), stepsPerUnit, false));
+        // Clamping before the conversion to steps avoids an overflow for very large bounds.
+        long minSteps = roundInwardToSteps(Math.clamp(inputDoubleProperty.min(), 0.0d, 1.0d), stepsPerUnit, true);
+        long maxSteps = roundInwardToSteps(Math.clamp(inputDoubleProperty.max(), 0.0d, 1.0d), stepsPerUnit, false);
         if (minSteps >= maxSteps) {
             throw new IllegalArgumentException("minSteps must be < maxSteps, but was: minSteps=" + minSteps
                     + ", maxSteps=" + maxSteps + ", min=" + inputDoubleProperty.min()
@@ -504,7 +506,8 @@ public final class FXComponentFactory {
      * Both the label and the slider share the same tooltip for improved accessibility.
      *
      * <p>This method is suitable for sliders requiring decimal precision and a continuous value range.
-     * As a side effect, the current value of the property is rounded and clamped to the property range.
+     * As a side effect, the current value and each later value of the property are rounded and clamped to the property
+     * range.
      *
      * @param inputDoubleProperty the InputDoubleProperty defining range and value binding
      * @param decimalPlaces       the requested number of decimal places to round the slider's value to; will be
@@ -809,7 +812,7 @@ public final class FXComponentFactory {
     /**
      * Creates a slider whose value is rounded to {@code 1 / factor} and bidirectionally bound to the property.
      *
-     * <p>As a side effect, the current value of the property is rounded and clamped to the range.
+     * <p>As a side effect, the current value and each later value of the property are rounded and clamped to the range.
      *
      * @param inputDoubleProperty the property to bind to the slider
      * @param min                 the minimum value of the slider
@@ -836,6 +839,10 @@ public final class FXComponentFactory {
         // Clamping keeps a rounded value inside the range; otherwise the slider would clamp it back and loop.
         slider.valueProperty().addListener((_, _, newValue) ->
                 slider.setValue(roundAndClamp(newValue.doubleValue(), factor, min, max)));
+        // The binding ignores changes of the slider while it updates the slider, so the property is rounded separately.
+        // The listener does not reference the slider, so the property does not keep the slider reachable.
+        inputDoubleProperty.property().addListener((_, _, newValue) ->
+                inputDoubleProperty.setValue(roundAndClamp(newValue.doubleValue(), factor, min, max)));
         return slider;
     }
 

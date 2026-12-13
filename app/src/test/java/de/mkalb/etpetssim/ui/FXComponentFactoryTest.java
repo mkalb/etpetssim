@@ -631,6 +631,23 @@ final class FXComponentFactoryTest {
     }
 
     @Test
+    void testCreateLabeledPercentSliderRoundsExternalPropertyChange() {
+        FXTestSupport.runAndWait(() -> {
+            InputDoubleProperty property = InputDoubleProperty.of(0.5d, 0.0d, 1.0d);
+            FXComponentFactory.LabeledControl<Slider> control = FXComponentFactory.createLabeledPercentSlider(
+                    property, PERCENT_LABEL_FORMAT, TOOLTIP, STYLE_CLASS);
+
+            property.setValue(0.333d);
+
+            assertAll(
+                    () -> assertEquals(0.33d, property.getValue(), 0.000_001d),
+                    () -> assertEquals(0.33d, control.controlRegion().getValue(), 0.000_001d),
+                    () -> assertEquals("Value: 33%", control.label().getText())
+            );
+        });
+    }
+
+    @Test
     void testCreateLabeledPercentSliderRoundsRangeInward() {
         FXTestSupport.runAndWait(() -> {
             Slider offGridSlider = FXComponentFactory.createLabeledPercentSlider(
@@ -654,7 +671,9 @@ final class FXComponentFactoryTest {
             "0.075, 0.071, 0.079",
             "0.075, 0.07, 0.0799",
             "1.5, 1.0, 2.0",
-            "-0.75, -1.0, -0.5"
+            "-0.75, -1.0, -0.5",
+            "1.5e20, 1.0e20, 2.0e20",
+            "-1.5e20, -2.0e20, -1.0e20"
     })
     void testCreateLabeledPercentSliderRejectsRangeWithoutTwoWholePercents(double value, double min, double max) {
         FXTestSupport.runAndWait(() -> {
@@ -751,6 +770,27 @@ final class FXComponentFactoryTest {
                     () -> assertEquals(String.format("%.2f", 0.33d), control.label().getText()),
                     () -> assertEquals(0.01d, slider.getBlockIncrement(), 0.000_001d),
                     () -> assertSame(slider, control.label().getLabelFor())
+            );
+        });
+    }
+
+    @Test
+    void testCreateLabeledDoubleSliderRoundsExternalPropertyChange() {
+        FXTestSupport.runAndWait(() -> {
+            InputDoubleProperty property = InputDoubleProperty.of(0.5d, 0.123d, 0.877d);
+            Slider slider = FXComponentFactory.createLabeledDoubleSlider(
+                    property, 2, "%.2f", TOOLTIP, STYLE_CLASS).controlRegion();
+
+            property.setValue(0.333d);
+            double roundedValue = property.getValue();
+            double roundedSliderValue = slider.getValue();
+            property.setValue(0.876d);
+
+            assertAll(
+                    () -> assertEquals(0.33d, roundedValue, 0.000_001d),
+                    () -> assertEquals(0.33d, roundedSliderValue, 0.000_001d),
+                    () -> assertEquals(0.877d, property.getValue(), 0.000_001d),
+                    () -> assertEquals(0.877d, slider.getValue(), 0.000_001d)
             );
         });
     }
