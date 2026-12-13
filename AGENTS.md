@@ -24,8 +24,9 @@ Other locations:
   reads as an additional source for `docs/simulations`; its `README.md` describes the format.
 - `docs/planning`: open plans, idea collections, working documents for large issues, and one roadmap per simulation
   (`simulation-<package>-roadmap.md`); see "Issues and Plans".
-- `docs/generated`: the generated `JavaTypeInventory.csv` and `JavaMethodInventory.csv`. They may be outdated; do not
-  update them with code changes. They are regenerated on demand with the `java-code-inventory` skill.
+- `docs/generated`: optional local folder for generated files, currently `JavaTypeInventory.csv` and
+  `JavaMethodInventory.csv` of the `java-code-inventory` skill. It is ignored by Git and may be missing or outdated; do
+  not rely on its files unless they were just generated, and do not commit them.
 - `assets`: screenshots and SVG icons.
 - `.editorconfig`, `.run`, and the shared files in `.idea`: IntelliJ settings, described in
   `docs/development/development-setup.md`. Read them as needed, but do not change them.

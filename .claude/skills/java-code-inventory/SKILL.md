@@ -37,6 +37,8 @@ The generator parses these source roots:
 - `app/src/test/java`
 
 It writes the current snapshot to `docs/generated/JavaMethodInventory.csv` and `docs/generated/JavaTypeInventory.csv`.
+Git ignores `docs/generated`; the generator creates the folder if it is missing. Do not commit the CSVs.
+
 Explicit declarations in named top-level and member types are included. Lambdas, initializers, local or anonymous
 types, and other compiler-generated members such as enum `values`/`valueOf` or implicit `Object` methods (`equals`,
 `hashCode`, `toString`) are excluded; those appear only when explicitly declared.

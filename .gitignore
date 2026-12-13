@@ -6,6 +6,9 @@ build/
 out/
 bin/
 
+# Ignore generated files that can be reproduced at any time
+/docs/generated/
+
 # Ignore Kotlin plugin data
 .kotlin
 

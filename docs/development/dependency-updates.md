@@ -11,7 +11,7 @@ project uses the latest stable versions whenever possible. Dependency updates ar
 - A new major version of Gradle needs a confirmation by the maintainer.
 - Update one component per commit (Java and JavaFX together); the commit message names the new version.
 - After the update, search for the old version with `git grep -n "<old version>"` and update every remaining
-  reference. Ignore unrelated matches and `docs/generated`.
+  reference. Ignore unrelated matches.
 - Keep the technology table in `README.md` and the versions in `THIRD-PARTY-LICENSES` in sync with the build.
 - Check with the new version: `app:test`, `app:skillTest`, `app:build`, and `app:javadoc`.
 

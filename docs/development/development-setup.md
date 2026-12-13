@@ -52,7 +52,7 @@ lies outside `.idea` and is not ignored.
 | `gradle_run_de_lab`     | Like `gradle_run_de`, but starts the [Simulation Lab](simulation-lab.md)         |
 | `gradle_test`           | `app:test`                                                                       |
 | `I18nConsistencyCheck`  | Runs the report of the `i18n-consistency` skill script in a terminal             |
-| `JavaCodeInventory`     | Regenerates the CSV files in `docs/generated` in a terminal                      |
+| `JavaCodeInventory`     | Generates the CSV files in `docs/generated` (ignored by Git) in a terminal       |
 
 The two script configurations call `java` from the `PATH` and run in the default shell of the system.
 
