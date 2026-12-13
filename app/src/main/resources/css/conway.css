@@ -2,14 +2,14 @@
     -fx-padding: 0 10 4 10;
     -fx-font-size: 12;
     -fx-font-style: italic;
-    -fx-text-fill: #a0cfe0;
+    -fx-text-fill: -app-text;
 }
 
 .config-vbox .conway-transitionrules-gridpane {
     -fx-hgap: 4;
     -fx-vgap: 4;
     -fx-padding: 4 10;
-    -fx-border-color: #00eaff;
+    -fx-border-color: -app-accent;
     -fx-border-width: 1;
     -fx-border-radius: 4;
 }
@@ -17,7 +17,7 @@
 .config-vbox .conway-transitionrules-digit-label,
 .config-vbox .conway-transitionrules-label {
     -fx-min-width: 10;
-    -fx-text-fill: #eaf6fb;
+    -fx-text-fill: -app-text;
 }
 
 .config-vbox .conway-transitionrules-digit-label {

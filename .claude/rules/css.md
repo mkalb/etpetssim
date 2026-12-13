@@ -22,7 +22,8 @@ exists. The defaults come from the user agent stylesheet Modena (`modena.css` in
   effect and cause no warning. For example, `-fx-spacing` works on `HBox` and `VBox`, but not on `BorderPane`,
   `StackPane`, or `CheckBox`, and a `Canvas` has no background, border, or padding, because it is not a `Region`.
 - Looked-up colors are the only variable mechanism, and only for colors; there is no `var()` and no `calc()`. A color
-  defined on a node (usually `.root`) is available to the node and all its descendants.
+  defined on a node (usually `.root`) is available to the node and all its descendants, also inside gradients and
+  effects (e.g., `dropshadow(..)`), but its opacity cannot be changed there.
 - `-fx-background` is such a looked-up color, not a shorthand for the background properties. Modena paints the
   `.root` node, scroll panes and their viewports, and list cells with it and derives the default text color
   (`-fx-text-background-color`) from it. Set it only to change these colors, and use `-fx-background-color` to paint
@@ -54,6 +55,8 @@ exists. The defaults come from the user agent stylesheet Modena (`modena.css` in
   states that must win over it.
 - The parts of a control have their own style classes, which the reference lists as the substructure of the control
   (e.g., `.arrow` and `.list-cell` of a combo box, `.track` and `.thumb` of a slider, `.viewport` of a scroll pane).
+- Set the title color of a `TitledPane` on the pane itself (`.config-titledpane`); `-fx-text-fill` on its `.title` has
+  no effect.
 
 ### Popups and Dialogs
 
@@ -78,6 +81,40 @@ exists. The defaults come from the user agent stylesheet Modena (`modena.css` in
   selector of `scene.css` and declare only the properties that differ. Changes meant for all simulations belong in
   `scene.css`. Name a shared class as an ancestor (`.config-vbox .conway-density-hint-label`) only when a more
   specific shared rule (e.g., for the labels in `.config-vbox`) would win otherwise.
+
+### Colors
+
+The palette consists of looked-up colors on `.root` in `scene.css`. The prefix `-app-` separates them from the colors
+of Modena. Choose a color by its use, not by its value; some colors share a value on purpose.
+
+| Color                       | Use                                                                                  |
+|-----------------------------|--------------------------------------------------------------------------------------|
+| `-app-background`           | window, edit toolbar, notifications, chart plot, text fields, text area              |
+| `-app-surface`              | panels, dialogs, popups, combo boxes                                                 |
+| `-app-surface-raised`       | gradient ends of buttons and cards, buttons at input fields, titles, menu focus      |
+| `-app-text`                 | titles, observation labels, dialog text, options, text in text fields                |
+| `-app-text-secondary`       | subtitle, labels above inputs, axis values, step display, unselected combo box items |
+| `-app-text-muted`           | prompt text, disabled menu items                                                     |
+| `-app-text-on-accent`       | text and symbols on `-app-accent` and `-app-accent-hover`                            |
+| `-app-value`                | measured values in the observation region only                                       |
+| `-app-warning`              | validation messages                                                                  |
+| `-app-accent`               | borders, links, arrows, selected elements                                            |
+| `-app-accent-hover`         | hover, slider thumb, gradient end of the control buttons                             |
+| `-app-accent-muted`         | scroll bars and decoration; not as a background of text                              |
+| `-app-accent-dark`          | border of the four border regions around the grid                                    |
+| `-app-focus`                | focus only                                                                           |
+| `-app-line`                 | grid lines, slider track, borders of unselected tabs, hover of titled pane titles    |
+| `-app-chart-series0` to `3` | lines and legend symbols of the chart series                                         |
+
+- Write color literals only in the palette on `.root`; the demonstration colors in `lab.css` are the only exception.
+- Use the color whose use fits. Add a color only for a use that none covers, not for a slightly different shade: define
+  it on `.root` as lowercase hex, name it after its use, and add it to the table.
+- `FXPaintFactory.BACKGROUND_COLOR` and `BORDER_COLOR` repeat the values of `-app-background` and `-app-accent` for
+  drawing on the canvas; change them together with these colors.
+- Text and symbols on `-app-accent` and `-app-accent-hover` always use `-app-text-on-accent`, also in the hover,
+  selected, and pressed states.
+- Text has a contrast of at least 4.5:1 to its background (WCAG 2.1 AA), on a gradient to both ends; disabled controls
+  are exempt. Compute the contrast for each new pair of text and background colors.
 
 ### Style Classes and Selectors
 
@@ -104,8 +141,6 @@ exists. The defaults come from the user agent stylesheet Modena (`modena.css` in
   `config-text-hbox` to both the `HBox` and its `TextField`.
 - Group selectors with the same declarations into one rule instead of copying the declarations, but only when the
   result stays the same: moving a rule can change which rule of equal specificity comes last.
-- Use looked-up colors defined on `.root` for shared colors. For a color without one, reuse a color that `scene.css`
-  already uses instead of adding a similar one, and write it as lowercase hex or `rgba(..)`.
 - Write lengths without a unit instead of with `px`.
 - Use the Java API instead of CSS tricks for behavior, visibility, and sizes that do not depend on the design (e.g.,
   `ScrollBarPolicy.NEVER` instead of a scroll bar with `-fx-opacity: 0`).
