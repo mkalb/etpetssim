@@ -43,8 +43,15 @@ public record CellNeighborWithEdgeBehavior(
      * @param edgeBehaviorResult the result of applying edge behavior to the neighbor coordinate
      * @return a new {@link CellNeighborWithEdgeBehavior} representing the neighbor relationship with edge behavior
      * applied
+     * @throws IllegalArgumentException if the original coordinate of {@code edgeBehaviorResult} is not the neighbor
+     *                                  coordinate of {@code neighbor}
      */
     public static CellNeighborWithEdgeBehavior of(CellNeighbor neighbor, EdgeBehaviorResult edgeBehaviorResult) {
+        if (!edgeBehaviorResult.original().equals(neighbor.neighborCoordinate())) {
+            throw new IllegalArgumentException("edgeBehaviorResult.original must equal neighbor.neighborCoordinate, "
+                    + "but was: original=" + edgeBehaviorResult.original()
+                    + ", neighborCoordinate=" + neighbor.neighborCoordinate());
+        }
         return new CellNeighborWithEdgeBehavior(
                 neighbor.startCoordinate(),
                 neighbor.direction(),

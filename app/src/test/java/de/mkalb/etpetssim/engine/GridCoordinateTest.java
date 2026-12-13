@@ -229,11 +229,34 @@ final class GridCoordinateTest {
     }
 
     @Test
+    void testOffsetWithIntsRejectsOverflow() {
+        GridCoordinate max = new GridCoordinate(Integer.MAX_VALUE, Integer.MAX_VALUE);
+        GridCoordinate min = new GridCoordinate(Integer.MIN_VALUE, Integer.MIN_VALUE);
+        assertAll(
+                () -> assertEquals(max, new GridCoordinate(Integer.MAX_VALUE - 1, Integer.MAX_VALUE).offset(1, 0)),
+                () -> assertThrows(ArithmeticException.class, () -> max.offset(1, 0)),
+                () -> assertThrows(ArithmeticException.class, () -> max.offset(0, 1)),
+                () -> assertThrows(ArithmeticException.class, () -> min.offset(-1, 0)),
+                () -> assertThrows(ArithmeticException.class, () -> min.offset(0, -1))
+        );
+    }
+
+    @Test
     void testOffset() {
         GridCoordinate coordinate = new GridCoordinate(3, 4);
         assertAll(
                 () -> assertEquals(new GridCoordinate(5, 1), coordinate.offset(new GridOffset(2, -3))),
                 () -> assertEquals(new GridCoordinate(1, 7), coordinate.offset(new GridOffset(-2, 3)))
+        );
+    }
+
+    @Test
+    void testOffsetRejectsOverflow() {
+        GridCoordinate max = new GridCoordinate(Integer.MAX_VALUE, Integer.MAX_VALUE);
+        GridCoordinate min = new GridCoordinate(Integer.MIN_VALUE, Integer.MIN_VALUE);
+        assertAll(
+                () -> assertThrows(ArithmeticException.class, () -> max.offset(new GridOffset(1, 0))),
+                () -> assertThrows(ArithmeticException.class, () -> min.offset(new GridOffset(0, -1)))
         );
     }
 

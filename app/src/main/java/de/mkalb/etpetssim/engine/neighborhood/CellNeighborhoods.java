@@ -127,12 +127,14 @@ public final class CellNeighborhoods {
      * @param radius           the neighborhood radius
      * @return the maximum possible number of neighbors within the given radius, excluding the start cell (or
      * {@code 0} if {@code radius <= 0})
+     * @throws ArithmeticException if the result does not fit in an {@code int}
      */
     public static int maxNeighborCount(NeighborhoodMode neighborhoodMode, CellShape cellShape, int radius) {
         if (radius <= 0) {
             return 0;
         }
-        return (maxNeighborCount(neighborhoodMode, cellShape) * radius * (radius + 1)) / 2;
+        long cellsPerDegree = (radius * (radius + 1L)) / 2;
+        return Math.toIntExact(Math.multiplyExact(cellsPerDegree, maxNeighborCount(neighborhoodMode, cellShape)));
     }
 
     /**
@@ -166,7 +168,7 @@ public final class CellNeighborhoods {
      *
      * <p>This method does not check whether the provided {@code from} and {@code to} coordinates are within the
      * valid grid area. It only determines if {@code to} is a direct neighbor of {@code from} according to the
-     * specified configuration.
+     * specified configuration. Neighbors of {@code from} outside the {@code int} range are never equal to {@code to}.
      *
      * @param from             the coordinate of the source cell (not checked for grid validity)
      * @param to               the coordinate of the potential neighbor cell (not checked for grid validity)
@@ -182,8 +184,11 @@ public final class CellNeighborhoods {
         if (from.equals(to)) {
             return false;
         }
-        return cellNeighborsIgnoringEdgeBehavior(from, neighborhoodMode, cellShape)
-                .anyMatch(neighbor -> neighbor.neighborCoordinate().equals(to));
+        long dx = (long) to.x() - from.x();
+        long dy = (long) to.y() - from.y();
+        return cellNeighborConnections(from, neighborhoodMode, cellShape).stream()
+                .map(CellNeighborConnection::offset)
+                .anyMatch(offset -> (offset.dx() == dx) && (offset.dy() == dy));
     }
 
     /**
@@ -288,6 +293,9 @@ public final class CellNeighborhoods {
      * <p>Each {@link CellNeighbor} describes the direction, the connection type (edge or vertex), and the coordinate
      * of a neighbor relative to the start coordinate, in clockwise order. The calculation assumes an infinite grid
      * and does not check whether the start or neighbor coordinates are valid within any grid structure.
+     *
+     * <p>The neighbors are computed when the stream is consumed; its terminal operation throws an
+     * {@link ArithmeticException} if it reaches a neighbor coordinate that does not fit in an {@code int}.
      *
      * @param startCoordinate  the coordinate of the cell whose neighbors are to be determined (not checked for grid
      *                         validity)
@@ -492,6 +500,7 @@ public final class CellNeighborhoods {
      * @return a new modifiable set of all neighbor coordinates within the given radius, ordered by increasing radius,
      * empty for radius {@code 0}
      * @throws IllegalArgumentException if the radius is negative or greater than {@link #MAX_RADIUS}
+     * @throws ArithmeticException      if a neighbor coordinate within the radius does not fit in an {@code int}
      */
     public static Set<GridCoordinate> neighborCoordinatesWithinRadius(GridCoordinate startCoordinate,
                                                                       NeighborhoodMode neighborhoodMode,

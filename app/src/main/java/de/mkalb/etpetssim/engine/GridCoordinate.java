@@ -241,10 +241,11 @@ public record GridCoordinate(int x, int y) implements Comparable<GridCoordinate>
      * @param dx the amount to add to the x-coordinate (horizontal offset)
      * @param dy the amount to add to the y-coordinate (vertical offset)
      * @return a new GridCoordinate with x + dx and y + dy
+     * @throws ArithmeticException if a component of the result does not fit in an {@code int}
      * @see #offset(GridOffset)
      */
     public GridCoordinate offset(int dx, int dy) {
-        return new GridCoordinate(x + dx, y + dy);
+        return new GridCoordinate(Math.addExact(x, dx), Math.addExact(y, dy));
     }
 
     /**
@@ -252,10 +253,11 @@ public record GridCoordinate(int x, int y) implements Comparable<GridCoordinate>
      *
      * @param offset the GridOffset specifying the delta for x and y
      * @return a new GridCoordinate with x + offset.dx() and y + offset.dy()
+     * @throws ArithmeticException if a component of the result does not fit in an {@code int}
      * @see #offset(int, int)
      */
     public GridCoordinate offset(GridOffset offset) {
-        return new GridCoordinate(x + offset.dx(), y + offset.dy());
+        return offset(offset.dx(), offset.dy());
     }
 
     /**

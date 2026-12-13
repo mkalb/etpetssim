@@ -10,6 +10,7 @@ import de.mkalb.etpetssim.engine.neighborhood.CellNeighborhoods.CellNeighborConn
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -190,6 +191,19 @@ final class CellNeighborhoodsTest {
     }
 
     @Test
+    void testMaxNeighborCountWithRadiusReturnsLargeResult() {
+        assertEquals(1_600_080_000, CellNeighborhoods.maxNeighborCount(
+                NeighborhoodMode.EDGES_AND_VERTICES, CellShape.SQUARE, 20_000));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {30_000, Integer.MAX_VALUE})
+    void testMaxNeighborCountWithRadiusRejectsOverflow(int radius) {
+        assertThrows(ArithmeticException.class, () -> CellNeighborhoods.maxNeighborCount(
+                NeighborhoodMode.EDGES_AND_VERTICES, CellShape.TRIANGLE, radius));
+    }
+
+    @Test
     void testDirectionRing() {
         assertAll(
                 () -> assertEquals(CellNeighborhoods.SQUARE_EDGES_DIRECTION_RING,
@@ -246,6 +260,25 @@ final class CellNeighborhoodsTest {
 
                 () -> assertTrue(CellNeighborhoods.isCellNeighbor(coordinate2, coordinate0, edges, CellShape.HEXAGON)),
                 () -> assertFalse(CellNeighborhoods.isCellNeighbor(coordinate2, coordinate1, edges, CellShape.HEXAGON))
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource(CellShape.class)
+    void testIsCellNeighborReturnsCorrectResultAtIntegerBoundaries(CellShape cellShape) {
+        NeighborhoodMode vertices = NeighborhoodMode.EDGES_AND_VERTICES;
+        GridCoordinate max = coordinate(Integer.MAX_VALUE, Integer.MAX_VALUE);
+        GridCoordinate min = coordinate(Integer.MIN_VALUE, Integer.MIN_VALUE);
+
+        assertAll(
+                () -> assertTrue(CellNeighborhoods.isCellNeighbor(max,
+                        coordinate(Integer.MAX_VALUE - 1, Integer.MAX_VALUE), vertices, cellShape)),
+                () -> assertTrue(CellNeighborhoods.isCellNeighbor(min,
+                        coordinate(Integer.MIN_VALUE + 1, Integer.MIN_VALUE), vertices, cellShape)),
+                () -> assertFalse(CellNeighborhoods.isCellNeighbor(max,
+                        coordinate(Integer.MIN_VALUE, Integer.MAX_VALUE), vertices, cellShape)),
+                () -> assertFalse(CellNeighborhoods.isCellNeighbor(min,
+                        coordinate(Integer.MIN_VALUE, Integer.MAX_VALUE), vertices, cellShape))
         );
     }
 
@@ -384,6 +417,19 @@ final class CellNeighborhoodsTest {
                 () -> assertTrue(neighbors.stream().allMatch(n -> n.startCoordinate().equals(origin))),
                 () -> assertTrue(neighbors.stream().allMatch(n -> n.connection() == CellConnectionType.EDGE))
         );
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {Integer.MIN_VALUE, Integer.MAX_VALUE})
+    void testCellNeighborsIgnoringEdgeBehaviorRejectsOverflow(int boundary) {
+        for (CellShape cellShape : CellShape.values()) {
+            assertAll(
+                    () -> assertThrows(ArithmeticException.class, () -> neighborDirections(
+                            coordinate(boundary, 0), NeighborhoodMode.EDGES_ONLY, cellShape)),
+                    () -> assertThrows(ArithmeticException.class, () -> neighborDirections(
+                            coordinate(0, boundary), NeighborhoodMode.EDGES_AND_VERTICES, cellShape))
+            );
+        }
     }
 
     @Test
@@ -629,6 +675,19 @@ final class CellNeighborhoodsTest {
                 () -> assertThrows(IllegalArgumentException.class, () -> CellNeighborhoods
                         .neighborCoordinatesWithinRadius(origin, NeighborhoodMode.EDGES_ONLY, CellShape.SQUARE,
                                 CellNeighborhoods.MAX_RADIUS + 1))
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {Integer.MIN_VALUE + 1, Integer.MAX_VALUE - 1})
+    void testNeighborCoordinatesWithinRadiusRejectsOverflow(int x) {
+        GridCoordinate startCoordinate = coordinate(x, 0);
+
+        assertAll(
+                () -> assertEquals(4, CellNeighborhoods.neighborCoordinatesWithinRadius(
+                        startCoordinate, NeighborhoodMode.EDGES_ONLY, CellShape.SQUARE, 1).size()),
+                () -> assertThrows(ArithmeticException.class, () -> CellNeighborhoods.neighborCoordinatesWithinRadius(
+                        startCoordinate, NeighborhoodMode.EDGES_ONLY, CellShape.SQUARE, 2))
         );
     }
 

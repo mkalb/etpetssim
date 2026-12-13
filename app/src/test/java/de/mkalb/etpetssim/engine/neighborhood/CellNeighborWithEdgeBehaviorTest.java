@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class CellNeighborWithEdgeBehaviorTest {
@@ -26,6 +27,17 @@ final class CellNeighborWithEdgeBehaviorTest {
                 () -> assertEquals(new GridCoordinate(9, 1), cellNeighborWithEdgeBehavior.mappedNeighborCoordinate()),
                 () -> assertEquals(EdgeBehaviorAction.WRAPPED, cellNeighborWithEdgeBehavior.edgeBehaviorAction())
         );
+    }
+
+    @Test
+    void testOfRejectsResultOfOtherNeighbor() {
+        CellNeighbor neighbor = new CellNeighbor(new GridCoordinate(0, 1), CompassDirection.W, CellConnectionType.EDGE,
+                new GridCoordinate(-1, 1));
+        GridCoordinate otherNeighborCoordinate = new GridCoordinate(1, 1);
+        EdgeBehaviorResult otherResult = new EdgeBehaviorResult(otherNeighborCoordinate, otherNeighborCoordinate,
+                EdgeBehaviorAction.VALID);
+
+        assertThrows(IllegalArgumentException.class, () -> CellNeighborWithEdgeBehavior.of(neighbor, otherResult));
     }
 
     @Test
