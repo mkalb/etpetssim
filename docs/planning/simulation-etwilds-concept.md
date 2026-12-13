@@ -234,7 +234,8 @@ starts in a circle on the grid. They face obstacles and dangers, and they can we
 - Danger: crystal as proposed, or another one (e.g., lava or poison), and how is it drawn? Water must not be both an
   obstacle and a danger.
 - Obstacle: rock or water?
-- Start formation: how exactly are the agents placed in a circle?
+- Start formation: how exactly are the agents placed in a circle? `engine-cell-geometry.md` collects the idea of a cell
+  geometry in `engine` for correct circles on all cell shapes.
 - Dead agents can block narrow passages and lock in others, especially in a shrinking habitat. Is this accepted?
 
 ### Model and display
