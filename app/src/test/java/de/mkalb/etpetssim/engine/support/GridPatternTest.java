@@ -6,6 +6,7 @@ import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -29,6 +30,10 @@ final class GridPatternTest {
 
     private static GridPattern<TestEntity> createEmptyPattern() {
         return Map::of;
+    }
+
+    private static GridPattern<TestEntity> createPatternAt(GridOffset... offsets) {
+        return GridPatterns.of(TestEntity.FILLED, List.of(offsets));
     }
 
     private static Map<GridOffset, TestEntity> createOffsetMap(int otherX, int otherY, int... filledXY) {
@@ -74,11 +79,35 @@ final class GridPatternTest {
     }
 
     @Test
+    void testWidthThrowsOnOverflow() {
+        assertAll(
+                () -> assertEquals(Integer.MAX_VALUE,
+                        createPatternAt(new GridOffset(1, 0), new GridOffset(Integer.MAX_VALUE, 0)).width()),
+                () -> assertThrows(ArithmeticException.class,
+                        () -> createPatternAt(new GridOffset(0, 0), new GridOffset(Integer.MAX_VALUE, 0)).width()),
+                () -> assertThrows(ArithmeticException.class,
+                        () -> createPatternAt(new GridOffset(-1, 0), new GridOffset(Integer.MAX_VALUE, 0)).width())
+        );
+    }
+
+    @Test
     void testHeight() {
         assertAll(
                 () -> assertEquals(3, createPattern().height()),
                 () -> assertEquals(3, createPattern().shift(new GridOffset(5, 7)).height()),
                 () -> assertEquals(0, createEmptyPattern().height())
+        );
+    }
+
+    @Test
+    void testHeightThrowsOnOverflow() {
+        assertAll(
+                () -> assertEquals(Integer.MAX_VALUE,
+                        createPatternAt(new GridOffset(0, 1), new GridOffset(0, Integer.MAX_VALUE)).height()),
+                () -> assertThrows(ArithmeticException.class,
+                        () -> createPatternAt(new GridOffset(0, 0), new GridOffset(0, Integer.MAX_VALUE)).height()),
+                () -> assertThrows(ArithmeticException.class,
+                        () -> createPatternAt(new GridOffset(0, -1), new GridOffset(0, Integer.MAX_VALUE)).height())
         );
     }
 
@@ -99,12 +128,37 @@ final class GridPatternTest {
     }
 
     @Test
+    void testShiftThrowsOnOverflow() {
+        assertThrows(ArithmeticException.class,
+                () -> createPattern().shift(new GridOffset(Integer.MAX_VALUE, 0)));
+    }
+
+    @Test
     void testNormalize() {
         GridPattern<TestEntity> shifted = createPattern().shift(new GridOffset(5, -7));
 
         assertAll(
                 () -> assertEquals(createPattern().offsetMap(), shifted.normalize().offsetMap()),
                 () -> assertTrue(shifted.normalize().isNormalized())
+        );
+    }
+
+    @Test
+    void testNormalizeReturnsExactOffsetsAtIntBoundary() {
+        GridPattern<TestEntity> pattern = createPatternAt(
+                new GridOffset(Integer.MIN_VALUE, Integer.MIN_VALUE), new GridOffset(-1, Integer.MIN_VALUE + 2));
+
+        assertEquals(createPatternAt(new GridOffset(0, 0), new GridOffset(Integer.MAX_VALUE, 2)).offsetMap(),
+                pattern.normalize().offsetMap());
+    }
+
+    @Test
+    void testNormalizeThrowsOnOverflow() {
+        assertAll(
+                () -> assertThrows(ArithmeticException.class, () -> createPatternAt(
+                        new GridOffset(-1, 0), new GridOffset(Integer.MAX_VALUE, 0)).normalize()),
+                () -> assertThrows(ArithmeticException.class, () -> createPatternAt(
+                        new GridOffset(0, -1), new GridOffset(0, Integer.MAX_VALUE)).normalize())
         );
     }
 
@@ -126,6 +180,16 @@ final class GridPatternTest {
     }
 
     @Test
+    void testFlipXKeepsBoundingBoxAtIntBoundary() {
+        GridPattern<TestEntity> pattern = createPatternAt(
+                new GridOffset(Integer.MAX_VALUE, 0), new GridOffset(Integer.MAX_VALUE - 1, 1));
+
+        assertEquals(createPatternAt(
+                        new GridOffset(Integer.MAX_VALUE - 1, 0), new GridOffset(Integer.MAX_VALUE, 1)).offsetMap(),
+                pattern.flipX().offsetMap());
+    }
+
+    @Test
     void testFlipY() {
         assertUnmodifiableOffsetMap(createOffsetMap(0, 2, 0, 1, 0, 0, 1, 0), createPattern().flipY());
     }
@@ -134,6 +198,16 @@ final class GridPatternTest {
     void testFlipYKeepsBoundingBox() {
         GridPattern<TestEntity> shifted = createPattern().shift(new GridOffset(4, 9));
         assertEquals(createPattern().flipY().shift(new GridOffset(4, 9)).offsetMap(), shifted.flipY().offsetMap());
+    }
+
+    @Test
+    void testFlipYKeepsBoundingBoxAtIntBoundary() {
+        GridPattern<TestEntity> pattern = createPatternAt(
+                new GridOffset(0, Integer.MIN_VALUE), new GridOffset(1, Integer.MIN_VALUE + 1));
+
+        assertEquals(createPatternAt(
+                        new GridOffset(0, Integer.MIN_VALUE + 1), new GridOffset(1, Integer.MIN_VALUE)).offsetMap(),
+                pattern.flipY().offsetMap());
     }
 
     @Test
@@ -154,6 +228,16 @@ final class GridPatternTest {
     }
 
     @Test
+    void testRotate90ThrowsOnOverflow() {
+        assertAll(
+                () -> assertThrows(ArithmeticException.class, () -> createPatternAt(
+                        new GridOffset(-1, 0), new GridOffset(Integer.MAX_VALUE, 0)).rotate90()),
+                () -> assertThrows(ArithmeticException.class, () -> createPatternAt(
+                        new GridOffset(0, -1), new GridOffset(0, Integer.MAX_VALUE)).rotate90())
+        );
+    }
+
+    @Test
     void testRotate180() {
         assertUnmodifiableOffsetMap(createOffsetMap(1, 2, 1, 1, 1, 0, 0, 0), createPattern().rotate180());
     }
@@ -165,6 +249,16 @@ final class GridPatternTest {
     }
 
     @Test
+    void testRotate180ThrowsOnOverflow() {
+        assertAll(
+                () -> assertThrows(ArithmeticException.class, () -> createPatternAt(
+                        new GridOffset(-1, 0), new GridOffset(Integer.MAX_VALUE, 0)).rotate180()),
+                () -> assertThrows(ArithmeticException.class, () -> createPatternAt(
+                        new GridOffset(0, -1), new GridOffset(0, Integer.MAX_VALUE)).rotate180())
+        );
+    }
+
+    @Test
     void testRotate270() {
         assertUnmodifiableOffsetMap(createOffsetMap(0, 1, 1, 1, 2, 1, 2, 0), createPattern().rotate270());
     }
@@ -173,6 +267,16 @@ final class GridPatternTest {
     void testRotate270NormalizesShiftedPattern() {
         GridPattern<TestEntity> shifted = createPattern().shift(new GridOffset(4, 9));
         assertEquals(createPattern().rotate270().offsetMap(), shifted.rotate270().offsetMap());
+    }
+
+    @Test
+    void testRotate270ThrowsOnOverflow() {
+        assertAll(
+                () -> assertThrows(ArithmeticException.class, () -> createPatternAt(
+                        new GridOffset(-1, 0), new GridOffset(Integer.MAX_VALUE, 0)).rotate270()),
+                () -> assertThrows(ArithmeticException.class, () -> createPatternAt(
+                        new GridOffset(0, -1), new GridOffset(0, Integer.MAX_VALUE)).rotate270())
+        );
     }
 
     @Test

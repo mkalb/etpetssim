@@ -36,9 +36,10 @@ public record GridOffset(int dx, int dy) {
      *
      * @param other the offset to add
      * @return a new GridOffset representing the sum
+     * @throws ArithmeticException if a component of the result does not fit in an {@code int}
      */
     public GridOffset add(GridOffset other) {
-        return new GridOffset(dx + other.dx, dy + other.dy);
+        return new GridOffset(Math.addExact(dx, other.dx), Math.addExact(dy, other.dy));
     }
 
     /**

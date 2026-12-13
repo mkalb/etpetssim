@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class GridOffsetTest {
@@ -22,6 +23,16 @@ final class GridOffsetTest {
     @Test
     void testAdd() {
         assertEquals(new GridOffset(6, 2), new GridOffset(2, 3).add(new GridOffset(4, -1)));
+    }
+
+    @Test
+    void testAddThrowsOnOverflow() {
+        assertAll(
+                () -> assertThrows(ArithmeticException.class,
+                        () -> new GridOffset(Integer.MAX_VALUE, 0).add(new GridOffset(1, 0))),
+                () -> assertThrows(ArithmeticException.class,
+                        () -> new GridOffset(0, Integer.MIN_VALUE).add(new GridOffset(0, -1)))
+        );
     }
 
     @Test

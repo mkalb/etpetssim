@@ -75,7 +75,7 @@ public final class GridInitializers {
      * @param cancellationCheck the check that may stop the initialization
      * @param <ENT>             the type of grid entity
      * @return a grid initializer that fills the grid at the given probability
-     * @throws IllegalArgumentException if {@code probability} is outside the range [0.0, 1.0]
+     * @throws IllegalArgumentException if {@code probability} is NaN or outside the range [0.0, 1.0]
      */
     public static <ENT extends GridEntity> GridInitializer<ENT> fillWithProbability(double probability,
                                                                                     Supplier<ENT> entitySupplier,
@@ -103,7 +103,7 @@ public final class GridInitializers {
      * @param cancellationCheck the check that may stop the initialization
      * @param <ENT>             the type of grid entity
      * @return a grid initializer that fills the grid with the given fraction of supplied entities
-     * @throws IllegalArgumentException if {@code percent} is outside the range [0.0, 1.0]
+     * @throws IllegalArgumentException if {@code percent} is NaN or outside the range [0.0, 1.0]
      */
     public static <ENT extends GridEntity> GridInitializer<ENT> fillWithPercent(double percent,
                                                                                 Supplier<ENT> entitySupplier,
@@ -176,12 +176,7 @@ public final class GridInitializers {
      */
     public static <ENT extends GridEntity> GridInitializer<ENT> placePattern(GridPattern<ENT> pattern,
                                                                              GridCoordinate anchor) {
-        return model -> pattern.offsetMap().forEach((offset, entity) -> {
-            GridCoordinate target = anchor.offset(offset);
-            if (model.isCoordinateValid(target)) {
-                model.setEntity(target, entity);
-            }
-        });
+        return model -> placePatternEntries(model, pattern, anchor);
     }
 
     /**
@@ -229,7 +224,7 @@ public final class GridInitializers {
     }
 
     private static void checkFraction(double value, String name) {
-        if ((value < 0.0d) || (value > 1.0d)) {
+        if (Double.isNaN(value) || (value < 0.0d) || (value > 1.0d)) {
             throw new IllegalArgumentException(name + " must be in [0.0, 1.0], but was: " + value);
         }
     }
@@ -269,6 +264,20 @@ public final class GridInitializers {
                     model.setEntity(new GridCoordinate(x, y), fallback);
                 }
                 remainingCells--;
+            }
+        }
+    }
+
+    private static <ENT extends GridEntity> void placePatternEntries(WritableGridModel<ENT> model,
+                                                                     GridPattern<ENT> pattern,
+                                                                     GridCoordinate anchor) {
+        GridSize size = model.structure().size();
+        for (var entry : pattern.offsetMap().entrySet()) {
+            // The sums may exceed the int range; such a target is outside the grid and is skipped.
+            long x = (long) anchor.x() + entry.getKey().dx();
+            long y = (long) anchor.y() + entry.getKey().dy();
+            if ((x >= 0) && (x < size.width()) && (y >= 0) && (y < size.height())) {
+                model.setEntity(new GridCoordinate((int) x, (int) y), entry.getValue());
             }
         }
     }

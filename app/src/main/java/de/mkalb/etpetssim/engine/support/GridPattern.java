@@ -20,6 +20,9 @@ import java.util.function.Function;
  * pattern; {@code normalize} returns this pattern if it is already normalized. The flips and {@code mapEntities} keep
  * the bounding box, and the rotations return normalized patterns.
  *
+ * <p>The offsets may use the full {@code int} range. A method whose result does not fit in this range throws an
+ * {@link ArithmeticException}.
+ *
  * <p>The offsets are transformed as on square cells. On triangle and hexagon grids, the meaning of an offset depends
  * on the position of the cell (see {@link GridOffset}), so a flipped or rotated pattern keeps its shape only on square
  * grids.
@@ -76,26 +79,28 @@ public interface GridPattern<ENT extends GridEntity> {
      * Returns the width of the bounding box of this pattern.
      *
      * @return the number of columns of the bounding box; 0 for an empty pattern
+     * @throws ArithmeticException if the width does not fit in an {@code int}
      */
     default int width() {
         Map<GridOffset, ENT> offsetMap = offsetMap();
         if (offsetMap.isEmpty()) {
             return 0;
         }
-        return (maxDx(offsetMap) - minDx(offsetMap)) + 1;
+        return Math.toIntExact(((long) maxDx(offsetMap) - minDx(offsetMap)) + 1);
     }
 
     /**
      * Returns the height of the bounding box of this pattern.
      *
      * @return the number of rows of the bounding box; 0 for an empty pattern
+     * @throws ArithmeticException if the height does not fit in an {@code int}
      */
     default int height() {
         Map<GridOffset, ENT> offsetMap = offsetMap();
         if (offsetMap.isEmpty()) {
             return 0;
         }
-        return (maxDy(offsetMap) - minDy(offsetMap)) + 1;
+        return Math.toIntExact(((long) maxDy(offsetMap) - minDy(offsetMap)) + 1);
     }
 
     /**
@@ -113,6 +118,7 @@ public interface GridPattern<ENT extends GridEntity> {
      *
      * @param offset the offset to add to each offset of this pattern
      * @return the shifted pattern
+     * @throws ArithmeticException if a component of a shifted offset does not fit in an {@code int}
      */
     default GridPattern<ENT> shift(GridOffset offset) {
         Map<GridOffset, ENT> shifted = new HashMap<>();
@@ -126,6 +132,7 @@ public interface GridPattern<ENT extends GridEntity> {
      * Returns this pattern shifted so that the top-left corner of its bounding box is at offset (0, 0).
      *
      * @return the normalized pattern; this pattern if it is already normalized
+     * @throws ArithmeticException if a component of a normalized offset does not fit in an {@code int}
      */
     default GridPattern<ENT> normalize() {
         Map<GridOffset, ENT> offsetMap = offsetMap();
@@ -134,7 +141,14 @@ public interface GridPattern<ENT extends GridEntity> {
         if ((minDx == 0) && (minDy == 0)) {
             return this;
         }
-        return shift(new GridOffset(-minDx, -minDy));
+        // Not shift(-minDx, -minDy): the negation overflows for Integer.MIN_VALUE.
+        Map<GridOffset, ENT> normalized = new HashMap<>();
+        for (var entry : offsetMap.entrySet()) {
+            GridOffset offset = entry.getKey();
+            normalized.put(new GridOffset(Math.subtractExact(offset.dx(), minDx),
+                    Math.subtractExact(offset.dy(), minDy)), entry.getValue());
+        }
+        return GridPatterns.of(normalized);
     }
 
     /**
@@ -144,6 +158,7 @@ public interface GridPattern<ENT extends GridEntity> {
      */
     default GridPattern<ENT> flipX() {
         Map<GridOffset, ENT> offsetMap = offsetMap();
+        // The sum may wrap; the mirrored offsets lie in the bounding box and are still correct.
         int sumDx = minDx(offsetMap) + maxDx(offsetMap);
         Map<GridOffset, ENT> flipped = new HashMap<>();
         for (var entry : offsetMap.entrySet()) {
@@ -160,6 +175,7 @@ public interface GridPattern<ENT extends GridEntity> {
      */
     default GridPattern<ENT> flipY() {
         Map<GridOffset, ENT> offsetMap = offsetMap();
+        // The sum may wrap; the mirrored offsets lie in the bounding box and are still correct.
         int sumDy = minDy(offsetMap) + maxDy(offsetMap);
         Map<GridOffset, ENT> flipped = new HashMap<>();
         for (var entry : offsetMap.entrySet()) {
@@ -173,18 +189,18 @@ public interface GridPattern<ENT extends GridEntity> {
      * Returns this pattern rotated by 90 degrees clockwise.
      *
      * @return the rotated, normalized pattern
+     * @throws ArithmeticException if a component of a rotated offset does not fit in an {@code int}
      */
     default GridPattern<ENT> rotate90() {
         Map<GridOffset, ENT> offsetMap = offsetMap();
         int minDx = minDx(offsetMap);
-        int minDy = minDy(offsetMap);
-        int height = (maxDy(offsetMap) - minDy) + 1;
+        int maxDy = maxDy(offsetMap);
         Map<GridOffset, ENT> rotated = new HashMap<>();
         for (var entry : offsetMap.entrySet()) {
-            int x = entry.getKey().dx() - minDx;
-            int y = entry.getKey().dy() - minDy;
-            // (x, y) -> (height - 1 - y, x).
-            rotated.put(new GridOffset(height - 1 - y, x), entry.getValue());
+            GridOffset offset = entry.getKey();
+            // (dx, dy) -> (maxDy - dy, dx - minDx).
+            rotated.put(new GridOffset(Math.subtractExact(maxDy, offset.dy()),
+                    Math.subtractExact(offset.dx(), minDx)), entry.getValue());
         }
         return GridPatterns.of(rotated);
     }
@@ -193,19 +209,18 @@ public interface GridPattern<ENT extends GridEntity> {
      * Returns this pattern rotated by 180 degrees.
      *
      * @return the rotated, normalized pattern
+     * @throws ArithmeticException if a component of a rotated offset does not fit in an {@code int}
      */
     default GridPattern<ENT> rotate180() {
         Map<GridOffset, ENT> offsetMap = offsetMap();
-        int minDx = minDx(offsetMap);
-        int minDy = minDy(offsetMap);
-        int width = (maxDx(offsetMap) - minDx) + 1;
-        int height = (maxDy(offsetMap) - minDy) + 1;
+        int maxDx = maxDx(offsetMap);
+        int maxDy = maxDy(offsetMap);
         Map<GridOffset, ENT> rotated = new HashMap<>();
         for (var entry : offsetMap.entrySet()) {
-            int x = entry.getKey().dx() - minDx;
-            int y = entry.getKey().dy() - minDy;
-            // (x, y) -> (width - 1 - x, height - 1 - y).
-            rotated.put(new GridOffset(width - 1 - x, height - 1 - y), entry.getValue());
+            GridOffset offset = entry.getKey();
+            // (dx, dy) -> (maxDx - dx, maxDy - dy).
+            rotated.put(new GridOffset(Math.subtractExact(maxDx, offset.dx()),
+                    Math.subtractExact(maxDy, offset.dy())), entry.getValue());
         }
         return GridPatterns.of(rotated);
     }
@@ -214,18 +229,18 @@ public interface GridPattern<ENT extends GridEntity> {
      * Returns this pattern rotated by 270 degrees clockwise, which is 90 degrees counterclockwise.
      *
      * @return the rotated, normalized pattern
+     * @throws ArithmeticException if a component of a rotated offset does not fit in an {@code int}
      */
     default GridPattern<ENT> rotate270() {
         Map<GridOffset, ENT> offsetMap = offsetMap();
-        int minDx = minDx(offsetMap);
+        int maxDx = maxDx(offsetMap);
         int minDy = minDy(offsetMap);
-        int width = (maxDx(offsetMap) - minDx) + 1;
         Map<GridOffset, ENT> rotated = new HashMap<>();
         for (var entry : offsetMap.entrySet()) {
-            int x = entry.getKey().dx() - minDx;
-            int y = entry.getKey().dy() - minDy;
-            // (x, y) -> (y, width - 1 - x).
-            rotated.put(new GridOffset(y, width - 1 - x), entry.getValue());
+            GridOffset offset = entry.getKey();
+            // (dx, dy) -> (dy - minDy, maxDx - dx).
+            rotated.put(new GridOffset(Math.subtractExact(offset.dy(), minDy),
+                    Math.subtractExact(maxDx, offset.dx())), entry.getValue());
         }
         return GridPatterns.of(rotated);
     }

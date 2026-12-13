@@ -131,7 +131,9 @@ final class GridInitializersTest {
                 () -> assertThrows(IllegalArgumentException.class, () -> GridInitializers.fillWithProbability(
                         -0.1d, () -> TestEntity.FILLED, TestEntity.EMPTY, new Random(42L), () -> {})),
                 () -> assertThrows(IllegalArgumentException.class, () -> GridInitializers.fillWithProbability(
-                        1.1d, () -> TestEntity.FILLED, TestEntity.EMPTY, new Random(42L), () -> {}))
+                        1.1d, () -> TestEntity.FILLED, TestEntity.EMPTY, new Random(42L), () -> {})),
+                () -> assertThrows(IllegalArgumentException.class, () -> GridInitializers.fillWithProbability(
+                        Double.NaN, () -> TestEntity.FILLED, TestEntity.EMPTY, new Random(42L), () -> {}))
         );
     }
 
@@ -192,7 +194,9 @@ final class GridInitializersTest {
                 () -> assertThrows(IllegalArgumentException.class, () -> GridInitializers.fillWithPercent(
                         -0.1d, () -> TestEntity.FILLED, TestEntity.EMPTY, new Random(42L), () -> {})),
                 () -> assertThrows(IllegalArgumentException.class, () -> GridInitializers.fillWithPercent(
-                        1.1d, () -> TestEntity.FILLED, TestEntity.EMPTY, new Random(42L), () -> {}))
+                        1.1d, () -> TestEntity.FILLED, TestEntity.EMPTY, new Random(42L), () -> {})),
+                () -> assertThrows(IllegalArgumentException.class, () -> GridInitializers.fillWithPercent(
+                        Double.NaN, () -> TestEntity.FILLED, TestEntity.EMPTY, new Random(42L), () -> {}))
         );
     }
 
@@ -284,6 +288,20 @@ final class GridInitializersTest {
                 () -> assertEquals(TestEntity.FILLED, model.getEntity(new GridCoordinate(62, 62))),
                 () -> assertEquals(2, count(model, TestEntity.FILLED))
         );
+    }
+
+    @Test
+    void testPlacePatternSkipsEntriesOutsideIntRange() {
+        SparseGridModel<TestEntity> model = createModel();
+        GridPattern<TestEntity> pattern = GridPatterns.of(TestEntity.FILLED, List.of(
+                new GridOffset(Integer.MIN_VALUE, 0), new GridOffset(0, Integer.MIN_VALUE),
+                new GridOffset(Integer.MAX_VALUE, 0), new GridOffset(0, Integer.MAX_VALUE)));
+
+        GridInitializers.placePattern(pattern, new GridCoordinate(Integer.MIN_VALUE, 0)).initialize(model);
+        GridInitializers.placePattern(pattern, new GridCoordinate(0, Integer.MIN_VALUE)).initialize(model);
+        GridInitializers.placePattern(pattern, new GridCoordinate(1, 1)).initialize(model);
+
+        assertEquals(0, count(model, TestEntity.FILLED));
     }
 
     @Test
