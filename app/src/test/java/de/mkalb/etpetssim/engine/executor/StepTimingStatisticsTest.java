@@ -12,6 +12,7 @@ final class StepTimingStatisticsTest {
     void testRecord() {
         StepTimingStatistics statistics = new StepTimingStatistics(12L, 10L, 20L, 120L, 15L);
         StepTimingStatistics boundaries = new StepTimingStatistics(10L, 10L, 20L, 40L, 20L);
+        StepTimingStatistics singleStep = new StepTimingStatistics(10L, 10L, 10L, 10L, 10L);
 
         assertAll(
                 () -> assertEquals(12L, statistics.currentNanos()),
@@ -20,7 +21,9 @@ final class StepTimingStatisticsTest {
                 () -> assertEquals(120L, statistics.sumNanos()),
                 () -> assertEquals(15L, statistics.avgNanos()),
                 () -> assertEquals(10L, boundaries.currentNanos()),
-                () -> assertEquals(20L, boundaries.avgNanos())
+                () -> assertEquals(20L, boundaries.avgNanos()),
+                () -> assertEquals(10L, singleStep.maxNanos()),
+                () -> assertEquals(10L, singleStep.sumNanos())
         );
     }
 
@@ -48,6 +51,16 @@ final class StepTimingStatisticsTest {
                         () -> new StepTimingStatistics(12L, 10L, 20L, 50L, 9L)),
                 () -> assertThrows(IllegalArgumentException.class,
                         () -> new StepTimingStatistics(12L, 10L, 20L, 50L, 21L))
+        );
+    }
+
+    @Test
+    void testConstructorRejectsSumBelowMaximum() {
+        assertAll(
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> new StepTimingStatistics(10L, 10L, 20L, 5L, 15L)),
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> new StepTimingStatistics(10L, 10L, 10L, 9L, 10L))
         );
     }
 

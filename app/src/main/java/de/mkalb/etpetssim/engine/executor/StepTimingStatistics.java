@@ -21,9 +21,8 @@ public record StepTimingStatistics(
      * Creates timing statistics with consistent values.
      *
      * @throws IllegalArgumentException if a value is negative, if {@code minNanos > maxNanos}, if
-     *                                  {@code sumNanos} is {@code 0} but another value is not, or if
-     *                                  {@code currentNanos} or {@code avgNanos} is outside
-     *                                  {@code minNanos..maxNanos}
+     *                                  {@code sumNanos < maxNanos}, or if {@code currentNanos} or
+     *                                  {@code avgNanos} is outside {@code minNanos..maxNanos}
      */
     public StepTimingStatistics {
         if ((currentNanos < 0) || (minNanos < 0) || (maxNanos < 0) || (sumNanos < 0) || (avgNanos < 0)) {
@@ -34,20 +33,17 @@ public record StepTimingStatistics(
             throw new IllegalArgumentException("minNanos must be <= maxNanos, but was: minNanos=" + minNanos
                     + ", maxNanos=" + maxNanos);
         }
-        if (sumNanos == 0) {
-            if ((currentNanos != 0) || (minNanos != 0) || (maxNanos != 0) || (avgNanos != 0)) {
-                throw new IllegalArgumentException("all values must be 0 if sumNanos is 0, but was: "
-                        + formatValues(currentNanos, minNanos, maxNanos, sumNanos, avgNanos));
-            }
-        } else {
-            if ((currentNanos < minNanos) || (currentNanos > maxNanos)) {
-                throw new IllegalArgumentException("currentNanos must be in [minNanos, maxNanos], but was: "
-                        + "currentNanos=" + currentNanos + ", minNanos=" + minNanos + ", maxNanos=" + maxNanos);
-            }
-            if ((avgNanos < minNanos) || (avgNanos > maxNanos)) {
-                throw new IllegalArgumentException("avgNanos must be in [minNanos, maxNanos], but was: "
-                        + "avgNanos=" + avgNanos + ", minNanos=" + minNanos + ", maxNanos=" + maxNanos);
-            }
+        if (sumNanos < maxNanos) {
+            throw new IllegalArgumentException("sumNanos must be >= maxNanos, but was: sumNanos=" + sumNanos
+                    + ", maxNanos=" + maxNanos);
+        }
+        if ((currentNanos < minNanos) || (currentNanos > maxNanos)) {
+            throw new IllegalArgumentException("currentNanos must be in [minNanos, maxNanos], but was: "
+                    + "currentNanos=" + currentNanos + ", minNanos=" + minNanos + ", maxNanos=" + maxNanos);
+        }
+        if ((avgNanos < minNanos) || (avgNanos > maxNanos)) {
+            throw new IllegalArgumentException("avgNanos must be in [minNanos, maxNanos], but was: "
+                    + "avgNanos=" + avgNanos + ", minNanos=" + minNanos + ", maxNanos=" + maxNanos);
         }
     }
 

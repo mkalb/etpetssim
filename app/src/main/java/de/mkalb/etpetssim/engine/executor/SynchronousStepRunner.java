@@ -36,13 +36,25 @@ public final class SynchronousStepRunner<ENT extends GridEntity, C> implements S
         nextGridModel = currentGridModel.copyWithDefaultEntity();
     }
 
+    /**
+     * Performs a single synchronous step and makes its result the current model.
+     *
+     * <p>If the step logic throws an exception, the current model is kept and the partial result is discarded; changes
+     * to the context are not undone.
+     *
+     * @param stepIndex the index of the current simulation step
+     * @param context   the context object used to share or accumulate state during the simulation
+     */
     @Override
     public void performStep(int stepIndex, C context) {
-        stepLogic.performSynchronousStep(currentGridModel, nextGridModel, stepIndex, context);
-        WritableGridModel<ENT> tempModel = currentGridModel;
-        currentGridModel = nextGridModel;
-        nextGridModel = tempModel;
-        nextGridModel.clear();
+        try {
+            stepLogic.performSynchronousStep(currentGridModel, nextGridModel, stepIndex, context);
+            WritableGridModel<ENT> tempModel = currentGridModel;
+            currentGridModel = nextGridModel;
+            nextGridModel = tempModel;
+        } finally {
+            nextGridModel.clear();
+        }
     }
 
     /**
