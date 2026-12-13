@@ -27,6 +27,11 @@
     -fx-font-size: 14;
 }
 
+/* Keeps the area behind the rounded corners of popups transparent */
+.root.popup {
+    -fx-background-color: transparent;
+}
+
 .tooltip {
     -fx-padding: 4 8 4 8;
     -fx-background-color: -app-surface;
@@ -71,6 +76,35 @@
     -fx-border-color: -app-surface-raised transparent transparent transparent;
 }
 
+.combo-box-popup > .list-view {
+    -fx-background-color: -app-surface;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+    -fx-border-color: -app-accent;
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+}
+
+.combo-box-popup .list-cell {
+    -fx-background-color: -app-surface;
+    -fx-background-insets: 0;
+    -fx-text-fill: -app-text;
+}
+
+.combo-box-popup .list-cell:hover {
+    -fx-background-color: -app-surface-raised;
+}
+
+.combo-box-popup .list-cell:selected {
+    -fx-background-color: -app-accent;
+    -fx-text-fill: -app-text-on-accent;
+}
+
+.combo-box-popup .scroll-bar .increment-arrow,
+.combo-box-popup .scroll-bar .decrement-arrow {
+    -fx-background-color: -app-accent;
+}
+
 /* Shared controls */
 .scroll-pane {
     -fx-background-insets: 0;
@@ -92,16 +126,11 @@
 .config-combobox,
 .simulation-edit-toolbar-combobox {
     -fx-background-color: -app-surface;
+    -fx-background-insets: 0;
     -fx-background-radius: 4;
     -fx-border-color: -app-accent;
     -fx-border-width: 1;
     -fx-border-radius: 4;
-}
-
-.header-language-combobox:focused,
-.config-combobox:focused,
-.simulation-edit-toolbar-combobox:focused {
-    -fx-border-color: -app-focus;
 }
 
 .header-language-combobox .arrow,
@@ -110,17 +139,63 @@
     -fx-background-color: -app-accent;
 }
 
-.header-language-combobox .list-cell,
-.config-combobox .list-cell,
-.simulation-edit-toolbar-combobox .list-cell {
-    -fx-background-color: -app-surface;
-    -fx-text-fill: -app-text-secondary;
+/* The cell that shows the value in the closed combo box; .combo-box-popup styles the cells of the list */
+.header-language-combobox > .list-cell,
+.config-combobox > .list-cell,
+.simulation-edit-toolbar-combobox > .list-cell {
+    -fx-text-fill: -app-text;
 }
 
-.header-language-combobox .list-cell:selected,
-.config-combobox .list-cell:selected,
-.simulation-edit-toolbar-combobox .list-cell:selected {
-    -fx-text-fill: -app-text;
+/* The negative insets compensate the wider border, so that the focus does not move the layout */
+.header-language-combobox:focused,
+.app-dialogpane .button:focused,
+.start-card-button:focused,
+.config-checkbox:focused .box,
+.config-combobox:focused,
+.config-radiobutton:focused .radio,
+.config-spinner:focus-within,
+.config-text-hbox > .text-field:focused,
+.simulation-edit-toolbar-button:focused,
+.simulation-edit-toolbar-combobox:focused,
+.control-button:focused {
+    -fx-border-color: -app-focus;
+    -fx-border-width: 2;
+    -fx-border-insets: -1;
+}
+
+.header-language-combobox:hover,
+.config-combobox:hover,
+.simulation-edit-toolbar-combobox:hover {
+    -fx-background-color: -app-surface-raised;
+}
+
+/* Modena makes the inner parts translucent in addition to the control, which leaves their text hardly readable */
+.header-language-combobox > .list-cell:disabled,
+.config-combobox > .list-cell:disabled,
+.config-spinner .text-field:disabled,
+.simulation-edit-toolbar-combobox > .list-cell:disabled {
+    -fx-opacity: 1;
+}
+
+.config-titledpane:focused > .title,
+.observation-chart-titledpane:focused > .title {
+    -fx-border-color: -app-focus;
+    -fx-border-width: 2;
+    -fx-border-insets: -2;
+    -fx-border-radius: 6 6 0 0;
+}
+
+.config-titledpane > .title:hover,
+.observation-chart-titledpane > .title:hover {
+    -fx-background-color: -app-line;
+}
+
+/* Resets the focus style of Modena, which enlarges the arrow and adds a glow */
+.config-titledpane > .title > .arrow-button > .arrow,
+.observation-chart-titledpane > .title > .arrow-button > .arrow {
+    -fx-background-color: -app-text;
+    -fx-background-insets: 0;
+    -fx-effect: null;
 }
 
 .config-vbox .label,
@@ -164,6 +239,10 @@
     -fx-font-size: 12;
     -fx-text-fill: -app-accent;
     -fx-underline: true;
+}
+
+.header-url-hyperlink:focused {
+    -fx-text-fill: -app-focus;
 }
 
 .header-url-hyperlink:hover {
@@ -228,6 +307,7 @@
 .app-dialogpane .button {
     -fx-padding: 5 18;
     -fx-background-color: linear-gradient(to bottom, -app-surface, -app-surface-raised);
+    -fx-background-insets: 0;
     -fx-background-radius: 4;
     -fx-border-color: -app-accent;
     -fx-border-width: 1;
@@ -236,10 +316,6 @@
     -fx-font-weight: bold;
     -fx-text-fill: -app-accent;
     -fx-cursor: hand;
-}
-
-.app-dialogpane .button:focused {
-    -fx-border-color: -app-focus;
 }
 
 .app-dialogpane .button:hover {
@@ -271,6 +347,13 @@
     -fx-border-color: -app-accent;
 }
 
+/* The smaller padding compensates the wider border, because the tab area clips a border outside the tab */
+.app-dialogpane .tab-pane:focused > .tab-header-area > .headers-region > .tab:selected {
+    -fx-padding: 2 9 3 9;
+    -fx-border-color: -app-focus;
+    -fx-border-width: 2 2 0 2;
+}
+
 .app-dialogpane .tab-pane > .tab-header-area > .headers-region > .tab .tab-label {
     -fx-text-fill: -app-text;
 }
@@ -293,11 +376,17 @@
     -fx-background-color: -app-background;
     -fx-background-insets: 0;
     -fx-background-radius: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 2;
     -fx-font-family: 'Monospaced';
     -fx-font-size: 13;
     -fx-text-fill: -app-text;
     -fx-highlight-fill: -app-accent;
     -fx-highlight-text-fill: -app-text-on-accent;
+}
+
+.app-dialogpane .text-area:focused {
+    -fx-border-color: -app-focus;
 }
 
 .app-dialogpane .text-area .content {
@@ -341,6 +430,10 @@
     -fx-font-size: 13;
     -fx-text-fill: -app-accent;
     -fx-underline: true;
+}
+
+.about-link-hyperlink:focused {
+    -fx-text-fill: -app-focus;
 }
 
 .about-link-hyperlink:hover {
@@ -388,10 +481,6 @@
     -fx-border-width: 1;
     -fx-border-radius: 6;
     -fx-cursor: hand;
-}
-
-.start-card-button:focused {
-    -fx-border-color: -app-focus;
 }
 
 .start-card-button:hover {
@@ -471,7 +560,6 @@
 }
 
 .config-titledpane {
-    -fx-padding: 6 0 6 0;
     -fx-background-color: -app-surface-raised;
     -fx-background-radius: 6;
     -fx-border-color: -app-accent;
@@ -481,24 +569,26 @@
 }
 
 .config-titledpane > .title {
-    -fx-padding: 6 18 6 12;
+    -fx-padding: 12 18 12 12;
     -fx-background-color: -app-surface-raised;
     -fx-background-radius: 6 6 0 0;
     -fx-font-weight: bold;
 }
 
-.config-titledpane > .title > .arrow-button > .arrow {
-    -fx-background-color: -app-text;
+.config-titledpane:collapsed > .title {
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
 }
 
 .config-titledpane > .content {
+    -fx-background-color: -app-surface;
+    -fx-background-radius: 0 0 6 6;
     -fx-border-width: 0;
 }
 
 .config-vbox {
     -fx-spacing: 6;
     -fx-padding: 10 16 10 16;
-    -fx-background-color: -app-surface;
 }
 
 .config-checkbox {
@@ -516,12 +606,15 @@
     -fx-border-radius: 4;
 }
 
-.config-checkbox:focused .box {
-    -fx-border-color: -app-focus;
+.config-checkbox:hover .box {
+    -fx-background-color: -app-surface-raised;
 }
 
-.config-checkbox:selected .mark {
+/* Modena moves the mark down by 1 for a highlight below it */
+.config-checkbox:selected .mark,
+.config-radiobutton:selected .dot {
     -fx-background-color: -app-text;
+    -fx-background-insets: 0;
 }
 
 .config-combobox {
@@ -538,17 +631,17 @@
 }
 
 .config-radiobutton .radio {
-    -fx-mark-color: -app-text;
     -fx-padding: 6;
     -fx-background-color: -app-surface;
-    -fx-background-radius: 4;
+    -fx-background-insets: 0;
+    -fx-background-radius: 1em;
     -fx-border-color: -app-accent;
     -fx-border-width: 1;
-    -fx-border-radius: 4;
+    -fx-border-radius: 1em;
 }
 
-.config-radiobutton:focused .radio {
-    -fx-border-color: -app-focus;
+.config-radiobutton:hover .radio {
+    -fx-background-color: -app-surface-raised;
 }
 
 .config-spinner-hbox {
@@ -589,7 +682,19 @@
 
 .config-slider .thumb {
     -fx-background-color: -app-accent-hover;
+    -fx-background-insets: 0;
     -fx-effect: dropshadow(gaussian, -app-accent, 4, 0.3, 0, 1);
+}
+
+.config-slider:focused .thumb {
+    -fx-border-color: -app-focus;
+    -fx-border-width: 2;
+    -fx-border-insets: -2;
+    -fx-border-radius: 1em;
+}
+
+.config-slider .thumb:hover {
+    -fx-background-color: -app-accent;
 }
 
 .config-spinner .text-field,
@@ -623,13 +728,20 @@
     -fx-background-color: -app-accent-hover;
 }
 
+.config-spinner .increment-arrow-button:pressed,
+.config-spinner .decrement-arrow-button:pressed {
+    -fx-background-color: -app-accent;
+}
+
 .config-spinner .increment-arrow,
 .config-spinner .decrement-arrow {
     -fx-background-color: -app-accent;
 }
 
 .config-spinner .increment-arrow-button:hover .increment-arrow,
-.config-spinner .decrement-arrow-button:hover .decrement-arrow {
+.config-spinner .decrement-arrow-button:hover .decrement-arrow,
+.config-spinner .increment-arrow-button:pressed .increment-arrow,
+.config-spinner .decrement-arrow-button:pressed .decrement-arrow {
     -fx-background-color: -app-text-on-accent;
 }
 
@@ -649,6 +761,11 @@
     -fx-prompt-text-fill: -app-text-muted;
 }
 
+/* Shows the focus border above the adjacent button */
+.config-text-hbox > .text-field:focused {
+    -fx-view-order: -1;
+}
+
 .config-text-hbox > .button {
     -fx-padding: 6 8;
     -fx-background-color: -app-surface-raised;
@@ -659,6 +776,11 @@
 
 .config-text-hbox > .button:hover {
     -fx-background-color: -app-accent-hover;
+    -fx-text-fill: -app-text-on-accent;
+}
+
+.config-text-hbox > .button:pressed {
+    -fx-background-color: -app-accent;
     -fx-text-fill: -app-text-on-accent;
 }
 
@@ -693,6 +815,7 @@
     -fx-max-height: 24;
     -fx-padding: 3 10;
     -fx-background-color: linear-gradient(to bottom, -app-surface, -app-surface-raised);
+    -fx-background-insets: 0;
     -fx-background-radius: 4;
     -fx-border-color: -app-accent;
     -fx-border-width: 1;
@@ -701,14 +824,6 @@
     -fx-font-weight: bold;
     -fx-text-fill: -app-accent;
     -fx-cursor: hand;
-}
-
-.simulation-edit-toolbar-button:focused {
-    -fx-background-insets: 1;
-    -fx-background-radius: 3;
-    -fx-border-color: -app-focus;
-    -fx-border-width: 2;
-    -fx-border-insets: -1;
 }
 
 .simulation-edit-toolbar-button:hover {
@@ -754,17 +869,6 @@
     -fx-max-height: 24;
     -fx-padding: 1 8;
     -fx-font-size: 11;
-}
-
-.simulation-edit-toolbar-combobox .combo-box-popup > .list-view {
-    -fx-background-color: -app-surface;
-    -fx-border-color: -app-accent;
-    -fx-border-width: 1;
-}
-
-.simulation-edit-toolbar-combobox .combo-box-popup > .list-view .scroll-bar .increment-arrow,
-.simulation-edit-toolbar-combobox .combo-box-popup > .list-view .scroll-bar .decrement-arrow {
-    -fx-background-color: -app-accent;
 }
 
 .simulation-scrollpane {
@@ -819,7 +923,6 @@
 
 .control-button {
     -fx-min-width: 176;
-    /* Prevents a jump when the focus changes the border width */
     -fx-min-height: 44;
     -fx-padding: 10 24;
     -fx-background-color: linear-gradient(to bottom, -app-accent, -app-accent-hover);
@@ -832,11 +935,6 @@
     -fx-font-weight: bold;
     -fx-text-fill: -app-text-on-accent;
     -fx-cursor: hand;
-}
-
-.control-button:focused {
-    -fx-border-color: -app-focus;
-    -fx-border-width: 2;
 }
 
 .control-button:hover {
@@ -950,22 +1048,14 @@
 
 .observation-chart-titledpane:collapsed > .title {
     -fx-background-radius: 6;
-}
-
-.observation-chart-titledpane > .title:hover {
-    -fx-background-color: -app-line;
-}
-
-.observation-chart-titledpane > .title > .arrow-button > .arrow {
-    -fx-background-color: -app-text;
+    -fx-border-radius: 6;
 }
 
 .observation-chart-titledpane > .content {
     -fx-padding: 6;
     -fx-background-color: -app-surface;
     -fx-background-radius: 0 0 6 6;
-    -fx-border-color: -app-accent;
-    -fx-border-width: 1 0 0 0;
+    -fx-border-width: 0;
 }
 
 .observation-chart {
