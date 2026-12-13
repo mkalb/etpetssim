@@ -33,6 +33,9 @@ exists. The defaults come from the user agent stylesheet Modena (`modena.css` in
 - `-fx-font-family` takes a single family, not a comma-separated fallback list.
 - `-fx-border-radius` rounds only the border and `-fx-background-radius` only the background. Set both when a node
   has a visible border and a background; a border radius without a border has no effect.
+- Modena extends the background of buttons, combo boxes, and similar controls 1 pixel below the border
+  (`-fx-background-insets: 0 0 -1 0, ...`) and changes the insets in the focused state. Set
+  `-fx-background-insets: 0` when such a control has its own visible border and background.
 
 ### Cascade and Selectors
 
@@ -58,6 +61,8 @@ exists. The defaults come from the user agent stylesheet Modena (`modena.css` in
   of the parents of the owner node when they are shown.
 - The owner node is the CSS parent of such a popup. Descendant selectors therefore also match inside it (e.g.,
   `.config-vbox .label` matches the labels of the context menu of a text field), and a popup inherits the font.
+- The root node of a popup also has the style class `root`, so the `.root` rule applies to it and overrides the
+  transparent background of Modena.
 - A dialog takes the stylesheets of its owner window only when `initOwner(..)` is called. The dialogs of the
   application have no owner; `FXDialogStyler` adds `scene.css`, but no simulation stylesheet, to the dialog pane.
 
@@ -95,6 +100,8 @@ exists. The defaults come from the user agent stylesheet Modena (`modena.css` in
   `-fx-effect: null` or `-fx-border-width: 0` on an `HBox`) or the font of `.root`. A declaration that resets a rule
   of Modena or of the project is not a restated default (e.g., `-fx-border-width: 0` on a `Hyperlink`, which has a
   border in Modena); check both before removing a declaration.
+- Before removing a declaration, also check in Java which nodes carry the style class: `FXComponentFactory` adds
+  `config-text-hbox` to both the `HBox` and its `TextField`.
 - Group selectors with the same declarations into one rule instead of copying the declarations, but only when the
   result stays the same: moving a rule can change which rule of equal specificity comes last.
 - Use looked-up colors defined on `.root` for shared colors. For a color without one, reuse a color that `scene.css`
