@@ -538,6 +538,16 @@
     -fx-border-color: #00ff99;
 }
 
+.config-spinner-hbox {
+    -fx-spacing: 6;
+}
+
+/* Two spinners side by side take the width of one */
+.config-spinner-hbox > .config-spinner {
+    -fx-min-width: 122;
+    -fx-pref-width: 122;
+}
+
 .config-slider,
 .config-spinner {
     -fx-min-width: 250;
@@ -584,16 +594,6 @@
 .config-spinner .increment-arrow,
 .config-spinner .decrement-arrow {
     -fx-background-color: #00eaff;
-}
-
-.config-spinner-hbox {
-    -fx-spacing: 6;
-}
-
-/* Two spinners side by side take the width of one */
-.config-spinner-hbox > .config-spinner {
-    -fx-min-width: 122;
-    -fx-pref-width: 122;
 }
 
 .config-text-hbox {
@@ -791,6 +791,7 @@
     -fx-min-height: 44;
     -fx-padding: 10 24;
     -fx-background-color: linear-gradient(to bottom, #00eaff, #00bfff);
+    -fx-background-insets: 0;
     -fx-background-radius: 6;
     -fx-border-color: #00eaff;
     -fx-border-width: 1;
