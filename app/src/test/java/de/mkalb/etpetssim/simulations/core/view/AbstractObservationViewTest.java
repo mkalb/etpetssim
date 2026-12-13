@@ -20,6 +20,7 @@ import de.mkalb.etpetssim.simulations.core.model.StatisticsMetric;
 import de.mkalb.etpetssim.simulations.core.viewmodel.ObservationViewModel;
 import de.mkalb.etpetssim.testsupport.FXTestSupport;
 import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TitledPane;
@@ -359,6 +360,28 @@ final class AbstractObservationViewTest {
             assertAll(
                     () -> assertEquals(2, grid(section).getChildren().size()),
                     () -> assertEquals(nameText(LABEL_KEY_CHANGED_CELLS), cell(section, 0, 0).getText())
+            );
+        });
+    }
+
+    @Test
+    void testCreateGenericMetricSectionWrapsNamesWhenNarrow() {
+        FXTestSupport.runAndWait(() -> {
+            VBox section = createView().createGenericMetricSection(METRICS);
+            new Scene(section);
+            section.applyCss();
+            Label nameLabel = cell(section, 0, 1);
+            Label valueLabel = cell(section, 1, 1);
+            valueLabel.setText("1,234,567,890");
+            double lineHeight = nameLabel.prefHeight(-1);
+            double narrowWidth = section.prefWidth(-1) - (nameLabel.prefWidth(-1) / 3.0d);
+
+            section.resize(narrowWidth, section.prefHeight(narrowWidth));
+            section.layout();
+
+            assertAll(
+                    () -> assertTrue(nameLabel.getHeight() > lineHeight),
+                    () -> assertTrue(valueLabel.getWidth() >= valueLabel.prefWidth(-1))
             );
         });
     }

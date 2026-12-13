@@ -123,6 +123,23 @@
     -fx-background-color: -app-accent-muted;
 }
 
+.scroll-bar .increment-button:hover,
+.scroll-bar .decrement-button:hover {
+    -fx-background-color: -app-accent-hover;
+}
+
+.scroll-bar .increment-button:pressed,
+.scroll-bar .decrement-button:pressed {
+    -fx-background-color: -app-accent;
+}
+
+.scroll-bar .increment-button:hover .increment-arrow,
+.scroll-bar .decrement-button:hover .decrement-arrow,
+.scroll-bar .increment-button:pressed .increment-arrow,
+.scroll-bar .decrement-button:pressed .decrement-arrow {
+    -fx-background-color: -app-text-on-accent;
+}
+
 .header-language-combobox,
 .config-combobox,
 .simulation-edit-toolbar-combobox {
@@ -214,7 +231,7 @@
 
 .header-hbox {
     -fx-min-width: 500;
-    -fx-pref-width: 1200;
+    -fx-pref-width: 1260;
     -fx-spacing: 6;
     -fx-padding: 14 10 10 10;
     -fx-background-color: -app-surface;
@@ -444,7 +461,7 @@
 .start-scrollpane {
     -fx-background: -app-surface;
     -fx-min-width: 500;
-    -fx-pref-width: 1200;
+    -fx-pref-width: 1260;
     -fx-background-color: -app-surface;
     -fx-border-color: -app-accent;
     -fx-border-width: 1;
@@ -971,12 +988,12 @@
 
 .control-observation-vbox {
     -fx-alignment: top-right;
-    -fx-padding: 6 8 6 8;
+    -fx-padding: 14 8 6 8;
 }
 
 .control-observation-vbox .label {
     -fx-alignment: top-right;
-    -fx-min-width: 120;
+    -fx-min-width: 90;
     -fx-text-fill: -app-text-secondary;
 }
 

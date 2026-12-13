@@ -303,6 +303,14 @@ public abstract class AbstractObservationView<
         }
         int rowOffset = (hasMin || hasMax) ? 1 : 0;
 
+        // Only the names shrink in a narrow region, so that the values are never cut off
+        int lastValueCol = hasMax ? maxCol : (hasMin ? minCol : 1);
+        for (int col = 1; col <= lastValueCol; col++) {
+            ColumnConstraints valueColumn = new ColumnConstraints();
+            valueColumn.setMinWidth(Region.USE_PREF_SIZE);
+            grid.getColumnConstraints().add(valueColumn);
+        }
+
         for (int i = 0; i < metrics.size(); i++) {
             StatisticsMetric<STA> metric = metrics.get(i);
             int row = i + rowOffset;
@@ -310,6 +318,7 @@ public abstract class AbstractObservationView<
             Label nameLabel = new Label(AppLocalization.getText(metric.labelKey()) + LABEL_SEPARATOR);
             nameLabel.getStyleClass().add(FXStyleClasses.OBSERVATION_NAME_LABEL);
             nameLabel.setMaxWidth(Double.MAX_VALUE);
+            nameLabel.setWrapText(true);
 
             Label currentLabel = createValueLabel();
 

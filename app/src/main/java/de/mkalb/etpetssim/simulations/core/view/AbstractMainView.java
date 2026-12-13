@@ -31,6 +31,7 @@ import de.mkalb.etpetssim.ui.GridGeometry;
 import de.mkalb.etpetssim.ui.InputChoiceProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.geometry.Orientation;
 import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
@@ -95,7 +96,7 @@ public abstract class AbstractMainView<
     private static final double MIN_CELL_FONT_SIZE = 7.0d;
     private static final double MIN_EMOJI_FONT_SIZE = 5.0d;
     private static final double MIN_CIRCLE_INNER_RADIUS = 1.0d;
-    private static final double CENTER_SPLIT_PANE_DIVIDER_POSITION = 0.65d;
+    private static final double INITIAL_OBSERVATION_WIDTH = 460.0d;
     private static final Color SKIP_OVERLAY_TEXT_COLOR = FXPaintFactory.adjustColorAlpha(FXPaintFactory.BORDER_COLOR,
             0.95);
     private static final Color SKIP_OVERLAY_BACKGROUND_COLOR = FXPaintFactory
@@ -196,6 +197,31 @@ public abstract class AbstractMainView<
                 });
     }
 
+    private static SplitPane createCenterSplitPane(Region simulationRegion, Region observationRegion) {
+        SplitPane centerSplitPane = new SplitPane(simulationRegion, observationRegion);
+        centerSplitPane.setOrientation(Orientation.HORIZONTAL);
+        centerSplitPane.getStyleClass().add(FXStyleClasses.MAIN_SPLITPANE);
+        SplitPane.setResizableWithParent(observationRegion, false);
+
+        // A divider position is relative, so the fixed initial width can only be applied once the width is known
+        centerSplitPane.widthProperty().addListener(new ChangeListener<>() {
+            @Override
+            public void changed(ObservableValue<? extends Number> observable, Number oldWidth, Number newWidth) {
+                double width = newWidth.doubleValue();
+                if (width > INITIAL_OBSERVATION_WIDTH) {
+                    centerSplitPane.widthProperty().removeListener(this);
+                    double dividerWidth = (centerSplitPane.lookup(".split-pane-divider") instanceof Region divider)
+                            ? divider.prefWidth(-1)
+                            : 0.0d;
+                    // The position refers to the center of the divider
+                    centerSplitPane.setDividerPositions(
+                            Math.max(0.0d, (width - INITIAL_OBSERVATION_WIDTH - (dividerWidth / 2.0d)) / width));
+                }
+            }
+        });
+        return centerSplitPane;
+    }
+
     @Override
     public final Region buildMainRegion() {
         Region cachedMainRegion = mainRegion;
@@ -208,26 +234,16 @@ public abstract class AbstractMainView<
         Region observationRegion = observationView.buildObservationRegion();
         Region simulationRegion = createSimulationRegion();
 
-        SplitPane centerSplitPane = new SplitPane();
-        centerSplitPane.setOrientation(Orientation.HORIZONTAL);
-        centerSplitPane.getStyleClass().add(FXStyleClasses.MAIN_SPLITPANE);
-        centerSplitPane.getItems().addAll(simulationRegion, observationRegion);
-        centerSplitPane.setDividerPositions(CENTER_SPLIT_PANE_DIVIDER_POSITION);
-        SplitPane.setResizableWithParent(observationRegion, false);
+        SplitPane centerSplitPane = createCenterSplitPane(simulationRegion, observationRegion);
 
-        BorderPane borderPane = new BorderPane();
-        borderPane.getStyleClass().add(FXStyleClasses.MAIN_BORDERPANE);
-
-        borderPane.setTop(configRegion);
-        borderPane.setBottom(controlRegion);
-        borderPane.setCenter(centerSplitPane);
+        MainRegionPane mainRegionPane = new MainRegionPane(configRegion, centerSplitPane, controlRegion);
 
         registerViewModelListeners();
         registerNotificationListener();
         registerOverlayPrimaryClickHandler();
 
-        mainRegion = borderPane;
-        return borderPane;
+        mainRegion = mainRegionPane;
+        return mainRegionPane;
     }
 
     @Override

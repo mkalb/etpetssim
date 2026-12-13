@@ -44,15 +44,14 @@ public final class ControlView {
         HBox controlHBox = new HBox(createControlButtonPane(), createControlConfigPane(), spacer,
                 createControlObservationPane());
         controlHBox.getStyleClass().add(FXStyleClasses.CONTROL_HBOX);
+        // Scroll instead of cutting off the labels
+        controlHBox.setMinWidth(Region.USE_PREF_SIZE);
 
-        ScrollPane controlScrollPane = new ScrollPane();
+        ScrollPane controlScrollPane = new HorizontalScrollPane(controlHBox);
         controlScrollPane.getStyleClass().add(FXStyleClasses.CONTROL_SCROLLPANE);
-        controlScrollPane.setContent(controlHBox);
         controlScrollPane.setFitToHeight(false);
         controlScrollPane.setFitToWidth(true);
-        controlScrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         controlScrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        controlScrollPane.setPannable(false);
 
         return controlScrollPane;
     }
