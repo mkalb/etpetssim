@@ -4,6 +4,9 @@ This document gives developers a quick overview of the allowed dependencies betw
 and between the MVVM layers of a simulation. The rules themselves are the source of truth: "Package Boundaries" in
 [`AGENTS.md`](../../AGENTS.md) and "MVVM Dependencies" in
 [`.claude/rules/simulations.md`](../../.claude/rules/simulations.md). Update this document when they change.
+`ArchitectureTest` checks these rules and the dependency and JavaFX type rules in
+[`core.md`](../../.claude/rules/core.md) and [`engine.md`](../../.claude/rules/engine.md) against the compiled classes
+as part of `app:test`. It does not find uses of constants that the compiler inlines or imports that only Javadoc uses.
 
 In both diagrams, an edge `A --> B` means "A may depend on B".
 
@@ -85,6 +88,6 @@ with the `simulations.core` sub-packages each layer may use. No part of a simula
 Two packages have a special role:
 
 - `simulations.core`: shared simulation infrastructure, organized in the same sub-packages `model`, `shared`,
-  `viewmodel`, and `view`.
+  `viewmodel`, and `view`; a second table in "Allowed Dependencies" lists their dependencies.
 - `lab`: development showcase with the regular structure, hidden from the start screen
   ([`simulation-lab.md`](simulation-lab.md)).

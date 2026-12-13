@@ -55,8 +55,10 @@ below, and `.claude/rules/simulations.md` applies the same principle to the MVVM
 - `ui` may depend on `core` and `engine`, but not on `simulations`.
 - `simulations` may depend on `core`, `engine`, and `ui`.
 
-[`docs/development/architecture.md`](docs/development/architecture.md) gives an overview of the package boundaries;
-update it when they change.
+[`docs/development/architecture.md`](docs/development/architecture.md) gives an overview of the package boundaries.
+`ArchitectureTest` checks them together with the dependency rules in `.claude/rules` (`core.md`, `engine.md`, and
+`simulations.md`). When it fails, correct the code; change a rule only with the maintainer's agreement, and then update
+the rule file, the test, and the overview together.
 
 ## Priority and Scope
 
