@@ -64,8 +64,12 @@ exists. The defaults come from the user agent stylesheet Modena (`modena.css` in
   of the parents of the owner node when they are shown.
 - The owner node is the CSS parent of such a popup. Descendant selectors therefore also match inside it (e.g.,
   `.config-vbox .label` matches the labels of the context menu of a text field), and a popup inherits the font.
-- The root node of a popup also has the style class `root`, so the `.root` rule applies to it and overrides the
-  transparent background of Modena.
+- The root node of a popup has the style classes `root` and `popup`, so the `.root` rule also applies to it and
+  overrides the transparent background of Modena; `.root.popup` resets it, so that the area behind rounded corners
+  stays transparent.
+- The list of a combo box lies below `.combo-box-popup`, but the cell that shows the value in the closed combo box is
+  a `.list-cell` directly below the combo box. Style them separately (`.combo-box-popup .list-cell` and
+  `.config-combobox > .list-cell`).
 - A dialog takes the stylesheets of its owner window only when `initOwner(..)` is called. The dialogs of the
   application have no owner; `FXDialogStyler` adds `scene.css`, but no simulation stylesheet, to the dialog pane.
 
@@ -91,14 +95,14 @@ of Modena. Choose a color by its use, not by its value; some colors share a valu
 |-----------------------------|--------------------------------------------------------------------------------------|
 | `-app-background`           | window, edit toolbar, notifications, chart plot, text fields, text area              |
 | `-app-surface`              | panels, dialogs, popups, combo boxes                                                 |
-| `-app-surface-raised`       | gradient ends of buttons and cards, buttons at input fields, titles, menu focus      |
-| `-app-text`                 | titles, observation labels, dialog text, options, text in text fields                |
-| `-app-text-secondary`       | subtitle, labels above inputs, axis values, step display, unselected combo box items |
+| `-app-surface-raised`       | gradient ends, buttons at input fields, titles, menu focus, hover of choice controls |
+| `-app-text`                 | titles, observation labels, dialog text, options, combo boxes, text in text fields   |
+| `-app-text-secondary`       | subtitle, labels above inputs, axis values, step display                             |
 | `-app-text-muted`           | prompt text, disabled menu items                                                     |
 | `-app-text-on-accent`       | text and symbols on `-app-accent` and `-app-accent-hover`                            |
 | `-app-value`                | measured values in the observation region only                                       |
 | `-app-warning`              | validation messages                                                                  |
-| `-app-accent`               | borders, links, arrows, selected elements                                            |
+| `-app-accent`               | borders, links, arrows, selected and pressed elements                                |
 | `-app-accent-hover`         | hover, slider thumb, gradient end of the control buttons                             |
 | `-app-accent-muted`         | scroll bars and decoration; not as a background of text                              |
 | `-app-accent-dark`          | border of the four border regions around the grid                                    |
@@ -115,6 +119,36 @@ of Modena. Choose a color by its use, not by its value; some colors share a valu
   selected, and pressed states.
 - Text has a contrast of at least 4.5:1 to its background (WCAG 2.1 AA), on a gradient to both ends; disabled controls
   are exempt. Compute the contrast for each new pair of text and background colors.
+
+### Interaction States
+
+All interactive controls show their states in the same way:
+
+| State    | General rule                                           | Exceptions                                        |
+|----------|--------------------------------------------------------|---------------------------------------------------|
+| Hover    | `-app-accent-hover` with `-app-text-on-accent`         | see the list below                                |
+| Focused  | border of 2 in `-app-focus`                            | links and menu items, see the list below          |
+| Selected | `-app-accent` with `-app-text-on-accent`               | check boxes and radio buttons keep their mark     |
+| Pressed  | `-app-accent` with `-app-text-on-accent`, only buttons | control buttons: `-app-accent-hover`              |
+| Disabled | translucent as in Modena                               | menu items: text in `-app-text-muted`             |
+
+- Exceptions for hover: combo boxes, their list items, check boxes, and radio buttons use `-app-surface-raised`,
+  titles of titled panes `-app-line`, slider thumbs and control buttons `-app-accent`, and links text in
+  `-app-accent-hover`; text fields do not change.
+- Exceptions for the focus: links use text in `-app-focus`, and menu items, which get the focus under the mouse, the
+  background `-app-surface-raised` with text in `-app-accent`.
+- The arrow buttons of a spinner count as buttons. The focus border of a slider is on its thumb, that of a titled pane
+  on its title.
+- Use `:focused`, not `:focus-visible`, so that the control that reacts to the space key is also visible after a mouse
+  click. An editable spinner passes the focus to its text field; use `:focus-within` for it.
+- The focus must not move or resize a control. Add a control with a border of 1 to the shared focus rule, which
+  combines `-fx-border-width: 2` with `-fx-border-insets: -1`; a part without a border uses `-fx-border-insets: -2`.
+  Where the parent clips a border outside the control (e.g., in a tab pane), reduce the padding in the focused state
+  or give the control a transparent border of 2 instead.
+- Modena changes further properties in the focused state (e.g., the arrow of a titled pane); check its `:focused` rules
+  and reset them.
+- Modena makes a disabled control and also some of its parts translucent (the cell of a combo box and the text field
+  of a spinner); reset the opacity of these parts, so that their text stays readable.
 
 ### Style Classes and Selectors
 
