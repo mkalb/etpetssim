@@ -120,6 +120,35 @@ of Modena. Choose a color by its use, not by its value; some colors share a valu
 - Text has a contrast of at least 4.5:1 to its background (WCAG 2.1 AA), on a gradient to both ends; disabled controls
   are exempt. Compute the contrast for each new pair of text and background colors.
 
+### Type Scale
+
+JavaFX has no variables for sizes, so this table is the only place that defines the scale:
+
+| Size | Weight  | Use                                                                                   |
+|------|---------|---------------------------------------------------------------------------------------|
+| 24   | bold    | title in the header and in the About dialog                                           |
+| 18   | bold    | categories of the start screen                                                        |
+| 16   | bold    | titles of the start cards, header of dialogs, control buttons                         |
+| 14   | bold    | titles of the observation panels and of all titled panes, dialog buttons              |
+| 14   | regular | base size: configuration, control, observation names and values, tabs, notifications  |
+| 14   | regular | running text: subtitle in the header, dialog text                                     |
+| 12   | bold    | edit toolbar buttons, table headers                                                   |
+| 12   | regular | small controls: links, tooltips, language selection, rest of the edit toolbar         |
+| 12   | regular | small text: subtitles of the start cards, author and version, text area, density hint |
+| 12   | regular | scales and tables: chart legend, values below sliders, transition rule table          |
+| 10   | regular | axes of the charts                                                                    |
+
+- Use only these sizes and weights, and choose a size by its use. Only titles, text buttons, and table headers are
+  bold; labels and values stay regular.
+- Write font sizes in pixels without a unit, not in `em`, which multiplies in nested nodes.
+- `.root` sets the base size of 14, and all nodes inherit it; repeat it only to reset a rule of Modena or the project.
+- The values at the tick marks of an axis, also those of a slider, do not follow the `-fx-font-size` of the axis; set
+  `-fx-tick-label-font-size` in addition.
+- A tooltip inherits the font weight of the node under the mouse; `.tooltip` resets it, so that the tooltips of bold
+  buttons and table headers stay regular.
+- After changing a size, check in `en_US` and `de_DE` that no text is cut off, in particular in the observation region,
+  in the edit toolbar with its fixed height of 24, and on the start cards.
+
 ### Interaction States
 
 All interactive controls show their states in the same way:
