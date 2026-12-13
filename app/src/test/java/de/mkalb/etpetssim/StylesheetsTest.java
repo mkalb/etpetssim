@@ -77,6 +77,7 @@ final class StylesheetsTest {
             "radio",
             "root",
             "scroll-bar",
+            "scroll-pane",
             "separator-menu-item",
             "split-pane-divider",
             "tab",

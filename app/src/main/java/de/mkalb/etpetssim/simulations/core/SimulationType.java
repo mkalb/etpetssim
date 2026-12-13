@@ -30,7 +30,7 @@ public enum SimulationType {
             "simulation.etpets.subtitle",
             "simulation.etpets.url",
             "etpets.md",
-            "etpets.css",
+            "",
             List.of("etpets")
     ),
 
