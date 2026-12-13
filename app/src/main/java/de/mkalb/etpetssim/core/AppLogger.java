@@ -63,6 +63,9 @@ public final class AppLogger {
     /**
      * Initializes logging.
      *
+     * <p>If the log file cannot be opened, the failure is logged to the console handler if requested, otherwise to the
+     * handlers that were attached before. If no handler remains, logging is disabled.
+     *
      * @param logLevel   the minimum enabled log level
      * @param useConsole whether to attach a console handler
      * @param logPath    optional file path for file logging; {@code null} disables file logging
@@ -71,7 +74,7 @@ public final class AppLogger {
     public static synchronized void initialize(LogLevel logLevel, boolean useConsole, @Nullable Path logPath) {
         APP_LOGGER.initializeLogger(logLevel, useConsole, logPath);
         infof("AppLogger: Logger initialized with level: %s, console output: %b, log file: %s",
-                logLevel, useConsole, (logPath != null) ? logPath : "none");
+                logLevel, useConsole, activeLogFile().map(Path::toString).orElse("none"));
     }
 
     /**
@@ -298,13 +301,16 @@ public final class AppLogger {
         if (useConsole) {
             ConsoleHandler consoleHandler = new ConsoleHandler();
             consoleHandler.setFormatter(new AppLogFormatter());
+            consoleHandler.setLevel(level);
+            // Attach the console handler first so that it receives the failures of the following setup.
+            removeHandlers(false);
+            logger.addHandler(consoleHandler);
+            logHandlers.add(consoleHandler);
             try {
                 consoleHandler.setEncoding(StandardCharsets.UTF_8.name());
             } catch (UnsupportedEncodingException e) {
                 logger.log(Level.SEVERE, "AppLogger: Failed to set encoding for console handler", e);
             }
-            consoleHandler.setLevel(level);
-            logHandlers.add(consoleHandler);
         }
         if (logPath != null) {
             try {
@@ -315,6 +321,10 @@ public final class AppLogger {
                     fileHandler.setFormatter(new AppLogFormatter());
                     fileHandler.setEncoding(StandardCharsets.UTF_8.name());
                     fileHandler.setLevel(level);
+                    if (logHandlers.isEmpty()) {
+                        removeHandlers(false);
+                    }
+                    logger.addHandler(fileHandler);
                     logHandlers.add(fileHandler);
                     logFile = logPath.toAbsolutePath();
                 } else {
@@ -331,13 +341,9 @@ public final class AppLogger {
             logger.warning("AppLogger: No logging handlers created, logging disabled");
             removeHandlers(false);
             logger.setLevel(Level.OFF);
-        } else {
-            removeHandlers(false);
-            logHandlers.forEach(logger::addHandler);
-            if (logLevel == LogLevel.DEBUG) {
-                logHandlers.forEach(handler ->
-                        debug("AppLogger: Added handler: " + handler.getClass().getSimpleName()));
-            }
+        } else if (logLevel == LogLevel.DEBUG) {
+            logHandlers.forEach(handler ->
+                    debug("AppLogger: Added handler: " + handler.getClass().getSimpleName()));
         }
         initialized = true;
     }

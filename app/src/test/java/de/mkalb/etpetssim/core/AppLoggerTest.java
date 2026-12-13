@@ -7,7 +7,10 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -109,6 +112,27 @@ final class AppLoggerTest {
                 () -> assertEquals(0, AppLogger.handlerCount()),
                 () -> assertEquals(Level.OFF, Logger.getLogger("").getLevel()),
                 () -> assertFalse(Files.exists(logPath))
+        );
+    }
+
+    @Test
+    void testInitializeLogsFileFailureToConsole(@TempDir Path tempDir) {
+        Path logPath = tempDir.resolve("missing").resolve(AppLogger.LOG_FILE_NAME);
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        PrintStream originalErr = System.err;
+
+        System.setErr(new PrintStream(output, true, StandardCharsets.UTF_8));
+        try {
+            AppLogger.initialize(AppLogger.LogLevel.INFO, true, logPath);
+        } finally {
+            AppLogger.resetForTesting();
+            System.setErr(originalErr);
+        }
+        String consoleText = output.toString(StandardCharsets.UTF_8);
+
+        assertAll(
+                () -> assertTrue(consoleText.contains("Parent directory for log file does not exist")),
+                () -> assertTrue(consoleText.contains("log file: none"))
         );
     }
 

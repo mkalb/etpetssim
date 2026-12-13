@@ -81,8 +81,10 @@ public final class AppSettings {
     /**
      * Writes the locale to the given settings file and keeps all other keys already present.
      *
-     * <p>If the existing file is unreadable, its content is replaced. The file is rewritten in place, not atomically;
-     * if writing fails, the file may be left empty or incomplete.
+     * <p>If the existing file is unreadable, its content is replaced. The file is deliberately rewritten in place
+     * instead of being replaced atomically through a temporary file: it holds only the UI locale, which the user can
+     * select again, so losing it when writing fails is accepted. Reconsider this when settings are added that cannot
+     * be restored easily.
      *
      * @param file   the settings file
      * @param locale the locale to save

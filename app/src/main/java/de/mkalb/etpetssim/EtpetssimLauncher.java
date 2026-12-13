@@ -70,7 +70,8 @@ public final class EtpetssimLauncher {
      * Initializes application logging from parsed arguments.
      *
      * <p>An unknown log level is ignored with a warning, and the default log level is used. If the log file is
-     * requested but its directory cannot be created, logging continues without a file and the error is logged.
+     * requested but its directory cannot be created, the error is logged and logging continues without a file; without
+     * console logging, it is disabled after the error.
      *
      * @param arguments parsed command-line arguments
      */
@@ -86,8 +87,15 @@ public final class EtpetssimLauncher {
                     : null;
             AppLogger.initialize(logLevel, useConsole, logPath);
         } catch (IOException e) {
-            AppLogger.initialize(logLevel, useConsole, null);
-            AppLogger.error(e, "EtpetssimLauncher: Failed to initialize log file");
+            String message = "EtpetssimLauncher: Failed to initialize log file";
+            if (useConsole) {
+                AppLogger.initialize(logLevel, true, null);
+                AppLogger.error(e, message);
+            } else {
+                // Log through the default handlers of the JVM, because initializing without handlers disables logging.
+                AppLogger.error(e, message);
+                AppLogger.initialize(logLevel, false, null);
+            }
         }
         if (logLevelArgument.isPresent() && requestedLogLevel.isEmpty()) {
             AppLogger.warnf("EtpetssimLauncher: Ignoring unknown log level argument: '%s'", logLevelArgument.get());
