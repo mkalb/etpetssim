@@ -104,7 +104,7 @@ of Modena. Choose a color by its use, not by its value; some colors share a valu
 | `-app-warning`              | validation messages                                                                  |
 | `-app-accent`               | borders, links, arrows, selected and pressed elements                                |
 | `-app-accent-hover`         | hover, slider thumb, gradient end of the control buttons                             |
-| `-app-accent-muted`         | scroll bars and decoration; not as a background of text                              |
+| `-app-accent-muted`         | scroll bars, border line at the grid, decoration; not as a background of text        |
 | `-app-accent-dark`          | dark band of the border around the grid                                              |
 | `-app-focus`                | focus only                                                                           |
 | `-app-line`                 | grid lines, slider track, borders of unselected tabs, hover of titled pane titles    |

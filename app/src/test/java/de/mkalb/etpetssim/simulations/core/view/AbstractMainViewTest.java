@@ -431,11 +431,11 @@ final class AbstractMainViewTest {
 
     @ParameterizedTest
     @CsvSource({
-            "BLOCK_XY, 5.0, 5.0",
+            "BLOCK_XY, 6.0, 6.0",
             "WRAP_XY, 0.0, 0.0",
-            "ABSORB_XY, 5.0, 5.0",
-            "BLOCK_X_WRAP_Y, 0.0, 5.0",
-            "WRAP_X_BLOCK_Y, 5.0, 0.0"
+            "ABSORB_XY, 6.0, 6.0",
+            "BLOCK_X_WRAP_Y, 0.0, 6.0",
+            "WRAP_X_BLOCK_Y, 6.0, 0.0"
     })
     void testUpdateCanvasBorder(GridEdgeBehavior edgeBehavior, double expectedTopBottom, double expectedLeftRight) {
         FXTestSupport.runAndWait(() -> {
