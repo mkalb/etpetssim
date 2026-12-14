@@ -193,8 +193,9 @@ tasks.distZip {
     val isWindows = javafxPlatform == "win"
     archiveClassifier = when (javafxPlatform) {
         "win" -> "windows-x64"
+        "linux" -> "linux-x64"
         "mac-aarch64" -> "macos-aarch64"
-        else -> "linux-x64"
+        else -> throw GradleException("No distribution ZIP suffix for the JavaFX platform '$javafxPlatform'.")
     }
     val otherStartScriptName = if (isWindows) baseName else "$baseName.bat"
     exclude { it.name == otherStartScriptName }
