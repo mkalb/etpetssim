@@ -28,6 +28,7 @@ body:
         - Windows x64 (Gradle)
         - Linux x64 (release ZIP)
         - Linux x64 (Gradle)
+        - macOS Apple Silicon (Gradle, experimental)
         - Other
     validations:
       required: true
