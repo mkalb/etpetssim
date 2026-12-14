@@ -4,8 +4,8 @@ The Simulation Lab (`de.mkalb.etpetssim.simulations.lab`) is a development tool 
 rendering, cell shapes, neighborhoods, edge behavior, the grid initializers and patterns of `engine.support`, and the
 drawing toolkit of `ui`, including methods that no simulation uses yet. It is built like the other simulations, with
 the same `simulations.core` classes, but its steps change no cells. It is hidden from the start screen and the README
-and is started only with a command-line alias (PowerShell on Windows; on Linux, use `./gradlew` instead of
-`.\gradlew.bat`):
+and is started only with a command-line alias (PowerShell on Windows; on Linux and macOS, use `./gradlew`
+instead of `.\gradlew.bat`):
 
 ```powershell
 .\gradlew.bat :app:run --args="--simulation=lab"

@@ -113,7 +113,8 @@ JavaFX artifacts are platform-specific. `app/build.gradle.kts` resolves the Wind
 - Windows x64, Linux x64, or macOS on Apple Silicon (experimental)
 - Java 17 to 27 to start the Gradle Wrapper, found via `JAVA_HOME` or on the `PATH`. The build compiles, tests, and
   runs the application with a Java 27 toolchain (Eclipse Temurin), which Gradle detects among the installed JDKs or
-  downloads automatically (internet access required on first use).
+  downloads automatically (internet access required on first use). On macOS, use only JDKs for aarch64 (Apple Silicon);
+  the build fails if an x64 JDK starts Gradle under Rosetta.
 - Git (building the JAR reads the revision and commit date from the Git working tree)
 
 ### Commands
