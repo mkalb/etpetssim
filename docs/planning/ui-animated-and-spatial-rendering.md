@@ -3,22 +3,24 @@
 **Status:** idea (not planned; after the 1.0 release, possibly never)
 
 **Related issues:** none yet; related: #54 (rendering performance), #121 (seams at cell boundaries), #122
-(connected-area display mode), #123 (polygon shapes for entities), #125 (PNG and GIF export)
+(connected-area display mode), #123 (polygon shapes for entities), #125 (PNG export), #193 (GIF recording)
 
 ## Idea
 
 The simulations are drawn as a flat 2D grid seen from above, and each drawn step replaces the previous picture at
-once. Four extensions could make the display livelier and closer to the topology of the grid:
+once. Five extensions could make the display livelier and closer to the topology of the grid:
 
 1. animated movement: an entity that moves to another cell (e.g., a fish in Wa-Tor) is drawn in intermediate
    positions between the two cells,
 2. smooth state transitions: a cell whose state changes fades from the old to the new color instead of switching at
    once (e.g., a burning tree in Forest-fire, a fading trail in ET Pets),
 3. a 3D view of the grid on the surface that matches its edge behavior: a torus when both axes wrap (e.g., Wa-Tor), a
-   cylinder when one axis wraps (e.g., Snake with wrap X and block Y), and a plane otherwise,
-4. zoom and pan of the view at runtime.
+   cylinder when one axis wraps (e.g., Snake with wrap X and block Y), and a plane otherwise; or an isometric or side
+   view of the flat grid with raised cells, possibly only as an image export,
+4. zoom and pan of the view at runtime,
+5. a short animation in the center of the canvas when a simulation starts or ends.
 
-The topics are independent of each other and can be decided and implemented separately. All of them are large or
+The topics are independent of each other and can be decided and implemented separately. Most of them are large or
 uncertain, so research and design come before any issue.
 
 ## Current State
@@ -60,13 +62,45 @@ uncertain, so research and design come before any issue.
 - Probably a read-only view: selecting and editing cells in 3D needs picking through texture coordinates.
 - Updating the texture in every drawn step costs a snapshot of the canvas; measure it together with #54.
 
+### Variant: Isometric or Side View as an Export
+
+- Shows the flat grid at an angle (isometric or from the side) and draws cells as raised prisms. The height could show a
+  value of the cell (e.g., the sugar amount in Sugarscape or the trail intensity in ET Pets) or its entity type.
+- As an export, it renders a single image of the current step: no update cost per step, no picking of cells, and no
+  replacement of the 2D view. It could reuse the PNG writing of #125.
+- Open: JavaFX 3D with a `ParallelCamera`, or prisms drawn as polygons on a 2D canvas from back to front; the number of
+  prisms that is feasible for large grids; and which simulations have a meaningful height.
+
 ## Topic 4: Zoom and Pan
 
 - Panning already works through the `ScrollPane`; open is whether the mouse drag conflicts with the edit and select
   modes on the `overlay` canvas.
-- Zoom at runtime either scales the canvases (blurry when enlarged) or redraws them with a new cell edge length (sharp,
-  but recreates the painters as on start); the visible center must be kept (`computeVisibleCanvasCenter()`).
+- Variant A, scaling the canvases: simple and also possible while the simulation is running, but blurry when enlarged.
+- Variant B, redrawing with a new cell edge length while the simulation is paused: sharp, and preferred. The cell edge
+  length is part of the config, but the simulation logic does not use it; the view reads it only when it creates the
+  painters (`AbstractMainView.handleSimulationInitialized()`). The zoom can therefore be a value of the view that leaves
+  the config of the run unchanged. It recreates the painters as on start and draws the current step again.
+- Both variants must keep the visible center (`computeVisibleCanvasCenter()`).
+- Limits of variant B: a canvas has at most 6400 x 4800 pixels, so a large grid is cut off when enlarged unless only the
+  visible area is drawn (see #54); with small cells, texts and emojis are not drawn.
+- Open: where the zoom control is placed; whether the mouse wheel zooms or scrolls; whether the config view shows the
+  zoomed cell edge length or keeps the value for the next start; and whether a restart resets the zoom.
 - Smallest and most concrete topic; a candidate for the first separate issue.
+
+## Topic 5: Start and End Animation
+
+- A short highlight in the center of the visible area when a run starts or ends, e.g., a symbol or a text that appears
+  and fades out.
+- The end is the more useful case: when a run ends by itself, only the state changes to `FINISHED`; neither the canvas
+  nor the notification line shows it. The highlight could also name the reason (e.g., all sharks died out), which the
+  termination conditions do not report today.
+- The start must not cover or delay the first steps, so its animation is very short or runs before the first step.
+- Possible approach: a JavaFX node above the `ScrollPane` with a `FadeTransition` or `ScaleTransition`, so that it stays
+  centered while scrolling, can be styled with CSS, and does not change the canvases. The hint for skipped draws
+  (`AbstractMainView.showSkipOverlay(...)`) is a simpler model that draws on the `overlay` canvas.
+- Independent of Topics 1 and 2: it needs no change tracking and no frames per step.
+- Open: whether it also appears after a cancellation, an error, and a batch run; whether it can be switched off; whether
+  all simulations share one animation; and whether a sound belongs to it (`simulation-sound-ideas.md`).
 
 ## Open Questions
 
@@ -74,4 +108,4 @@ uncertain, so research and design come before any issue.
 - Does animation fit the purpose of the simulations, or does it hide the discrete steps that the user observes?
 - Are animation and transitions switchable per simulation or globally (e.g., as a layout option of the config)?
 - Is the 3D view a separate window, a tab, or a replacement of the 2D canvas?
-- Does a GIF recording (#125) capture the intermediate frames or only one frame per step?
+- Does a GIF recording (#193) capture the intermediate frames or only one frame per step?
