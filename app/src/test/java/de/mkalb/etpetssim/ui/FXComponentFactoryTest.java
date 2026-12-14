@@ -16,6 +16,9 @@ import javafx.scene.control.RadioButton;
 import javafx.scene.control.Slider;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.image.WritableImage;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import org.junit.jupiter.api.BeforeAll;
@@ -99,6 +102,29 @@ final class FXComponentFactoryTest {
 
             assertTrue(vBox.getStyleClass().contains(STYLE_CLASS));
         });
+    }
+
+    @Test
+    void testCreateLogoView() {
+        FXTestSupport.runAndWait(() -> {
+            Image smallIcon = new WritableImage(16, 16);
+            Image largeIcon = new WritableImage(128, 128);
+            Image mediumIcon = new WritableImage(64, 64);
+
+            ImageView logoView = FXComponentFactory.createLogoView(List.of(smallIcon, largeIcon, mediumIcon))
+                    .orElseThrow();
+
+            assertAll(
+                    () -> assertSame(largeIcon, logoView.getImage()),
+                    () -> assertEquals(64.0d, logoView.getLayoutBounds().getWidth(), 0.0d),
+                    () -> assertEquals(64.0d, logoView.getLayoutBounds().getHeight(), 0.0d)
+            );
+        });
+    }
+
+    @Test
+    void testCreateLogoViewReturnsEmptyWithoutIcons() {
+        assertTrue(FXComponentFactory.createLogoView(List.of()).isEmpty());
     }
 
     @Test

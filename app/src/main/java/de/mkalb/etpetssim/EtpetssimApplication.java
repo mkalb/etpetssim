@@ -128,16 +128,25 @@ public final class EtpetssimApplication extends Application {
     /**
      * Creates the header shown above the main region of the start screen or a simulation.
      *
+     * @param logo      logo to the left of the titles, or {@code null} for none
      * @param title     title of the header
      * @param subtitle  subtitle below the title, or {@code null} for none
      * @param linkNodes links and controls shown from top to bottom in the right column of the header
-     * @return header node containing the titles and the link column
+     * @return header node containing the logo, the titles, and the link column
      */
-    private static Node createHeaderNode(String title, @Nullable String subtitle, List<Node> linkNodes) {
+    private static Node createHeaderNode(@Nullable Node logo, String title, @Nullable String subtitle,
+                                         List<Node> linkNodes) {
         VBox titleBox = new VBox(FXComponentFactory.createLabel(title, FXStyleClasses.HEADER_TITLE_LABEL));
 
         if (subtitle != null) {
             titleBox.getChildren().add(FXComponentFactory.createLabel(subtitle, FXStyleClasses.HEADER_SUBTITLE_LABEL));
+        }
+
+        Region titleRegion = titleBox;
+        if (logo != null) {
+            HBox logoBox = FXComponentFactory.createHBox(FXStyleClasses.HEADER_LOGO_HBOX);
+            logoBox.getChildren().addAll(logo, titleBox);
+            titleRegion = logoBox;
         }
 
         VBox linkBox = new VBox();
@@ -147,7 +156,7 @@ public final class EtpetssimApplication extends Application {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        HBox headerBox = new HBox(titleBox, spacer, linkBox);
+        HBox headerBox = new HBox(titleRegion, spacer, linkBox);
         headerBox.getStyleClass().add(FXStyleClasses.HEADER_HBOX);
 
         return headerBox;
@@ -291,7 +300,8 @@ public final class EtpetssimApplication extends Application {
         shutdownCurrentSimulation();
 
         String title = AppLocalization.getText(AppLocalizationKeys.START_TITLE);
-        Node headerNode = createHeaderNode(title,
+        Node headerNode = createHeaderNode(FXComponentFactory.createLogoView(appIcons).orElse(null),
+                title,
                 AppLocalization.getOptionalText(AppLocalizationKeys.START_SUBTITLE).orElse(null),
                 List.of(createLanguageSelectionNode(stage), createAboutLink()));
         Region mainRegion = StartScreen.createRegion(simulationType -> switchToSimulation(stage, simulationType));
@@ -321,7 +331,7 @@ public final class EtpetssimApplication extends Application {
         createDocumentLinkRow(simulationType).ifPresent(linkNodes::add);
 
         String title = simulationType.title();
-        Node headerNode = createHeaderNode(title, simulationType.subtitle().orElse(null), linkNodes);
+        Node headerNode = createHeaderNode(null, title, simulationType.subtitle().orElse(null), linkNodes);
         setStageContent(stage, headerNode, simulationScreen.region(), simulationType.cssUrl().orElse(null),
                 AppLocalization.getFormattedText(AppLocalizationKeys.WINDOW_TITLE, title));
     }

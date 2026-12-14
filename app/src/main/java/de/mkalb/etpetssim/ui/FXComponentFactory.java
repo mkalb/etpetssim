@@ -25,6 +25,8 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
@@ -32,8 +34,10 @@ import javafx.scene.layout.VBox;
 import javafx.util.converter.IntegerStringConverter;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.IntUnaryOperator;
@@ -49,6 +53,7 @@ public final class FXComponentFactory {
     private static final String BUTTON_TEXT_ADOPT = "↩";
     private static final String BUTTON_TEXT_CLEAR = "✕";
     private static final int MAX_PERCENT_DECIMAL_PLACES = 7;
+    private static final double LOGO_SIZE = 64.0d;
 
     private FXComponentFactory() {
     }
@@ -69,6 +74,27 @@ public final class FXComponentFactory {
         VBox vbox = new VBox();
         vbox.getStyleClass().add(styleClass);
         return vbox;
+    }
+
+    /**
+     * Creates an image view that shows the application logo with a size of 64x64 pixels.
+     *
+     * <p>It uses the widest icon, so that the logo stays sharp with display scaling.
+     *
+     * @param icons application icons in different sizes
+     * @return an {@link Optional} containing the image view, or empty if there are no icons
+     */
+    public static Optional<ImageView> createLogoView(List<Image> icons) {
+        return icons.stream()
+                .max(Comparator.comparingDouble(Image::getWidth))
+                .map(icon -> {
+                    ImageView logoView = new ImageView(icon);
+                    logoView.setFitWidth(LOGO_SIZE);
+                    logoView.setFitHeight(LOGO_SIZE);
+                    logoView.setPreserveRatio(true);
+                    logoView.setSmooth(true);
+                    return logoView;
+                });
     }
 
     /**
