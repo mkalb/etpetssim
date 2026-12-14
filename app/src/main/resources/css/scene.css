@@ -905,27 +905,25 @@
     -fx-background-color: -app-surface;
 }
 
-.simulation-left-border-region,
-.simulation-right-border-region,
-.simulation-top-border-region,
-.simulation-bottom-border-region {
-    -fx-background-color: -app-accent;
-    -fx-border-color: -app-accent-dark;
-    -fx-border-width: 4;
+/* Dark band outside, light line directly at the grid; the insets of the line are the width of the band */
+.simulation-blocked-x-stackpane,
+.simulation-blocked-y-stackpane {
+    -fx-border-color: -app-accent-dark, -app-accent;
 }
 
-.simulation-left-border-region,
-.simulation-right-border-region {
-    -fx-min-width: 10;
-    -fx-pref-width: 10;
-    -fx-max-width: 10;
+.simulation-blocked-x-stackpane {
+    -fx-border-width: 0 4 0 4, 0 1 0 1;
+    -fx-border-insets: 0, 0 4 0 4;
 }
 
-.simulation-top-border-region,
-.simulation-bottom-border-region {
-    -fx-min-height: 10;
-    -fx-pref-height: 10;
-    -fx-max-height: 10;
+.simulation-blocked-y-stackpane {
+    -fx-border-width: 4 0 4 0, 1 0 1 0;
+    -fx-border-insets: 0, 4 0 4 0;
+}
+
+.simulation-blocked-x-stackpane.simulation-blocked-y-stackpane {
+    -fx-border-width: 4, 1;
+    -fx-border-insets: 0, 4;
 }
 
 /* Control */

@@ -136,7 +136,8 @@ tested alone and the duration of a start contains no drawing time.
   highlighted cells.
 - In edit mode, the action "Switch cell" switches the selected cell between normal and highlighted.
 
-The colored bars around the canvas come from `lab.css` and make the border regions of the canvas visible.
+The colored border around the canvas comes from `lab.css`, which overrides the shared border of `scene.css`. It shows
+one color gradient per blocked side; a wrapped side has no border.
 
 ## Mouse
 

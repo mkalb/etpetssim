@@ -81,8 +81,8 @@ exists. The defaults come from the user agent stylesheet Modena (`modena.css` in
   `<simulation>.css` only when it needs additional styles; `SimulationType` names it, and it is loaded after
   `scene.css`. Do not keep empty stylesheets.
 - A simulation stylesheet styles its own classes with the prefix of its simulation (`conway-`). It may override a
-  shared class to change the look of this simulation on purpose (e.g., the border regions in `lab.css`); repeat the
-  selector of `scene.css` and declare only the properties that differ. Changes meant for all simulations belong in
+  shared class to change the look of this simulation on purpose (e.g., the border around the grid in `lab.css`); repeat
+  the selector of `scene.css` and declare only the properties that differ. Changes meant for all simulations belong in
   `scene.css`. Name a shared class as an ancestor (`.config-vbox .conway-density-hint-label`) only when a more
   specific shared rule (e.g., for the labels in `.config-vbox`) would win otherwise.
 
@@ -105,7 +105,7 @@ of Modena. Choose a color by its use, not by its value; some colors share a valu
 | `-app-accent`               | borders, links, arrows, selected and pressed elements                                |
 | `-app-accent-hover`         | hover, slider thumb, gradient end of the control buttons                             |
 | `-app-accent-muted`         | scroll bars and decoration; not as a background of text                              |
-| `-app-accent-dark`          | border of the four border regions around the grid                                    |
+| `-app-accent-dark`          | dark band of the border around the grid                                              |
 | `-app-focus`                | focus only                                                                           |
 | `-app-line`                 | grid lines, slider track, borders of unselected tabs, hover of titled pane titles    |
 | `-app-chart-series0` to `3` | lines and legend symbols of the chart series                                         |

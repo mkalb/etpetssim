@@ -2,8 +2,13 @@ package de.mkalb.etpetssim.simulations.core.view;
 
 import de.mkalb.etpetssim.core.AppLocalization;
 import de.mkalb.etpetssim.core.AppLogger;
+import de.mkalb.etpetssim.core.AppResources;
 import de.mkalb.etpetssim.engine.CellShape;
 import de.mkalb.etpetssim.engine.GridCoordinate;
+import de.mkalb.etpetssim.engine.GridEdgeBehavior;
+import de.mkalb.etpetssim.engine.GridSize;
+import de.mkalb.etpetssim.engine.GridStructure;
+import de.mkalb.etpetssim.engine.GridTopology;
 import de.mkalb.etpetssim.engine.model.GridCell;
 import de.mkalb.etpetssim.engine.model.ReadableGridModel;
 import de.mkalb.etpetssim.engine.model.WritableGridModel;
@@ -41,6 +46,7 @@ import de.mkalb.etpetssim.ui.GridGeometry;
 import de.mkalb.etpetssim.ui.InputChoiceProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
+import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -51,6 +57,7 @@ import javafx.scene.control.SplitPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
@@ -109,7 +116,7 @@ final class AbstractMainViewTest {
         var observationViewModel = new ObservationViewModel<ConwayEntity, GridCell<ConwayEntity>, ConwayStatistics>();
         var viewModel = new MainViewModel<>(simulationState, configViewModel, controlViewModel, observationViewModel,
                 ConwaySimulationManager::new, ReadableGridModel::getGridCell, new ConwayUserAction());
-        return new RecordingMainView(viewModel, new ConwayConfigView(configViewModel), controlViewModel,
+        return new RecordingMainView(viewModel, configViewModel, controlViewModel,
                 new ConwayObservationView(observationViewModel, entityDescriptorRegistry), entityDescriptorRegistry);
     }
 
@@ -135,6 +142,16 @@ final class AbstractMainViewTest {
         ScrollPane editToolBarScrollPane = assertInstanceOf(ScrollPane.class,
                 simulationRegion(mainRegion).getChildren().get(1));
         return assertInstanceOf(HBox.class, editToolBarScrollPane.getContent());
+    }
+
+    private static StackPane canvasStackPane(Region mainRegion) {
+        ScrollPane canvasScrollPane = assertInstanceOf(ScrollPane.class,
+                simulationRegion(mainRegion).getChildren().get(2));
+        return assertInstanceOf(StackPane.class, canvasScrollPane.getContent());
+    }
+
+    private static GridStructure createStructure(GridEdgeBehavior edgeBehavior) {
+        return new GridStructure(new GridTopology(CellShape.SQUARE, edgeBehavior), new GridSize(16, 16));
     }
 
     private static GridEntityDescriptor createDescriptor(Color color) {
@@ -412,6 +429,35 @@ final class AbstractMainViewTest {
         });
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "BLOCK_XY, 5.0, 5.0",
+            "WRAP_XY, 0.0, 0.0",
+            "ABSORB_XY, 5.0, 5.0",
+            "BLOCK_X_WRAP_Y, 0.0, 5.0",
+            "WRAP_X_BLOCK_Y, 5.0, 0.0"
+    })
+    void testUpdateCanvasBorder(GridEdgeBehavior edgeBehavior, double expectedTopBottom, double expectedLeftRight) {
+        FXTestSupport.runAndWait(() -> {
+            AbstractMainView<?, ?, ?, ?, ?, ?, ?, ?> view = createMainView();
+            Region mainRegion = view.buildMainRegion();
+            Scene scene = new Scene(mainRegion, 1_200.0d, 900.0d);
+            scene.getStylesheets().add(AppResources.getCssUrl("scene.css").orElseThrow());
+            mainRegion.applyCss();
+            mainRegion.layout();
+            StackPane canvasStackPane = canvasStackPane(mainRegion);
+
+            view.updateCanvasBorder(createStructure(GridEdgeBehavior.BLOCK_XY));
+            mainRegion.applyCss();
+            view.updateCanvasBorder(createStructure(edgeBehavior));
+            mainRegion.applyCss();
+
+            assertEquals(new Insets(expectedTopBottom, expectedLeftRight, expectedTopBottom, expectedLeftRight),
+                    canvasStackPane.getInsets());
+            view.shutdownSimulation();
+        });
+    }
+
     @Test
     void testHandleSelectedGridCellChanged() throws InterruptedException {
         RecordingMainView view = startPausedAndAwaitInitialDraw();
@@ -463,6 +509,31 @@ final class AbstractMainViewTest {
                             view.overlayCanvas().getHeight(), 0.0d),
                     () -> assertEquals(3, editToolBarBox(mainRegion).getChildren().size()),
                     () -> assertTrue(simulationRegion(mainRegion).getChildren().get(1).isVisible())
+            );
+            view.shutdownSimulation();
+        });
+    }
+
+    @Test
+    void testHandleSimulationInitializedUpdatesCanvasBorderAfterRestart() throws InterruptedException {
+        RecordingMainView view = startPausedAndAwaitInitialDraw();
+        CountDownLatch secondDraw = view.expectDraws(1);
+
+        List<String> styleClassesAfterFirstStart = FXTestSupport.supplyAndWaitNonNull(() -> {
+            List<String> styleClasses = List.copyOf(canvasStackPane(view.buildMainRegion()).getStyleClass());
+            view.controlViewModel().requestCancelButton();
+            view.configViewModel().gridEdgeBehaviorProperty().setValue(GridEdgeBehavior.BLOCK_XY);
+            view.controlViewModel().requestActionButton();
+            return styleClasses;
+        });
+
+        assertTrue(secondDraw.await(FXTestSupport.DEFAULT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
+        FXTestSupport.runAndWait(() -> {
+            assertAll(
+                    () -> assertEquals(List.of(), styleClassesAfterFirstStart),
+                    () -> assertEquals(List.of(FXStyleClasses.SIMULATION_BLOCKED_X_STACKPANE,
+                                    FXStyleClasses.SIMULATION_BLOCKED_Y_STACKPANE),
+                            canvasStackPane(view.buildMainRegion()).getStyleClass())
             );
             view.shutdownSimulation();
         });
@@ -527,6 +598,7 @@ final class AbstractMainViewTest {
             ConwayUserActionContext,
             ConwayObservationView> {
 
+        private final ConwayConfigViewModel configViewModel;
         private final ControlViewModel controlViewModel;
         private final List<ConwayConfig> initializedConfigs = new ArrayList<>();
         private final List<CellDimension> initializedCellDimensions = new ArrayList<>();
@@ -537,13 +609,18 @@ final class AbstractMainViewTest {
         RecordingMainView(MainViewModel<ConwayEntity, GridCell<ConwayEntity>, WritableGridModel<ConwayEntity>,
                                   ConwayConfig, ConwayStatistics, ConwaySimulationManager,
                                   ConwayUserActionContext> viewModel,
-                          ConwayConfigView configView,
+                          ConwayConfigViewModel configViewModel,
                           ControlViewModel controlViewModel,
                           ConwayObservationView observationView,
                           GridEntityDescriptorRegistry entityDescriptorRegistry) {
-            super(viewModel, configView, new ControlView(controlViewModel), observationView,
+            super(viewModel, new ConwayConfigView(configViewModel), new ControlView(controlViewModel), observationView,
                     entityDescriptorRegistry);
+            this.configViewModel = configViewModel;
             this.controlViewModel = controlViewModel;
+        }
+
+        ConwayConfigViewModel configViewModel() {
+            return configViewModel;
         }
 
         ControlViewModel controlViewModel() {

@@ -59,7 +59,8 @@ public final class FXStyleClasses {
     public static final String OBSERVATION_SECTION_TITLE_LABEL = "observation-section-title-label";
     public static final String OBSERVATION_SECTION_VBOX = "observation-section-vbox";
     public static final String OBSERVATION_VALUE_LABEL = "observation-value-label";
-    public static final String SIMULATION_BOTTOM_BORDER_REGION = "simulation-bottom-border-region";
+    public static final String SIMULATION_BLOCKED_X_STACKPANE = "simulation-blocked-x-stackpane";
+    public static final String SIMULATION_BLOCKED_Y_STACKPANE = "simulation-blocked-y-stackpane";
     public static final String SIMULATION_EDIT_TOOLBAR_BUTTON = "simulation-edit-toolbar-button";
     public static final String SIMULATION_EDIT_TOOLBAR_COMBOBOX = "simulation-edit-toolbar-combobox";
     public static final String SIMULATION_EDIT_TOOLBAR_HBOX = "simulation-edit-toolbar-hbox";
@@ -67,11 +68,8 @@ public final class FXStyleClasses {
     public static final String SIMULATION_EDIT_TOOLBAR_OPTION_LABEL = "simulation-edit-toolbar-option-label";
     public static final String SIMULATION_EDIT_TOOLBAR_OPTION_PANEL_HBOX = "simulation-edit-toolbar-option-panel-hbox";
     public static final String SIMULATION_EDIT_TOOLBAR_SCROLLPANE = "simulation-edit-toolbar-scrollpane";
-    public static final String SIMULATION_LEFT_BORDER_REGION = "simulation-left-border-region";
     public static final String SIMULATION_NOTIFICATION_LABEL = "simulation-notification-label";
-    public static final String SIMULATION_RIGHT_BORDER_REGION = "simulation-right-border-region";
     public static final String SIMULATION_SCROLLPANE = "simulation-scrollpane";
-    public static final String SIMULATION_TOP_BORDER_REGION = "simulation-top-border-region";
     public static final String START_CARD_BUTTON = "start-card-button";
     public static final String START_CARD_SUBTITLE_LABEL = "start-card-subtitle-label";
     public static final String START_CARD_TILEPANE = "start-card-tilepane";
