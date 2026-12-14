@@ -19,7 +19,6 @@ import javafx.scene.control.TabPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -28,7 +27,6 @@ import javafx.scene.layout.VBox;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -44,7 +42,6 @@ import java.util.regex.Pattern;
 public final class AboutDialog {
 
     private static final String ISSUES_URL = AppRepository.REPOSITORY_URL + "/issues";
-    private static final double HEADER_ICON_SIZE = 64.0d;
     private static final int DEFAULT_TEXT_AREA_COLUMNS = 120;
     private static final int DEFAULT_TEXT_AREA_ROWS = 30;
     private static final int MANIFEST_LINE_CAPACITY_HINT = 64;
@@ -233,16 +230,7 @@ public final class AboutDialog {
 
         HBox header = new HBox();
         header.getStyleClass().add(FXStyleClasses.ABOUT_HEADER_HBOX);
-        icons.stream()
-                .max(Comparator.comparingDouble(Image::getWidth))
-                .ifPresent(icon -> {
-                    ImageView iconView = new ImageView(icon);
-                    iconView.setFitWidth(HEADER_ICON_SIZE);
-                    iconView.setFitHeight(HEADER_ICON_SIZE);
-                    iconView.setPreserveRatio(true);
-                    iconView.setSmooth(true);
-                    header.getChildren().add(iconView);
-                });
+        FXComponentFactory.createLogoView(icons).ifPresent(header.getChildren()::add);
         header.getChildren().add(titleBox);
         return header;
     }
