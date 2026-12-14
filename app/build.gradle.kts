@@ -25,9 +25,11 @@ val javafxPlatform: String = run {
     when {
         osName.startsWith("Windows") && isX64 -> "win"
         osName.startsWith("Linux") && isX64 -> "linux"
+        // Experimental: not verified on macOS.
+        osName.startsWith("Mac") && osArch == "aarch64" -> "mac-aarch64"
         else -> throw GradleException(
             "Unsupported platform for JavaFX: os.name='$osName', os.arch='$osArch'. " +
-                "Supported platforms: Windows x64, Linux x64."
+                "Supported platforms: Windows x64, Linux x64, macOS aarch64 (experimental)."
         )
     }
 }
@@ -186,10 +188,14 @@ distributions {
 }
 
 // The distribution ZIP contains the JavaFX artifacts of the build platform, so it is built per platform, named with a
-// platform suffix, and contains only the start script of its platform.
+// platform suffix, and contains only the start script of its platform. The macOS ZIP is not a supported distribution.
 tasks.distZip {
     val isWindows = javafxPlatform == "win"
-    archiveClassifier = if (isWindows) "windows-x64" else "linux-x64"
+    archiveClassifier = when (javafxPlatform) {
+        "win" -> "windows-x64"
+        "mac-aarch64" -> "macos-aarch64"
+        else -> "linux-x64"
+    }
     val otherStartScriptName = if (isWindows) baseName else "$baseName.bat"
     exclude { it.name == otherStartScriptName }
 }

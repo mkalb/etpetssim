@@ -93,20 +93,24 @@ scientific classification.
 
 ### Platform Support
 
-| Platform      | Status                                   |
-|---------------|------------------------------------------|
-| Windows (x64) | Supported (development and distribution) |
-| Linux (x64)   | Supported (development and distribution) |
-| macOS         | Not supported                            |
+| Platform              | Status                                                        |
+|-----------------------|---------------------------------------------------------------|
+| Windows (x64)         | Supported (development and distribution)                      |
+| Linux (x64)           | Supported (development and distribution)                      |
+| macOS (Apple Silicon) | Experimental (development only, not verified, no release ZIP) |
+| macOS (Intel)         | Not supported                                                 |
 
 Linux support was verified on Ubuntu 26.04 LTS in WSL 2 on Windows 11.
 
-JavaFX artifacts are platform-specific. `app/build.gradle.kts` resolves the Windows x64 or Linux x64 variant and fails
-with a clear error message on any other operating system or architecture.
+Support for macOS on Apple Silicon is experimental: the build selects the matching JavaFX artifacts, but building,
+testing, and running the application have not been verified on macOS, because the maintainer has no Mac.
+
+JavaFX artifacts are platform-specific. `app/build.gradle.kts` resolves the Windows x64, Linux x64, or macOS aarch64
+(Apple Silicon) variant and fails with a clear error message on any other operating system or architecture.
 
 ### Prerequisites
 
-- Windows x64 or Linux x64
+- Windows x64, Linux x64, or macOS on Apple Silicon (experimental)
 - Java 17 to 27 to start the Gradle Wrapper, found via `JAVA_HOME` or on the `PATH`. The build compiles, tests, and
   runs the application with a Java 27 toolchain (Eclipse Temurin), which Gradle detects among the installed JDKs or
   downloads automatically (internet access required on first use).
@@ -115,7 +119,7 @@ with a clear error message on any other operating system or architecture.
 ### Commands
 
 Use the Gradle Wrapper from the repository root. No global Gradle installation is required. The examples use
-PowerShell on Windows; on Linux, use `./gradlew` instead of `.\gradlew.bat` (e.g., `./gradlew :app:run`).
+PowerShell on Windows; on Linux and macOS, use `./gradlew` instead of `.\gradlew.bat` (e.g., `./gradlew :app:run`).
 
 ```powershell
 # Run the application
@@ -136,7 +140,8 @@ PowerShell on Windows; on Linux, use `./gradlew` instead of `.\gradlew.bat` (e.g
 
 The distribution ZIP contains the JavaFX artifacts of the build platform, so it is built on Windows x64 for Windows
 and on Linux x64 for Linux. Its name ends with the platform, e.g.,
-`app/build/distributions/ExtraterrestrialPetsSimulation-<version>-windows-x64.zip` or `...-linux-x64.zip`.
+`app/build/distributions/ExtraterrestrialPetsSimulation-<version>-windows-x64.zip` or `...-linux-x64.zip`. On macOS,
+the build creates a ZIP ending in `-macos-aarch64.zip`, which is not a supported distribution.
 
 Supported application arguments:
 
