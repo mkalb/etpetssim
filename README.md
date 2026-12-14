@@ -234,6 +234,11 @@ Graphics such as the application icon were created by the maintainer together wi
 `assets` name Claude Code as AI-assisted contributor in their metadata; their PNG exports (e.g., in
 `app/src/main/resources/images`) carry no metadata and are covered by this statement.
 
+The simulations are based on well-known models and games, mostly as described on Wikipedia, or on original ideas. The
+documentation of each simulation links its reference model and further sources, if any. AI tools also contributed
+general knowledge that cannot be traced to individual sources. No third-party code or graphics were knowingly adopted
+for the simulations.
+
 ## Feedback and Issues
 
 Bug reports, ideas, and questions are welcome as [GitHub Issues](https://github.com/mkalb/etpetssim/issues). Before

@@ -2,8 +2,8 @@
 
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
-**Related issues:** #74 (Forest-fire model review, done), #58 (statistics history and charts), #117 (references and
-inspirations), #52 (non-uniform initial distributions)
+**Related issues:** #74 (Forest-fire model review, done), #58 (statistics history and charts), #52 (non-uniform
+initial distributions)
 
 ## Goal
 
@@ -33,8 +33,9 @@ The measured values below come from a simplified copy of the rules, not from the
 
 From #74.
 
-- No tree growth and no lightning; the fire starts from a line of burning trees. The references (Agents.jl and
-  krABMaga) use the first column; alternatives are a selectable edge or the center, vertical or horizontal.
+- No tree growth and no lightning; the fire starts from a line of burning trees. The examples of Agents.jl
+  and krABMaga (topic 2) use the first column; alternatives are a selectable edge or the center, vertical or
+  horizontal.
 - New state "burned" for a tree that has burned down and does not grow again, distinct from an empty cell.
 - Statistic: share of burned trees.
 
@@ -50,11 +51,11 @@ Open points:
 
 From #74.
 
-- Add the further references to the docs, e.g., in a knowledge file `docs/development/simulation-docs/forest.md`
-  under `## References`: the Agents.jl forest fire example
+- Unevaluated results of a web search for ideas: the Agents.jl forest fire example
   (https://juliadynamics.github.io/Agents.jl/v4.1/examples/forest_fire/) and the krABMaga forest fire example
-  (https://github.com/krABMaga/examples, directory `forestfire`). #117 checks the references and licenses of all
-  simulations.
+  (https://github.com/krABMaga/examples, directory `forestfire`).
+- A source is added to a knowledge file `docs/development/simulation-docs/forest.md` according to the rule in
+  "Sources" of `docs/development/simulation-docs/README.md`, i.e., when an idea from it is implemented.
 
 ### 3. Agent proposals
 

@@ -20,6 +20,16 @@ Write the file in English and standard GitHub Markdown, following the convention
 - list items for facts that the skill phrases itself,
 - a Markdown blockquote for fixed wording that the skill takes over verbatim.
 
+## Sources
+
+- `## References` names only sources that influenced the implemented simulation or that help readers look up its rules,
+  names, or patterns, each with a short note on its purpose. The Wikipedia link comes from `simulation.<name>.url` in
+  the resource bundles and is not repeated.
+- A source from a roadmap (`docs/planning/simulation-<package>-roadmap.md`) is added when an idea from it is
+  implemented.
+- Naming or linking a source needs no license check. Before code, text, graphics, or data are adopted from a source,
+  the maintainer checks its license.
+
 ## Precedence
 
 The code and the resource bundles always take precedence. The skill reports every entry that contradicts them as

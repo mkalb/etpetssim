@@ -94,3 +94,6 @@ the S/B notation uses single digits, their rule is limited to 9.
 ## References
 
 - https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life
+- LifeWiki, the wiki of the Conway's Game of Life community, where you can look up the patterns and the rule presets for
+  square cells by name; a few rules have another main name there (e.g. "Move" is listed as "Morley"):
+  https://conwaylife.com/wiki/

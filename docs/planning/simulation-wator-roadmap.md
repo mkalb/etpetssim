@@ -2,9 +2,8 @@
 
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
-**Related issues:** #71 (Wa-Tor review, done), #124 (configuration presets), #58 (statistics history and charts),
-#155 (performance and stability in the running application), #117 (references and inspirations), #52 (non-uniform
-initial distributions)
+**Related issues:** #71 (Wa-Tor review, done), #124 (configuration presets), #58 (statistics history and
+charts), #155 (performance and stability in the running application), #52 (non-uniform initial distributions)
 
 ## Goal
 
@@ -77,14 +76,15 @@ From #71 and #195.
 
 From #71.
 
-- Add the further references of the wolf-sheep models to the knowledge file
-  `docs/development/simulation-docs/wator.md` under `## References`: Agents.jl
+- Unevaluated results of a web search for ideas, all on wolf-sheep models: Agents.jl
   (https://juliadynamics.github.io/Agents.jl/v4.1/examples/predator_prey/), krABMaga
   (https://krabmaga.github.io/wolfsheepgrass/ and https://github.com/krABMaga/examples, directory `wolfsheepgrass`),
   Mesa (https://mesa.readthedocs.io/stable/examples/advanced/wolf_sheep.html), NetLogo
   (https://ccl.northwestern.edu/netlogo/models/WolfSheepPredation), and MARS
-  (https://github.com/MARS-Group-HAW/model-wolf-sheep). Today, the docs keep the Wikipedia link as their only
-  reference; #117 checks the references and licenses of all simulations.
+  (https://github.com/MARS-Group-HAW/model-wolf-sheep).
+- A source is added to the knowledge file `docs/development/simulation-docs/wator.md` according to the rule in
+  "Sources" of `docs/development/simulation-docs/README.md`, i.e., when an idea from it is implemented. Today, the docs
+  keep the Wikipedia link as their only reference.
 
 ### 5. Agent proposals
 
