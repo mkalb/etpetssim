@@ -905,24 +905,24 @@
     -fx-background-color: -app-surface;
 }
 
-/* Dark band outside, light line directly at the grid; the insets of the line are the width of the band */
+/* Dark band outside, lighter line directly at the grid; the insets of the line are the width of the band */
 .simulation-blocked-x-stackpane,
 .simulation-blocked-y-stackpane {
-    -fx-border-color: -app-accent-dark, -app-accent;
+    -fx-border-color: -app-accent-dark, -app-accent-muted;
 }
 
 .simulation-blocked-x-stackpane {
-    -fx-border-width: 0 4 0 4, 0 1 0 1;
+    -fx-border-width: 0 4 0 4, 0 2 0 2;
     -fx-border-insets: 0, 0 4 0 4;
 }
 
 .simulation-blocked-y-stackpane {
-    -fx-border-width: 4 0 4 0, 1 0 1 0;
+    -fx-border-width: 4 0 4 0, 2 0 2 0;
     -fx-border-insets: 0, 4 0 4 0;
 }
 
 .simulation-blocked-x-stackpane.simulation-blocked-y-stackpane {
-    -fx-border-width: 4, 1;
+    -fx-border-width: 4, 2;
     -fx-border-insets: 0, 4;
 }
 
