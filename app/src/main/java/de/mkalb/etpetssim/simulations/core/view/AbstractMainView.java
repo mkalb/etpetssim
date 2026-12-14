@@ -42,7 +42,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.SplitPane;
 import javafx.scene.input.MouseButton;
-import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -121,7 +120,7 @@ public abstract class AbstractMainView<
     private final Canvas dynamicCanvas;
     private final Canvas overlayCanvas;
     private final ScrollPane canvasScrollPane;
-    private final BorderPane canvasBorderPane;
+    private final StackPane canvasStackPane;
     private final Label notificationLabel;
     private final EditToolBarView<CTX> editToolBar = new EditToolBarView<>();
     private final Map<Double, Font> fontCache;
@@ -149,7 +148,7 @@ public abstract class AbstractMainView<
         dynamicCanvas = new Canvas(INITIAL_CANVAS_WIDTH, INITIAL_CANVAS_HEIGHT);
         overlayCanvas = new Canvas(INITIAL_CANVAS_WIDTH, INITIAL_CANVAS_HEIGHT);
 
-        canvasBorderPane = new BorderPane();
+        canvasStackPane = new StackPane(baseCanvas, dynamicCanvas, overlayCanvas);
 
         canvasScrollPane = new ScrollPane();
         canvasScrollPane.getStyleClass().add(FXStyleClasses.SIMULATION_SCROLLPANE);
@@ -477,6 +476,18 @@ public abstract class AbstractMainView<
         return notificationListener != null;
     }
 
+    final void updateCanvasBorder(GridStructure structure) {
+        List<String> styleClasses = canvasStackPane.getStyleClass();
+        styleClasses.removeAll(List.of(FXStyleClasses.SIMULATION_BLOCKED_X_STACKPANE,
+                FXStyleClasses.SIMULATION_BLOCKED_Y_STACKPANE));
+        if (structure.edgeBehaviorX() != EdgeBehavior.WRAP) {
+            styleClasses.add(FXStyleClasses.SIMULATION_BLOCKED_X_STACKPANE);
+        }
+        if (structure.edgeBehaviorY() != EdgeBehavior.WRAP) {
+            styleClasses.add(FXStyleClasses.SIMULATION_BLOCKED_Y_STACKPANE);
+        }
+    }
+
     private void registerViewModelListeners() {
         viewModel.setSimulationInitializedListener(this::handleSimulationInitialized);
         viewModel.setSimulationResetListener(this::handleSimulationReset);
@@ -563,7 +574,7 @@ public abstract class AbstractMainView<
         CanvasPainters newPainters = recreatePaintersAndResizeCanvases(viewModel.getStructure(),
                 viewModel.getCellEdgeLength());
 
-        updateCanvasBorderPane(viewModel.getStructure());
+        updateCanvasBorder(viewModel.getStructure());
 
         rebuildEditToolBar();
 
@@ -764,17 +775,6 @@ public abstract class AbstractMainView<
         return newPainters;
     }
 
-    private void updateCanvasBorderPane(GridStructure structure) {
-        canvasBorderPane.setLeft((structure.edgeBehaviorX() == EdgeBehavior.WRAP) ? null :
-                createBorderRegion(FXStyleClasses.SIMULATION_LEFT_BORDER_REGION));
-        canvasBorderPane.setRight((structure.edgeBehaviorX() == EdgeBehavior.WRAP) ? null :
-                createBorderRegion(FXStyleClasses.SIMULATION_RIGHT_BORDER_REGION));
-        canvasBorderPane.setTop((structure.edgeBehaviorY() == EdgeBehavior.WRAP) ? null :
-                createBorderRegion(FXStyleClasses.SIMULATION_TOP_BORDER_REGION));
-        canvasBorderPane.setBottom((structure.edgeBehaviorY() == EdgeBehavior.WRAP) ? null :
-                createBorderRegion(FXStyleClasses.SIMULATION_BOTTOM_BORDER_REGION));
-    }
-
     private Point2D computeVisibleCanvasCenter() {
         double viewportWidth = canvasScrollPane.getViewportBounds().getWidth();
         double viewportHeight = canvasScrollPane.getViewportBounds().getHeight();
@@ -804,14 +804,11 @@ public abstract class AbstractMainView<
     }
 
     private Region createSimulationRegion() {
-        StackPane stackPane = new StackPane(baseCanvas, dynamicCanvas, overlayCanvas);
         StackPane.setAlignment(baseCanvas, Pos.TOP_LEFT);
         StackPane.setAlignment(dynamicCanvas, Pos.TOP_LEFT);
         StackPane.setAlignment(overlayCanvas, Pos.TOP_LEFT);
 
-        canvasBorderPane.setCenter(stackPane);
-
-        canvasScrollPane.setContent(canvasBorderPane);
+        canvasScrollPane.setContent(canvasStackPane);
         canvasScrollPane.setFitToHeight(false);
         canvasScrollPane.setFitToWidth(false);
         canvasScrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
@@ -866,12 +863,6 @@ public abstract class AbstractMainView<
         notificationLabel.setText(null);
         notificationLabel.setVisible(false);
         notificationLabel.setManaged(false);
-    }
-
-    private Region createBorderRegion(String styleClass) {
-        Region border = new Region();
-        border.getStyleClass().add(styleClass);
-        return border;
     }
 
 }

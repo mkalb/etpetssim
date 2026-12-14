@@ -1,31 +1,20 @@
-/* Example of a simulation stylesheet that overrides shared classes: makes the border regions of the canvas visible */
+/* Example of a simulation stylesheet that overrides shared classes: makes the border around the canvas visible */
 
-.simulation-left-border-region,
-.simulation-right-border-region {
-    -fx-min-width: 15;
-    -fx-pref-width: 15;
-    -fx-max-width: 15;
+/* One gradient per side (top, right, bottom, left); adjacent sides have the same color at their common corner */
+.simulation-blocked-x-stackpane,
+.simulation-blocked-y-stackpane {
+    -fx-border-color: linear-gradient(to right, #ff0000, #ffff00) linear-gradient(to bottom, #ffff00, #00ff00)
+        linear-gradient(to right, #0000ff, #00ff00) linear-gradient(to bottom, #ff0000, #0000ff);
 }
 
-.simulation-top-border-region,
-.simulation-bottom-border-region {
-    -fx-min-height: 15;
-    -fx-pref-height: 15;
-    -fx-max-height: 15;
+.simulation-blocked-x-stackpane {
+    -fx-border-width: 0 15 0 15;
 }
 
-.simulation-left-border-region {
-    -fx-background-color: linear-gradient(to bottom, #ff0000, #0000ff);
+.simulation-blocked-y-stackpane {
+    -fx-border-width: 15 0 15 0;
 }
 
-.simulation-right-border-region {
-    -fx-background-color: linear-gradient(to bottom, #ffff00, #00ff00);
-}
-
-.simulation-top-border-region {
-    -fx-background-color: linear-gradient(to right, #ff0000, #ffff00);
-}
-
-.simulation-bottom-border-region {
-    -fx-background-color: linear-gradient(to right, #0000ff, #00ff00);
+.simulation-blocked-x-stackpane.simulation-blocked-y-stackpane {
+    -fx-border-width: 15;
 }
