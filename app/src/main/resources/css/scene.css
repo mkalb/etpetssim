@@ -239,7 +239,7 @@
     -fx-border-width: 1 1 0 1;
 }
 
-/* Without the fill height, the titles are centered next to the higher logo */
+/* Disabling the fill height centers the titles next to the taller logo */
 .header-logo-hbox {
     -fx-alignment: center-left;
     -fx-spacing: 14;

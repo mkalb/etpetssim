@@ -87,14 +87,7 @@ public final class FXComponentFactory {
     public static Optional<ImageView> createLogoView(List<Image> icons) {
         return icons.stream()
                 .max(Comparator.comparingDouble(Image::getWidth))
-                .map(icon -> {
-                    ImageView logoView = new ImageView(icon);
-                    logoView.setFitWidth(LOGO_SIZE);
-                    logoView.setFitHeight(LOGO_SIZE);
-                    logoView.setPreserveRatio(true);
-                    logoView.setSmooth(true);
-                    return logoView;
-                });
+                .map(FXComponentFactory::createLogoViewFromIcon);
     }
 
     /**
@@ -692,6 +685,15 @@ public final class FXComponentFactory {
                 }
             }
         };
+    }
+
+    private static ImageView createLogoViewFromIcon(Image icon) {
+        ImageView logoView = new ImageView(icon);
+        logoView.setFitWidth(LOGO_SIZE);
+        logoView.setFitHeight(LOGO_SIZE);
+        logoView.setPreserveRatio(true);
+        logoView.setSmooth(true);
+        return logoView;
     }
 
     /**
