@@ -2,7 +2,8 @@
 
 **Status:** idea (not planned; after the 1.0 release, possibly never)
 
-**Related issues:** none yet; related: #44 (configuration file from the command line), #54 (rendering performance)
+**Related issues:** #214 (JavaFX-free packages; prerequisite for both variants); related: #44 (configuration file from
+the command line), #54 (rendering performance)
 
 ## Idea
 
@@ -30,8 +31,8 @@ The application is a single Gradle and JPMS module that requires `javafx.control
 
 Rough steps:
 
-- Replace `javafx.scene.paint.Color` in `engine` and the entity descriptors with a JavaFX-free color type; convert to
-  JavaFX colors only in the UI.
+- Remove all JavaFX types from `core`, `engine`, and the simulation models; tracked in #214, which is a prerequisite
+  for both variants.
 - Split the build into a core module (engine, models, configuration, statistics) without JavaFX and the JavaFX
   application module.
 
@@ -53,7 +54,7 @@ Possible outputs:
 
 Rough split into later issues:
 
-1. JavaFX-free color type in `engine` and the entity descriptors.
+1. JavaFX-free packages: #214.
 2. Gradle and JPMS split into core and JavaFX application.
 3. CLI runner with arguments (simulation, configuration, number of steps, seed).
 4. Output formats.
