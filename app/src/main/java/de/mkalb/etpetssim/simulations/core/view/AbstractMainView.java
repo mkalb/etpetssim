@@ -28,19 +28,25 @@ import de.mkalb.etpetssim.ui.FXGridCanvasPainter;
 import de.mkalb.etpetssim.ui.FXPaintFactory;
 import de.mkalb.etpetssim.ui.FXStyleClasses;
 import de.mkalb.etpetssim.ui.GridGeometry;
+import de.mkalb.etpetssim.ui.ImageExport;
 import de.mkalb.etpetssim.ui.InputChoiceProperty;
+import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.geometry.Orientation;
 import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
+import javafx.scene.Group;
 import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.SplitPane;
+import javafx.scene.image.WritableImage;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -119,6 +125,7 @@ public abstract class AbstractMainView<
     private final Canvas baseCanvas;
     private final Canvas dynamicCanvas;
     private final Canvas overlayCanvas;
+    private final Group canvasLayerGroup;
     private final ScrollPane canvasScrollPane;
     private final StackPane canvasStackPane;
     private final Label notificationLabel;
@@ -126,6 +133,8 @@ public abstract class AbstractMainView<
     private final Map<Double, Font> fontCache;
     private final DrawCallThrottler drawThrottler = new DrawCallThrottler(DRAW_THROTTLER_HISTORY_SIZE,
             DRAW_THROTTLER_MAX_SKIPS);
+    private final BooleanProperty canvasDrawn = new SimpleBooleanProperty();
+    private final CanvasImageExporter imageExporter = new CanvasImageExporter();
     protected @Nullable Font cellFont;
     protected @Nullable Font cellEmojiFont;
     private @Nullable CanvasPainters canvasPainters;
@@ -148,7 +157,9 @@ public abstract class AbstractMainView<
         dynamicCanvas = new Canvas(INITIAL_CANVAS_WIDTH, INITIAL_CANVAS_HEIGHT);
         overlayCanvas = new Canvas(INITIAL_CANVAS_WIDTH, INITIAL_CANVAS_HEIGHT);
 
-        canvasStackPane = new StackPane(baseCanvas, dynamicCanvas, overlayCanvas);
+        // The group is not resizable, so its bounds are exactly the canvases; the overlay stays on top of it
+        canvasLayerGroup = new Group(baseCanvas, dynamicCanvas);
+        canvasStackPane = new StackPane(canvasLayerGroup, overlayCanvas);
 
         canvasScrollPane = new ScrollPane();
         canvasScrollPane.getStyleClass().add(FXStyleClasses.SIMULATION_SCROLLPANE);
@@ -240,6 +251,8 @@ public abstract class AbstractMainView<
         registerViewModelListeners();
         registerNotificationListener();
         registerOverlayPrimaryClickHandler();
+        controlView.registerExportImageHandler(this::handleExportImage,
+                canvasDrawn.and(imageExporter.writingProperty().not()));
 
         mainRegion = mainRegionPane;
         return mainRegionPane;
@@ -258,6 +271,7 @@ public abstract class AbstractMainView<
         observationView.shutdownObservation();
         SimulationShutdownHandle shutdownHandle = viewModel.shutdownSimulation();
         canvasPainters = null;
+        canvasDrawn.set(false);
         cellFont = null;
         cellEmojiFont = null;
         clearNotification();
@@ -488,6 +502,62 @@ public abstract class AbstractMainView<
         }
     }
 
+    /**
+     * Takes a snapshot of the base and dynamic canvas layers in the logical size of the canvases.
+     *
+     * <p>The snapshot contains neither the overlay layer (selection and skip notification) nor the grid border.
+     *
+     * @return the snapshot of the canvas layers
+     */
+    final WritableImage createCanvasSnapshot() {
+        return ImageExport.createSnapshot(canvasLayerGroup);
+    }
+
+    /**
+     * Returns the step count of the last draw, which the canvas shows.
+     *
+     * @return the step count of the last draw, {@link Integer#MIN_VALUE} before the first draw
+     */
+    final int lastDrawnStepCount() {
+        return lastDrawnStepCount;
+    }
+
+    final void handleSimulationStep(SimulationStepEvent simulationStepEvent) {
+        int stepCount = simulationStepEvent.stepCount();
+        if (simulationStepEvent.batchModeRunning()) {
+            if (DEBUG_MODE) {
+                AppLogger.infof("%s: Handling simulation step in view for batch mode: event=%s", LOG_COMPONENT,
+                        simulationStepEvent);
+            }
+
+            controlView.setStepCount(stepCount);
+        } else {
+            if (DEBUG_MODE) {
+                AppLogger.infof("%s: Handling simulation step in view: event=%s", LOG_COMPONENT, simulationStepEvent);
+            }
+
+            controlView.setStepCount(stepCount);
+
+            observationView.updateObservationLabels();
+
+            CanvasPainters currentPainters = painters();
+            if (currentPainters == null) {
+                AppLogger.warnf("%s: Skipping step draw: painters are not initialized, event=%s", LOG_COMPONENT,
+                        simulationStepEvent);
+                return;
+            }
+
+            // Never draw the same step twice
+            if (lastDrawnStepCount != stepCount) {
+                throttleAndDrawSimulationStep(currentPainters, stepCount, simulationStepEvent.finalStep(),
+                        viewModel.getThrottleDrawMillis());
+            } else if (DEBUG_MODE) {
+                AppLogger.infof("%s: Skipping draw because step was already drawn: event=%s", LOG_COMPONENT,
+                        simulationStepEvent);
+            }
+        }
+    }
+
     private void registerViewModelListeners() {
         viewModel.setSimulationInitializedListener(this::handleSimulationInitialized);
         viewModel.setSimulationResetListener(this::handleSimulationReset);
@@ -586,6 +656,7 @@ public abstract class AbstractMainView<
         AppLogger.infof("%s: Simulation initialized in the view: step=%d", LOG_COMPONENT, stepCount);
 
         drawAndMeasureSimulationStep(newPainters, stepCount);
+        canvasDrawn.set(true);
 
         AppLogger.infof("%s: Initial simulation view draw completed: step=%d", LOG_COMPONENT, stepCount);
     }
@@ -603,42 +674,7 @@ public abstract class AbstractMainView<
             currentPainters.clearCanvasBackgrounds();
         }
         skipOverlayActive = false;
-    }
-
-    private void handleSimulationStep(SimulationStepEvent simulationStepEvent) {
-        int stepCount = simulationStepEvent.stepCount();
-        if (simulationStepEvent.batchModeRunning()) {
-            if (DEBUG_MODE) {
-                AppLogger.infof("%s: Handling simulation step in view for batch mode: event=%s", LOG_COMPONENT,
-                        simulationStepEvent);
-            }
-
-            controlView.setStepCount(stepCount);
-        } else {
-            if (DEBUG_MODE) {
-                AppLogger.infof("%s: Handling simulation step in view: event=%s", LOG_COMPONENT, simulationStepEvent);
-            }
-
-            controlView.setStepCount(stepCount);
-
-            observationView.updateObservationLabels();
-
-            CanvasPainters currentPainters = painters();
-            if (currentPainters == null) {
-                AppLogger.warnf("%s: Skipping step draw: painters are not initialized, event=%s", LOG_COMPONENT,
-                        simulationStepEvent);
-                return;
-            }
-
-            // Never draw the same step twice
-            if (lastDrawnStepCount != stepCount) {
-                throttleAndDrawSimulationStep(currentPainters, stepCount, simulationStepEvent.finalStep(),
-                        viewModel.getThrottleDrawMillis());
-            } else if (DEBUG_MODE) {
-                AppLogger.infof("%s: Skipping draw because step was already drawn: event=%s", LOG_COMPONENT,
-                        simulationStepEvent);
-            }
-        }
+        canvasDrawn.set(false);
     }
 
     private void drawAndMeasureSimulationStep(CanvasPainters currentPainters, int stepCount) {
@@ -804,8 +840,7 @@ public abstract class AbstractMainView<
     }
 
     private Region createSimulationRegion() {
-        StackPane.setAlignment(baseCanvas, Pos.TOP_LEFT);
-        StackPane.setAlignment(dynamicCanvas, Pos.TOP_LEFT);
+        StackPane.setAlignment(canvasLayerGroup, Pos.TOP_LEFT);
         StackPane.setAlignment(overlayCanvas, Pos.TOP_LEFT);
 
         canvasScrollPane.setContent(canvasStackPane);
@@ -863,6 +898,22 @@ public abstract class AbstractMainView<
         notificationLabel.setText(null);
         notificationLabel.setVisible(false);
         notificationLabel.setManaged(false);
+    }
+
+    /**
+     * Exports the step visible on the click as a PNG image.
+     *
+     * <p>The proposed file name uses the last drawn step, because the canvas lags behind the model during a running
+     * batch and while draws are throttled.
+     */
+    private void handleExportImage() {
+        if (!canvasDrawn.get()) {
+            AppLogger.warnf("%s: Ignoring image export request: no simulation is drawn", LOG_COMPONENT);
+            return;
+        }
+        Scene scene = canvasStackPane.getScene();
+        imageExporter.exportImage(this::createCanvasSnapshot, getClass().getPackageName(), lastDrawnStepCount,
+                (scene == null) ? null : scene.getWindow());
     }
 
 }

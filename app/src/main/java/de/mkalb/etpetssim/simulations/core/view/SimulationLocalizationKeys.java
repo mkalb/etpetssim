@@ -29,6 +29,12 @@ public final class SimulationLocalizationKeys {
     public static final String CONFIG_TITLE_RULES = "config.title.rules";
     public static final String CONFIG_TITLE_STRUCTURE = "config.title.structure";
     public static final String CONTROL_CANCEL = "control.cancel";
+    public static final String CONTROL_EXPORT_IMAGE = "control.exportimage";
+    public static final String CONTROL_EXPORT_IMAGE_ERROR_HEADER = "control.exportimage.error.header";
+    public static final String CONTROL_EXPORT_IMAGE_ERROR_RENDER = "control.exportimage.error.render";
+    public static final String CONTROL_EXPORT_IMAGE_ERROR_WRITE = "control.exportimage.error.write";
+    public static final String CONTROL_EXPORT_IMAGE_FILTER = "control.exportimage.filter";
+    public static final String CONTROL_EXPORT_IMAGE_TOOLTIP = "control.exportimage.tooltip";
     public static final String CONTROL_PAUSE = "control.pause";
     public static final String CONTROL_RESUME = "control.resume";
     public static final String CONTROL_SIMULATION_EXECUTION_MODE_TOOLTIP = "control.simulationexecutionmode.tooltip";

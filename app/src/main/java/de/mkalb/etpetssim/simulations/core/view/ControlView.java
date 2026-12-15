@@ -9,9 +9,11 @@ import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationTerminationCheckM
 import de.mkalb.etpetssim.ui.FXComponentFactory;
 import de.mkalb.etpetssim.ui.FXStyleClasses;
 import javafx.beans.binding.Bindings;
+import javafx.beans.value.ObservableBooleanValue;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
@@ -20,15 +22,22 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 /**
- * View of the simulation controls: the action and cancel buttons, the execution settings, and the step number.
+ * View of the simulation controls: the action, cancel, and image export buttons, the execution settings, and the step
+ * number.
  */
 public final class ControlView {
 
     private final ControlViewModel viewModel;
     private final Label stepNumberLabel = new Label();
+    private final Button exportImageButton;
 
     public ControlView(ControlViewModel viewModel) {
         this.viewModel = viewModel;
+        exportImageButton = createControlButton(
+                AppLocalization.getText(SimulationLocalizationKeys.CONTROL_EXPORT_IMAGE));
+        exportImageButton.setTooltip(
+                new Tooltip(AppLocalization.getText(SimulationLocalizationKeys.CONTROL_EXPORT_IMAGE_TOOLTIP)));
+        exportImageButton.setDisable(true);
     }
 
     private static Button createControlButton(String text) {
@@ -70,6 +79,22 @@ public final class ControlView {
                 AppLocalization.getFormattedText(SimulationLocalizationKeys.CONTROL_STEP_NUMBER, stepCount));
     }
 
+    /**
+     * Registers the handler of the image export button.
+     *
+     * <p>The button is disabled until a handler is registered and afterward enabled only while
+     * {@code exportAvailable} is {@code true}. A later registration replaces the previous one.
+     *
+     * <p><strong>Threading:</strong> Must be called on the JavaFX Application Thread.
+     *
+     * @param exportHandler   called on the JavaFX Application Thread when the user clicks the button
+     * @param exportAvailable whether there is an image to export
+     */
+    public void registerExportImageHandler(Runnable exportHandler, ObservableBooleanValue exportAvailable) {
+        exportImageButton.setOnAction(_ -> exportHandler.run());
+        exportImageButton.disableProperty().bind(Bindings.not(exportAvailable));
+    }
+
     private Pane createControlButtonPane() {
         String textStart = AppLocalization.getText(SimulationLocalizationKeys.CONTROL_START);
         String textPause = AppLocalization.getText(SimulationLocalizationKeys.CONTROL_PAUSE);
@@ -98,7 +123,7 @@ public final class ControlView {
         actionButton.setOnAction(_ -> viewModel.requestActionButton());
         cancelButton.setOnAction(_ -> viewModel.requestCancelButton());
 
-        HBox buttonBox = new HBox(actionButton, cancelButton);
+        HBox buttonBox = new HBox(actionButton, cancelButton, exportImageButton);
         buttonBox.getStyleClass().add(FXStyleClasses.CONTROL_BUTTON_HBOX);
         return buttonBox;
     }

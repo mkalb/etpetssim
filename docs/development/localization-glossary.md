@@ -132,6 +132,8 @@ the English name; a descriptive title is translated (`Außerirdische Haustiere`)
 | `checkbox`              | `Kontrollkästchen`      | general   |                                                            |
 | `end of the simulation` | `Simulationsende`       | project   |                                                            |
 | `editing tools`         | `Bearbeitungswerkzeuge` | general   | toolbar of a simulation                                    |
+| `export`                | `exportieren`           | general   | save the canvas as a file                                  |
+| `image`                 | `Bild`                  | general   | PNG image of the simulation canvas                         |
 | `select`                | `auswählen`             | general   | a cell or an option                                        |
 | `metrics`               | `Metriken`              | general   | observation section                                        |
 | `charts`                | `Diagramme`             | general   | observation section                                        |

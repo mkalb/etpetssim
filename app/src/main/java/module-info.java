@@ -6,6 +6,7 @@ import org.jspecify.annotations.NullMarked;
  */
 @NullMarked
 open module de.mkalb.etpetssim {
+    requires java.desktop;
     requires java.logging;
     requires javafx.controls;
     requires static org.jspecify;
