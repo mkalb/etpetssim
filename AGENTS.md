@@ -212,9 +212,13 @@ sections apply as well.
   uncommitted changes and new files from `git status`; self-polish reads them, and a reviewer gets this scope
   explicitly. After self-polish and the agreed reviews, run `git fetch` and compare `main` with `origin/main`
   (`git rev-list --left-right --count main...origin/main` prints the commits ahead and behind): if `main` is only
-  behind, fast-forward it with `git fetch . origin/main:main`; if it has diverged, stop and ask. Then choose the way
-  into `main` from the changes and the issue, propose it to the maintainer, and wait for confirmation; if unsure which
-  way applies, ask:
+  behind, fast-forward it with `git fetch . origin/main:main`; if it has diverged, stop and ask. Then read the
+  branch's commits (`git log --oneline main..HEAD`): if later commits only fix or polish earlier commits of the branch
+  (e.g., review fixes, `@SuppressWarnings`, wording, or test corrections), propose combining them into one commit,
+  or a few meaningful ones, in the same proposal as the way into `main`; the confirmation covers
+  `git reset --soft $(git merge-base main HEAD)` and a new commit whose message describes the whole change. Choose
+  the way into `main` from the changes and the issue, propose it to the maintainer, and wait for confirmation; if
+  unsure which way applies, ask:
     - **Pull request:** always for user-visible changes, so that the pull request appears in the generated release
       notes; optionally for other changes (e.g., for the CI checks). If local `main` is ahead of `origin/main`, ask
       the maintainer to push `main` before proposing the pull request. Propose its title (the user-visible change,
@@ -223,9 +227,9 @@ sections apply as well.
       `main`, pushing the branch, opening the pull request, and merging it once the CI checks pass; if the rebase, a
       push, a check, or the merge fails, stop and report it, and abort a conflicting rebase with `git rebase --abort`.
       Merge with `gh pr merge <number> --rebase --delete-branch`, which keeps the commits on a linear history and also
-      deletes the local branch; squash only when the maintainer asks. Then update the local `main` with
-      `git pull --ff-only --prune`, which also removes the stale remote-tracking reference of the branch; if that
-      fails, stop and report it.
+      deletes the local branch; combine commits locally beforehand (see above) instead of squash-merging, unless the
+      maintainer asks for a squash merge. Then update the local `main` with `git pull --ff-only --prune`, which also
+      removes the stale remote-tracking reference of the branch; if that fails, stop and report it.
     - **Local merge:** for changes without user-visible effect. The confirmation covers `git rebase main` on the
       branch, `git merge --ff-only <branch>` on `main`, and deleting the branch with `git branch -d <branch>`; if the
       rebase or the merge fails, stop and report it, and abort a conflicting rebase with `git rebase --abort`. `main`
