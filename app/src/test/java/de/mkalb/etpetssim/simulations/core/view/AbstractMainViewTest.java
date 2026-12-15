@@ -16,6 +16,7 @@ import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptor;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorRegistry;
 import de.mkalb.etpetssim.simulations.conway.ConwayFactory;
 import de.mkalb.etpetssim.simulations.conway.model.ConwayConfig;
+import de.mkalb.etpetssim.simulations.conway.model.ConwayConstraints;
 import de.mkalb.etpetssim.simulations.conway.model.ConwaySimulationManager;
 import de.mkalb.etpetssim.simulations.conway.model.ConwayStatistics;
 import de.mkalb.etpetssim.simulations.conway.model.ConwayUserAction;
@@ -34,6 +35,7 @@ import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationExecutionMode;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationNotificationType;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationStartMode;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationState;
+import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationStepEvent;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationTerminationCheckMode;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionDescriptor;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionScope;
@@ -54,6 +56,8 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.SplitPane;
+import javafx.scene.image.PixelReader;
+import javafx.scene.image.WritableImage;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -121,9 +125,15 @@ final class AbstractMainViewTest {
     }
 
     private static RecordingMainView startPausedAndAwaitInitialDraw() throws InterruptedException {
+        return startPausedAndAwaitInitialDraw(ConwayConstraints.GRID_EDGE_BEHAVIOR_DEFAULT);
+    }
+
+    private static RecordingMainView startPausedAndAwaitInitialDraw(GridEdgeBehavior edgeBehavior)
+            throws InterruptedException {
         RecordingMainView view = FXTestSupport.supplyAndWaitNonNull(AbstractMainViewTest::createRecordingMainView);
         CountDownLatch initialDraw = view.expectDraws(1);
         FXTestSupport.runAndWait(() -> {
+            view.configViewModel().gridEdgeBehaviorProperty().setValue(edgeBehavior);
             view.buildMainRegion();
             view.controlViewModel().requestActionButton();
         });
@@ -142,6 +152,14 @@ final class AbstractMainViewTest {
         ScrollPane editToolBarScrollPane = assertInstanceOf(ScrollPane.class,
                 simulationRegion(mainRegion).getChildren().get(1));
         return assertInstanceOf(HBox.class, editToolBarScrollPane.getContent());
+    }
+
+    private static Button exportImageButton(Region mainRegion) {
+        ScrollPane controlScrollPane = assertInstanceOf(ScrollPane.class,
+                assertInstanceOf(BorderPane.class, mainRegion).getBottom());
+        HBox controlHBox = assertInstanceOf(HBox.class, controlScrollPane.getContent());
+        HBox buttonBox = assertInstanceOf(HBox.class, controlHBox.getChildren().getFirst());
+        return assertInstanceOf(Button.class, buttonBox.getChildren().get(2));
     }
 
     private static StackPane canvasStackPane(Region mainRegion) {
@@ -458,6 +476,41 @@ final class AbstractMainViewTest {
         });
     }
 
+    @SuppressWarnings("NumericCastThatLosesPrecision")
+    @Test
+    void testCreateCanvasSnapshot() throws InterruptedException {
+        RecordingMainView view = startPausedAndAwaitInitialDraw(GridEdgeBehavior.BLOCK_XY);
+
+        FXTestSupport.runAndWait(() -> {
+            Region mainRegion = view.buildMainRegion();
+            Scene scene = new Scene(mainRegion, 1_200.0d, 900.0d);
+            scene.getStylesheets().add(AppResources.getCssUrl("scene.css").orElseThrow());
+            mainRegion.applyCss();
+            mainRegion.layout();
+            CanvasPainters painters = view.painters();
+            assertNotNull(painters);
+            painters.base().fillCanvasBackground(Color.BLUE);
+            painters.dynamic().drawPixelDirect(5, 5, Color.LIME);
+            painters.overlay().fillCanvasBackground(Color.RED);
+            Insets borderInsets = canvasStackPane(mainRegion).getInsets();
+
+            WritableImage snapshot = view.createCanvasSnapshot();
+
+            PixelReader pixelReader = snapshot.getPixelReader();
+            int lastX = (int) snapshot.getWidth() - 1;
+            int lastY = (int) snapshot.getHeight() - 1;
+            assertAll(
+                    () -> assertTrue(borderInsets.getTop() > 0.0d),
+                    () -> assertEquals(view.overlayCanvas().getWidth(), snapshot.getWidth(), 0.0d),
+                    () -> assertEquals(view.overlayCanvas().getHeight(), snapshot.getHeight(), 0.0d),
+                    () -> assertEquals(Color.BLUE, pixelReader.getColor(0, 0)),
+                    () -> assertEquals(Color.LIME, pixelReader.getColor(5, 5)),
+                    () -> assertEquals(Color.BLUE, pixelReader.getColor(lastX, lastY))
+            );
+            view.shutdownSimulation();
+        });
+    }
+
     @Test
     void testHandleSelectedGridCellChanged() throws InterruptedException {
         RecordingMainView view = startPausedAndAwaitInitialDraw();
@@ -534,6 +587,67 @@ final class AbstractMainViewTest {
                     () -> assertEquals(List.of(FXStyleClasses.SIMULATION_BLOCKED_X_STACKPANE,
                                     FXStyleClasses.SIMULATION_BLOCKED_Y_STACKPANE),
                             canvasStackPane(view.buildMainRegion()).getStyleClass())
+            );
+            view.shutdownSimulation();
+        });
+    }
+
+    @Test
+    void testHandleSimulationInitializedEnablesImageExport() throws InterruptedException {
+        boolean disabledBeforeStart = FXTestSupport.supplyAndWaitNonNull(() -> {
+            RecordingMainView view = createRecordingMainView();
+            boolean disabled = exportImageButton(view.buildMainRegion()).isDisabled();
+            view.shutdownSimulation();
+            return disabled;
+        });
+        RecordingMainView view = startPausedAndAwaitInitialDraw();
+
+        FXTestSupport.runAndWait(() -> {
+            Button exportImageButton = exportImageButton(view.buildMainRegion());
+            boolean disabledAfterInitialDraw = exportImageButton.isDisabled();
+            view.shutdownSimulation();
+
+            assertAll(
+                    () -> assertTrue(disabledBeforeStart),
+                    () -> assertFalse(disabledAfterInitialDraw),
+                    () -> assertTrue(exportImageButton.isDisabled())
+            );
+        });
+    }
+
+    @Test
+    void testHandleSimulationResetDisablesImageExport() throws InterruptedException {
+        RecordingMainView view = startPausedAndAwaitInitialDraw();
+        CountDownLatch secondDraw = view.expectDraws(1);
+
+        boolean disabledAfterReset = FXTestSupport.supplyAndWaitNonNull(() -> {
+            view.controlViewModel().requestCancelButton();
+            view.controlViewModel().requestActionButton();
+            return exportImageButton(view.buildMainRegion()).isDisabled();
+        });
+
+        assertTrue(secondDraw.await(FXTestSupport.DEFAULT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
+        FXTestSupport.runAndWait(() -> {
+            boolean disabledAfterSecondDraw = exportImageButton(view.buildMainRegion()).isDisabled();
+            view.shutdownSimulation();
+
+            assertAll(
+                    () -> assertTrue(disabledAfterReset),
+                    () -> assertFalse(disabledAfterSecondDraw)
+            );
+        });
+    }
+
+    @Test
+    void testHandleSimulationStepKeepsLastDrawnStepWhileBatchRuns() throws InterruptedException {
+        RecordingMainView view = startPausedAndAwaitInitialDraw();
+
+        FXTestSupport.runAndWait(() -> {
+            view.handleSimulationStep(new SimulationStepEvent(true, 50, false));
+
+            assertAll(
+                    () -> assertEquals(0, view.lastDrawnStepCount()),
+                    () -> assertEquals(List.of(new DrawCall(0, Integer.MIN_VALUE)), view.drawCalls())
             );
             view.shutdownSimulation();
         });

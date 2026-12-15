@@ -5,7 +5,9 @@ import de.mkalb.etpetssim.simulations.core.viewmodel.ControlViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationExecutionMode;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationState;
 import de.mkalb.etpetssim.testsupport.FXTestSupport;
+import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -25,6 +27,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -70,6 +73,11 @@ final class ControlViewTest {
                             fixture.actionButton().getText()),
                     () -> assertEquals(AppLocalization.getText(SimulationLocalizationKeys.CONTROL_CANCEL),
                             fixture.cancelButton().getText()),
+                    () -> assertEquals(AppLocalization.getText(SimulationLocalizationKeys.CONTROL_EXPORT_IMAGE),
+                            fixture.exportImageButton().getText()),
+                    () -> assertEquals(AppLocalization.getText(SimulationLocalizationKeys.CONTROL_EXPORT_IMAGE_TOOLTIP),
+                            fixture.exportImageButton().getTooltip().getText()),
+                    () -> assertTrue(fixture.exportImageButton().isDisabled()),
                     () -> assertEquals(AppLocalization.getText(SimulationLocalizationKeys.CONTROL_STEP_TITLE),
                             stepTitleLabel.getText()),
                     () -> assertEquals(AppLocalization.getFormattedText(
@@ -226,6 +234,28 @@ final class ControlViewTest {
         });
     }
 
+    @Test
+    void testRegisterExportImageHandler() {
+        FXTestSupport.runAndWait(() -> {
+            Fixture fixture = createFixture();
+            Button exportImageButton = fixture.exportImageButton();
+            BooleanProperty exportAvailable = new SimpleBooleanProperty(false);
+            AtomicInteger exportCount = new AtomicInteger();
+
+            fixture.view().registerExportImageHandler(exportCount::incrementAndGet, exportAvailable);
+            boolean disabledWhileUnavailable = exportImageButton.isDisabled();
+            exportAvailable.set(true);
+            boolean disabledWhileAvailable = exportImageButton.isDisabled();
+            exportImageButton.fire();
+
+            assertAll(
+                    () -> assertTrue(disabledWhileUnavailable),
+                    () -> assertFalse(disabledWhileAvailable),
+                    () -> assertEquals(1, exportCount.get())
+            );
+        });
+    }
+
     private record Fixture(
             ObjectProperty<SimulationState> simulationState,
             ControlViewModel viewModel,
@@ -238,6 +268,10 @@ final class ControlViewTest {
 
         Button cancelButton() {
             return assertInstanceOf(Button.class, child(controlHBox.getChildren().getFirst(), 1));
+        }
+
+        Button exportImageButton() {
+            return assertInstanceOf(Button.class, child(controlHBox.getChildren().getFirst(), 2));
         }
 
         VBox executionModeBox() {

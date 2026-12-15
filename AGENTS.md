@@ -73,8 +73,9 @@ the rule file, the test, and the overview together.
 ## Platform Baseline
 
 - Target Java 27 and JavaFX 27; do not use preview features.
-- Use JavaFX for UI and graphics; do not use AWT, Swing, or other packages of `java.desktop`. `ApplicationModuleTest`
-  checks the modules that `module-info.java` requires.
+- Use JavaFX for UI and graphics; do not use AWT, Swing, or other packages of `java.desktop`. The only exception is
+  writing image files with `javax.imageio` (with its subpackages) and `java.awt.image` (e.g., `ui.ImageExport`).
+  `ApplicationModuleTest` checks the modules that `module-info.java` requires and these packages.
 - Use the Gradle Wrapper from the repository root (`.\gradlew.bat` in PowerShell, `./gradlew` in POSIX shells). Use
   these command forms without extra options:
     - `app:compileJava` for compile checks; `app:compileTestJava` for test sources.

@@ -75,7 +75,7 @@ final class ArchitectureTest {
 
     private static boolean isTypeClassFile(Path path) {
         String fileName = path.getFileName().toString();
-        return fileName.endsWith(".class") && !fileName.equals("module-info.class");
+        return fileName.endsWith(".class") && !"module-info.class".equals(fileName);
     }
 
     private static Set<String> findReferencedTypes(ClassModel classModel) {
