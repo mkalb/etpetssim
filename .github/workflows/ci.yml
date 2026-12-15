@@ -3,6 +3,20 @@
 name: CI
 
 on:
+  # Only runs on 'main' save the Gradle cache, which the next pull requests restore. The paths are the files from which
+  # the cache key is computed (the patterns of actions/setup-java for 'cache: gradle'), and this workflow.
+  push:
+    branches:
+      - main
+    paths:
+      - '**/*.gradle*'
+      - '**/gradle.properties'
+      - '**/gradle-wrapper.properties'
+      - 'buildSrc/**/Versions.kt'
+      - 'buildSrc/**/Dependencies.kt'
+      - 'gradle/*.versions.toml'
+      - '**/versions.properties'
+      - '.github/workflows/ci.yml'
   pull_request:
     branches:
       - main

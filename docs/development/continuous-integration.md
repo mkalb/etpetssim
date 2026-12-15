@@ -13,8 +13,13 @@ release workflow steps in that section).
 
 The CI workflow runs on every pull request to `main` (`pull_request`), including each new push to its branch and the
 pull requests of Dependabot; the result is shown as a check of the pull request. For a pull request, the checkout is the
-test merge of the branch into `main` (`refs/pull/<number>/merge`), not the branch itself. Pushes to `main` do not
-trigger the workflow, because small changes are often committed there directly.
+test merge of the branch into `main` (`refs/pull/<number>/merge`), not the branch itself.
+
+Pushes to `main` trigger the workflow only when they change a file from which the Gradle cache key is computed (see
+"Caches") or the workflow itself, so that a change to the workflow (e.g., an action update) is also built on `main`
+(`push` with `paths`). Only runs on `main` save the cache, so such a run provides a matching cache entry for the next
+pull requests. Other pushes to `main` do not trigger the workflow, because small changes are often committed there
+directly.
 
 It can also be started manually for any branch (`workflow_dispatch`), usually `main`. GitHub lists the workflow only
 while the file is on the default branch.
@@ -91,11 +96,15 @@ or with `gh run download <run-id> --name test-reports-<os>`.
 `caches` and `wrapper` of the Gradle User Home with `actions/cache`. The default provider `enhanced` is not used,
 because it is a proprietary component with separate terms of use.
 
-- The cache key is a hash of the Gradle build files (e.g., `*.gradle.kts`, `gradle/libs.versions.toml`, and
-  `gradle-wrapper.properties`) per operating system. After a change to these files, the next run starts with an empty
-  cache and downloads all dependencies again. An existing cache entry is not overwritten, so it keeps the state of the
-  first run that saved it.
-- Runs on the default branch save the cache; runs on other branches only read it.
+- The cache key is a hash of the Gradle build files per operating system, with the file patterns of
+  `actions/setup-java` for `cache: gradle` (e.g., `*.gradle.kts`, `gradle.properties`, `gradle/libs.versions.toml`,
+  and `gradle-wrapper.properties`); the `paths` of the `push` trigger repeat them. There are no restore keys: after a
+  change to these files, the next run starts with an empty cache and downloads the Gradle distribution and all
+  dependencies again. An existing cache entry is not overwritten, so it keeps the state of the first run that saved it.
+- Runs on the default branch save the cache; runs on other branches only read it. A pull request that changes the
+  build files itself therefore always starts with an empty cache.
+- GitHub may remove cache entries that were not accessed for 7 days. A manual run on `main`
+  (`gh workflow run ci.yml --ref main`) saves the entry again.
 - The Gradle User Home contains the local build cache (`org.gradle.caching=true` in `gradle.properties`). A task whose
   inputs match a result in the restored cache is not run, but takes the result from the cache (`FROM-CACHE`); this
   applies to `test`, `skillTest`, and `javadoc` as well and is accepted, because the result is the same.
