@@ -60,6 +60,9 @@ Rough split into later issues:
 4. Output formats.
 5. Distribution of the CLI variant.
 
+A smaller alternative for development is idea 4 in `agents-app-interaction.md`: a simulation run without a window that
+still uses JavaFX on its headless platform and needs neither #214 nor the build split.
+
 ## Variant 2: Web Application
 
 Only a rough idea so far. Possible approaches to evaluate:
