@@ -86,8 +86,9 @@ decided and implemented separately. Most of them are large or uncertain, so rese
   painters (`AbstractMainView.handleSimulationInitialized()`). The zoom can therefore be a value of the view that leaves
   the config of the run unchanged. It recreates the painters as on start and draws the current step again.
 - Both variants must keep the visible center (`computeVisibleCanvasCenter()`).
-- Limits of variant B: a canvas has at most 6400 x 4800 pixels, so a large grid is cut off when enlarged unless only the
-  visible area is drawn (see #54); with small cells, texts and emojis are not drawn.
+- Limits of variant B: the canvas size is limited (`AbstractMainView.computeCanvasSize(..)`), more strictly with display
+  scaling above 100 percent, so a large grid is cut off when enlarged unless only the visible area is drawn (see #54);
+  with small cells, texts and emojis are not drawn.
 - Open: where the zoom control is placed; whether the mouse wheel zooms or scrolls; whether the config view shows the
   zoomed cell edge length or keeps the value for the next start; and whether a restart resets the zoom.
 - Smallest and most concrete topic; a candidate for the first separate issue.
@@ -129,7 +130,7 @@ decided and implemented separately. Most of them are large or uncertain, so rese
     2. the 3D views of Topic 3 (plane, cylinder, and torus) with free rotation,
     3. raised cells (variant of Topic 3).
 - Open: the final list of views and color modes; the threshold for black and white; whether a 2D view can also be
-  rotated freely or mirrored; the size of the preview for large canvases (up to 6400 x 4800 pixels) and whether such
+  rotated freely or mirrored; the size of the preview for large canvases (e.g., 6400 x 4800 pixels) and whether such
   an image works as a 3D texture; the size of a saved 3D view; and whether the dialog shares infrastructure with a
   dialog for charts and statistics.
 - These points are design proposals. An issue created from this topic needs further refinement first.

@@ -35,6 +35,7 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
+import javafx.geometry.Dimension2D;
 import javafx.geometry.Orientation;
 import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
@@ -55,6 +56,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+import javafx.stage.Screen;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
@@ -96,6 +98,12 @@ public abstract class AbstractMainView<
     private static final double INITIAL_CANVAS_HEIGHT = 480.0d;
     private static final double MAX_CANVAS_WIDTH = 6_400.0d;
     private static final double MAX_CANVAS_HEIGHT = 4_800.0d;
+    /**
+     * The maximum area of one canvas texture. The texture memory must hold four textures of this size, because JavaFX
+     * creates the new texture of a resized canvas before it releases the old one.
+     */
+    private static final double MAX_CANVAS_TEXTURE_AREA = MAX_CANVAS_WIDTH * MAX_CANVAS_HEIGHT;
+    private static final double MAX_CANVAS_TEXTURE_SIDE = 8_192.0d;
     private static final String MAIN_FONT_FAMILY = "Verdana";
     private static final String FALLBACK_FONT_FAMILY = "System";
     private static final double MIN_CELL_FONT_SIZE = 7.0d;
@@ -125,6 +133,11 @@ public abstract class AbstractMainView<
     private final Canvas baseCanvas;
     private final Canvas dynamicCanvas;
     private final Canvas overlayCanvas;
+    /**
+     * The highest display scaling of all screens. It is read once, because JavaFX also keeps the texture scale of an
+     * existing canvas when the display scaling changes.
+     */
+    private final double highestOutputScale;
     private final Group canvasLayerGroup;
     private final ScrollPane canvasScrollPane;
     private final StackPane canvasStackPane;
@@ -156,6 +169,7 @@ public abstract class AbstractMainView<
         baseCanvas = new Canvas(INITIAL_CANVAS_WIDTH, INITIAL_CANVAS_HEIGHT);
         dynamicCanvas = new Canvas(INITIAL_CANVAS_WIDTH, INITIAL_CANVAS_HEIGHT);
         overlayCanvas = new Canvas(INITIAL_CANVAS_WIDTH, INITIAL_CANVAS_HEIGHT);
+        highestOutputScale = computeHighestOutputScale();
 
         // The group is not resizable, so its bounds are exactly the canvases; the overlay stays on top of it
         canvasLayerGroup = new Group(baseCanvas, dynamicCanvas);
@@ -189,6 +203,34 @@ public abstract class AbstractMainView<
         return cellDimension.innerRadius() >= MIN_CIRCLE_INNER_RADIUS;
     }
 
+    /**
+     * Computes the canvas size in logical pixels for a grid and the display scaling.
+     *
+     * <p>JavaFX keeps each canvas as a texture and fails to render the window when the textures exceed its texture
+     * memory or the maximum texture size of the graphics card. It enlarges the width and the height of the textures by
+     * the highest scaling of all screens, rounded up to a whole number (e.g., by 2 at 125 percent). The canvas has the
+     * size of the grid if its texture stays within the limits for area and side length; otherwise, width and height are
+     * limited separately to a fixed texture size.
+     *
+     * @param gridDimension      the dimension of the grid in logical pixels
+     * @param highestOutputScale the highest display scaling of all screens ({@code 1.0} for 100 percent)
+     * @return the canvas size in whole pixels; smaller than the grid if the grid does not fit
+     */
+    static Dimension2D computeCanvasSize(Dimension2D gridDimension, double highestOutputScale) {
+        double textureScale = Math.max(1.0d, Math.ceil(highestOutputScale));
+        double width = Math.ceil(gridDimension.getWidth());
+        double height = Math.ceil(gridDimension.getHeight());
+        double textureWidth = width * textureScale;
+        double textureHeight = height * textureScale;
+        if ((Math.max(textureWidth, textureHeight) <= MAX_CANVAS_TEXTURE_SIDE)
+                && ((textureWidth * textureHeight) <= MAX_CANVAS_TEXTURE_AREA)) {
+            return new Dimension2D(width, height);
+        }
+        return new Dimension2D(
+                Math.min(width, Math.floor(MAX_CANVAS_WIDTH / textureScale)),
+                Math.min(height, Math.floor(MAX_CANVAS_HEIGHT / textureScale)));
+    }
+
     private static double computeCellFontSize(CellDimension cellDimension, CellShape cellShape) {
         return Math.round(cellDimension.height() *
                 switch (cellShape) {
@@ -205,6 +247,13 @@ public abstract class AbstractMainView<
                     case SQUARE -> 0.9d;
                     case HEXAGON -> 0.8d;
                 });
+    }
+
+    private static double computeHighestOutputScale() {
+        return Screen.getScreens().stream()
+                .mapToDouble(screen -> Math.max(screen.getOutputScaleX(), screen.getOutputScaleY()))
+                .max()
+                .orElse(1.0d);
     }
 
     private static SplitPane createCenterSplitPane(Region simulationRegion, Region observationRegion) {
@@ -755,9 +804,9 @@ public abstract class AbstractMainView<
     /**
      * Replaces the base, dynamic, and overlay painters for the given structure and resizes their canvases.
      *
-     * <p>The canvas size is limited; if the grid does not fit, the {@link SimulationNotificationType#CANVAS_SIZE_LIMIT}
-     * notification is set. Also recreates {@link #cellFont} and {@link #cellEmojiFont}, which are {@code null} when
-     * the cells are too small for readable text.
+     * <p>The canvas size is limited depending on the display scaling; if the grid does not fit, the
+     * {@link SimulationNotificationType#CANVAS_SIZE_LIMIT} notification is set. Also recreates {@link #cellFont} and
+     * {@link #cellEmojiFont}, which are {@code null} when the cells are too small for readable text.
      *
      * @param structure      grid structure to paint
      * @param cellEdgeLength edge length of one cell in pixels
@@ -767,8 +816,9 @@ public abstract class AbstractMainView<
         clearPainters();
 
         FXGridCanvasPainter basePainter = new FXGridCanvasPainter(baseCanvas, structure, cellEdgeLength);
-        baseCanvas.setWidth(Math.min(MAX_CANVAS_WIDTH, Math.ceil(basePainter.gridDimension2D().getWidth())));
-        baseCanvas.setHeight(Math.min(MAX_CANVAS_HEIGHT, Math.ceil(basePainter.gridDimension2D().getHeight())));
+        Dimension2D canvasSize = computeCanvasSize(basePainter.gridDimension2D(), highestOutputScale);
+        baseCanvas.setWidth(canvasSize.getWidth());
+        baseCanvas.setHeight(canvasSize.getHeight());
 
         FXGridCanvasPainter dynamicPainter = new FXGridCanvasPainter(dynamicCanvas, structure, cellEdgeLength);
         dynamicCanvas.setWidth(baseCanvas.getWidth());

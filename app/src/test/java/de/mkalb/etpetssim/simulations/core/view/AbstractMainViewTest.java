@@ -48,6 +48,7 @@ import de.mkalb.etpetssim.ui.GridGeometry;
 import de.mkalb.etpetssim.ui.InputChoiceProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
+import javafx.geometry.Dimension2D;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
 import javafx.scene.Scene;
@@ -78,6 +79,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -130,10 +132,16 @@ final class AbstractMainViewTest {
 
     private static RecordingMainView startPausedAndAwaitInitialDraw(GridEdgeBehavior edgeBehavior)
             throws InterruptedException {
+        return startPausedAndAwaitInitialDraw(
+                configViewModel -> configViewModel.gridEdgeBehaviorProperty().setValue(edgeBehavior));
+    }
+
+    private static RecordingMainView startPausedAndAwaitInitialDraw(Consumer<ConwayConfigViewModel> configurer)
+            throws InterruptedException {
         RecordingMainView view = FXTestSupport.supplyAndWaitNonNull(AbstractMainViewTest::createRecordingMainView);
         CountDownLatch initialDraw = view.expectDraws(1);
         FXTestSupport.runAndWait(() -> {
-            view.configViewModel().gridEdgeBehaviorProperty().setValue(edgeBehavior);
+            configurer.accept(view.configViewModel());
             view.buildMainRegion();
             view.controlViewModel().requestActionButton();
         });
@@ -201,6 +209,30 @@ final class AbstractMainViewTest {
         CellDimension cellDimension = GridGeometry.computeCellDimension(edgeLength, cellShape);
 
         assertEquals(expectedVisible, AbstractMainView.isInnerCircleVisible(cellDimension));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "799.5, 600.2, 1.0, 800.0, 601.0",
+            "6400.0, 4800.0, 0.5, 6400.0, 4800.0",
+            "6400.0, 4800.0, 1.0, 6400.0, 4800.0",
+            "6400.0, 4800.0, 1.25, 3200.0, 2400.0",
+            "6400.0, 4800.0, 1.5, 3200.0, 2400.0",
+            "6400.0, 4800.0, 2.0, 3200.0, 2400.0",
+            "6400.0, 4800.0, 2.25, 2133.0, 1600.0",
+            "7680.0, 4000.0, 1.0, 7680.0, 4000.0",
+            "7680.0, 4001.0, 1.0, 6400.0, 4001.0",
+            "3840.0, 2000.0, 1.25, 3840.0, 2000.0",
+            "3840.0, 2001.0, 1.25, 3200.0, 2001.0",
+            "8192.0, 100.0, 1.0, 8192.0, 100.0",
+            "8193.0, 100.0, 1.0, 6400.0, 100.0",
+            "100.0, 4096.0, 2.0, 100.0, 4096.0",
+            "100.0, 4097.0, 2.0, 100.0, 2400.0"
+    })
+    void testComputeCanvasSize(double gridWidth, double gridHeight, double highestOutputScale, double expectedWidth,
+                               double expectedHeight) {
+        assertEquals(new Dimension2D(expectedWidth, expectedHeight),
+                AbstractMainView.computeCanvasSize(new Dimension2D(gridWidth, gridHeight), highestOutputScale));
     }
 
     @Test
@@ -562,6 +594,28 @@ final class AbstractMainViewTest {
                             view.overlayCanvas().getHeight(), 0.0d),
                     () -> assertEquals(3, editToolBarBox(mainRegion).getChildren().size()),
                     () -> assertTrue(simulationRegion(mainRegion).getChildren().get(1).isVisible())
+            );
+            view.shutdownSimulation();
+        });
+    }
+
+    @Test
+    void testHandleSimulationInitializedLimitsCanvasSize() throws InterruptedException {
+        RecordingMainView view = startPausedAndAwaitInitialDraw(configViewModel -> {
+            configViewModel.gridWidthProperty().setValue(200);
+            configViewModel.gridHeightProperty().setValue(100);
+            configViewModel.cellEdgeLengthProperty().setValue(50);
+        });
+
+        FXTestSupport.runAndWait(() -> {
+            CanvasPainters painters = view.painters();
+            assertNotNull(painters);
+            Dimension2D gridDimension = painters.base().gridDimension2D();
+            assertAll(
+                    () -> assertTrue(view.overlayCanvas().getWidth() < gridDimension.getWidth()),
+                    () -> assertTrue(view.overlayCanvas().getHeight() < gridDimension.getHeight()),
+                    () -> assertEquals(SimulationNotificationType.CANVAS_SIZE_LIMIT,
+                            view.viewModel.notificationTypeProperty().get())
             );
             view.shutdownSimulation();
         });
