@@ -3,7 +3,8 @@
 **Status:** idea (not planned; after the 1.0 release, possibly never)
 
 **Related issues:** none yet; related: #54 (rendering performance), #121 (seams at cell boundaries), #122
-(connected-area display mode), #123 (polygon shapes for entities), #125 (PNG export), #193 (GIF recording)
+(connected-area display mode), #123 (polygon shapes for entities), #125 (PNG export), #193 (GIF recording), #218
+(keyboard shortcuts)
 
 ## Idea
 
@@ -113,7 +114,7 @@ decided and implemented separately. Most of them are large or uncertain, so rese
 - Available while a simulation is drawn and its state is `PAUSED`, `FINISHED`, or `CANCELED`. The dialog is modal, so
   neither steps nor edit actions change the grid while it is open; it needs no copy of the grid model and no updates.
 - Opened with a button in the control view, next to the button of the PNG export (#125), because the control view is
-  visible in every simulation.
+  visible in every simulation. The shortcut `F7` is reserved for this button in #218.
 - The PNG export in the control view stays, because it also works while a simulation is running. The dialog gets its own
   save action for the selected view and reuses the PNG writing of #125.
 - Most views need only the snapshot of the canvas (`AbstractMainView.createCanvasSnapshot()`), so they work for all

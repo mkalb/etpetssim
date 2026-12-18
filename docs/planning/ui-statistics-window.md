@@ -3,7 +3,8 @@
 **Status:** idea (not planned; after the 1.0 release)
 
 **Related issues:** none yet; related: #58 (observation values, statistics history, and charts), #125 (PNG export,
-done), #155 (performance and stability), #196 (agent overview in the observation view)
+done), #155 (performance and stability), #196 (agent overview in the observation view), #218 (keyboard
+shortcuts)
 
 ## Idea
 
@@ -30,7 +31,9 @@ them as files.
 - A separate window that is not modal, so that the user can still pause, resume, and cancel the simulation. This differs
   from the modal dialog for alternative views (Topic 6 in `ui-animated-and-spatial-rendering.md`), which shows only the
   current step.
-- Opened with a button in the observation view, next to the charts.
+- Opened with a button in the observation view, next to the charts. The shortcut `F8` is reserved for this button
+  in #218.
+- The shortcuts `F5` (start, pause, and resume) and `F6` (cancel) of #218 also work while this window has the focus.
 - Works for all simulations, including the Simulation Lab, with shared infrastructure in `simulations.core`.
 - Closes when the user leaves the simulation or exits the application, and releases its listeners. On a restart, it
   stays open and is cleared.
