@@ -284,7 +284,6 @@ public final class SparseGridModel<ENT extends GridEntity> implements WritableGr
     @Override
     public void fill(Supplier<ENT> entitySupplier) {
         // Inline nested loop avoids the intermediate ArrayList created by coordinatesList().
-        data.clear();
         int width = structure.size().width();
         int height = structure.size().height();
         for (int y = 0; y < height; y++) {
@@ -292,6 +291,8 @@ public final class SparseGridModel<ENT extends GridEntity> implements WritableGr
                 ENT entity = entitySupplier.get();
                 if (!entity.equals(defaultEntity)) {
                     data.put(new GridCoordinate(x, y), entity);
+                } else if (!data.isEmpty()) {
+                    data.remove(new GridCoordinate(x, y));
                 }
             }
         }
@@ -300,7 +301,6 @@ public final class SparseGridModel<ENT extends GridEntity> implements WritableGr
     @Override
     public void fill(Function<GridCoordinate, ENT> mapper) {
         // Inline nested loop avoids the intermediate ArrayList created by coordinatesList().
-        data.clear();
         int width = structure.size().width();
         int height = structure.size().height();
         for (int y = 0; y < height; y++) {
@@ -309,6 +309,8 @@ public final class SparseGridModel<ENT extends GridEntity> implements WritableGr
                 ENT entity = mapper.apply(coordinate);
                 if (!entity.equals(defaultEntity)) {
                     data.put(coordinate, entity);
+                } else if (!data.isEmpty()) {
+                    data.remove(coordinate);
                 }
             }
         }

@@ -5,13 +5,16 @@ import de.mkalb.etpetssim.engine.model.GridModelTestSupport.TestEntity;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.IntStream;
 
 import static de.mkalb.etpetssim.engine.model.GridModelTestSupport.SQUARE_STRUCTURE_8X8;
 import static de.mkalb.etpetssim.engine.model.GridModelTestSupport.coordinate;
@@ -23,6 +26,34 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class WritableGridModelTest {
+
+    private static List<TestEntity> createCyclingEntities() {
+        List<TestEntity> cycle = List.of(TestEntity.FOOD, TestEntity.EMPTY, TestEntity.WALL);
+        return IntStream.range(0, SQUARE_STRUCTURE_8X8.cellCount())
+                .mapToObj(index -> cycle.get(index % cycle.size()))
+                .toList();
+    }
+
+    private static List<TestEntity> entitiesOf(WritableGridModel<TestEntity> model) {
+        return model.allCells().stream().map(GridCell::entity).toList();
+    }
+
+    private static TestEntity recordCellAndCyclePrevious(WritableGridModel<TestEntity> model,
+                                                         GridCoordinate coordinate,
+                                                         List<GridCell<TestEntity>> readCells) {
+        readCells.add(model.getGridCell(coordinate));
+        if (coordinate.equals(coordinate(0, 0))) {
+            return TestEntity.FOOD;
+        }
+        GridCoordinate previous = (coordinate.x() > 0)
+                ? coordinate(coordinate.x() - 1, coordinate.y())
+                : coordinate(SQUARE_STRUCTURE_8X8.size().width() - 1, coordinate.y() - 1);
+        return switch (model.getEntity(previous)) {
+            case FOOD -> TestEntity.EMPTY;
+            case EMPTY -> TestEntity.WALL;
+            case WALL -> TestEntity.FOOD;
+        };
+    }
 
     @ParameterizedTest
     @EnumSource
@@ -494,6 +525,49 @@ final class WritableGridModelTest {
 
     @ParameterizedTest
     @EnumSource
+    void testFillWithSupplierInvokesSupplierInRowMajorOrder(GridModelImplementation implementation) {
+        WritableGridModel<TestEntity> model = implementation.createModel();
+        Iterator<TestEntity> entities = createCyclingEntities().iterator();
+
+        model.fill(entities::next);
+
+        assertAll(
+                () -> assertFalse(entities.hasNext()),
+                () -> assertEquals(createCyclingEntities(), entitiesOf(model))
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource
+    void testFillWithSupplierUpdatesInPlaceInRowMajorOrder(GridModelImplementation implementation) {
+        WritableGridModel<TestEntity> model = implementation.createModel();
+        model.fill(TestEntity.WALL);
+        List<GridCell<TestEntity>> cellsBefore = model.allCells();
+        List<GridCell<TestEntity>> readCells = new ArrayList<>();
+        Iterator<GridCoordinate> coordinates = SQUARE_STRUCTURE_8X8.coordinatesList().iterator();
+
+        model.fill(() -> recordCellAndCyclePrevious(model, coordinates.next(), readCells));
+
+        assertAll(
+                () -> assertEquals(cellsBefore, readCells),
+                () -> assertEquals(createCyclingEntities(), entitiesOf(model))
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource
+    void testFillWithSupplierResetsCellsForDefaultEntity(GridModelImplementation implementation) {
+        WritableGridModel<TestEntity> model = implementation.createModel();
+        model.fill(TestEntity.WALL);
+        AtomicInteger calls = new AtomicInteger();
+
+        model.fill(() -> (calls.getAndIncrement() == 0) ? TestEntity.FOOD : TestEntity.EMPTY);
+
+        assertEquals(List.of(new GridCell<>(coordinate(0, 0), TestEntity.FOOD)), model.nonDefaultCells());
+    }
+
+    @ParameterizedTest
+    @EnumSource
     void testFillWithMapper(GridModelImplementation implementation) {
         WritableGridModel<TestEntity> model = implementation.createModel();
         Set<GridCoordinate> diagonalCoordinates = new HashSet<>();
@@ -511,6 +585,47 @@ final class WritableGridModelTest {
                 () -> assertEquals(TestEntity.EMPTY, model.getEntity(coordinate(7, 6))),
                 () -> assertEquals(diagonalCoordinates, model.nonDefaultCoordinates())
         );
+    }
+
+    @ParameterizedTest
+    @EnumSource
+    void testFillWithMapperKeepsModelForIdentityMapper(GridModelImplementation implementation) {
+        WritableGridModel<TestEntity> model = implementation.createModel();
+        model.fill(TestEntity.WALL);
+        model.setEntity(coordinate(2, 1), TestEntity.FOOD);
+        model.setEntityToDefault(coordinate(3, 1));
+        List<GridCell<TestEntity>> cellsBefore = model.allCells();
+
+        model.fill(model::getEntity);
+
+        assertEquals(cellsBefore, model.allCells());
+    }
+
+    @ParameterizedTest
+    @EnumSource
+    void testFillWithMapperUpdatesInPlaceInRowMajorOrder(GridModelImplementation implementation) {
+        WritableGridModel<TestEntity> model = implementation.createModel();
+        model.fill(TestEntity.WALL);
+        List<GridCell<TestEntity>> cellsBefore = model.allCells();
+        List<GridCell<TestEntity>> readCells = new ArrayList<>();
+
+        model.fill(coordinate -> recordCellAndCyclePrevious(model, coordinate, readCells));
+
+        assertAll(
+                () -> assertEquals(cellsBefore, readCells),
+                () -> assertEquals(createCyclingEntities(), entitiesOf(model))
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource
+    void testFillWithMapperResetsCellsForDefaultEntity(GridModelImplementation implementation) {
+        WritableGridModel<TestEntity> model = implementation.createModel();
+        model.fill(TestEntity.WALL);
+
+        model.fill(c -> c.equals(coordinate(2, 1)) ? TestEntity.FOOD : TestEntity.EMPTY);
+
+        assertEquals(List.of(new GridCell<>(coordinate(2, 1), TestEntity.FOOD)), model.nonDefaultCells());
     }
 
     @ParameterizedTest

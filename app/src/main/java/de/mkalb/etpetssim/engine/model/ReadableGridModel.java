@@ -16,6 +16,10 @@ import java.util.function.Predicate;
  * <p>Provides methods for accessing grid entities and querying grid state.
  * All mutating (write and update) methods are defined in the {@link WritableGridModel} interface.
  *
+ * <p>Whether an entity is equal to the default entity ({@code equals}) must not change while the model holds the
+ * entity. If it changes, the results of the queries for default and non-default entities are unspecified, because an
+ * implementation may compare the entities once, when the entity is written, instead of on each query.
+ *
  * @param <ENT> the type of entities stored in the grid, must implement {@link GridEntity}
  */
 public sealed interface ReadableGridModel<ENT extends GridEntity> extends GridModel<ENT>

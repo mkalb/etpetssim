@@ -108,9 +108,7 @@ public final class ArrayGridModel<ENT extends GridEntity> implements WritableGri
     public List<GridCoordinate> filteredCoordinates(Predicate<ENT> entityPredicate) {
         int width = structure.size().width();
         int height = structure.size().height();
-        // Pre-size with full grid area: ArrayGridModel is for dense grids where the predicate typically
-        // matches most cells, so pre-sizing avoids repeated ArrayList resizing (up to ~20 resizes for 1M cells).
-        List<GridCoordinate> result = new ArrayList<>(width * height);
+        List<GridCoordinate> result = new ArrayList<>();
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 ENT entity = entityAt(x, y);
@@ -184,9 +182,7 @@ public final class ArrayGridModel<ENT extends GridEntity> implements WritableGri
     public List<GridCell<ENT>> filteredCells(Predicate<ENT> entityPredicate) {
         int width = structure.size().width();
         int height = structure.size().height();
-        // Pre-size with full grid area: ArrayGridModel is for dense grids where the predicate typically
-        // matches most cells, so pre-sizing avoids repeated ArrayList resizing (up to ~20 resizes for 1M cells).
-        List<GridCell<ENT>> result = new ArrayList<>(width * height);
+        List<GridCell<ENT>> result = new ArrayList<>();
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 ENT entity = entityAt(x, y);

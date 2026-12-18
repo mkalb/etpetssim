@@ -63,7 +63,10 @@ public sealed interface WritableGridModel<ENT extends GridEntity> extends Readab
 
     /**
      * Sets all grid cells using a supplier that provides a new entity for each cell.
-     * The supplier is invoked exactly once per cell; invocation order is implementation-defined.
+     * The supplier is invoked exactly once per cell, in row-major order.
+     *
+     * <p>The cells are updated in place: when the supplier reads this model, the current cell and the cells after it
+     * still hold their old entities, while the cells before it already hold their new entities.
      *
      * @param entitySupplier the supplier to generate entities for each coordinate
      */
@@ -71,7 +74,10 @@ public sealed interface WritableGridModel<ENT extends GridEntity> extends Readab
 
     /**
      * Sets all grid cells using a mapping function from coordinate to entity.
-     * The mapper is invoked exactly once per cell; invocation order is implementation-defined.
+     * The mapper is invoked exactly once per cell, in row-major order.
+     *
+     * <p>The cells are updated in place: when the mapper reads this model, the current cell and the cells after it
+     * still hold their old entities, while the cells before it already hold their new entities.
      *
      * @param mapper the function to compute entities for each coordinate
      */
