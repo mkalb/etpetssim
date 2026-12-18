@@ -4,7 +4,7 @@
 
 **Related issues:** none yet; related: #43 and #44 (configuration files), #58 (export of the statistics history), #81
 (Claude Code mods and plugins), #125 (PNG export, done), #155 (performance and stability), #194 (`ScreenshotRunner`),
-#214 (JavaFX-free packages), #218 (keyboard shortcuts)
+#214 (JavaFX-free packages), #217 (canvas size with display scaling, done), #218 (keyboard shortcuts)
 
 ## Goal
 
@@ -74,6 +74,62 @@ Open questions:
 - Which parts does Claude Code need to start alone?
 - Are temporary runs written for one check and then deleted, or is there a set of permanent runners?
 - Does #194 already introduce a suitable way to start the runner?
+- How does a runner use a real window when needed? The headless platform cannot show rendering problems of the graphics
+  card (see "Experience: Checks in a Real Window (#217)").
+
+#### Experience: Checks in a Real Window (#217)
+
+While fixing #217 (frozen window for very large canvases with display scaling), Claude Code checked the rendering with
+a temporary program, `ScaleCheck.java`, in its scratchpad outside the repository. No production code was changed for it,
+and the program was not kept.
+
+Why it was valuable:
+
+- All tests passed with the first fix, which followed the issue exactly, but the real window still failed. The tests use
+  the headless platform with software rendering and have no texture memory of a graphics card.
+- Reading the internal state of JavaFX showed the cause: the textures were enlarged by 2 at 125 percent, not by 1.25.
+- It confirmed a review finding: a restart with another aspect ratio failed, but only at 100 percent in a maximized
+  window.
+
+How it worked:
+
+- **Start:** after `app:compileJava`, the program ran as a single source file (`java -cp <classpath> ScaleCheck.java`)
+  with the JDK of the project. The class path contained `app/build/classes/java/main`, `app/build/resources/main`, and
+  the jar files of JavaFX and JSpecify from the Gradle cache, in the versions of the build. On the class path, the
+  program can use all public types of the application and of JavaFX, including internal packages; JavaFX only logs the
+  warning "Unsupported JavaFX configuration".
+- **Setup:** initialize `AppLogger` and `AppLocalization`, call `Platform.startup(..)`, and create the ViewModels and
+  the main view as in `ConwayFactory.createMainView()`. The program creates them itself, because the factory returns
+  only the view, but the program needs the ViewModels to control the simulation.
+- **Control:** set the grid size and the cell edge length in the config ViewModel, show the view in a `Stage`, and call
+  `ControlViewModel.requestActionButton()`. For a restart, call `requestCancelButton()`, change the configuration, and
+  call `requestActionButton()` again.
+- **Result:** a `Timeline` printed the state, the step count, the notification, and the canvas sizes after a few seconds
+  and ended the program with `System.exit(0)`. Each run took less than 10 seconds.
+- **Variations:** a script started one process per case. `-Dglass.win.uiScale=125%` simulates the display scaling on
+  Windows, and `Stage.setMaximized(true)` shows problems that depend on the window size. `-Dprism.verbose=true` and
+  `-Dprism.poolstats=true` print the graphics card and the use of the texture memory, and `-Dprism.maxvram=2g` raises
+  the memory limit, so that the sizes can be read without the failure.
+- **Internal state:** `NodeHelper.getPeer(canvas)` and reflection read the texture size and the scale of `NGCanvas`;
+  `javap -p -c` showed the matching JavaFX code without its sources.
+
+Lessons for further checks:
+
+- Count exceptions in the console output. Exceptions of the JavaFX render thread are only printed there; the simulation
+  continues, and its state looks normal.
+- Add a control run that must fail (here: canvases forced to 6400x4800 px at 125 percent). Otherwise, a run without an
+  exception does not prove that the check can detect the problem.
+- Check transitions (e.g., a restart with another configuration), not only the first start.
+- Test the values just inside and outside a limit, and measure assumptions from an issue again: the statement that
+  4000x3000 px works at 125 percent was wrong.
+
+Limits:
+
+- The windows open on the screen of the maintainer, and the results depend on the operating system and the graphics
+  card. Simulated scaling does not replace a test with several real screens.
+- The program printed values but took no screenshot, so it did not check the appearance. The maintainer tested the
+  application before the merge.
+- Internal JavaFX types can change with each version, so they are suitable for temporary checks only.
 
 ### Idea 4: Simulation Run without a Window
 
