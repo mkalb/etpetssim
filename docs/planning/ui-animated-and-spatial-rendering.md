@@ -8,7 +8,7 @@
 ## Idea
 
 The simulations are drawn as a flat 2D grid seen from above, and each drawn step replaces the previous picture at
-once. Five extensions could make the display livelier and closer to the topology of the grid:
+once. Six extensions could make the display livelier, more flexible, and closer to the topology of the grid:
 
 1. animated movement: an entity that moves to another cell (e.g., a fish in Wa-Tor) is drawn in intermediate
    positions between the two cells,
@@ -18,10 +18,12 @@ once. Five extensions could make the display livelier and closer to the topology
    cylinder when one axis wraps (e.g., Snake with wrap X and block Y), and a plane otherwise; or an isometric or side
    view of the flat grid with raised cells, possibly only as an image export,
 4. zoom and pan of the view at runtime,
-5. a short animation in the center of the canvas when a simulation starts or ends.
+5. a short animation in the center of the canvas when a simulation starts or ends,
+6. a modal dialog that shows the current step in alternative 2D and 3D views and color modes while the simulation is
+   not running.
 
-The topics are independent of each other and can be decided and implemented separately. Most of them are large or
-uncertain, so research and design come before any issue.
+Topic 6 provides the window for the 3D views of Topic 3. Otherwise, the topics are independent of each other and can be
+decided and implemented separately. Most of them are large or uncertain, so research and design come before any issue.
 
 ## Current State
 
@@ -60,7 +62,8 @@ uncertain, so research and design come before any issue.
 - A torus distorts the grid (the inner ring is shorter than the outer ring); a rendering in the plane stays the main
   view.
 - Probably a read-only view: selecting and editing cells in 3D needs picking through texture coordinates.
-- Updating the texture in every drawn step costs a snapshot of the canvas; measure it together with #54.
+- The view is shown in the dialog of Topic 6, so the texture is created only once, from the snapshot of the current
+  step. A live view would cost a snapshot of the canvas in every drawn step and is not planned.
 
 ### Variant: Isometric or Side View as an Export
 
@@ -70,6 +73,7 @@ uncertain, so research and design come before any issue.
   replacement of the 2D view. It could reuse the PNG writing of #125.
 - Open: JavaFX 3D with a `ParallelCamera`, or prisms drawn as polygons on a 2D canvas from back to front; the number of
   prisms that is feasible for large grids; and which simulations have a meaningful height.
+- Can also be shown in the dialog of Topic 6, as its last stage.
 
 ## Topic 4: Zoom and Pan
 
@@ -102,10 +106,36 @@ uncertain, so research and design come before any issue.
 - Open: whether it also appears after a cancellation, an error, and a batch run; whether it can be switched off; whether
   all simulations share one animation; and whether a sound belongs to it (`simulation-sound-ideas.md`).
 
+## Topic 6: Dialog for Alternative Views
+
+- A modal dialog shows the current step in other graphical views, which the user can rotate, and in other color modes.
+  It works for all simulations and is more flexible than the main view, which stays unchanged.
+- Available while a simulation is drawn and its state is `PAUSED`, `FINISHED`, or `CANCELED`. The dialog is modal, so
+  neither steps nor edit actions change the grid while it is open; it needs no copy of the grid model and no updates.
+- Opened with a button in the control view, next to the button of the PNG export (#125), because the control view is
+  visible in every simulation.
+- The PNG export in the control view stays, because it also works while a simulation is running. The dialog gets its own
+  save action for the selected view and reuses the PNG writing of #125.
+- Most views need only the snapshot of the canvas (`AbstractMainView.createCanvasSnapshot()`), so they work for all
+  simulations and cell shapes without code per simulation. Views with raised cells need the grid model and a height per
+  cell from each simulation.
+- Color modes are filters on the finished image, e.g., grayscale, black and white, and inverted. Different colors of the
+  same brightness look the same in grayscale. Separate color palettes per entity are a possible later extension. The
+  color modes of the Simulation Lab (`LabColorMode`) are not a model, because `LabMainView` hard-codes two separate
+  color schemes.
+- Possible stages:
+    1. the dialog with a 2D view that can be rotated by 90 degrees, the color modes, and the save action,
+    2. the 3D views of Topic 3 (plane, cylinder, and torus) with free rotation,
+    3. raised cells (variant of Topic 3).
+- Open: the final list of views and color modes; the threshold for black and white; whether a 2D view can also be
+  rotated freely or mirrored; the size of the preview for large canvases (up to 6400 x 4800 pixels) and whether such
+  an image works as a 3D texture; the size of a saved 3D view; and whether the dialog shares infrastructure with a
+  dialog for charts and statistics.
+- These points are design proposals. An issue created from this topic needs further refinement first.
+
 ## Open Questions
 
 - Which topic, if any, is worth implementing, and in which order?
 - Does animation fit the purpose of the simulations, or does it hide the discrete steps that the user observes?
 - Are animation and transitions switchable per simulation or globally (e.g., as a layout option of the config)?
-- Is the 3D view a separate window, a tab, or a replacement of the 2D canvas?
 - Does a GIF recording (#193) capture the intermediate frames or only one frame per step?
