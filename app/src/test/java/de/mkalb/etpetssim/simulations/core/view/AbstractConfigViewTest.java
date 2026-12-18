@@ -1,6 +1,7 @@
 package de.mkalb.etpetssim.simulations.core.view;
 
 import de.mkalb.etpetssim.core.AppLocalization;
+import de.mkalb.etpetssim.core.AppResources;
 import de.mkalb.etpetssim.engine.CellShape;
 import de.mkalb.etpetssim.engine.GridEdgeBehavior;
 import de.mkalb.etpetssim.engine.neighborhood.NeighborhoodMode;
@@ -21,6 +22,7 @@ import javafx.beans.value.ObservableBooleanValue;
 import javafx.event.Event;
 import javafx.scene.Node;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -43,6 +45,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.ArrayList;
@@ -63,6 +66,8 @@ final class AbstractConfigViewTest {
 
     private static final String VALIDATION_MESSAGE = "invalid";
     private static final String TITLE = "title";
+    private static final String ICON_COLLAPSE = "▲";
+    private static final String ICON_EXPAND = "▼";
 
     @BeforeAll
     static void setUpBeforeAll() {
@@ -87,6 +92,32 @@ final class AbstractConfigViewTest {
 
     private static List<Node> paneContent(TitledPane pane) {
         return assertInstanceOf(VBox.class, pane.getContent()).getChildren();
+    }
+
+    private static HBox configPaneBox(Region mainBox) {
+        VBox contentBox = assertInstanceOf(VBox.class, assertInstanceOf(ScrollPane.class, mainBox).getContent());
+        return assertInstanceOf(HBox.class, contentBox.getChildren().getFirst());
+    }
+
+    private static Button toggleButton(Region mainBox) {
+        return assertInstanceOf(Button.class, configPaneBox(mainBox).getChildren().getFirst());
+    }
+
+    private static void assertToggleButtonAction(Button button, String expectedIcon, String expectedTextKey) {
+        String expectedText = AppLocalization.getText(expectedTextKey);
+        assertAll(
+                () -> assertEquals(expectedIcon, button.getText()),
+                () -> assertEquals(expectedText, button.getTooltip().getText()),
+                () -> assertEquals(expectedText, button.getAccessibleText())
+        );
+    }
+
+    private static void assertCollapseAction(Button button) {
+        assertToggleButtonAction(button, ICON_COLLAPSE, SimulationLocalizationKeys.CONFIG_SECTIONS_COLLAPSE_TOOLTIP);
+    }
+
+    private static void assertExpandAction(Button button) {
+        assertToggleButtonAction(button, ICON_EXPAND, SimulationLocalizationKeys.CONFIG_SECTIONS_EXPAND_TOOLTIP);
     }
 
     private static ListView<?> createPopupList(AtomicInteger confirmationCount) {
@@ -166,11 +197,118 @@ final class AbstractConfigViewTest {
             view.viewModel.registerRule(new SimpleBooleanProperty(true), VALIDATION_MESSAGE);
 
             assertAll(
-                    () -> assertEquals(List.of(pane), paneBox.getChildren()),
+                    () -> assertEquals(List.of(toggleButton(mainBox), pane), paneBox.getChildren()),
                     () -> assertFalse(visibleWithoutIssues),
                     () -> assertTrue(validationLabel.isVisible()),
                     () -> assertTrue(validationLabel.isManaged()),
                     () -> assertEquals(VALIDATION_MESSAGE, validationLabel.getText())
+            );
+        });
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "true, true, false",
+            "true, false, false",
+            "false, true, false",
+            "false, false, true"
+    })
+    void testCreateConfigMainBoxTogglesAllPanes(boolean firstExpanded, boolean secondExpanded,
+                                                boolean expectedExpanded) {
+        FXTestSupport.runAndWait(() -> {
+            TestConfigView view = createView(true);
+            TitledPane first = view.createConfigTitledPane(TITLE, createLabeledTextField());
+            TitledPane second = view.createConfigTitledPane(TITLE, createLabeledTextField());
+            Button button = toggleButton(view.createConfigMainBox(first, second));
+            first.setExpanded(firstExpanded);
+            second.setExpanded(secondExpanded);
+
+            button.fire();
+
+            assertAll(
+                    () -> assertEquals(expectedExpanded, first.isExpanded()),
+                    () -> assertEquals(expectedExpanded, second.isExpanded())
+            );
+        });
+    }
+
+    @Test
+    void testCreateConfigMainBoxUpdatesToggleButtonWithPanes() {
+        FXTestSupport.runAndWait(() -> {
+            TestConfigView view = createView(true);
+            TitledPane first = view.createConfigTitledPane(TITLE, createLabeledTextField());
+            TitledPane second = view.createConfigTitledPane(TITLE, createLabeledTextField());
+            Button button = toggleButton(view.createConfigMainBox(first, second));
+            assertCollapseAction(button);
+
+            first.setExpanded(false);
+            assertCollapseAction(button);
+
+            second.setExpanded(false);
+            assertExpandAction(button);
+
+            first.setExpanded(true);
+            assertCollapseAction(button);
+        });
+    }
+
+    @Test
+    void testCreateConfigMainBoxIgnoresPanesWithoutControls() {
+        FXTestSupport.runAndWait(() -> {
+            TestConfigView view = createView(true);
+            TitledPane emptyPane = view.createConfigTitledPane(TITLE);
+            TitledPane pane = view.createConfigTitledPane(TITLE, createLabeledTextField());
+            Button button = toggleButton(view.createConfigMainBox(emptyPane, pane));
+
+            button.fire();
+            boolean expandedAfterCollapse = pane.isExpanded();
+            assertExpandAction(button);
+
+            button.fire();
+
+            assertAll(
+                    () -> assertFalse(expandedAfterCollapse),
+                    () -> assertTrue(pane.isExpanded()),
+                    () -> assertFalse(emptyPane.isExpanded())
+            );
+        });
+    }
+
+    @ParameterizedTest
+    @EnumSource(SimulationState.class)
+    void testCreateConfigMainBoxKeepsToggleButtonEnabled(SimulationState simulationState) {
+        FXTestSupport.runAndWait(() -> {
+            TestConfigView view = createView(true);
+            Button button = toggleButton(view.buildConfigRegion());
+
+            view.viewModel.simulationState().set(simulationState);
+
+            assertAll(
+                    () -> assertFalse(button.isDisabled()),
+                    () -> assertTrue(button.isFocusTraversable())
+            );
+        });
+    }
+
+    @Test
+    void testCreateConfigMainBoxAlignsToggleButtonWithTitles() {
+        FXTestSupport.runAndWait(() -> {
+            TestConfigView view = createView(true);
+            TitledPane pane = view.createConfigTitledPane(TITLE, createLabeledTextField());
+            pane.setAnimated(false);
+            pane.setExpanded(false);
+            Region mainBox = view.createConfigMainBox(pane);
+            Button button = toggleButton(mainBox);
+            Scene scene = new Scene(mainBox);
+            scene.getStylesheets().add(AppResources.getCssUrl("scene.css").orElseThrow());
+            mainBox.applyCss();
+            mainBox.resize(600, 300);
+            mainBox.layout();
+
+            assertAll(
+                    () -> assertEquals(pane.getLayoutY(), button.getLayoutY(), 0.0d),
+                    () -> assertTrue(button.getHeight() <= pane.getHeight(),
+                            () -> "button=" + button.getHeight() + ", pane=" + pane.getHeight())
             );
         });
     }

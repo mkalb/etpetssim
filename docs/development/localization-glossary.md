@@ -111,6 +111,9 @@ the English name; a descriptive title is translated (`Außerirdische Haustiere`)
 |-------------------------|-------------------------|-----------|------------------------------------------------------------|
 | `simulation`            | `Simulation`            | general   |                                                            |
 | `configuration`         | `Konfiguration`         | general   | simulation parameters                                      |
+| `configuration section` | `Konfigurationsbereich` | project   | collapsible part of the configuration                      |
+| `collapse`              | `einklappen`            | general   | a configuration section                                    |
+| `expand`                | `aufklappen`            | general   | a configuration section                                    |
 | `structure`             | `Struktur`              | project   | configuration section                                      |
 | `layout`                | `Layout`                | project   | configuration section; English term                        |
 | `initialization`        | `Initialisierung`       | project   | configuration section                                      |

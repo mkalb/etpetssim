@@ -173,6 +173,7 @@
 .config-radiobutton:focused .radio,
 .config-spinner:focus-within,
 .config-text-hbox > .text-field:focused,
+.config-toggle-button:focused,
 .simulation-edit-toolbar-button:focused,
 .simulation-edit-toolbar-combobox:focused,
 .control-button:focused {
@@ -576,6 +577,33 @@
 .config-hbox {
     -fx-spacing: 10;
     -fx-padding: 10;
+}
+
+/* The vertical padding and the font are those of the titles, so that the button is as high as a collapsed pane */
+.config-toggle-button {
+    -fx-min-width: 28;
+    -fx-pref-width: 28;
+    -fx-max-width: 28;
+    -fx-padding: 12 0;
+    -fx-background-color: -app-surface-raised;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+    -fx-border-color: -app-accent;
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-accent;
+    -fx-cursor: hand;
+}
+
+.config-toggle-button:hover {
+    -fx-background-color: -app-accent-hover;
+    -fx-text-fill: -app-text-on-accent;
+}
+
+.config-toggle-button:pressed {
+    -fx-background-color: -app-accent;
+    -fx-text-fill: -app-text-on-accent;
 }
 
 .config-validation-label {

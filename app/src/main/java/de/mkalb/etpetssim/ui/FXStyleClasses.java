@@ -30,6 +30,7 @@ public final class FXStyleClasses {
     public static final String CONFIG_SPINNER_HBOX = "config-spinner-hbox";
     public static final String CONFIG_TEXT_HBOX = "config-text-hbox";
     public static final String CONFIG_TITLEDPANE = "config-titledpane";
+    public static final String CONFIG_TOGGLE_BUTTON = "config-toggle-button";
     public static final String CONFIG_VALIDATION_LABEL = "config-validation-label";
     public static final String CONFIG_VBOX = "config-vbox";
     public static final String CONTROL_BUTTON = "control-button";
