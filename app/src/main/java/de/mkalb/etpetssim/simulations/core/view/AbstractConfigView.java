@@ -55,6 +55,7 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
     private static final String BUTTON_TEXT_EXPAND = "▼";
 
     protected final VM viewModel;
+    private @Nullable Button toggleButton;
 
     protected AbstractConfigView(VM viewModel) {
         this.viewModel = viewModel;
@@ -132,7 +133,9 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
     public abstract Region buildConfigRegion();
 
     protected final Region createConfigMainBox(TitledPane... titledPanes) {
-        HBox configHBox = new HBox(createToggleButton(titledPanes));
+        Button newToggleButton = createToggleButton(titledPanes);
+        toggleButton = newToggleButton;
+        HBox configHBox = new HBox(newToggleButton);
         configHBox.getChildren().addAll(titledPanes);
         configHBox.getStyleClass().add(FXStyleClasses.CONFIG_HBOX);
 
@@ -420,6 +423,15 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
     protected final String formatIntRangeTooltip(String key, InputDoubleIntRangeProperty property) {
         return AppLocalization.getFormattedText(key,
                 property.min(), property.max());
+    }
+
+    /**
+     * Returns the button that collapses and expands all config panes.
+     *
+     * @return the button, or {@code null} before the config region is built
+     */
+    final @Nullable Button toggleButton() {
+        return toggleButton;
     }
 
     @SuppressWarnings("unchecked")

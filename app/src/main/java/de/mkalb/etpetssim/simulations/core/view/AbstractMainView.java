@@ -48,6 +48,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.SplitPane;
 import javafx.scene.image.WritableImage;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -148,6 +149,7 @@ public abstract class AbstractMainView<
             DRAW_THROTTLER_MAX_SKIPS);
     private final BooleanProperty canvasDrawn = new SimpleBooleanProperty();
     private final CanvasImageExporter imageExporter = new CanvasImageExporter();
+    private final SimulationShortcuts shortcuts;
     protected @Nullable Font cellFont;
     protected @Nullable Font cellEmojiFont;
     private @Nullable CanvasPainters canvasPainters;
@@ -165,6 +167,12 @@ public abstract class AbstractMainView<
         this.controlView = controlView;
         this.observationView = observationView;
         this.entityDescriptorRegistry = entityDescriptorRegistry;
+        shortcuts = new SimulationShortcuts(Map.of(
+                KeyCode.F2, editToolBar::editModeButton,
+                KeyCode.F5, controlView::actionButton,
+                KeyCode.F6, controlView::cancelButton,
+                KeyCode.F9, configView::toggleButton,
+                KeyCode.F12, controlView::exportImageButton));
 
         baseCanvas = new Canvas(INITIAL_CANVAS_WIDTH, INITIAL_CANVAS_HEIGHT);
         dynamicCanvas = new Canvas(INITIAL_CANVAS_WIDTH, INITIAL_CANVAS_HEIGHT);
@@ -302,6 +310,7 @@ public abstract class AbstractMainView<
         registerOverlayPrimaryClickHandler();
         controlView.registerExportImageHandler(this::handleExportImage,
                 canvasDrawn.and(imageExporter.writingProperty().not()));
+        shortcuts.register(mainRegionPane);
 
         mainRegion = mainRegionPane;
         return mainRegionPane;
@@ -309,6 +318,7 @@ public abstract class AbstractMainView<
 
     @Override
     public SimulationShutdownHandle shutdownSimulation() {
+        shortcuts.unregister();
         if (selectedGridCellListener != null) {
             viewModel.selectedGridCellProperty().removeListener(selectedGridCellListener);
             selectedGridCellListener = null;

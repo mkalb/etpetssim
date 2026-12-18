@@ -27,6 +27,7 @@ The application name `Extraterrestrial Pets Simulation` is not translated.
 | `header`                | `Kopfzeile`              | general | used in the help text                                      |
 | `manual`                | `Anleitung`              | general | simulation docs on GitHub; header link text                |
 | `language`              | `Sprache`                | general |                                                            |
+| `keyboard shortcut`     | `Tastenkürzel`           | general | used in the help text                                      |
 | `user interface`        | `Benutzeroberfläche`     | general |                                                            |
 | `command-line argument` | `Kommandozeilenargument` | general | `argument`/`Argument` where the context is clear           |
 | `flag`                  | `Flag`                   | general | command-line argument; English term                        |

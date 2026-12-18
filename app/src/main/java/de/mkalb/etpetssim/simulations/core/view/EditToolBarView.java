@@ -98,7 +98,8 @@ final class EditToolBarView<CTX extends SimulationUserActionContext> {
 
         Button editButton = new Button(AppLocalization.getText(SimulationLocalizationKeys.SIMULATION_TOOLBAR_EDIT));
         configureEditToolBarButton(editButton, SimulationLocalizationKeys.SIMULATION_TOOLBAR_EDIT_TOOLTIP);
-        editButton.setOnAction(_ -> editModeProperty.set(!editModeProperty.get()));
+        // The button is hidden while the edit mode is on, but its shortcut also switches the edit mode off
+        editButton.setOnAction(_ -> toggleEditMode(editModeProperty, selectedToolId));
         bindVisibility(editButton, editModeProperty.not());
 
         editModeButton = editButton;
@@ -110,6 +111,22 @@ final class EditToolBarView<CTX extends SimulationUserActionContext> {
         editAffordanceScrollPane.disableProperty().bind(simulationState.isNotEqualTo(SimulationState.PAUSED));
         editAffordanceScrollPane.setVisible(true);
         editAffordanceScrollPane.setManaged(true);
+    }
+
+    /**
+     * Returns the button that switches the edit mode on and, although it is hidden then, also off.
+     *
+     * @return the button, or {@code null} while there are no editing tools
+     */
+    @Nullable Button editModeButton() {
+        return editModeButton;
+    }
+
+    private void toggleEditMode(BooleanProperty editModeProperty, ObjectProperty<String> selectedToolId) {
+        if (editModeProperty.get()) {
+            selectedToolId.set(SimulationUserActionDescriptor.SELECT_TOOL_ID);
+        }
+        editModeProperty.set(!editModeProperty.get());
     }
 
     private void registerEditAffordanceWheelScroll() {

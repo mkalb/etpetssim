@@ -46,8 +46,12 @@ import de.mkalb.etpetssim.ui.FXPaintFactory;
 import de.mkalb.etpetssim.ui.FXStyleClasses;
 import de.mkalb.etpetssim.ui.GridGeometry;
 import de.mkalb.etpetssim.ui.InputChoiceProperty;
+import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
+import javafx.event.Event;
+import javafx.event.EventTarget;
+import javafx.event.EventType;
 import javafx.geometry.Dimension2D;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
@@ -56,9 +60,13 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Spinner;
 import javafx.scene.control.SplitPane;
+import javafx.scene.control.TitledPane;
 import javafx.scene.image.PixelReader;
 import javafx.scene.image.WritableImage;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -79,6 +87,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -176,6 +185,20 @@ final class AbstractMainViewTest {
         return assertInstanceOf(StackPane.class, canvasScrollPane.getContent());
     }
 
+    private static Scene createScene(RecordingMainView view) {
+        Region mainRegion = view.buildMainRegion();
+        Scene scene = new Scene(mainRegion, 1_200.0d, 900.0d);
+        mainRegion.applyCss();
+        mainRegion.layout();
+        return scene;
+    }
+
+    private static void pressAndRelease(EventTarget target, KeyCode keyCode) {
+        for (EventType<KeyEvent> eventType : List.of(KeyEvent.KEY_PRESSED, KeyEvent.KEY_RELEASED)) {
+            Event.fireEvent(target, new KeyEvent(eventType, "", "", keyCode, false, false, false, false));
+        }
+    }
+
     private static GridStructure createStructure(GridEdgeBehavior edgeBehavior) {
         return new GridStructure(new GridTopology(CellShape.SQUARE, edgeBehavior), new GridSize(16, 16));
     }
@@ -267,6 +290,149 @@ final class AbstractMainViewTest {
             var secondRegion = view.buildMainRegion();
 
             assertSame(firstRegion, secondRegion);
+        });
+    }
+
+    @Test
+    void testBuildMainRegionRegistersEditModeShortcut() throws InterruptedException {
+        RecordingMainView view = startPausedAndAwaitInitialDraw();
+
+        FXTestSupport.runAndWait(() -> {
+            Scene scene = createScene(view);
+            BooleanProperty editModeActive = view.viewModel.editModeActiveProperty();
+
+            pressAndRelease(scene, KeyCode.F2);
+            boolean activeAfterFirstPress = editModeActive.get();
+            view.viewModel.selectedUserActionToolIdProperty().set(TOOL_ID_OTHER);
+            pressAndRelease(scene, KeyCode.F2);
+            boolean activeAfterSecondPress = editModeActive.get();
+            view.controlViewModel().requestCancelButton();
+            pressAndRelease(scene, KeyCode.F2);
+
+            assertAll(
+                    () -> assertTrue(activeAfterFirstPress),
+                    () -> assertFalse(activeAfterSecondPress),
+                    () -> assertEquals(SimulationUserActionDescriptor.SELECT_TOOL_ID,
+                            view.viewModel.selectedUserActionToolIdProperty().get()),
+                    () -> assertEquals(SimulationState.CANCELED, view.viewModel.getSimulationState()),
+                    () -> assertFalse(editModeActive.get())
+            );
+            view.shutdownSimulation();
+        });
+    }
+
+    @Test
+    void testBuildMainRegionRegistersActionAndCancelShortcuts() throws InterruptedException {
+        RecordingMainView view = startPausedAndAwaitInitialDraw();
+
+        FXTestSupport.runAndWait(() -> {
+            Scene scene = createScene(view);
+
+            pressAndRelease(scene, KeyCode.F5);
+            SimulationState stateAfterResume = view.viewModel.getSimulationState();
+            pressAndRelease(scene, KeyCode.F5);
+            SimulationState stateAfterPause = view.viewModel.getSimulationState();
+            pressAndRelease(scene, KeyCode.F6);
+
+            assertAll(
+                    () -> assertEquals(SimulationState.RUNNING_TIMED, stateAfterResume),
+                    () -> assertEquals(SimulationState.PAUSED, stateAfterPause),
+                    () -> assertEquals(SimulationState.CANCELED, view.viewModel.getSimulationState())
+            );
+            view.shutdownSimulation();
+        });
+    }
+
+    @Test
+    void testBuildMainRegionStartsWithUncommittedSpinnerValue() throws InterruptedException {
+        RecordingMainView view = FXTestSupport.supplyAndWaitNonNull(AbstractMainViewTest::createRecordingMainView);
+        CountDownLatch initialDraw = view.expectDraws(1);
+        FXTestSupport.runAndWait(() -> {
+            Scene scene = createScene(view);
+            Spinner<?> widthSpinner = assertInstanceOf(Spinner.class, scene.getRoot().lookup(".spinner"));
+            widthSpinner.requestFocus();
+            widthSpinner.getEditor().setText("48");
+
+            pressAndRelease(widthSpinner, KeyCode.F5);
+        });
+
+        assertTrue(initialDraw.await(FXTestSupport.DEFAULT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
+        FXTestSupport.runAndWait(() -> {
+            assertEquals(48, view.viewModel.getCurrentConfig().gridWidth());
+            view.shutdownSimulation();
+        });
+    }
+
+    @Test
+    void testBuildMainRegionRegistersConfigShortcut() {
+        FXTestSupport.runAndWait(() -> {
+            RecordingMainView view = createRecordingMainView();
+            Scene scene = createScene(view);
+            List<TitledPane> panes = scene.getRoot().lookupAll("." + FXStyleClasses.CONFIG_TITLEDPANE).stream()
+                    .map(TitledPane.class::cast)
+                    .toList();
+            boolean expandedBefore = panes.stream().anyMatch(TitledPane::isExpanded);
+
+            pressAndRelease(scene, KeyCode.F9);
+
+            assertAll(
+                    () -> assertTrue(expandedBefore),
+                    () -> assertTrue(panes.stream().noneMatch(TitledPane::isExpanded))
+            );
+            view.shutdownSimulation();
+        });
+    }
+
+    @Test
+    void testBuildMainRegionRegistersExportShortcut() throws InterruptedException {
+        RecordingMainView view = startPausedAndAwaitInitialDraw();
+
+        FXTestSupport.runAndWait(() -> {
+            Scene scene = createScene(view);
+            AtomicInteger exportCount = new AtomicInteger();
+            exportImageButton(view.buildMainRegion()).setOnAction(_ -> exportCount.incrementAndGet());
+
+            pressAndRelease(scene, KeyCode.F12);
+            pressAndRelease(scene, KeyCode.F12);
+
+            assertEquals(2, exportCount.get());
+            view.shutdownSimulation();
+        });
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "simulation.toolbar.edit.tooltip, F2",
+            "control.start.tooltip, F5",
+            "control.pause.tooltip, F5",
+            "control.resume.tooltip, F5",
+            "control.cancel.tooltip, F6",
+            "config.sections.collapse.tooltip, F9",
+            "config.sections.expand.tooltip, F9",
+            "control.exportimage.tooltip, F12"
+    })
+    void testBuildMainRegionNamesShortcutsInTooltips(String tooltipKey, KeyCode keyCode) {
+        for (AppLocalization.CountryLocale countryLocale : AppLocalization.CountryLocale.values()) {
+            String tooltip = AppResources.getBundle(countryLocale.countryLocale()).orElseThrow()
+                    .getString(tooltipKey);
+
+            assertTrue(tooltip.endsWith("(" + keyCode.getName() + ")"), tooltip);
+        }
+    }
+
+    @Test
+    void testShutdownSimulationUnregistersShortcuts() {
+        FXTestSupport.runAndWait(() -> {
+            RecordingMainView view = createRecordingMainView();
+            Scene scene = createScene(view);
+            view.shutdownSimulation();
+            List<TitledPane> panes = scene.getRoot().lookupAll("." + FXStyleClasses.CONFIG_TITLEDPANE).stream()
+                    .map(TitledPane.class::cast)
+                    .toList();
+
+            pressAndRelease(scene, KeyCode.F9);
+
+            assertTrue(panes.stream().anyMatch(TitledPane::isExpanded));
         });
     }
 

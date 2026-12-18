@@ -34,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -397,6 +398,41 @@ final class EditToolBarViewTest {
             fixture.button(3).fire();
 
             assertEquals(List.of(GLOBAL_DESCRIPTOR), fixture.globalActions());
+        });
+    }
+
+    @Test
+    void testEditModeButton() {
+        FXTestSupport.runAndWait(() -> {
+            Fixture fixture = createRebuiltFixture(new Label());
+            Button buttonAfterRebuild = fixture.view().editModeButton();
+            Button expectedButton = fixture.button(0);
+
+            fixture.view().clear();
+
+            assertAll(
+                    () -> assertSame(expectedButton, buttonAfterRebuild),
+                    () -> assertNull(fixture.view().editModeButton())
+            );
+        });
+    }
+
+    @Test
+    void testToggleEditModeSelectsSelectToolWhenSwitchedOff() {
+        FXTestSupport.runAndWait(() -> {
+            Fixture fixture = createRebuiltFixture(new Label());
+            fixture.button(0).fire();
+            fixture.toggleButton(2).fire();
+            String toolIdInEditMode = fixture.selectedToolId().get();
+
+            fixture.button(0).fire();
+
+            assertAll(
+                    () -> assertEquals(TOOL_ID_CELL, toolIdInEditMode),
+                    () -> assertFalse(fixture.editMode().get()),
+                    () -> assertEquals(SimulationUserActionDescriptor.SELECT_TOOL_ID, fixture.selectedToolId().get()),
+                    () -> assertTrue(fixture.toggleButton(1).isSelected())
+            );
         });
     }
 
