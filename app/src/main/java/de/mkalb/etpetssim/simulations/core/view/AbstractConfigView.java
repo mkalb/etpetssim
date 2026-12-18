@@ -14,15 +14,20 @@ import de.mkalb.etpetssim.ui.InputDoubleIntRangeProperty;
 import de.mkalb.etpetssim.ui.InputDoubleProperty;
 import de.mkalb.etpetssim.ui.InputIntegerIntervalProperty;
 import de.mkalb.etpetssim.ui.InputIntegerProperty;
+import javafx.beans.Observable;
 import javafx.beans.binding.Bindings;
+import javafx.beans.binding.BooleanBinding;
+import javafx.beans.binding.StringBinding;
 import javafx.beans.value.ObservableBooleanValue;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Skin;
 import javafx.scene.control.TitledPane;
+import javafx.scene.control.Tooltip;
 import javafx.scene.control.skin.ComboBoxListViewSkin;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -33,6 +38,7 @@ import javafx.scene.layout.VBox;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
@@ -44,6 +50,9 @@ import java.util.function.Consumer;
  * @param <VM>  config view model type
  */
 public abstract class AbstractConfigView<CON extends SimulationConfig, VM extends AbstractConfigViewModel<CON>> {
+
+    private static final String BUTTON_TEXT_COLLAPSE = "▲";
+    private static final String BUTTON_TEXT_EXPAND = "▼";
 
     protected final VM viewModel;
 
@@ -78,6 +87,44 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
     }
 
     /**
+     * Creates the button that collapses all collapsible panes when at least one of them is expanded, and otherwise
+     * expands them all. Its icon, tooltip, and accessible text describe the action of the next click.
+     *
+     * @param titledPanes the config panes; panes that are not collapsible are ignored
+     * @return the button
+     */
+    private static Button createToggleButton(TitledPane... titledPanes) {
+        List<TitledPane> collapsiblePanes = Arrays.stream(titledPanes)
+                .filter(TitledPane::isCollapsible)
+                .toList();
+        BooleanBinding anyExpanded = Bindings.createBooleanBinding(
+                () -> collapsiblePanes.stream().anyMatch(TitledPane::isExpanded),
+                collapsiblePanes.stream().map(TitledPane::expandedProperty).toArray(Observable[]::new)
+        );
+        StringBinding actionText = Bindings.when(anyExpanded)
+                .then(AppLocalization.getText(SimulationLocalizationKeys.CONFIG_SECTIONS_COLLAPSE_TOOLTIP))
+                .otherwise(AppLocalization.getText(SimulationLocalizationKeys.CONFIG_SECTIONS_EXPAND_TOOLTIP));
+
+        Tooltip tooltip = new Tooltip();
+        tooltip.textProperty().bind(actionText);
+
+        Button button = new Button();
+        button.getStyleClass().add(FXStyleClasses.CONFIG_TOGGLE_BUTTON);
+        button.textProperty().bind(Bindings.when(anyExpanded)
+                .then(BUTTON_TEXT_COLLAPSE)
+                .otherwise(BUTTON_TEXT_EXPAND));
+        button.accessibleTextProperty().bind(actionText);
+        button.setTooltip(tooltip);
+        button.setOnAction(_ -> toggleExpanded(collapsiblePanes));
+        return button;
+    }
+
+    private static void toggleExpanded(List<TitledPane> collapsiblePanes) {
+        boolean expand = collapsiblePanes.stream().noneMatch(TitledPane::isExpanded);
+        collapsiblePanes.forEach(pane -> pane.setExpanded(expand));
+    }
+
+    /**
      * Builds the configuration UI region.
      *
      * @return root region for simulation configuration
@@ -85,7 +132,8 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
     public abstract Region buildConfigRegion();
 
     protected final Region createConfigMainBox(TitledPane... titledPanes) {
-        HBox configHBox = new HBox(titledPanes);
+        HBox configHBox = new HBox(createToggleButton(titledPanes));
+        configHBox.getChildren().addAll(titledPanes);
         configHBox.getStyleClass().add(FXStyleClasses.CONFIG_HBOX);
 
         Label configValidationLabel = FXComponentFactory.createLabel("", FXStyleClasses.CONFIG_VALIDATION_LABEL);

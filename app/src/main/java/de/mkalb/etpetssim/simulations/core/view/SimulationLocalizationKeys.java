@@ -19,6 +19,8 @@ public final class SimulationLocalizationKeys {
     public static final String CONFIG_GRID_WIDTH = "config.grid.width";
     public static final String CONFIG_GRID_WIDTH_TOOLTIP = "config.grid.width.tooltip";
     public static final String CONFIG_NEIGHBORHOOD_MODE_TOOLTIP = "config.neighborhoodmode.tooltip";
+    public static final String CONFIG_SECTIONS_COLLAPSE_TOOLTIP = "config.sections.collapse.tooltip";
+    public static final String CONFIG_SECTIONS_EXPAND_TOOLTIP = "config.sections.expand.tooltip";
     public static final String CONFIG_SEED = "config.seed";
     public static final String CONFIG_SEED_ADOPT_TOOLTIP = "config.seed.adopt.tooltip";
     public static final String CONFIG_SEED_CLEAR_TOOLTIP = "config.seed.clear.tooltip";
