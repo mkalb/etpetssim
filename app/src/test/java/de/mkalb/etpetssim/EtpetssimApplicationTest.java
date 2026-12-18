@@ -9,6 +9,7 @@ import de.mkalb.etpetssim.simulations.core.SimulationShutdownHandle;
 import de.mkalb.etpetssim.simulations.core.SimulationType;
 import de.mkalb.etpetssim.simulations.core.view.SimulationMainView;
 import de.mkalb.etpetssim.testsupport.FXTestSupport;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.layout.Region;
 import org.jspecify.annotations.NonNull;
@@ -17,6 +18,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.List;
 import java.util.Locale;
@@ -32,6 +35,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Execution(ExecutionMode.SAME_THREAD)
 final class EtpetssimApplicationTest {
+
+    private static final Rectangle2D VISUAL_BOUNDS = new Rectangle2D(-1_920.0d, 40.0d, 1_920.0d, 1_000.0d);
 
     @BeforeAll
     static void setUpBeforeAll() {
@@ -73,6 +78,65 @@ final class EtpetssimApplicationTest {
     @Test
     void testResolveManualUrlReturnsEmptyForSimulationLab() {
         assertTrue(EtpetssimApplication.resolveManualUrl(SimulationType.SIMULATION_LAB).isEmpty());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "-1500, 200, 1000, 700",
+            "-1500, 200, 1001, 701",
+            "-1500, 200, 960, 600",
+            "-2100, 200, 960, 600",
+            "-1500, 900, 960, 600"
+    })
+    void testComputeWindowBoundsReturnsCurrentBoundsWhenContentFits(double x, double y, double requiredWidth,
+                                                                    double requiredHeight) {
+        Rectangle2D currentBounds = new Rectangle2D(x, y, 1_000.0d, 700.0d);
+
+        assertEquals(currentBounds, EtpetssimApplication.computeWindowBounds(
+                currentBounds, requiredWidth, requiredHeight, VISUAL_BOUNDS));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "-1500, 200, 1002, 700, -1501, 200, 1002, 700",
+            "-1500, 200, 1200, 800, -1600, 150, 1200, 800",
+            "-1500, 200, 1200, 600, -1600, 200, 1200, 700",
+            "-1500, 200, 900, 800, -1500, 150, 1000, 800",
+            "-1900, 60, 1200, 800, -1920, 40, 1200, 800",
+            "-1020, 320, 1200, 800, -1200, 240, 1200, 800",
+            "-1500, 200, 2500, 1500, -1920, 40, 1920, 1000"
+    })
+    void testComputeWindowBoundsGrowsAroundCenterWithinVisualBounds(double x, double y, double requiredWidth,
+                                                                    double requiredHeight, double expectedX,
+                                                                    double expectedY, double expectedWidth,
+                                                                    double expectedHeight) {
+        Rectangle2D currentBounds = new Rectangle2D(x, y, 1_000.0d, 700.0d);
+
+        assertEquals(new Rectangle2D(expectedX, expectedY, expectedWidth, expectedHeight),
+                EtpetssimApplication.computeWindowBounds(
+                        currentBounds, requiredWidth, requiredHeight, VISUAL_BOUNDS));
+    }
+
+    @Test
+    void testComputeWindowBoundsIgnoresExcessWithinTolerance() {
+        Rectangle2D currentBounds = new Rectangle2D(-2_100.0d, 200.0d, 1_000.0d, 1_000.5d);
+
+        assertEquals(currentBounds, EtpetssimApplication.computeWindowBounds(
+                currentBounds, 960.0d, 600.0d, VISUAL_BOUNDS));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "-2000, 0, 2400, 1200, -1920, 40, 1920, 1000",
+            "-1500, 0, 1000, 1200, -1500, 40, 1000, 1000",
+            "-2000, 200, 2400, 700, -1920, 200, 1920, 700"
+    })
+    void testComputeWindowBoundsShrinksToVisualBounds(double x, double y, double width, double height,
+                                                      double expectedX, double expectedY, double expectedWidth,
+                                                      double expectedHeight) {
+        assertEquals(new Rectangle2D(expectedX, expectedY, expectedWidth, expectedHeight),
+                EtpetssimApplication.computeWindowBounds(
+                        new Rectangle2D(x, y, width, height), 960.0d, 600.0d, VISUAL_BOUNDS));
     }
 
     @Test

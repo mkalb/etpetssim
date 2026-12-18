@@ -71,6 +71,10 @@ public final class EtpetssimApplication extends Application {
     private static final double DEFAULT_WINDOW_MARGIN = 8.0d;
     private static final double MIN_WINDOW_WIDTH = 960.0d;
     private static final double MIN_WINDOW_HEIGHT = 600.0d;
+    /**
+     * Change of the window size in pixels that is ignored, because display scaling may round the size of the stage.
+     */
+    private static final double WINDOW_SIZE_TOLERANCE = 1.0d;
     private static final long TERMINATION_TIMEOUT_SECONDS = 5L;
 
     private final List<SimulationShutdownHandle> pendingShutdownHandles = new ArrayList<>();
@@ -87,6 +91,39 @@ public final class EtpetssimApplication extends Application {
     static Optional<String> resolveManualUrl(SimulationType simulationType) {
         return simulationType.docFileName()
                 .map(docFileName -> AppRepository.resolveFileUrl(SIMULATION_DOCS_PATH + docFileName));
+    }
+
+    /**
+     * Computes the bounds of the window for new content.
+     *
+     * <p>The window never shrinks, except to fit into the visual bounds. If its size changes, it keeps its center and
+     * is moved only as far as necessary to stay within the visual bounds; otherwise, the current bounds are returned
+     * unchanged, even if they are partly outside the visual bounds. A change of at most
+     * {@value #WINDOW_SIZE_TOLERANCE} pixels in width and height does not count as a change of the size.
+     *
+     * @param currentBounds  current bounds of the window including the decoration
+     * @param requiredWidth  width required by the content including the decoration
+     * @param requiredHeight height required by the content including the decoration
+     * @param visualBounds   visual bounds of the screen that contains the window
+     * @return new bounds of the window including the decoration
+     */
+    static Rectangle2D computeWindowBounds(Rectangle2D currentBounds, double requiredWidth, double requiredHeight,
+                                           Rectangle2D visualBounds) {
+        double width = Math.min(Math.max(currentBounds.getWidth(), requiredWidth), visualBounds.getWidth());
+        double height = Math.min(Math.max(currentBounds.getHeight(), requiredHeight), visualBounds.getHeight());
+        if ((Math.abs(width - currentBounds.getWidth()) <= WINDOW_SIZE_TOLERANCE)
+                && (Math.abs(height - currentBounds.getHeight()) <= WINDOW_SIZE_TOLERANCE)) {
+            return currentBounds;
+        }
+
+        double centeredX = currentBounds.getMinX() + ((currentBounds.getWidth() - width) / 2.0d);
+        double centeredY = currentBounds.getMinY() + ((currentBounds.getHeight() - height) / 2.0d);
+        // Not Math.clamp: rounding may put the upper limit slightly below the lower one, which it rejects
+        return new Rectangle2D(
+                Math.max(visualBounds.getMinX(), Math.min(centeredX, visualBounds.getMaxX() - width)),
+                Math.max(visualBounds.getMinY(), Math.min(centeredY, visualBounds.getMaxY() - height)),
+                width,
+                height);
     }
 
     /**
@@ -426,11 +463,12 @@ public final class EtpetssimApplication extends Application {
     }
 
     /**
-     * Adjusts stage size and position to fit the current screen's visual bounds.
+     * Adjusts stage size and position to its content and the current screen's visual bounds.
      *
-     * <p>Iconified stages are left unchanged, full-screen stages adopt the visual bounds,
-     * and maximized or normal stages are resized and repositioned with decoration and
-     * margin handling. The minimum size of a stage that is not iconified is set to 960x600 pixels including the
+     * <p>Iconified stages are left unchanged, full-screen stages adopt the visual bounds, and maximized stages are
+     * maximized again. A normal stage keeps its size and position if its content fits; otherwise, it grows around its
+     * center and is moved only as far as necessary to stay within the visual bounds. It shrinks only if it exceeds the
+     * visual bounds. The minimum size of a stage that is not iconified is set to 960x600 pixels including the
      * decoration, or to the visual bounds where these are smaller.
      *
      * <p>Intended to run from {@link Platform#runLater(Runnable)} after
@@ -446,6 +484,11 @@ public final class EtpetssimApplication extends Application {
             AppLogger.info("EtpetssimApplication: Stage is minimized, layout not adjusted");
             return;
         }
+
+        // Read the bounds and the decoration first, because setting the minimum size may already resize the stage
+        Rectangle2D currentBounds = new Rectangle2D(stage.getX(), stage.getY(), stage.getWidth(), stage.getHeight());
+        double decoWidth = Math.max(0, stage.getWidth() - stage.getScene().getWidth());
+        double decoHeight = Math.max(0, stage.getHeight() - stage.getScene().getHeight());
 
         Screen screen = resolveScreenContainingStage(stage);
         Rectangle2D visualBounds = screen.getVisualBounds();
@@ -497,8 +540,6 @@ public final class EtpetssimApplication extends Application {
             double prefWidth = Math.max(0, root.prefWidth(-1));
             double prefHeight = Math.max(0, root.prefHeight(-1));
 
-            double decoWidth = Math.max(0, stage.getWidth() - stage.getScene().getWidth());
-            double decoHeight = Math.max(0, stage.getHeight() - stage.getScene().getHeight());
             if ((decoWidth == 0) || (decoHeight == 0)) {
                 decoWidth = FALLBACK_WINDOW_DECORATION_WIDTH;
                 decoHeight = FALLBACK_WINDOW_DECORATION_HEIGHT;
@@ -515,11 +556,16 @@ public final class EtpetssimApplication extends Application {
             stage.setMaxWidth(visualBounds.getWidth());
             stage.setMaxHeight(visualBounds.getHeight());
 
-            stage.setWidth(Math.min(prefWidth + decoWidth + DEFAULT_WINDOW_MARGIN, visualBounds.getWidth()));
-            stage.setHeight(Math.min(prefHeight + decoHeight + DEFAULT_WINDOW_MARGIN, visualBounds.getHeight()));
-
-            stage.setX(Math.clamp(stage.getX(), visualBounds.getMinX(), visualBounds.getMaxX() - stage.getWidth()));
-            stage.setY(Math.clamp(stage.getY(), visualBounds.getMinY(), visualBounds.getMaxY() - stage.getHeight()));
+            Rectangle2D newBounds = computeWindowBounds(currentBounds,
+                    Math.max(prefWidth + decoWidth + DEFAULT_WINDOW_MARGIN, stage.getMinWidth()),
+                    Math.max(prefHeight + decoHeight + DEFAULT_WINDOW_MARGIN, stage.getMinHeight()),
+                    visualBounds);
+            if (!newBounds.equals(currentBounds)) {
+                stage.setWidth(newBounds.getWidth());
+                stage.setHeight(newBounds.getHeight());
+                stage.setX(newBounds.getMinX());
+                stage.setY(newBounds.getMinY());
+            }
 
             root.setDisable(false); // Enable now after all adjustments are done
 
