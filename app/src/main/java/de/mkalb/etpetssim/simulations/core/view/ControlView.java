@@ -9,6 +9,7 @@ import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationTerminationCheckM
 import de.mkalb.etpetssim.ui.FXComponentFactory;
 import de.mkalb.etpetssim.ui.FXStyleClasses;
 import javafx.beans.binding.Bindings;
+import javafx.beans.binding.StringBinding;
 import javafx.beans.value.ObservableBooleanValue;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -29,10 +30,16 @@ public final class ControlView {
 
     private final ControlViewModel viewModel;
     private final Label stepNumberLabel = new Label();
+    private final Button actionButton;
+    private final Button cancelButton;
     private final Button exportImageButton;
 
     public ControlView(ControlViewModel viewModel) {
         this.viewModel = viewModel;
+        actionButton = createControlButton(AppLocalization.getText(SimulationLocalizationKeys.CONTROL_START));
+        cancelButton = createControlButton(AppLocalization.getText(SimulationLocalizationKeys.CONTROL_CANCEL));
+        cancelButton.setTooltip(
+                new Tooltip(AppLocalization.getText(SimulationLocalizationKeys.CONTROL_CANCEL_TOOLTIP)));
         exportImageButton = createControlButton(
                 AppLocalization.getText(SimulationLocalizationKeys.CONTROL_EXPORT_IMAGE));
         exportImageButton.setTooltip(
@@ -95,30 +102,36 @@ public final class ControlView {
         exportImageButton.disableProperty().bind(Bindings.not(exportAvailable));
     }
 
+    /**
+     * Returns the button that starts, pauses, and resumes the simulation.
+     *
+     * @return the action button
+     */
+    Button actionButton() {
+        return actionButton;
+    }
+
+    Button cancelButton() {
+        return cancelButton;
+    }
+
+    Button exportImageButton() {
+        return exportImageButton;
+    }
+
     private Pane createControlButtonPane() {
-        String textStart = AppLocalization.getText(SimulationLocalizationKeys.CONTROL_START);
-        String textPause = AppLocalization.getText(SimulationLocalizationKeys.CONTROL_PAUSE);
-        String textResume = AppLocalization.getText(SimulationLocalizationKeys.CONTROL_RESUME);
-        String textCancel = AppLocalization.getText(SimulationLocalizationKeys.CONTROL_CANCEL);
-
-        Button actionButton = createControlButton(textStart);
-        Button cancelButton = createControlButton(textCancel);
-
-        actionButton.textProperty().bind(
-                Bindings.createStringBinding(() -> {
-                    if (viewModel.getSimulationState().isStartable()) {
-                        return textStart;
-                    } else if (viewModel.getSimulationState().isRunning()) {
-                        return textPause;
-                    } else if (viewModel.getSimulationState().isPaused()) {
-                        return textResume;
-                    } else {
-                        return "...";
-                    }
-                }, viewModel.simulationStateProperty())
-        );
-        bindActionButtonDisabled(actionButton);
-        bindCancelButtonDisabled(cancelButton);
+        actionButton.textProperty().bind(createActionTextBinding(
+                SimulationLocalizationKeys.CONTROL_START,
+                SimulationLocalizationKeys.CONTROL_PAUSE,
+                SimulationLocalizationKeys.CONTROL_RESUME));
+        Tooltip actionTooltip = new Tooltip();
+        actionTooltip.textProperty().bind(createActionTextBinding(
+                SimulationLocalizationKeys.CONTROL_START_TOOLTIP,
+                SimulationLocalizationKeys.CONTROL_PAUSE_TOOLTIP,
+                SimulationLocalizationKeys.CONTROL_RESUME_TOOLTIP));
+        actionButton.setTooltip(actionTooltip);
+        bindActionButtonDisabled();
+        bindCancelButtonDisabled();
 
         actionButton.setOnAction(_ -> viewModel.requestActionButton());
         cancelButton.setOnAction(_ -> viewModel.requestCancelButton());
@@ -220,7 +233,33 @@ public final class ControlView {
         return observationBox;
     }
 
-    private void bindActionButtonDisabled(Button actionButton) {
+    /**
+     * Creates a binding to the text that describes the current action of the action button.
+     *
+     * @param startKey  the localization key of the text while the simulation can be started
+     * @param pauseKey  the localization key of the text while the simulation is running
+     * @param resumeKey the localization key of the text while the simulation is paused
+     * @return the binding, whose value is a placeholder while there is no action
+     */
+    private StringBinding createActionTextBinding(String startKey, String pauseKey, String resumeKey) {
+        String startText = AppLocalization.getText(startKey);
+        String pauseText = AppLocalization.getText(pauseKey);
+        String resumeText = AppLocalization.getText(resumeKey);
+        return Bindings.createStringBinding(() -> {
+            SimulationState simulationState = viewModel.getSimulationState();
+            if (simulationState.isStartable()) {
+                return startText;
+            } else if (simulationState.isRunning()) {
+                return pauseText;
+            } else if (simulationState.isPaused()) {
+                return resumeText;
+            } else {
+                return "...";
+            }
+        }, viewModel.simulationStateProperty());
+    }
+
+    private void bindActionButtonDisabled() {
         actionButton.disableProperty().bind(Bindings.createBooleanBinding(
                 () -> !viewModel.getSimulationState().isStartable()
                         && !viewModel.getSimulationState().isRunning()
@@ -229,7 +268,7 @@ public final class ControlView {
         ));
     }
 
-    private void bindCancelButtonDisabled(Button cancelButton) {
+    private void bindCancelButtonDisabled() {
         cancelButton.disableProperty().bind(Bindings.createBooleanBinding(
                 () -> !viewModel.getSimulationState().isRunning()
                         && !viewModel.getSimulationState().isPaused()

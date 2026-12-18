@@ -33,6 +33,7 @@ public final class FXTestSupport {
      * Ensures that the JavaFX platform is started.
      * If the platform is not already started, this method will initialize it
      * and wait for the initialization to complete.
+     * The platform keeps running after a test has closed its last window.
      *
      * @see #DEFAULT_TIMEOUT_SECONDS
      */
@@ -48,6 +49,7 @@ public final class FXTestSupport {
                 Thread.currentThread().interrupt();
                 throw new IllegalStateException("FX start interrupted", e);
             }
+            Platform.setImplicitExit(false);
             started = true;
         }
     }

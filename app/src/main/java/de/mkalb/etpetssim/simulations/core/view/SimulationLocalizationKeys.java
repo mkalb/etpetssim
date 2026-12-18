@@ -31,6 +31,7 @@ public final class SimulationLocalizationKeys {
     public static final String CONFIG_TITLE_RULES = "config.title.rules";
     public static final String CONFIG_TITLE_STRUCTURE = "config.title.structure";
     public static final String CONTROL_CANCEL = "control.cancel";
+    public static final String CONTROL_CANCEL_TOOLTIP = "control.cancel.tooltip";
     public static final String CONTROL_EXPORT_IMAGE = "control.exportimage";
     public static final String CONTROL_EXPORT_IMAGE_ERROR_HEADER = "control.exportimage.error.header";
     public static final String CONTROL_EXPORT_IMAGE_ERROR_RENDER = "control.exportimage.error.render";
@@ -38,11 +39,14 @@ public final class SimulationLocalizationKeys {
     public static final String CONTROL_EXPORT_IMAGE_FILTER = "control.exportimage.filter";
     public static final String CONTROL_EXPORT_IMAGE_TOOLTIP = "control.exportimage.tooltip";
     public static final String CONTROL_PAUSE = "control.pause";
+    public static final String CONTROL_PAUSE_TOOLTIP = "control.pause.tooltip";
     public static final String CONTROL_RESUME = "control.resume";
+    public static final String CONTROL_RESUME_TOOLTIP = "control.resume.tooltip";
     public static final String CONTROL_SIMULATION_EXECUTION_MODE_TOOLTIP = "control.simulationexecutionmode.tooltip";
     public static final String CONTROL_START = "control.start";
     public static final String CONTROL_START_PAUSED = "control.startpaused";
     public static final String CONTROL_START_PAUSED_TOOLTIP = "control.startpaused.tooltip";
+    public static final String CONTROL_START_TOOLTIP = "control.start.tooltip";
     public static final String CONTROL_STEP_COUNT = "control.stepcount";
     public static final String CONTROL_STEP_COUNT_TOOLTIP = "control.stepcount.tooltip";
     public static final String CONTROL_STEP_DURATION = "control.stepduration";

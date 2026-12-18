@@ -73,6 +73,8 @@ final class ControlViewTest {
                             fixture.actionButton().getText()),
                     () -> assertEquals(AppLocalization.getText(SimulationLocalizationKeys.CONTROL_CANCEL),
                             fixture.cancelButton().getText()),
+                    () -> assertEquals(AppLocalization.getText(SimulationLocalizationKeys.CONTROL_CANCEL_TOOLTIP),
+                            fixture.cancelButton().getTooltip().getText()),
                     () -> assertEquals(AppLocalization.getText(SimulationLocalizationKeys.CONTROL_EXPORT_IMAGE),
                             fixture.exportImageButton().getText()),
                     () -> assertEquals(AppLocalization.getText(SimulationLocalizationKeys.CONTROL_EXPORT_IMAGE_TOOLTIP),
@@ -119,19 +121,24 @@ final class ControlViewTest {
 
     @ParameterizedTest
     @CsvSource({
-            "READY, control.start",
-            "CANCELED, control.start",
-            "RUNNING_TIMED, control.pause",
-            "RUNNING_BATCH, control.pause",
-            "PAUSED, control.resume"
+            "READY, control.start, control.start.tooltip",
+            "CANCELED, control.start, control.start.tooltip",
+            "RUNNING_TIMED, control.pause, control.pause.tooltip",
+            "RUNNING_BATCH, control.pause, control.pause.tooltip",
+            "PAUSED, control.resume, control.resume.tooltip"
     })
-    void testBuildControlRegionBindsActionButtonText(SimulationState state, String expectedKey) {
+    void testBuildControlRegionBindsActionButtonTexts(SimulationState state, String expectedKey,
+                                                      String expectedTooltipKey) {
         FXTestSupport.runAndWait(() -> {
             Fixture fixture = createFixture();
 
             fixture.simulationState().set(state);
 
-            assertEquals(AppLocalization.getText(expectedKey), fixture.actionButton().getText());
+            assertAll(
+                    () -> assertEquals(AppLocalization.getText(expectedKey), fixture.actionButton().getText()),
+                    () -> assertEquals(AppLocalization.getText(expectedTooltipKey),
+                            fixture.actionButton().getTooltip().getText())
+            );
         });
     }
 
