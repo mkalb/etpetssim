@@ -1,6 +1,5 @@
 package de.mkalb.etpetssim.engine.model.entity;
 
-import javafx.scene.paint.Color;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -21,7 +20,7 @@ public record GridEntityDescriptorSpec(
         String nameKey,
         String descriptionKey,
         @Nullable String emojiKey,
-        @Nullable Color color,
-        @Nullable Color borderColor
+        @Nullable RgbaColor color,
+        @Nullable RgbaColor borderColor
 ) {
 }

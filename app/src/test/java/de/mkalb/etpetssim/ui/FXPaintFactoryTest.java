@@ -1,5 +1,6 @@
 package de.mkalb.etpetssim.ui;
 
+import de.mkalb.etpetssim.engine.model.entity.RgbaColor;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.RadialGradient;
@@ -26,6 +27,15 @@ final class FXPaintFactoryTest {
                 () -> assertEquals(expected.getGreen(), actual.getGreen(), DELTA),
                 () -> assertEquals(expected.getBlue(), actual.getBlue(), DELTA),
                 () -> assertEquals(expected.getOpacity(), actual.getOpacity(), DELTA)
+        );
+    }
+
+    @Test
+    void testToColor() {
+        assertAll(
+                () -> assertEquals(Color.SEAGREEN, FXPaintFactory.toColor(RgbaColor.of(46, 139, 87))),
+                () -> assertEquals(Color.rgb(1, 2, 3, 0.5d), FXPaintFactory.toColor(new RgbaColor(1, 2, 3, 0.5d))),
+                () -> assertEquals(Color.TRANSPARENT, FXPaintFactory.toColor(new RgbaColor(0, 0, 0, 0.0d)))
         );
     }
 

@@ -1,8 +1,8 @@
 package de.mkalb.etpetssim.simulations.sugar.model.entity;
 
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorSpec;
+import de.mkalb.etpetssim.engine.model.entity.RgbaColor;
 import de.mkalb.etpetssim.engine.model.entity.SpecBackedGridEntityDescriptorProvider;
-import javafx.scene.paint.Color;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -16,7 +16,7 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "sugar.entity.terrain.name",
             "sugar.entity.terrain.description",
             null,
-            Color.web("#453525"),
+            RgbaColor.parseHex("#453525"),
             null
     ),
     SUGAR(
@@ -24,7 +24,7 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "sugar.entity.sugar.name",
             "sugar.entity.sugar.description",
             null,
-            Color.web("#D7BE13"),
+            RgbaColor.parseHex("#D7BE13"),
             null
     ),
     AGENT(
@@ -32,7 +32,7 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "sugar.entity.agent.name",
             "sugar.entity.agent.description",
             null,
-            Color.web("#1B5ABA"),
+            RgbaColor.parseHex("#1B5ABA"),
             null
     );
 
@@ -43,8 +43,8 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
                       String nameKey,
                       String descriptionKey,
                       @Nullable String emojiKey,
-                      @Nullable Color color,
-                      @Nullable Color borderColor) {
+                      @Nullable RgbaColor color,
+                      @Nullable RgbaColor borderColor) {
         spec = new GridEntityDescriptorSpec(
                 descriptorId,
                 nameKey,

@@ -3,11 +3,11 @@ package de.mkalb.etpetssim.simulations.snake.view;
 import de.mkalb.etpetssim.engine.GridCoordinate;
 import de.mkalb.etpetssim.engine.model.GridCell;
 import de.mkalb.etpetssim.engine.model.WritableGridModel;
-import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptor;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorRegistry;
 import de.mkalb.etpetssim.simulations.core.view.AbstractMainView;
 import de.mkalb.etpetssim.simulations.core.view.CanvasPainters;
 import de.mkalb.etpetssim.simulations.core.view.ControlView;
+import de.mkalb.etpetssim.simulations.core.view.EntityRenderDescriptor;
 import de.mkalb.etpetssim.simulations.core.viewmodel.MainViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionDescriptor;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionScope;
@@ -111,8 +111,8 @@ public final class SnakeMainView
         this.editToolBarViewModel = editToolBarViewModel;
 
         // Alive colors are defined in EntityDescriptors.
-        var headDescriptor = entityDescriptorRegistry.requireByDescriptorId(SnakeEntity.DESCRIPTOR_ID_SNAKE_HEAD);
-        var segmentDescriptor = entityDescriptorRegistry.requireByDescriptorId(SnakeEntity.DESCRIPTOR_ID_SNAKE_SEGMENT);
+        var headDescriptor = renderDescriptorRegistry.requireByDescriptorId(SnakeEntity.DESCRIPTOR_ID_SNAKE_HEAD);
+        var segmentDescriptor = renderDescriptorRegistry.requireByDescriptorId(SnakeEntity.DESCRIPTOR_ID_SNAKE_SEGMENT);
         aliveColors = new SnakeColors(
                 Objects.requireNonNull(headDescriptor.color()),
                 Objects.requireNonNull(headDescriptor.borderColor()),
@@ -147,7 +147,7 @@ public final class SnakeMainView
     }
 
     private static void drawFood(FXGridCanvasPainter painter, CellDimension cellDimension,
-                                 GridCoordinate coordinate, GridEntityDescriptor foodDescriptor) {
+                                 GridCoordinate coordinate, EntityRenderDescriptor foodDescriptor) {
         if (isInnerCircleVisible(cellDimension)) {
             painter.drawCellInnerCircle(coordinate, foodDescriptor.color(),
                     (cellDimension.innerRadius() > FOOD_STROKE_INNER_RADIUS_MIN) ? foodDescriptor.borderColor() : null,
@@ -159,7 +159,7 @@ public final class SnakeMainView
 
     @Override
     protected void initializeSimulation(CanvasPainters painters, SnakeConfig config, CellDimension cellDimension) {
-        Color backgroundColor = entityDescriptorRegistry
+        Color backgroundColor = renderDescriptorRegistry
                 .requireByDescriptorId(SnakeEntity.DESCRIPTOR_ID_GROUND)
                 .colorOrFallback();
         painters.base().fillCanvasBackground(backgroundColor);
@@ -192,8 +192,8 @@ public final class SnakeMainView
                                   int lastDrawnStepCount) {
         painters.dynamic().clearCanvasBackground();
 
-        var wallDescriptor = entityDescriptorRegistry.requireByDescriptorId(SnakeEntity.DESCRIPTOR_ID_WALL);
-        var growthFoodDescriptor = entityDescriptorRegistry
+        var wallDescriptor = renderDescriptorRegistry.requireByDescriptorId(SnakeEntity.DESCRIPTOR_ID_WALL);
+        var growthFoodDescriptor = renderDescriptorRegistry
                 .requireByDescriptorId(SnakeEntity.DESCRIPTOR_ID_GROWTH_FOOD);
         CellDimension cellDimension = painters.dynamic().cellDimension();
 

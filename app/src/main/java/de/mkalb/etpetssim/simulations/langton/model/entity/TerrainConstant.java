@@ -2,7 +2,7 @@ package de.mkalb.etpetssim.simulations.langton.model.entity;
 
 import de.mkalb.etpetssim.engine.model.entity.ConstantGridEntityDescriptorProvider;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorSpec;
-import javafx.scene.paint.Color;
+import de.mkalb.etpetssim.engine.model.entity.RgbaColor;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -26,23 +26,23 @@ import java.util.Map;
  */
 public enum TerrainConstant implements LangtonEntity, ConstantGridEntityDescriptorProvider {
 
-    UNVISITED(-1, Color.WHITE),
-    COLOR_0(0, Color.LIGHTGRAY),
-    COLOR_1(1, Color.BLACK),
-    COLOR_2(2, Color.ROYALBLUE),
-    COLOR_3(3, Color.YELLOW),
-    COLOR_4(4, Color.DARKGREEN),
-    COLOR_5(5, Color.PINK),
-    COLOR_6(6, Color.PURPLE),
-    COLOR_7(7, Color.CYAN),
-    COLOR_8(8, Color.SADDLEBROWN),
-    COLOR_9(9, Color.PALEGREEN),
-    COLOR_10(10, Color.NAVY),
-    COLOR_11(11, Color.LIGHTSKYBLUE),
-    COLOR_12(12, Color.INDIGO),
-    COLOR_13(13, Color.VIOLET),
-    COLOR_14(14, Color.DARKSLATEGRAY),
-    COLOR_15(15, Color.GOLD);
+    UNVISITED(-1, RgbaColor.parseHex("#ffffff")), // White
+    COLOR_0(0, RgbaColor.parseHex("#d3d3d3")), // Light gray
+    COLOR_1(1, RgbaColor.parseHex("#000000")), // Black
+    COLOR_2(2, RgbaColor.parseHex("#4169e1")), // Royal blue
+    COLOR_3(3, RgbaColor.parseHex("#ffff00")), // Yellow
+    COLOR_4(4, RgbaColor.parseHex("#006400")), // Dark green
+    COLOR_5(5, RgbaColor.parseHex("#ffc0cb")), // Pink
+    COLOR_6(6, RgbaColor.parseHex("#800080")), // Purple
+    COLOR_7(7, RgbaColor.parseHex("#00ffff")), // Cyan
+    COLOR_8(8, RgbaColor.parseHex("#8b4513")), // Saddle brown
+    COLOR_9(9, RgbaColor.parseHex("#98fb98")), // Pale green
+    COLOR_10(10, RgbaColor.parseHex("#000080")), // Navy
+    COLOR_11(11, RgbaColor.parseHex("#87cefa")), // Light sky blue
+    COLOR_12(12, RgbaColor.parseHex("#4b0082")), // Indigo
+    COLOR_13(13, RgbaColor.parseHex("#ee82ee")), // Violet
+    COLOR_14(14, RgbaColor.parseHex("#2f4f4f")), // Dark slate gray
+    COLOR_15(15, RgbaColor.parseHex("#ffd700")); // Gold
 
     private static final Map<Integer, TerrainConstant> BY_RULE_INDEX = HashMap.newHashMap(values().length);
 
@@ -56,7 +56,7 @@ public enum TerrainConstant implements LangtonEntity, ConstantGridEntityDescript
     private final GridEntityDescriptorSpec spec;
 
     TerrainConstant(int ruleIndex,
-                    Color color) {
+                    RgbaColor color) {
         this.ruleIndex = ruleIndex;
         String id = (ruleIndex < 0) ? "unvisited" : String.valueOf(ruleIndex);
         spec = new GridEntityDescriptorSpec(

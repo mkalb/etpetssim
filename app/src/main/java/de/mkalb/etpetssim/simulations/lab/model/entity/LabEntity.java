@@ -2,7 +2,7 @@ package de.mkalb.etpetssim.simulations.lab.model.entity;
 
 import de.mkalb.etpetssim.engine.model.entity.ConstantGridEntityDescriptorProvider;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorSpec;
-import javafx.scene.paint.Color;
+import de.mkalb.etpetssim.engine.model.entity.RgbaColor;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -36,8 +36,8 @@ public enum LabEntity implements ConstantGridEntityDescriptorProvider {
               String nameKey,
               String descriptionKey,
               @Nullable String emojiKey,
-              @Nullable Color color,
-              @Nullable Color borderColor) {
+              @Nullable RgbaColor color,
+              @Nullable RgbaColor borderColor) {
         spec = new GridEntityDescriptorSpec(
                 descriptorId,
                 nameKey,

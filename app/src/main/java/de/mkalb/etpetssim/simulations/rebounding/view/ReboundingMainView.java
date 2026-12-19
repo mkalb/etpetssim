@@ -88,7 +88,7 @@ public final class ReboundingMainView
 
     @Override
     protected void initializeSimulation(CanvasPainters painters, ReboundingConfig config, CellDimension cellDimension) {
-        Color backgroundColor = entityDescriptorRegistry
+        Color backgroundColor = renderDescriptorRegistry
                 .requireByDescriptorId(ReboundingEntity.DESCRIPTOR_ID_GROUND)
                 .colorOrFallback();
         editToolBarViewModel.updateAvailableDirections(config);
@@ -143,7 +143,7 @@ public final class ReboundingMainView
 
         currentGridModel.nonDefaultCells()
                 .forEach(cell -> cellDrawer.draw(
-                        entityDescriptorRegistry.requireByDescriptorId(cell.descriptorId()),
+                        renderDescriptorRegistry.requireByDescriptorId(cell.descriptorId()),
                         painters.dynamic(), cell, stepCount));
     }
 

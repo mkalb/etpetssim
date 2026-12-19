@@ -4,7 +4,7 @@ This document gives developers a quick overview of the allowed dependencies betw
 and between the MVVM layers of a simulation. The rules themselves are the source of truth: "Package Boundaries" in
 [`AGENTS.md`](../../AGENTS.md) and "MVVM Dependencies" in
 [`.claude/rules/simulations.md`](../../.claude/rules/simulations.md). Update this document when they change.
-`ArchitectureTest` checks these rules and the dependency and JavaFX type rules in
+`ArchitectureTest` checks these rules and the dependency and JavaFX rules in
 [`core.md`](../../.claude/rules/core.md) and [`engine.md`](../../.claude/rules/engine.md) against the compiled classes
 as part of `app:test`. It does not find uses of constants that the compiler inlines or imports that only Javadoc uses.
 
@@ -34,7 +34,9 @@ flowchart TD
 
 The root package `de.mkalb.etpetssim` (`EtpetssimLauncher`, `EtpetssimApplication`, `StartScreen`) may depend on all
 packages; no package depends on it. `core` holds cross-cutting utilities, `engine` the grid, topology, model,
-neighborhood, and execution engine, and `ui` the reusable JavaFX UI infrastructure.
+neighborhood, and execution engine, and `ui` the reusable JavaFX UI infrastructure. `core`, `engine`, and the `model`
+and `shared` packages of `simulations` use no JavaFX type; `simulations.core.view` converts the toolkit-independent
+entity colors (`RgbaColor`) to JavaFX colors.
 
 `simulations` contains the shared simulation infrastructure in `simulations.core` and one package per simulation.
 Simulations do not depend on each other. The only allowed access from outside a simulation is

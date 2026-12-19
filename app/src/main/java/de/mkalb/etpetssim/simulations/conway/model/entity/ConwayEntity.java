@@ -2,7 +2,7 @@ package de.mkalb.etpetssim.simulations.conway.model.entity;
 
 import de.mkalb.etpetssim.engine.model.entity.ConstantGridEntityDescriptorProvider;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorSpec;
-import javafx.scene.paint.Color;
+import de.mkalb.etpetssim.engine.model.entity.RgbaColor;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -17,7 +17,7 @@ public enum ConwayEntity implements ConstantGridEntityDescriptorProvider {
             "conway.entity.dead.name",
             "conway.entity.dead.description",
             null,
-            Color.LIGHTYELLOW,
+            RgbaColor.parseHex("#ffffe0"), // Light yellow
             null
     ),
     ALIVE(
@@ -25,8 +25,8 @@ public enum ConwayEntity implements ConstantGridEntityDescriptorProvider {
             "conway.entity.alive.name",
             "conway.entity.alive.description",
             null,
-            Color.DARKRED,
-            Color.INDIANRED
+            RgbaColor.parseHex("#8b0000"), // Dark red
+            RgbaColor.parseHex("#cd5c5c") // Indian red
     );
 
     private final GridEntityDescriptorSpec spec;
@@ -36,8 +36,8 @@ public enum ConwayEntity implements ConstantGridEntityDescriptorProvider {
                  String nameKey,
                  String descriptionKey,
                  @Nullable String emojiKey,
-                 @Nullable Color color,
-                 @Nullable Color borderColor) {
+                 @Nullable RgbaColor color,
+                 @Nullable RgbaColor borderColor) {
         spec = new GridEntityDescriptorSpec(
                 descriptorId,
                 nameKey,

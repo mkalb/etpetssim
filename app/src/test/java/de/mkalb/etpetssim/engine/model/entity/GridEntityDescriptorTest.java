@@ -1,6 +1,5 @@
 package de.mkalb.etpetssim.engine.model.entity;
 
-import javafx.scene.paint.Color;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -9,14 +8,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class GridEntityDescriptorTest {
 
+    private static final RgbaColor FILL_COLOR = RgbaColor.of(0, 128, 0);
+    private static final RgbaColor BORDER_COLOR = RgbaColor.of(0, 0, 255);
+
     private static GridEntityDescriptor createDescriptorWithValues() {
         return new GridEntityDescriptor(
                 "id-1",
                 "Wall",
                 "An obstacle",
                 "🙂",
-                Color.GREEN,
-                Color.BLUE
+                FILL_COLOR,
+                BORDER_COLOR
         );
     }
 
@@ -42,32 +44,16 @@ final class GridEntityDescriptorTest {
     @Test
     void testColorAsOptional() {
         assertAll(
-                () -> assertEquals(Color.GREEN, createDescriptorWithValues().colorAsOptional().orElseThrow()),
+                () -> assertEquals(FILL_COLOR, createDescriptorWithValues().colorAsOptional().orElseThrow()),
                 () -> assertTrue(createDescriptorWithoutValues().colorAsOptional().isEmpty())
-        );
-    }
-
-    @Test
-    void testColorOrFallback() {
-        assertAll(
-                () -> assertEquals(Color.GREEN, createDescriptorWithValues().colorOrFallback()),
-                () -> assertEquals(Color.BLACK, createDescriptorWithoutValues().colorOrFallback())
         );
     }
 
     @Test
     void testBorderColorAsOptional() {
         assertAll(
-                () -> assertEquals(Color.BLUE, createDescriptorWithValues().borderColorAsOptional().orElseThrow()),
+                () -> assertEquals(BORDER_COLOR, createDescriptorWithValues().borderColorAsOptional().orElseThrow()),
                 () -> assertTrue(createDescriptorWithoutValues().borderColorAsOptional().isEmpty())
-        );
-    }
-
-    @Test
-    void testBorderColorOrFallback() {
-        assertAll(
-                () -> assertEquals(Color.BLUE, createDescriptorWithValues().borderColorOrFallback()),
-                () -> assertEquals(Color.BLACK, createDescriptorWithoutValues().borderColorOrFallback())
         );
     }
 

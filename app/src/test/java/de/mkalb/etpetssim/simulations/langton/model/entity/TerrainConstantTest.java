@@ -1,6 +1,6 @@
 package de.mkalb.etpetssim.simulations.langton.model.entity;
 
-import javafx.scene.paint.Color;
+import de.mkalb.etpetssim.engine.model.entity.RgbaColor;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
@@ -25,10 +25,10 @@ final class TerrainConstantTest {
 
     @SuppressWarnings("InsertLiteralUnderscores")
     private static double computeRelativeLuminance(TerrainConstant constant) {
-        Color color = Objects.requireNonNull(constant.descriptorSpec().color());
-        return (0.2126d * computeLinearChannel(color.getRed()))
-                + (0.7152d * computeLinearChannel(color.getGreen()))
-                + (0.0722d * computeLinearChannel(color.getBlue()));
+        RgbaColor color = Objects.requireNonNull(constant.descriptorSpec().color());
+        return (0.2126d * computeLinearChannel(color.red() / 255.0d))
+                + (0.7152d * computeLinearChannel(color.green() / 255.0d))
+                + (0.0722d * computeLinearChannel(color.blue() / 255.0d));
     }
 
     @SuppressWarnings("InsertLiteralUnderscores")

@@ -90,15 +90,14 @@ The sub-packages of `simulations.core` follow the same layers:
 `SimulationShutdownHandle` is the only type of the package root that `viewmodel` and `view` may use; otherwise, they
 could reach all simulations through `SimulationFactory`.
 
-`ArchitectureTest` checks "Package Isolation", both tables, and the JavaFX types allowed in `model` and `shared`.
+`ArchitectureTest` checks "Package Isolation", both tables, and that `model` and `shared` use no JavaFX type.
 [`docs/development/architecture.md`](../../docs/development/architecture.md) gives an overview of these dependencies;
 update it and the test when these rules change.
 
 ### Model
 
 - Contains domain state and business rules only.
-- Must not import JavaFX scene graph, controls, properties, bindings, stages, or animation types.
-- May use only `Color`, `Image`, and `Duration` from JavaFX, as neutral value types (plain value carriers).
+- Must not use JavaFX types; define entity colors as `RgbaColor` (`engine.model.entity`).
 - May depend on same-simulation `shared`; must not depend on `view`, `viewmodel`, or `ui`.
 - Expose a catalog of predefined values (e.g., `ConwayPatterns`, `SnakeMoveStrategies`, or the metrics of a statistics
   class) through a noun-style accessor that returns a constant unmodifiable list (`choices()`, `strategies()`,
@@ -116,7 +115,9 @@ update it and the test when these rules change.
 
 - Contains JavaFX scene graph components and rendering only.
 - Must not contain domain/business logic or mutate model rules directly.
-- May read `model.entity` types directly for rendering colors, labels, or display strings.
+- May read `model.entity` types directly for labels or display strings.
+- Main views read entity colors only from `renderDescriptorRegistry` of `AbstractMainView`, which converts them once
+  (`EntityRenderDescriptorRegistry`); do not convert `RgbaColor` values elsewhere.
 - Must access non-rendering domain data through ViewModel accessors.
 
 ### ViewModel
@@ -133,7 +134,7 @@ update it and the test when these rules change.
   `shared` next to the rule type they describe.
 - May depend on the same simulation's `model.entity` and `model.strategy`; must not depend on the `model` package
   itself, `view`, or `viewmodel`.
-- Must not import JavaFX UI/property/binding types; like `model`, it may use only `Color`, `Image`, and `Duration`.
+- Must not use JavaFX types, like `model`.
 
 ## Entity Design
 
@@ -227,7 +228,8 @@ one simulation (see "Entity Design").
 
 ### Resources and Internationalization
 
-- Load images, CSS (`AppResources.getCssUrl(..)`), and other UI resources through `AppResources`.
+- Load images through `ImageResources` (`ui`), and CSS (`AppResources.getCssUrl(..)`) and other UI resources through
+  `AppResources`.
 - Access bundles through `AppLocalization`; `i18n.md` describes the bundles and the localization key constants.
 
 ## Factory Pattern

@@ -4,6 +4,7 @@ import de.mkalb.etpetssim.core.AppLocalization;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -49,6 +50,15 @@ public final class GridEntityDescriptorRegistry {
             registry.register(provider);
         }
         return registry;
+    }
+
+    /**
+     * Returns all descriptors of this registry.
+     *
+     * @return an unmodifiable view of the descriptors in no particular order
+     */
+    public Collection<GridEntityDescriptor> descriptors() {
+        return Collections.unmodifiableCollection(descriptorsById.values());
     }
 
     /**

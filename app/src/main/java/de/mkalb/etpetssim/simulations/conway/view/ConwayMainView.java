@@ -79,12 +79,12 @@ public final class ConwayMainView
     @Override
     protected void initializeSimulation(CanvasPainters painters, ConwayConfig config, CellDimension cellDimension) {
         editToolBarViewModel.updateAvailablePatternChoices(config);
-        Color backgroundColor = entityDescriptorRegistry
+        Color backgroundColor = renderDescriptorRegistry
                 .requireByDescriptorId(ConwayEntity.DEAD.descriptorId())
                 .colorOrFallback();
         painters.base().fillCanvasBackground(backgroundColor);
 
-        var descriptor = entityDescriptorRegistry.requireByDescriptorId(ConwayEntity.ALIVE.descriptorId());
+        var descriptor = renderDescriptorRegistry.requireByDescriptorId(ConwayEntity.ALIVE.descriptorId());
         var aliveColor = descriptor.colorOrFallback();
         var aliveBorderColor = descriptor.borderColorOrFallback();
 

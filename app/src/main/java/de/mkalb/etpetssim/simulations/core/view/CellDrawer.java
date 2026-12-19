@@ -2,7 +2,6 @@ package de.mkalb.etpetssim.simulations.core.view;
 
 import de.mkalb.etpetssim.engine.model.GridCell;
 import de.mkalb.etpetssim.engine.model.entity.GridEntity;
-import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptor;
 import de.mkalb.etpetssim.ui.FXGridCanvasPainter;
 
 /**
@@ -16,12 +15,12 @@ public interface CellDrawer<ENT extends GridEntity> {
     /**
      * Draws one simulation cell on the painter surface.
      *
-     * @param descriptor descriptor metadata of the entity in the cell
+     * @param descriptor render descriptor of the entity in the cell
      * @param painter    drawing facade for the grid canvas
      * @param cell       coordinate and entity data of the cell to draw
      * @param stepCount  current simulation step count
      */
-    void draw(GridEntityDescriptor descriptor,
+    void draw(EntityRenderDescriptor descriptor,
               FXGridCanvasPainter painter,
               GridCell<ENT> cell,
               int stepCount);

@@ -3,13 +3,13 @@ package de.mkalb.etpetssim.simulations.wator.view;
 import de.mkalb.etpetssim.core.AppLogger;
 import de.mkalb.etpetssim.engine.model.GridCell;
 import de.mkalb.etpetssim.engine.model.WritableGridModel;
-import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptor;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorRegistry;
 import de.mkalb.etpetssim.simulations.core.shared.CellDisplayMode;
 import de.mkalb.etpetssim.simulations.core.view.AbstractMainView;
 import de.mkalb.etpetssim.simulations.core.view.CanvasPainters;
 import de.mkalb.etpetssim.simulations.core.view.CellDrawer;
 import de.mkalb.etpetssim.simulations.core.view.ControlView;
+import de.mkalb.etpetssim.simulations.core.view.EntityRenderDescriptor;
 import de.mkalb.etpetssim.simulations.core.viewmodel.MainViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionDescriptor;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionScope;
@@ -91,17 +91,17 @@ public final class WatorMainView
 
     @Override
     protected void initializeSimulation(CanvasPainters painters, WatorConfig config, CellDimension cellDimension) {
-        Color backgroundColor = entityDescriptorRegistry
+        Color backgroundColor = renderDescriptorRegistry
                 .requireByDescriptorId(WatorEntity.DESCRIPTOR_ID_WATER)
                 .colorOrFallback();
         painters.base().fillCanvasBackground(backgroundColor);
 
         maxColorSharkEnergy = computeMaxColorSharkEnergy(config);
         fishColors = computeBrightnessVariantsMap(
-                entityDescriptorRegistry.requireByDescriptorId(WatorEntity.DESCRIPTOR_ID_FISH),
+                renderDescriptorRegistry.requireByDescriptorId(WatorEntity.DESCRIPTOR_ID_FISH),
                 0, config.fishMaxAge() - 1, FISH_GROUP_COUNT, FISH_MAX_FACTOR_DELTA);
         sharkColors = computeBrightnessVariantsMap(
-                entityDescriptorRegistry.requireByDescriptorId(WatorEntity.DESCRIPTOR_ID_SHARK),
+                renderDescriptorRegistry.requireByDescriptorId(WatorEntity.DESCRIPTOR_ID_SHARK),
                 1, maxColorSharkEnergy, SHARK_GROUP_COUNT, SHARK_MAX_FACTOR_DELTA);
 
         double strokeLineWidth = computeStrokeLineWidth(cellDimension);
@@ -138,7 +138,7 @@ public final class WatorMainView
                 yield (descriptor, painter, cell, stepCount) ->
                         painter.drawCenteredTextInCell(
                                 cell.coordinate(),
-                                descriptor.emojiAsOptional().orElse("#"),
+                                descriptor.entityDescriptor().emojiAsOptional().orElse("#"),
                                 resolveEntityFillColor(descriptor, cell.entity(), stepCount),
                                 emojiFont);
             }
@@ -173,7 +173,7 @@ public final class WatorMainView
 
         currentGridModel.nonDefaultCells()
                 .forEach(cell -> cellDrawer.draw(
-                        entityDescriptorRegistry.requireByDescriptorId(cell.descriptorId()),
+                        renderDescriptorRegistry.requireByDescriptorId(cell.descriptorId()),
                         painters.dynamic(), cell, stepCount));
     }
 
@@ -204,10 +204,10 @@ public final class WatorMainView
         return Math.max(config.sharkBirthEnergy(), config.sharkMinReproductionEnergy()) * MAX_COLOR_SHARK_ENERGY_FACTOR;
     }
 
-    private Color resolveEntityFillColor(GridEntityDescriptor entityDescriptor,
+    private Color resolveEntityFillColor(EntityRenderDescriptor descriptor,
                                          WatorEntity entity,
                                          int stepCount) {
-        Color baseColor = entityDescriptor.colorOrFallback();
+        Color baseColor = descriptor.colorOrFallback();
         return switch (entity) {
             case Fish fish -> resolveVariantColor(fishColors, fish.ageAtStepCount(stepCount), baseColor);
             case Shark shark -> resolveVariantColor(sharkColors,

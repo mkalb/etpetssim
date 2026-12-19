@@ -1,6 +1,5 @@
 package de.mkalb.etpetssim.engine.model.entity;
 
-import javafx.scene.paint.Color;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -9,6 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 final class SpecBackedGridEntityDescriptorProviderTest {
 
+    private static final RgbaColor FILL_COLOR = RgbaColor.of(255, 0, 0);
+    private static final RgbaColor BORDER_COLOR = RgbaColor.of(255, 165, 0);
+
     @Test
     void testDefaultAccessorsDelegateToDescriptorSpec() {
         GridEntityDescriptorSpec spec = new GridEntityDescriptorSpec(
@@ -16,8 +18,8 @@ final class SpecBackedGridEntityDescriptorProviderTest {
                 "name.key",
                 "description.key",
                 "emoji.key",
-                Color.RED,
-                Color.ORANGE
+                FILL_COLOR,
+                BORDER_COLOR
         );
         SpecBackedGridEntityDescriptorProvider provider = new TestSpecBackedProvider(spec);
 
@@ -26,8 +28,8 @@ final class SpecBackedGridEntityDescriptorProviderTest {
                 () -> assertEquals("name.key", provider.nameKey()),
                 () -> assertEquals("description.key", provider.descriptionKey()),
                 () -> assertEquals("emoji.key", provider.emojiKey()),
-                () -> assertEquals(Color.RED, provider.color()),
-                () -> assertEquals(Color.ORANGE, provider.borderColor())
+                () -> assertEquals(FILL_COLOR, provider.color()),
+                () -> assertEquals(BORDER_COLOR, provider.borderColor())
         );
     }
 

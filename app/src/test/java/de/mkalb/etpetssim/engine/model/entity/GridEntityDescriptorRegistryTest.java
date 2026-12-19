@@ -2,16 +2,17 @@ package de.mkalb.etpetssim.engine.model.entity;
 
 import de.mkalb.etpetssim.core.AppLocalization;
 import de.mkalb.etpetssim.core.AppLogger;
-import javafx.scene.paint.Color;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -26,7 +27,7 @@ final class GridEntityDescriptorRegistryTest {
             "conway.entity.alive.name",
             "conway.entity.alive.description",
             null,
-            Color.GREEN,
+            RgbaColor.of(0, 128, 0),
             null
     );
     private static final GridEntityDescriptorProvider PROVIDER_B = new TestDescriptorProvider(
@@ -34,16 +35,16 @@ final class GridEntityDescriptorRegistryTest {
             "conway.entity.dead.name",
             "conway.entity.dead.description",
             "forest.entity.tree.emoji",
-            Color.DARKGRAY,
-            Color.GRAY
+            RgbaColor.of(169, 169, 169),
+            RgbaColor.of(128, 128, 128)
     );
     private static final GridEntityDescriptorProvider PROVIDER_B_REPLACEMENT = new TestDescriptorProvider(
             "entity.b",
             "conway.entity.alive.name",
             "conway.entity.alive.description",
             null,
-            Color.BLACK,
-            Color.WHITE
+            RgbaColor.of(0, 0, 0),
+            RgbaColor.of(255, 255, 255)
     );
 
     @BeforeAll
@@ -96,6 +97,22 @@ final class GridEntityDescriptorRegistryTest {
     }
 
     @Test
+    void testDescriptors() {
+        GridEntityDescriptorRegistry registry = GridEntityDescriptorRegistry.of(PROVIDER_A, PROVIDER_B);
+
+        Collection<GridEntityDescriptor> descriptors = registry.descriptors();
+
+        assertAll(
+                () -> assertEquals(2, descriptors.size()),
+                () -> assertEquals(
+                        Set.of(registry.requireByDescriptorId(PROVIDER_A.descriptorId()),
+                                registry.requireByDescriptorId(PROVIDER_B.descriptorId())),
+                        Set.copyOf(descriptors)),
+                () -> assertThrows(UnsupportedOperationException.class, descriptors::clear)
+        );
+    }
+
+    @Test
     void testFindByDescriptorId() {
         GridEntityDescriptorRegistry registry = GridEntityDescriptorRegistry.of(PROVIDER_A);
 
@@ -122,8 +139,8 @@ final class GridEntityDescriptorRegistryTest {
             String nameKey,
             String descriptionKey,
             String emojiKey,
-            Color color,
-            Color borderColor
+            RgbaColor color,
+            RgbaColor borderColor
     ) implements GridEntityDescriptorProvider {
     }
 
