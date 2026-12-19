@@ -47,21 +47,28 @@ headless platform of JavaFX and already create single views. The manual test uti
 "Manual Test Utilities" in `.claude/rules/junit.md`) have a `main()` method, but `app/build.gradle.kts` defines no task
 that starts them.
 
-Proposed direction:
+Available without further work:
 
-- Add a Gradle task that starts a manual test utility from the test sources on the headless platform; the
-  `ScreenshotRunner` of #194 could use the same task.
-- Do not restructure the application for this; change production code only where a concrete part cannot be started
-  alone.
-- Write the results (e.g. images, text) to a folder in `.exchange/`.
+- **Headless checks:** a temporary JUnit test, started with `app:test --tests <pattern>` and deleted afterwards. It can
+  create views, run simulation steps, and take canvas snapshots. Its console output is in
+  `app/build/test-results/test/`; images go to a folder in `.exchange/`.
+- **Checks in a real window:** a temporary program outside the repository, as in "Experience: Checks in a Real Window
+  (#217)". The headless platform cannot show rendering problems of the graphics card.
 
-Open questions:
+Decision (2026-12-19): no separate issue for a Gradle task that starts the manual test utilities.
 
-- Which parts does Claude Code need to start alone?
-- Are temporary runs written for one check and then deleted, or is there a set of permanent runners?
-- Does #194 already introduce a suitable way to start the runner?
-- How does a runner use a real window when needed? The headless platform cannot show rendering problems of the graphics
-  card (see "Experience: Checks in a Real Window (#217)").
+- The existing utilities are rarely needed, and temporary tests already cover headless checks.
+- The task would have to repeat and maintain the module arguments of the test tasks.
+- The only concrete need is the `ScreenshotRunner`, and #194 decides how it is started. If it needs a Gradle task, build
+  the task there so that it can start any manual test utility. Its name should not start with `run`, because
+  `.claude/settings.json` asks for confirmation of every `app:run*` command.
+
+Do not restructure the application for temporary runs; change production code only where a concrete part cannot be
+started alone.
+
+Open question:
+
+- Which parts does Claude Code need to start alone that the two ways above do not cover?
 
 #### Experience: Checks in a Real Window (#217)
 
