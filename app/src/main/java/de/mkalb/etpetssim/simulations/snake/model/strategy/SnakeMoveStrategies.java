@@ -16,7 +16,7 @@ import java.util.Optional;
 import java.util.Random;
 
 /**
- * Catalog of the predefined snake move strategies.
+ * Catalog of the predefined move strategies of Snake.
  *
  * <p>Each strategy scores the ground and food neighbors of the snake head with fixed weights and picks one of the
  * top-scored moves at random. Its display name combines these abbreviations:

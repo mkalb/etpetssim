@@ -3,7 +3,7 @@ package de.mkalb.etpetssim.simulations.snake.model.strategy;
 import java.util.Optional;
 
 /**
- * Strategy contract for selecting the next snake move.
+ * Strategy contract of Snake for selecting the next move of a snake.
  */
 public sealed interface SnakeMoveStrategy permits AnonymousMoveStrategy, NamedMoveStrategy {
 

@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Decision context passed to snake move strategies.
+ * Decision context of Snake that is passed to the move strategies.
  *
  * <p>The record groups the references for one move decision without copying them; the snake head, the model, the
  * lists, and the random source are shared with the caller.

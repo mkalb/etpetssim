@@ -3,7 +3,7 @@ package de.mkalb.etpetssim.simulations.etpets.model.entity;
 import de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance;
 
 /**
- * Immutable trait bundle describing a pet genome.
+ * Immutable trait bundle of Extraterrestrial pets describing a pet genome.
  *
  * <p>Each trait lies within its {@code PET_TRAITS_*_MIN} and {@code PET_TRAITS_*_MAX} bounds in
  * {@link EtpetsBalance}.

@@ -4,7 +4,7 @@ import de.mkalb.etpetssim.engine.GridCoordinate;
 import de.mkalb.etpetssim.engine.neighborhood.CompassDirection;
 
 /**
- * Describes the outcome of a snake move-strategy decision.
+ * Outcome of a move strategy decision in Snake.
  */
 public interface MoveDecision {
 
