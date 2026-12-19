@@ -15,6 +15,7 @@ import de.mkalb.etpetssim.simulations.core.SimulationType;
 import de.mkalb.etpetssim.ui.AboutDialog;
 import de.mkalb.etpetssim.ui.FXComponentFactory;
 import de.mkalb.etpetssim.ui.FXStyleClasses;
+import de.mkalb.etpetssim.ui.ImageResources;
 import de.mkalb.etpetssim.ui.InputChoiceProperty;
 import de.mkalb.etpetssim.ui.UnexpectedErrorDialog;
 import javafx.application.Application;
@@ -316,7 +317,7 @@ public final class EtpetssimApplication extends Application {
      * @param stage stage to update
      */
     private void updateStageIcons(Stage stage) {
-        appIcons = AppResources.getImages(APP_ICON_PATHS);
+        appIcons = ImageResources.getImages(APP_ICON_PATHS);
         if (appIcons.isEmpty()) {
             AppLogger.error("EtpetssimApplication: Failed to load application icons");
         } else {

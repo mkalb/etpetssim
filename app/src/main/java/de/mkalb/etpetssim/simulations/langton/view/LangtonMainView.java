@@ -4,13 +4,13 @@ import de.mkalb.etpetssim.core.AppLocalization;
 import de.mkalb.etpetssim.core.AppLogger;
 import de.mkalb.etpetssim.engine.GridCoordinate;
 import de.mkalb.etpetssim.engine.model.GridCell;
-import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptor;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorRegistry;
 import de.mkalb.etpetssim.simulations.core.shared.CellDisplayMode;
 import de.mkalb.etpetssim.simulations.core.view.AbstractMainView;
 import de.mkalb.etpetssim.simulations.core.view.CanvasPainters;
 import de.mkalb.etpetssim.simulations.core.view.CellDrawer;
 import de.mkalb.etpetssim.simulations.core.view.ControlView;
+import de.mkalb.etpetssim.simulations.core.view.EntityRenderDescriptor;
 import de.mkalb.etpetssim.simulations.core.viewmodel.MainViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionDescriptor;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionScope;
@@ -86,7 +86,7 @@ public final class LangtonMainView
     @Override
     protected void initializeSimulation(CanvasPainters painters, LangtonConfig config, CellDimension cellDimension) {
         currentConfig = config;
-        Color backgroundColor = entityDescriptorRegistry
+        Color backgroundColor = renderDescriptorRegistry
                 .requireByDescriptorId(TerrainConstant.UNVISITED.descriptorId())
                 .colorOrFallback();
         editToolBarViewModel.updateAvailableDirections(config);
@@ -146,20 +146,20 @@ public final class LangtonMainView
         if ((lastDrawnStepCount + 1) < stepCount) {
             terrainModel.nonDefaultCells()
                     .forEach(terrainCell -> cellTerrainDrawer.draw(
-                            entityDescriptorRegistry.requireByDescriptorId(terrainCell.descriptorId()),
+                            renderDescriptorRegistry.requireByDescriptorId(terrainCell.descriptorId()),
                             painters.base(), terrainCell, stepCount));
             antModel.nonDefaultCells()
                     .forEach(antCell -> cellAntDrawer.draw(
-                            entityDescriptorRegistry.requireByDescriptorId(antCell.descriptorId()),
+                            renderDescriptorRegistry.requireByDescriptorId(antCell.descriptorId()),
                             painters.dynamic(), antCell, stepCount));
         } else {
             for (GridCell<AntEntity> antCell : antModel.nonDefaultCells()) {
                 GridCell<TerrainConstant> terrainCell = terrainModel.getGridCell(antCell.coordinate());
                 cellTerrainDrawer.draw(
-                        entityDescriptorRegistry.requireByDescriptorId(terrainCell.descriptorId()),
+                        renderDescriptorRegistry.requireByDescriptorId(terrainCell.descriptorId()),
                         painters.base(), terrainCell, stepCount);
                 cellAntDrawer.draw(
-                        entityDescriptorRegistry.requireByDescriptorId(antCell.descriptorId()),
+                        renderDescriptorRegistry.requireByDescriptorId(antCell.descriptorId()),
                         painters.dynamic(), antCell, stepCount);
             }
         }
@@ -193,7 +193,7 @@ public final class LangtonMainView
                 selectedToolId));
     }
 
-    private void drawAnt(GridEntityDescriptor descriptor,
+    private void drawAnt(EntityRenderDescriptor descriptor,
                          FXGridCanvasPainter painter,
                          GridCell<AntEntity> cell,
                          CellDimension cellDimension) {

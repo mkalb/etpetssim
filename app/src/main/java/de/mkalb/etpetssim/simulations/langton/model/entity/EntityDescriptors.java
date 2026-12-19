@@ -1,8 +1,8 @@
 package de.mkalb.etpetssim.simulations.langton.model.entity;
 
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorSpec;
+import de.mkalb.etpetssim.engine.model.entity.RgbaColor;
 import de.mkalb.etpetssim.engine.model.entity.SpecBackedGridEntityDescriptorProvider;
-import javafx.scene.paint.Color;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -16,8 +16,8 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "langton.entity.ant.name",
             "langton.entity.ant.description",
             null,
-            Color.RED,
-            Color.BLACK
+            RgbaColor.parseHex("#ff0000"), // Red
+            RgbaColor.parseHex("#000000") // Black
     );
 
     private final GridEntityDescriptorSpec spec;
@@ -27,8 +27,8 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
                       String nameKey,
                       String descriptionKey,
                       @Nullable String emojiKey,
-                      @Nullable Color color,
-                      @Nullable Color borderColor) {
+                      @Nullable RgbaColor color,
+                      @Nullable RgbaColor borderColor) {
         spec = new GridEntityDescriptorSpec(
                 descriptorId,
                 nameKey,

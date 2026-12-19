@@ -1,6 +1,5 @@
 package de.mkalb.etpetssim.engine.model.entity;
 
-import javafx.scene.paint.Color;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
@@ -24,8 +23,8 @@ public record GridEntityDescriptor(
         String name,
         String description,
         @Nullable String emoji,
-        @Nullable Color color,
-        @Nullable Color borderColor
+        @Nullable RgbaColor color,
+        @Nullable RgbaColor borderColor
 ) {
 
     /**
@@ -42,19 +41,8 @@ public record GridEntityDescriptor(
      *
      * @return an {@link Optional} containing the fill color, or empty if not set
      */
-    public Optional<Color> colorAsOptional() {
+    public Optional<RgbaColor> colorAsOptional() {
         return Optional.ofNullable(color);
-    }
-
-    /**
-     * Returns the configured fill color, or a default of {@link Color#BLACK} if none is set.
-     *
-     * <p>Intended for rendering code that requires a concrete {@link Color} without optional handling.
-     *
-     * @return the configured fill color, or {@link Color#BLACK} as fallback
-     */
-    public Color colorOrFallback() {
-        return (color != null) ? color : Color.BLACK;
     }
 
     /**
@@ -62,19 +50,8 @@ public record GridEntityDescriptor(
      *
      * @return an {@link Optional} containing the border color, or empty if not set
      */
-    public Optional<Color> borderColorAsOptional() {
+    public Optional<RgbaColor> borderColorAsOptional() {
         return Optional.ofNullable(borderColor);
-    }
-
-    /**
-     * Returns the configured border color, or a default of {@link Color#BLACK} if none is set.
-     *
-     * <p>Intended for rendering code that always needs a border color.
-     *
-     * @return the configured border color, or {@link Color#BLACK} as fallback
-     */
-    public Color borderColorOrFallback() {
-        return (borderColor != null) ? borderColor : Color.BLACK;
     }
 
     /**

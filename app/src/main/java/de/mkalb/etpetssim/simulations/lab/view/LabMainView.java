@@ -676,9 +676,9 @@ public final class LabMainView
             return;
         }
         LabEntity entity = viewModel.getCurrentGridModel().getEntity(coordinate);
-        entityDescriptorRegistry.findByDescriptorId(entity.descriptorId())
+        renderDescriptorRegistry.findByDescriptorId(entity.descriptorId())
                 .ifPresent(descriptor -> overlayPainter.drawCenteredTextInCell(
-                        coordinate, descriptor.name(), HOVER_TEXT_COLOR, cellFont));
+                        coordinate, descriptor.entityDescriptor().name(), HOVER_TEXT_COLOR, cellFont));
     }
 
     @FunctionalInterface

@@ -1,5 +1,6 @@
 package de.mkalb.etpetssim.ui;
 
+import de.mkalb.etpetssim.engine.model.entity.RgbaColor;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.LinearGradient;
@@ -12,8 +13,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Creates and adjusts JavaFX {@link Paint} objects: colors with adjusted brightness or opacity, brightness variant
- * maps, and gradients; also defines the shared background and border colors.
+ * Creates and adjusts JavaFX {@link Paint} objects: colors converted from {@link RgbaColor}, colors with adjusted
+ * brightness or opacity, brightness variant maps, and gradients; also defines the shared background and border colors.
  */
 public final class FXPaintFactory {
 
@@ -21,6 +22,16 @@ public final class FXPaintFactory {
     public static final Color BORDER_COLOR = Color.web("#00eaff");
 
     private FXPaintFactory() {
+    }
+
+    /**
+     * Converts a toolkit-independent color to a JavaFX color with the same red, green, blue, and alpha values.
+     *
+     * @param color the color to convert
+     * @return the JavaFX color
+     */
+    public static Color toColor(RgbaColor color) {
+        return Color.rgb(color.red(), color.green(), color.blue(), color.alpha());
     }
 
     /**

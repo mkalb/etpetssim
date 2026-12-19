@@ -16,5 +16,4 @@ termination conditions, step results) build on them.
   `GridOffset.manhattanLength()`, `CompassDirection.listClockwise()`, `SimulationTerminationCondition.negate()`); they
   form the vocabulary of all grid code.
 - Depend only on the JDK, JSpecify, `core`, and the base types of `engine`.
-- Do not use JavaFX, except `javafx.scene.paint.Color` for the rendering hints of entity descriptors in
-  `engine.model.entity`.
+- Do not use JavaFX; the colors of entity descriptors are `RgbaColor` values, which carry no color calculations.

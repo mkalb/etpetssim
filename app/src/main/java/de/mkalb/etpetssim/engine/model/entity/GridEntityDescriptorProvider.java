@@ -1,6 +1,5 @@
 package de.mkalb.etpetssim.engine.model.entity;
 
-import javafx.scene.paint.Color;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -47,13 +46,13 @@ public interface GridEntityDescriptorProvider {
      *
      * @return the color, or {@code null}
      */
-    @Nullable Color color();
+    @Nullable RgbaColor color();
 
     /**
      * Returns the border color for this entity, or {@code null} if not specified.
      *
      * @return the border color, or {@code null}
      */
-    @Nullable Color borderColor();
+    @Nullable RgbaColor borderColor();
 
 }

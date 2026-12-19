@@ -1,8 +1,8 @@
 package de.mkalb.etpetssim.simulations.snake.model.entity;
 
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorSpec;
+import de.mkalb.etpetssim.engine.model.entity.RgbaColor;
 import de.mkalb.etpetssim.engine.model.entity.SpecBackedGridEntityDescriptorProvider;
-import javafx.scene.paint.Color;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -16,7 +16,7 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "snake.entity.ground.name",
             "snake.entity.ground.description",
             null,
-            Color.web("#0b1220"),
+            RgbaColor.parseHex("#0b1220"),
             null
     ),
     WALL(
@@ -24,32 +24,32 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "snake.entity.wall.name",
             "snake.entity.wall.description",
             null,
-            Color.web("#4a4a4a"),
-            Color.web("#7a7a7a")
+            RgbaColor.parseHex("#4a4a4a"),
+            RgbaColor.parseHex("#7a7a7a")
     ),
     GROWTH_FOOD(
             SnakeEntity.DESCRIPTOR_ID_GROWTH_FOOD,
             "snake.entity.growthfood.name",
             "snake.entity.growthfood.description",
             null,
-            Color.web("#ffcc00"),
-            Color.web("#cc9900")
+            RgbaColor.parseHex("#ffcc00"),
+            RgbaColor.parseHex("#cc9900")
     ),
     SNAKE_SEGMENT(
             SnakeEntity.DESCRIPTOR_ID_SNAKE_SEGMENT,
             "snake.entity.snakesegment.name",
             "snake.entity.snakesegment.description",
             null,
-            Color.web("#4caf50"),
-            Color.web("#2e7d32")
+            RgbaColor.parseHex("#4caf50"),
+            RgbaColor.parseHex("#2e7d32")
     ),
     SNAKE_HEAD(
             SnakeEntity.DESCRIPTOR_ID_SNAKE_HEAD,
             "snake.entity.snakehead.name",
             "snake.entity.snakehead.description",
             null,
-            Color.web("#00838f"),
-            Color.web("#006064")
+            RgbaColor.parseHex("#00838f"),
+            RgbaColor.parseHex("#006064")
     );
 
     private final GridEntityDescriptorSpec spec;
@@ -59,8 +59,8 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
                       String nameKey,
                       String descriptionKey,
                       @Nullable String emojiKey,
-                      @Nullable Color color,
-                      @Nullable Color borderColor) {
+                      @Nullable RgbaColor color,
+                      @Nullable RgbaColor borderColor) {
         spec = new GridEntityDescriptorSpec(
                 descriptorId,
                 nameKey,

@@ -51,10 +51,6 @@ final class ArchitectureTest {
     private static final Set<String> SHUTDOWN_HANDLE = Set.of("simulations.core.SimulationShutdownHandle");
 
     private static final Set<String> JAVAFX = Set.of(JAVAFX_PACKAGE);
-    private static final Set<String> JAVAFX_COLOR = Set.of("javafx.scene.paint.Color");
-    private static final Set<String> JAVAFX_IMAGE = Set.of("javafx.scene.image.Image");
-    private static final Set<String> JAVAFX_VALUE_TYPES =
-            union(JAVAFX_COLOR, JAVAFX_IMAGE, Set.of("javafx.util.Duration"));
 
     private static Map<String, Set<String>> dependenciesByType;
 
@@ -126,15 +122,13 @@ final class ArchitectureTest {
         return switch (packageName) {
             case "" -> Optional.of(
                     union(CORE, ENGINE, UI, Set.of("simulations.core"), SIMULATIONS_CORE_LAYERS, JAVAFX));
-            case "core" -> Optional.of(JAVAFX_IMAGE);
-            case "engine", "engine.model", "engine.neighborhood", "engine.support", "engine.executor" ->
-                    Optional.of(union(CORE, ENGINE_BASE));
-            case "engine.model.entity" -> Optional.of(union(CORE, ENGINE_BASE, JAVAFX_COLOR));
+            case "core" -> Optional.of(Set.of());
+            case "engine", "engine.model", "engine.model.entity", "engine.neighborhood", "engine.support",
+                 "engine.executor" -> Optional.of(union(CORE, ENGINE_BASE));
             case "ui" -> Optional.of(union(CORE, ENGINE, JAVAFX));
             case "simulations.core" -> Optional.of(union(CORE, ENGINE, UI, SIMULATIONS_CORE_LAYERS, JAVAFX));
-            case "simulations.core.shared" -> Optional.of(union(CORE, ENGINE, JAVAFX_VALUE_TYPES));
-            case "simulations.core.model" -> Optional.of(
-                    union(CORE, ENGINE, Set.of("simulations.core.shared"), JAVAFX_VALUE_TYPES));
+            case "simulations.core.shared" -> Optional.of(union(CORE, ENGINE));
+            case "simulations.core.model" -> Optional.of(union(CORE, ENGINE, Set.of("simulations.core.shared")));
             case "simulations.core.viewmodel" -> Optional.of(union(CORE, ENGINE, UI,
                     Set.of("simulations.core.model", "simulations.core.shared"), SHUTDOWN_HANDLE, JAVAFX));
             case "simulations.core.view" -> Optional.of(
@@ -159,9 +153,9 @@ final class ArchitectureTest {
             case "" -> Optional.of(
                     union(CORE, ENGINE, UI, SIMULATIONS_CORE_LAYERS, model, shared, viewModel, view, JAVAFX));
             case "model", "model.entity", "model.strategy" -> Optional.of(union(CORE, ENGINE,
-                    Set.of("simulations.core.model", "simulations.core.shared"), model, shared, JAVAFX_VALUE_TYPES));
+                    Set.of("simulations.core.model", "simulations.core.shared"), model, shared));
             case "shared" -> Optional.of(union(CORE, ENGINE,
-                    Set.of("simulations.core.shared"), modelSubPackages, JAVAFX_VALUE_TYPES));
+                    Set.of("simulations.core.shared"), modelSubPackages));
             case "viewmodel" -> Optional.of(union(CORE, ENGINE, UI,
                     Set.of("simulations.core.model", "simulations.core.shared", "simulations.core.viewmodel"),
                     model, shared, JAVAFX));
@@ -179,7 +173,7 @@ final class ArchitectureTest {
     @ParameterizedTest
     @CsvSource({
             "simulations.core.SimulationFactory, simulations.conway.ConwayFactory",
-            "core.AppResources, javafx.scene.image.Image",
+            "ui.ImageResources, javafx.scene.image.Image",
             "simulations.core.view.SimulationMainView, simulations.core.SimulationShutdownHandle",
             "simulations.wator.model.WatorTerminationCondition, simulations.wator.model.entity.WatorEntity"
     })
@@ -217,7 +211,7 @@ final class ArchitectureTest {
             "simulations.core.SimulationFactory, simulations.conway.ConwayFactory",
             "simulations.core.view.AbstractMainView, simulations.core.SimulationShutdownHandle",
             "simulations.snake.shared.SnakeUserActionContext, simulations.snake.model.strategy.SnakeMoveStrategy",
-            "simulations.conway.model.entity.ConwayEntity, javafx.scene.paint.Color",
+            "ui.ImageResources, javafx.scene.image.Image",
             "simulations.conway.view.ConwayMainView, javafx.scene.layout.Region"
     })
     void testRulesAcceptAllowedDependencies(String typeName, String dependency) {
@@ -228,10 +222,11 @@ final class ArchitectureTest {
     @CsvSource({
             "core.AppLogger, EtpetssimLauncher",
             "core.AppLogger, engine.GridSize",
-            "core.AppLogger, javafx.scene.paint.Color",
+            "core.AppResources, javafx.scene.image.Image",
             "engine.GridSize, ui.FXStyleClasses",
             "engine.GridSize, engine.support.GridPatterns",
             "engine.GridSize, javafx.scene.paint.Color",
+            "engine.model.entity.GridEntityDescriptor, javafx.scene.paint.Color",
             "engine.support.GridPatterns, engine.executor.SimulationExecutor",
             "engine.executor.SimulationExecutor, engine.support.GridPatterns",
             "ui.FXStyleClasses, simulations.core.SimulationType",
@@ -245,7 +240,11 @@ final class ArchitectureTest {
             "simulations.conway.view.ConwayMainView, simulations.core.SimulationType",
             "simulations.conway.viewmodel.ConwayConfigViewModel, simulations.conway.view.ConwayMainView",
             "simulations.conway.model.ConwayConfig, simulations.conway.viewmodel.ConwayConfigViewModel",
+            "simulations.core.model.SimulationConfig, javafx.util.Duration",
+            "simulations.core.shared.CellDisplayMode, javafx.scene.image.Image",
             "simulations.conway.model.ConwayConfig, javafx.beans.property.ObjectProperty",
+            "simulations.conway.model.entity.ConwayEntity, javafx.scene.paint.Color",
+            "simulations.conway.shared.ConwayPatternChoice, javafx.scene.paint.Color",
             "simulations.conway.shared.ConwayPatternChoice, simulations.conway.model.ConwayConfig"
     })
     void testRulesRejectForbiddenDependencies(String typeName, String dependency) {

@@ -2,8 +2,8 @@
 
 **Status:** idea (not planned; after the 1.0 release, possibly never)
 
-**Related issues:** #214 (JavaFX-free packages; prerequisite for both variants); related: #44 (configuration file from
-the command line), #54 (rendering performance)
+**Related issues:** #214 (JavaFX-free packages, done; prerequisite for both variants); related: #44 (configuration file
+from the command line), #54 (rendering performance)
 
 ## Idea
 
@@ -17,22 +17,12 @@ larger and more uncertain than the CLI.
 
 ## Shared Foundation: A JavaFX-Free Core
 
-Both variants need the engine and the simulation models without JavaFX. Current state (2026-10-23, files importing
-`javafx.*`):
+Both variants need the engine and the simulation models without JavaFX. Since #214, `core`, `engine`, and the `model`
+and `shared` packages of the simulations use no JavaFX type, which `ArchitectureTest` checks. The application is still
+a single Gradle and JPMS module that requires `javafx.controls`.
 
-| Package | Files with JavaFX | Main use |
-|---|---|---|
-| `core` | 1 of 6 | `javafx.scene.image` |
-| `engine` | 5 of 50 | `javafx.scene.paint` (colors) |
-| `ui` | 12 of 14 | JavaFX UI infrastructure |
-| `simulations` | 92 of 276 | views and view models; in `model` packages only the entity descriptors (colors) |
+Rough next step:
 
-The application is a single Gradle and JPMS module that requires `javafx.controls`.
-
-Rough steps:
-
-- Remove all JavaFX types from `core`, `engine`, and the simulation models; tracked in #214, which is a prerequisite
-  for both variants.
 - Split the build into a core module (engine, models, configuration, statistics) without JavaFX and the JavaFX
   application module.
 
@@ -54,7 +44,7 @@ Possible outputs:
 
 Rough split into later issues:
 
-1. JavaFX-free packages: #214.
+1. JavaFX-free packages: #214 (done).
 2. Gradle and JPMS split into core and JavaFX application.
 3. CLI runner with arguments (simulation, configuration, number of steps, seed).
 4. Output formats.

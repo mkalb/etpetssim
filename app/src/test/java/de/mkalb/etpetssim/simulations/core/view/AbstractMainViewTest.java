@@ -203,8 +203,9 @@ final class AbstractMainViewTest {
         return new GridStructure(new GridTopology(CellShape.SQUARE, edgeBehavior), new GridSize(16, 16));
     }
 
-    private static GridEntityDescriptor createDescriptor(Color color) {
-        return new GridEntityDescriptor("test", "name", "description", null, color, null);
+    private static EntityRenderDescriptor createDescriptor(Color color) {
+        return new EntityRenderDescriptor(
+                new GridEntityDescriptor("test", "name", "description", null, null, null), color, null);
     }
 
     @ParameterizedTest

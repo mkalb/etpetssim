@@ -1,6 +1,5 @@
 package de.mkalb.etpetssim.engine.model.entity;
 
-import javafx.scene.paint.Color;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -40,12 +39,12 @@ public interface SpecBackedGridEntityDescriptorProvider extends GridEntityDescri
     }
 
     @Override
-    default @Nullable Color color() {
+    default @Nullable RgbaColor color() {
         return descriptorSpec().color();
     }
 
     @Override
-    default @Nullable Color borderColor() {
+    default @Nullable RgbaColor borderColor() {
         return descriptorSpec().borderColor();
     }
 

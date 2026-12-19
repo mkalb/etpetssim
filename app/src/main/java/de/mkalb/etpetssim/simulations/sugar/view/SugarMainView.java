@@ -1,12 +1,12 @@
 package de.mkalb.etpetssim.simulations.sugar.view;
 
 import de.mkalb.etpetssim.core.AppLogger;
-import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptor;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorRegistry;
 import de.mkalb.etpetssim.simulations.core.view.AbstractMainView;
 import de.mkalb.etpetssim.simulations.core.view.CanvasPainters;
 import de.mkalb.etpetssim.simulations.core.view.CellDrawer;
 import de.mkalb.etpetssim.simulations.core.view.ControlView;
+import de.mkalb.etpetssim.simulations.core.view.EntityRenderDescriptor;
 import de.mkalb.etpetssim.simulations.core.viewmodel.MainViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionDescriptor;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionScope;
@@ -104,9 +104,9 @@ public final class SugarMainView
      *
      * @param descriptor     the descriptor of the sugar
      * @param maxSugarAmount the maximum sugar capacity of a cell
-     * @return the colors by sugar amount, or {@code null} if the descriptor color is not a {@link Color}
+     * @return the colors by sugar amount, or {@code null} if the descriptor has no color
      */
-    private static @Nullable Map<Integer, Color> computeSugarColors(GridEntityDescriptor descriptor,
+    private static @Nullable Map<Integer, Color> computeSugarColors(EntityRenderDescriptor descriptor,
                                                                     int maxSugarAmount) {
         if (!(descriptor.color() instanceof Color fullColor)) {
             return null;
@@ -122,17 +122,17 @@ public final class SugarMainView
 
     @Override
     protected void initializeSimulation(CanvasPainters painters, SugarConfig config, CellDimension cellDimension) {
-        Color backgroundColor = entityDescriptorRegistry
+        Color backgroundColor = renderDescriptorRegistry
                 .requireByDescriptorId(SugarEntity.DESCRIPTOR_ID_TERRAIN)
                 .colorOrFallback();
         painters.base().fillCanvasBackground(backgroundColor);
 
         maxColorAgentEnergy = config.agentInitialEnergyUpper();
         sugarColors = computeSugarColors(
-                entityDescriptorRegistry.requireByDescriptorId(SugarEntity.DESCRIPTOR_ID_SUGAR),
+                renderDescriptorRegistry.requireByDescriptorId(SugarEntity.DESCRIPTOR_ID_SUGAR),
                 config.maxSugarAmount());
         agentColors = computeBrightnessVariantsMap(
-                entityDescriptorRegistry.requireByDescriptorId(SugarEntity.DESCRIPTOR_ID_AGENT),
+                renderDescriptorRegistry.requireByDescriptorId(SugarEntity.DESCRIPTOR_ID_AGENT),
                 1, maxColorAgentEnergy, AGENT_GROUP_COUNT, AGENT_MAX_FACTOR_DELTA);
 
         double strokeLineWidth = computeStrokeLineWidth(cellDimension);
@@ -199,12 +199,12 @@ public final class SugarMainView
 
         resourceModel.nonDefaultCells()
                 .forEach(resourceCell -> cellResourceDrawer.draw(
-                        entityDescriptorRegistry.requireByDescriptorId(resourceCell.descriptorId()),
+                        renderDescriptorRegistry.requireByDescriptorId(resourceCell.descriptorId()),
                         painters.dynamic(), resourceCell, stepCount));
 
         agentModel.nonDefaultCells()
                 .forEach(agentCell -> cellAgentDrawer.draw(
-                        entityDescriptorRegistry.requireByDescriptorId(agentCell.descriptorId()),
+                        renderDescriptorRegistry.requireByDescriptorId(agentCell.descriptorId()),
                         painters.dynamic(), agentCell, stepCount));
     }
 
@@ -238,18 +238,18 @@ public final class SugarMainView
                 selectedToolId));
     }
 
-    private Color resolveResourceFillColor(GridEntityDescriptor entityDescriptor,
+    private Color resolveResourceFillColor(EntityRenderDescriptor descriptor,
                                            ResourceEntity entity) {
-        Color baseColor = entityDescriptor.colorOrFallback();
+        Color baseColor = descriptor.colorOrFallback();
         return switch (entity) {
             case Sugar sugar -> resolveVariantColor(sugarColors, sugar.currentAmount(), baseColor);
             case NoResource _ -> baseColor;
         };
     }
 
-    private Color resolveAgentFillColor(GridEntityDescriptor entityDescriptor,
+    private Color resolveAgentFillColor(EntityRenderDescriptor descriptor,
                                         AgentEntity entity) {
-        Color baseColor = entityDescriptor.colorOrFallback();
+        Color baseColor = descriptor.colorOrFallback();
         return switch (entity) {
             case Agent agent -> resolveVariantColor(agentColors,
                     Math.min(maxColorAgentEnergy, agent.currentEnergy()), baseColor);

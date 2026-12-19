@@ -1,8 +1,8 @@
 package de.mkalb.etpetssim.simulations.etpets.model.entity;
 
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorSpec;
+import de.mkalb.etpetssim.engine.model.entity.RgbaColor;
 import de.mkalb.etpetssim.engine.model.entity.SpecBackedGridEntityDescriptorProvider;
-import javafx.scene.paint.Color;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -17,7 +17,7 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "etpets.entity.terrain.ground.name",
             "etpets.entity.terrain.ground.description",
             null,
-            Color.web("#2E2E2E"),
+            RgbaColor.parseHex("#2E2E2E"),
             null
     ),
     ROCK(
@@ -25,7 +25,7 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "etpets.entity.terrain.rock.name",
             "etpets.entity.terrain.rock.description",
             null,
-            Color.web("#737373"),
+            RgbaColor.parseHex("#737373"),
             null
     ),
     WATER(
@@ -33,7 +33,7 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "etpets.entity.terrain.water.name",
             "etpets.entity.terrain.water.description",
             null,
-            Color.web("#1F4FA0"),
+            RgbaColor.parseHex("#1F4FA0"),
             null
     ),
     TRAIL(
@@ -41,7 +41,7 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "etpets.entity.terrain.trail.name",
             "etpets.entity.terrain.trail.description",
             null,
-            Color.web("#503812"),
+            RgbaColor.parseHex("#503812"),
             null
     ),
     PLANT(
@@ -49,23 +49,23 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "etpets.entity.resource.plant.name",
             "etpets.entity.resource.plant.description",
             null,
-            Color.web("#3A8020"),
-            Color.web("#3A8020", 0.5d)
+            RgbaColor.parseHex("#3A8020"),
+            RgbaColor.parseHex("#3A8020", 0.5d)
     ),
     INSECT(
             EtpetsEntity.DESCRIPTOR_ID_INSECT,
             "etpets.entity.resource.insect.name",
             "etpets.entity.resource.insect.description",
             null,
-            Color.web("#B8A000"),
-            Color.web("#B8A000", 0.5d)
+            RgbaColor.parseHex("#B8A000"),
+            RgbaColor.parseHex("#B8A000", 0.5d)
     ),
     PET(
             EtpetsEntity.DESCRIPTOR_ID_PET,
             "etpets.entity.agent.pet.name",
             "etpets.entity.agent.pet.description",
             null,
-            Color.web("#EC62D2"),
+            RgbaColor.parseHex("#EC62D2"),
             null
     ),
     PET_EGG(
@@ -73,8 +73,8 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "etpets.entity.agent.petegg.name",
             "etpets.entity.agent.petegg.description",
             null,
-            Color.web("#D8B6CC"),
-            Color.web("#4B3A66")
+            RgbaColor.parseHex("#D8B6CC"),
+            RgbaColor.parseHex("#4B3A66")
     );
 
     private final GridEntityDescriptorSpec spec;
@@ -84,8 +84,8 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
                       String nameKey,
                       String descriptionKey,
                       @Nullable String emojiKey,
-                      @Nullable Color color,
-                      @Nullable Color borderColor) {
+                      @Nullable RgbaColor color,
+                      @Nullable RgbaColor borderColor) {
         spec = new GridEntityDescriptorSpec(
                 descriptorId,
                 nameKey,

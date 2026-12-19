@@ -9,7 +9,6 @@ import de.mkalb.etpetssim.engine.GridStructure;
 import de.mkalb.etpetssim.engine.model.GridCellView;
 import de.mkalb.etpetssim.engine.model.GridModel;
 import de.mkalb.etpetssim.engine.model.entity.GridEntity;
-import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptor;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorRegistry;
 import de.mkalb.etpetssim.simulations.core.SimulationShutdownHandle;
 import de.mkalb.etpetssim.simulations.core.model.AbstractSimulationManager;
@@ -128,7 +127,7 @@ public abstract class AbstractMainView<
 
     protected final MainViewModel<ENT, GC, GM, CON, STA, SM, CTX> viewModel;
     protected final OV observationView;
-    protected final GridEntityDescriptorRegistry entityDescriptorRegistry;
+    protected final EntityRenderDescriptorRegistry renderDescriptorRegistry;
     private final AbstractConfigView<CON, ?> configView;
     private final ControlView controlView;
     private final Canvas baseCanvas;
@@ -166,7 +165,7 @@ public abstract class AbstractMainView<
         this.configView = configView;
         this.controlView = controlView;
         this.observationView = observationView;
-        this.entityDescriptorRegistry = entityDescriptorRegistry;
+        renderDescriptorRegistry = EntityRenderDescriptorRegistry.from(entityDescriptorRegistry);
         shortcuts = new SimulationShortcuts(Map.of(
                 KeyCode.F2, editToolBar::editModeButton,
                 KeyCode.F5, controlView::actionButton,
@@ -486,10 +485,10 @@ public abstract class AbstractMainView<
      * @param max            upper bound of the values (inclusive)
      * @param groupCount     number of brightness groups
      * @param maxFactorDelta total brightness change (positive to brighten, negative to darken)
-     * @return the color variants by value, or {@code null} if the descriptor color is not a {@link Color}
+     * @return the color variants by value, or {@code null} if the descriptor has no color
      * @see FXPaintFactory#computeBrightnessVariantsMap(Color, int, int, int, double)
      */
-    protected final @Nullable Map<Integer, Color> computeBrightnessVariantsMap(GridEntityDescriptor descriptor,
+    protected final @Nullable Map<Integer, Color> computeBrightnessVariantsMap(EntityRenderDescriptor descriptor,
                                                                                int min,
                                                                                int max,
                                                                                int groupCount,

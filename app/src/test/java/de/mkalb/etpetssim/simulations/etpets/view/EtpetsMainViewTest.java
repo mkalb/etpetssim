@@ -4,6 +4,7 @@ import de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.EntityDescriptors;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.Pet;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.PetTraits;
+import de.mkalb.etpetssim.ui.FXPaintFactory;
 import javafx.scene.paint.Color;
 import org.junit.jupiter.api.Test;
 
@@ -31,6 +32,10 @@ final class EtpetsMainViewTest {
         return new Pet(1, null, null, 0, maxEnergy, traits);
     }
 
+    private static Color toColor(EntityDescriptors descriptor) {
+        return FXPaintFactory.toColor(Objects.requireNonNull(descriptor.color()));
+    }
+
     @SuppressWarnings("InsertLiteralUnderscores")
     private static double computeRelativeLuminance(Color color) {
         return (0.2126d * computeLinearChannel(color.getRed()))
@@ -55,7 +60,7 @@ final class EtpetsMainViewTest {
     }
 
     private static Color computeStrongestTrailColor() {
-        return EtpetsMainView.computeTrailColors(Objects.requireNonNull(EntityDescriptors.TRAIL.color()))
+        return EtpetsMainView.computeTrailColors(toColor(EntityDescriptors.TRAIL))
                 .values().stream()
                 .max(Comparator.comparingDouble(EtpetsMainViewTest::computeRelativeLuminance))
                 .orElseThrow();
@@ -63,7 +68,7 @@ final class EtpetsMainViewTest {
 
     @Test
     void testComputePetColors() {
-        Color baseColor = Objects.requireNonNull(EntityDescriptors.PET.color());
+        Color baseColor = toColor(EntityDescriptors.PET);
 
         List<Color> petColors = EtpetsMainView.computePetColors(baseColor);
 
@@ -80,10 +85,10 @@ final class EtpetsMainViewTest {
 
     @Test
     void testComputePetColorsHaveContrastToGroundAndStrongestTrail() {
-        Color groundColor = EntityDescriptors.GROUND.color();
+        Color groundColor = toColor(EntityDescriptors.GROUND);
         Color strongestTrailColor = computeStrongestTrailColor();
 
-        List<Color> petColors = EtpetsMainView.computePetColors(Objects.requireNonNull(EntityDescriptors.PET.color()));
+        List<Color> petColors = EtpetsMainView.computePetColors(toColor(EntityDescriptors.PET));
 
         for (Color petColor : petColors) {
             assertAll(
@@ -98,7 +103,7 @@ final class EtpetsMainViewTest {
 
     @Test
     void testResolvePetColor() {
-        Color baseColor = Objects.requireNonNull(EntityDescriptors.PET.color());
+        Color baseColor = toColor(EntityDescriptors.PET);
         List<Color> petColors = EtpetsMainView.computePetColors(baseColor);
         Pet worstPet = createPet(EtpetsBalance.PET_TRAITS_MAX_ENERGY_MIN,
                 EtpetsBalance.PET_TRAITS_MOVEMENT_COST_MODIFIER_MAX,

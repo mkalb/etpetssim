@@ -1,8 +1,8 @@
 package de.mkalb.etpetssim.simulations.rebounding.model.entity;
 
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorSpec;
+import de.mkalb.etpetssim.engine.model.entity.RgbaColor;
 import de.mkalb.etpetssim.engine.model.entity.SpecBackedGridEntityDescriptorProvider;
-import javafx.scene.paint.Color;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -16,7 +16,7 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "rebounding.entity.ground.name",
             "rebounding.entity.ground.description",
             null,
-            Color.web("#0b1220"),
+            RgbaColor.parseHex("#0b1220"),
             null
     ),
     WALL(
@@ -24,7 +24,7 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "rebounding.entity.wall.name",
             "rebounding.entity.wall.description",
             null,
-            Color.web("#6b7280"),
+            RgbaColor.parseHex("#6b7280"),
             null
     ),
     REBOUNDER(
@@ -32,7 +32,7 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "rebounding.entity.rebounder.name",
             "rebounding.entity.rebounder.description",
             null,
-            Color.web("#ffcc00"),
+            RgbaColor.parseHex("#ffcc00"),
             null
     );
 
@@ -43,8 +43,8 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
                       String nameKey,
                       String descriptionKey,
                       @Nullable String emojiKey,
-                      @Nullable Color color,
-                      @Nullable Color borderColor) {
+                      @Nullable RgbaColor color,
+                      @Nullable RgbaColor borderColor) {
         spec = new GridEntityDescriptorSpec(
                 descriptorId,
                 nameKey,

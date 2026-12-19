@@ -67,7 +67,7 @@ public final class ForestMainView
 
     @Override
     protected void initializeSimulation(CanvasPainters painters, ForestConfig config, CellDimension cellDimension) {
-        Color backgroundColor = entityDescriptorRegistry
+        Color backgroundColor = renderDescriptorRegistry
                 .requireByDescriptorId(ForestEntity.EMPTY.descriptorId())
                 .colorOrFallback();
         painters.base().fillCanvasBackground(backgroundColor);
@@ -106,7 +106,7 @@ public final class ForestMainView
                 yield (descriptor, painter, cell, _) ->
                         painter.drawCenteredTextInCell(
                                 cell.coordinate(),
-                                descriptor.emojiAsOptional().orElse("#"),
+                                descriptor.entityDescriptor().emojiAsOptional().orElse("#"),
                                 descriptor.colorOrFallback(),
                                 emojiFont);
             }
@@ -141,7 +141,7 @@ public final class ForestMainView
         painters.dynamic().clearCanvasBackground();
 
         Consumer<GridCell<ForestEntity>> drawCell = cell -> drawer.draw(
-                entityDescriptorRegistry.requireByDescriptorId(cell.descriptorId()),
+                renderDescriptorRegistry.requireByDescriptorId(cell.descriptorId()),
                 painters.dynamic(), cell, stepCount);
 
         // draw tree cells first

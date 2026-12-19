@@ -1,22 +1,18 @@
 package de.mkalb.etpetssim.core;
 
-import javafx.scene.image.Image;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
 import java.nio.charset.Charset;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Locale;
 import java.util.MissingResourceException;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
 /**
- * Access to the resources of the application module: resource bundles, CSS files, images, streams, text, and URLs.
+ * Access to the resources of the application module: resource bundles, CSS files, streams, text, and URLs.
  *
- * <p>Missing or unreadable resources are logged and returned as an empty {@link Optional} or skipped.
+ * <p>Missing or unreadable resources are logged and returned as an empty {@link Optional}.
  */
 public final class AppResources {
 
@@ -71,44 +67,6 @@ public final class AppResources {
      */
     public static Optional<String> getCssUrl(String relativePath) {
         return getResourceAsUrl(FOLDER_CSS + relativePath).map(URL::toExternalForm);
-    }
-
-    /**
-     * Loads an image from {@code /images/}.
-     *
-     * @param relativePath path below {@code /images/} without a leading slash
-     * @return an {@link Optional} containing the decoded image, or empty on lookup/decode errors
-     * @see #FOLDER_IMAGES
-     */
-    public static Optional<Image> getImage(String relativePath) {
-        Optional<URL> url = getResourceAsUrl(FOLDER_IMAGES + relativePath);
-        if (url.isEmpty()) {
-            return Optional.empty();
-        }
-        // backgroundLoading=false => load/decoding completes in constructor
-        Image image = new Image(url.get().toExternalForm(), 0, 0,
-                true, true,
-                false);
-        if (image.isError()) {
-            AppLogger.error(image.getException(),
-                    "AppResources: Failed to decode image: /" + FOLDER_IMAGES + relativePath);
-            return Optional.empty();
-        }
-        return Optional.of(image);
-    }
-
-    /**
-     * Loads multiple images from {@code /images/}.
-     *
-     * @param relativePaths image paths without leading slashes
-     * @return unmodifiable list of successfully loaded images; missing or undecodable resources are skipped
-     * @see #FOLDER_IMAGES
-     */
-    public static List<Image> getImages(String... relativePaths) {
-        return Arrays.stream(relativePaths)
-                .map(AppResources::getImage)
-                .flatMap(Optional::stream)
-                .toList();
     }
 
     /**

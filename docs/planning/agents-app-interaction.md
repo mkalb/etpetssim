@@ -4,7 +4,7 @@
 
 **Related issues:** none yet; related: #43 and #44 (configuration files), #58 (export of the statistics history), #81
 (Claude Code mods and plugins), #125 (PNG export, done), #155 (performance and stability), #194 (`ScreenshotRunner`),
-#214 (JavaFX-free packages), #217 (canvas size with display scaling, done), #218 (keyboard shortcuts)
+#214 (JavaFX-free packages, done), #217 (canvas size with display scaling, done), #218 (keyboard shortcuts, done)
 
 ## Goal
 
@@ -159,7 +159,7 @@ Related issues:
 - #125 (done): snapshot and PNG writing.
 - #155: checks of performance and stability could use these runs.
 - #194: `ScreenshotRunner`.
-- #214: only needed for a run without JavaFX.
+- #214 (done): only needed for a run without JavaFX.
 
 Open questions:
 
@@ -190,7 +190,7 @@ Related issues:
 
 - #43: format of the configuration files.
 - #58 (idea 1): export of the statistics history.
-- #218: keyboard shortcuts; a new shortcut must not conflict with them.
+- #218 (done): keyboard shortcuts; a new shortcut must not conflict with them.
 
 Open questions:
 

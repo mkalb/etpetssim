@@ -2,7 +2,7 @@ package de.mkalb.etpetssim.simulations.forest.model.entity;
 
 import de.mkalb.etpetssim.engine.model.entity.ConstantGridEntityDescriptorProvider;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorSpec;
-import javafx.scene.paint.Color;
+import de.mkalb.etpetssim.engine.model.entity.RgbaColor;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -17,7 +17,7 @@ public enum ForestEntity implements ConstantGridEntityDescriptorProvider {
             "forest.entity.empty.name",
             "forest.entity.empty.description",
             null,
-            Color.rgb(30, 20, 10),
+            RgbaColor.of(30, 20, 10),
             null
     ),
     TREE(
@@ -25,7 +25,7 @@ public enum ForestEntity implements ConstantGridEntityDescriptorProvider {
             "forest.entity.tree.name",
             "forest.entity.tree.description",
             "forest.entity.tree.emoji",
-            Color.SEAGREEN,
+            RgbaColor.parseHex("#2e8b57"), // Sea green
             null
     ),
     BURNING(
@@ -33,8 +33,8 @@ public enum ForestEntity implements ConstantGridEntityDescriptorProvider {
             "forest.entity.burning.name",
             "forest.entity.burning.description",
             "forest.entity.burning.emoji",
-            Color.GOLD,
-            Color.ORANGERED
+            RgbaColor.parseHex("#ffd700"), // Gold
+            RgbaColor.parseHex("#ff4500") // Orange red
     );
 
     private final GridEntityDescriptorSpec spec;
@@ -43,8 +43,8 @@ public enum ForestEntity implements ConstantGridEntityDescriptorProvider {
                  String nameKey,
                  String descriptionKey,
                  @Nullable String emojiKey,
-                 @Nullable Color color,
-                 @Nullable Color borderColor) {
+                 @Nullable RgbaColor color,
+                 @Nullable RgbaColor borderColor) {
         spec = new GridEntityDescriptorSpec(
                 descriptorId,
                 nameKey,

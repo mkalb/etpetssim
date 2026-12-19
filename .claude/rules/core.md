@@ -12,8 +12,8 @@ Rules for production code in `de.mkalb.etpetssim.core`, the cross-cutting infras
 - Top-level core classes are `public final` and start with `App` (e.g., `AppLogger`, `AppArgs`); nested public enums
   and records are allowed.
 - Keep the complete public API of a core class, also methods without a current caller (e.g., `AppArgs.getInt(..)`).
-- Depend only on the JDK, JSpecify, and, for resource integration, `javafx.scene.image.Image` as the only JavaFX type
-  (e.g., in `AppResources`), not on other packages, including the application classes of the root package.
+- Depend only on the JDK and JSpecify, not on JavaFX or other packages, including the application classes of the root
+  package.
 
 ## Documentation and Tests
 

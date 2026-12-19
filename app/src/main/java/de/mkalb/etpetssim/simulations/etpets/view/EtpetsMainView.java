@@ -1,12 +1,12 @@
 package de.mkalb.etpetssim.simulations.etpets.view;
 
 import de.mkalb.etpetssim.core.AppLogger;
-import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptor;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorRegistry;
 import de.mkalb.etpetssim.simulations.core.view.AbstractMainView;
 import de.mkalb.etpetssim.simulations.core.view.CanvasPainters;
 import de.mkalb.etpetssim.simulations.core.view.CellDrawer;
 import de.mkalb.etpetssim.simulations.core.view.ControlView;
+import de.mkalb.etpetssim.simulations.core.view.EntityRenderDescriptor;
 import de.mkalb.etpetssim.simulations.core.viewmodel.MainViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionDescriptor;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionScope;
@@ -187,31 +187,31 @@ public final class EtpetsMainView extends AbstractMainView<
 
     @Override
     protected void initializeSimulation(CanvasPainters painters, EtpetsConfig config, CellDimension cellDimension) {
-        Color backgroundColor = entityDescriptorRegistry
+        Color backgroundColor = renderDescriptorRegistry
                 .requireByDescriptorId(EtpetsEntity.DESCRIPTOR_ID_GROUND)
                 .colorOrFallback();
         painters.base().fillCanvasBackground(backgroundColor);
 
-        trailColors = computeTrailColors(entityDescriptorRegistry
+        trailColors = computeTrailColors(renderDescriptorRegistry
                 .requireByDescriptorId(EtpetsEntity.DESCRIPTOR_ID_TRAIL)
                 .colorOrFallback());
         plantColors = computeBrightnessVariantsMap(
-                entityDescriptorRegistry.requireByDescriptorId(EtpetsEntity.DESCRIPTOR_ID_PLANT),
+                renderDescriptorRegistry.requireByDescriptorId(EtpetsEntity.DESCRIPTOR_ID_PLANT),
                 EtpetsBalance.PLANT_CURRENT_AMOUNT_MIN,
                 EtpetsBalance.PLANT_CURRENT_AMOUNT_MAX,
                 PLANT_GROUP_COUNT,
                 PLANT_MAX_FACTOR_DELTA);
         insectColors = computeBrightnessVariantsMap(
-                entityDescriptorRegistry.requireByDescriptorId(EtpetsEntity.DESCRIPTOR_ID_INSECT),
+                renderDescriptorRegistry.requireByDescriptorId(EtpetsEntity.DESCRIPTOR_ID_INSECT),
                 EtpetsBalance.INSECT_CURRENT_AMOUNT_MIN,
                 EtpetsBalance.INSECT_CURRENT_AMOUNT_MAX,
                 INSECT_GROUP_COUNT,
                 INSECT_MAX_FACTOR_DELTA);
-        petColors = computePetColors(entityDescriptorRegistry
+        petColors = computePetColors(renderDescriptorRegistry
                 .requireByDescriptorId(EtpetsEntity.DESCRIPTOR_ID_PET)
                 .colorOrFallback());
         petEggColors = computeBrightnessVariantsMap(
-                entityDescriptorRegistry.requireByDescriptorId(EtpetsEntity.DESCRIPTOR_ID_PET_EGG),
+                renderDescriptorRegistry.requireByDescriptorId(EtpetsEntity.DESCRIPTOR_ID_PET_EGG),
                 EtpetsBalance.PET_EGG_INCUBATION_REMAINING_MIN,
                 EtpetsBalance.PET_EGG_INCUBATION_REMAINING_MAX,
                 PET_EGG_GROUP_COUNT,
@@ -292,13 +292,13 @@ public final class EtpetsMainView extends AbstractMainView<
         var resourceModel = currentGridModel.resourceModel();
         var agentModel = currentGridModel.agentModel();
 
-        var rockDescriptor = entityDescriptorRegistry.requireByDescriptorId(EtpetsEntity.DESCRIPTOR_ID_ROCK);
+        var rockDescriptor = renderDescriptorRegistry.requireByDescriptorId(EtpetsEntity.DESCRIPTOR_ID_ROCK);
         terrainModel.filteredCoordinates(entity -> entity == TerrainConstant.ROCK)
                 .forEach(coordinate ->
                         painters.dynamic().drawCell(coordinate, rockDescriptor.color(), rockDescriptor.borderColor(),
                                 NO_STROKE_LINE_WIDTH));
 
-        var waterDescriptor = entityDescriptorRegistry.requireByDescriptorId(EtpetsEntity.DESCRIPTOR_ID_WATER);
+        var waterDescriptor = renderDescriptorRegistry.requireByDescriptorId(EtpetsEntity.DESCRIPTOR_ID_WATER);
         terrainModel.filteredCoordinates(entity -> entity == TerrainConstant.WATER)
                 .forEach(coordinate ->
                         painters.dynamic().drawCell(coordinate, waterDescriptor.color(), waterDescriptor.borderColor(),
@@ -306,21 +306,21 @@ public final class EtpetsMainView extends AbstractMainView<
 
         terrainModel.filteredCells(entity -> entity instanceof Trail)
                 .forEach(cell -> cellTerrainDrawer.draw(
-                        entityDescriptorRegistry.requireByDescriptorId(cell.descriptorId()),
+                        renderDescriptorRegistry.requireByDescriptorId(cell.descriptorId()),
                         painters.dynamic(),
                         cell,
                         stepCount));
 
         resourceModel.nonDefaultCells()
                 .forEach(cell -> cellResourceDrawer.draw(
-                        entityDescriptorRegistry.requireByDescriptorId(cell.descriptorId()),
+                        renderDescriptorRegistry.requireByDescriptorId(cell.descriptorId()),
                         painters.dynamic(),
                         cell,
                         stepCount));
 
         agentModel.nonDefaultCells()
                 .forEach(cell -> cellAgentDrawer.draw(
-                        entityDescriptorRegistry.requireByDescriptorId(cell.descriptorId()),
+                        renderDescriptorRegistry.requireByDescriptorId(cell.descriptorId()),
                         painters.dynamic(),
                         cell,
                         stepCount));
@@ -369,7 +369,7 @@ public final class EtpetsMainView extends AbstractMainView<
                         selectedToolId));
     }
 
-    private Color resolveTerrainFillColor(GridEntityDescriptor descriptor,
+    private Color resolveTerrainFillColor(EntityRenderDescriptor descriptor,
                                           TerrainEntity entity) {
         Color baseColor = descriptor.colorOrFallback();
         return switch (entity) {
@@ -382,7 +382,7 @@ public final class EtpetsMainView extends AbstractMainView<
         };
     }
 
-    private Color resolveResourceFillColor(GridEntityDescriptor descriptor,
+    private Color resolveResourceFillColor(EntityRenderDescriptor descriptor,
                                            ResourceEntity entity) {
         Color baseColor = descriptor.colorOrFallback();
         return switch (entity) {
@@ -400,7 +400,7 @@ public final class EtpetsMainView extends AbstractMainView<
         };
     }
 
-    private Color resolveAgentFillColor(GridEntityDescriptor descriptor,
+    private Color resolveAgentFillColor(EntityRenderDescriptor descriptor,
                                         AgentEntity entity) {
         Color baseColor = descriptor.colorOrFallback();
         return switch (entity) {
