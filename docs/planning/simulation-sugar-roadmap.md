@@ -39,10 +39,11 @@ From a comment on #75, written after the colors were checked in the running appl
   Agents.jl) and is simpler than the search. Today, the diamonds on square cells are larger along the axes and smaller
   by a factor of about 1.4 along the diagonals, and the valley is a uniform straight strip.
 - On hexagon cells, columns and rows are not equally spaced, so the hills are slightly distorted; exact circles would
-  need the cell geometry of `ui`, which the model must not use. `engine-cell-geometry.md` collects the idea of a cell
-  geometry in `engine`.
-- The default band width 7 still fits: the valley center is about 21 units from both peaks (capacity 1), and the
-  corners are about 40 to 41 units away (desert).
+  need the distance between the cell centers, which `GridGeometry.computeCenterDistance(..)` in `engine` computes
+  (#229). Its unit is the cell edge length, so neighboring hexagon centers are about 1.73 apart, and the band width
+  would have to be scaled. `engine-cell-geometry.md` collects further ideas for circles.
+- The default band width 7 still fits distances in grid coordinates: the valley center is about 21 units from both
+  peaks (capacity 1), and the corners are about 40 to 41 units away (desert).
 - This revises the decision of #75 that accepted the diamonds. The band tests in `SugarSimulationManagerTest`, the
   golden values in `SimulationManagerTest`, the knowledge file, and `docs/simulations/sugar.md` change; the random
   sequence of a seed stays the same.

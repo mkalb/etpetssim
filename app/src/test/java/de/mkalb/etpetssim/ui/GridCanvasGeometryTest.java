@@ -3,9 +3,11 @@ package de.mkalb.etpetssim.ui;
 import de.mkalb.etpetssim.engine.CellShape;
 import de.mkalb.etpetssim.engine.GridCoordinate;
 import de.mkalb.etpetssim.engine.GridEdgeBehavior;
+import de.mkalb.etpetssim.engine.GridGeometry;
 import de.mkalb.etpetssim.engine.GridSize;
 import de.mkalb.etpetssim.engine.GridStructure;
 import de.mkalb.etpetssim.engine.GridTopology;
+import de.mkalb.etpetssim.engine.PlanePoint;
 import javafx.geometry.Dimension2D;
 import javafx.geometry.Point2D;
 import javafx.geometry.Rectangle2D;
@@ -351,6 +353,23 @@ final class GridCanvasGeometryTest {
                 CellShape.HEXAGON);
 
         assertPoint(55.0d, 5.0d * HEXAGON_HEIGHT, center);
+    }
+
+    @ParameterizedTest
+    @EnumSource(CellShape.class)
+    void testComputeCellCenterEqualsScaledEngineGeometry(CellShape shape) {
+        List<Executable> checks = new ArrayList<>();
+        for (double edgeLength : List.of(GridCanvasGeometry.MIN_EDGE_LENGTH, 7.5d, EDGE_LENGTH,
+                GridCanvasGeometry.MAX_EDGE_LENGTH)) {
+            CellDimension cellDimension = GridCanvasGeometry.computeCellDimension(edgeLength, shape);
+            for (GridCoordinate coordinate : createStructure(shape).coordinatesList()) {
+                PlanePoint planeCenter = GridGeometry.computeCellCenter(coordinate, shape);
+                checks.add(() -> assertPoint(planeCenter.x() * edgeLength, planeCenter.y() * edgeLength,
+                        GridCanvasGeometry.computeCellCenter(coordinate, cellDimension, shape)));
+            }
+        }
+
+        assertAll(checks);
     }
 
     @Test

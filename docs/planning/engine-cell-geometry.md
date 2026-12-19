@@ -7,20 +7,19 @@ for circles and rings only when a concrete simulation needs them.
 
 ## Idea
 
-Simulation models can place entities in geometrically correct circles and compute Euclidean distances between cells, for
-all three cell shapes. The calculations work without pixels and JavaFX, so that the model layer may use them.
+Simulation models can place entities in geometrically correct circles and rings, for all three cell shapes. The
+calculations build on the cell centers and distances of `GridGeometry` in `engine` (#229), which work without pixels and
+JavaFX, so that the model layer may use them.
 
 ## Current State
-
-This is the state before #229.
 
 - `CellNeighborhoods` (`neighborCoordinatesWithinRadius(..)`, `cellsByRadiusRings(..)`) measures a radius in steps from
   cell to cell. The resulting areas are diamonds or squares on square cells and hexagons on hexagon cells, not circles.
 - `GridOffset.euclideanLength()` is only meaningful for square cells, because the columns and rows of the other shapes
   are not equally spaced and their cell centers are shifted.
-- `GridGeometry` in `ui` computes the correct cell centers for all shapes, but in canvas pixels and with types of
-  `javafx.geometry`. The model layer must not depend on `ui`, and `engine` must not use these types. Splitting
-  `GridGeometry` within `ui` would therefore not help.
+- `GridGeometry` in `engine` computes the cell centers and the Euclidean distance between them for all shapes (#229).
+  Circles and rings do not exist yet.
+- `GridCanvasGeometry` in `ui` computes canvas pixels with types of `javafx.geometry`; the model layer must not use it.
 
 ## Possible Uses
 
@@ -29,10 +28,10 @@ This is the state before #229.
 
 ## Concept
 
-Decided, to be implemented in #229:
+Decided and implemented in #229:
 
 - The utility class `GridGeometry` in `de.mkalb.etpetssim.engine`, next to `GridTopology`, computes the geometry of the
-  grid in the plane. The existing `GridGeometry` in `ui` is renamed to `GridCanvasGeometry`, because it computes canvas
+  grid in the plane. The former `GridGeometry` in `ui` was renamed to `GridCanvasGeometry`, because it computes canvas
   pixels.
     - The new class does not belong in `CellNeighborhoods`, which describes the connections between cells (topology),
       not their position in the plane (geometry).
