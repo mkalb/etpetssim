@@ -1,17 +1,18 @@
 # Interaction of Claude Code with the Application
 
-**Status:** idea (not planned; after the 1.0 release)
+**Status:** idea (idea 2 is planned for the 1.0 release in #228; the other ideas are not planned, after the 1.0 release)
 
-**Related issues:** none yet; related: #43 and #44 (configuration files), #58 (export of the statistics history), #81
-(Claude Code mods and plugins), #125 (PNG export, done), #155 (performance and stability), #194 (`ScreenshotRunner`),
-#214 (JavaFX-free packages, done), #217 (canvas size with display scaling, done), #218 (keyboard shortcuts, done)
+**Related issues:** #228 (idea 2); related: #43 and #44 (configuration files), #58 (export of the statistics
+history), #81 (Claude Code mods and plugins), #125 (PNG export, done), #155 (performance and stability), #194
+(`ScreenshotRunner`), #214 (JavaFX-free packages, done), #217 (canvas size with display scaling, done), #218 (keyboard
+shortcuts, done)
 
 ## Goal
 
 Claude Code can interact better with the application during development and testing: it can read logs, run parts of the
 application or a complete simulation by itself, and receive the current state from the maintainer without much effort.
 
-This plan is a collection of ideas. Each idea needs refinement before it becomes an issue.
+This plan is a collection of ideas. Each idea without an issue needs refinement before it becomes one.
 
 ## Ideas
 
@@ -32,23 +33,8 @@ Open questions:
 
 ### Idea 2: Log File in the Repository
 
-Claude Code can read the application logs directly from a file in the repository that Git ignores.
-
-Current state: `--log-file` already writes a log file, but always to the log directory in the user profile
-(`AppStorage.getLogFile(..)`), and it is a flag without a path. The run configurations log only to the console. Each
-start overwrites the file; a second running instance writes to a file with a numeric suffix.
-
-Proposed direction:
-
-- Add an argument for the log directory (e.g. `--log-dir=<path>`); `--log-file` stays a flag.
-- Write the logs of development runs to `.exchange/logs/`, in addition to the console, and set the arguments in `.run`
-  and `.vscode/tasks.json`.
-
-Open questions:
-
-- Is one file that each start overwrites enough, or does each run get its own file (e.g. with a timestamp)?
-- Which log level do development runs use: `INFO` as today, or `DEBUG`?
-- Against which directory is a relative path resolved, as `app:run` may not start in the repository root?
+Tracked in #228: the argument `--log-dir=<path>` sets the directory of the log file, and development runs write their
+log to `.exchange/logs/`, where Claude Code can read it.
 
 ### Idea 3: Temporary Runs of Parts of the Application
 
@@ -204,5 +190,5 @@ Open questions:
 
 ## Open Questions
 
-- In which order are the ideas implemented? This is decided when the plan is refined. Known relations: idea 1 uses the
-  results of ideas 2 and 5, and ideas 3 and 4 can share the way to start the `ScreenshotRunner` of #194.
+- In which order are the other ideas implemented? This is decided when the plan is refined. Known relations: idea 1
+  uses the results of ideas 2 and 5, and ideas 3 and 4 can share the way to start the `ScreenshotRunner` of #194.
