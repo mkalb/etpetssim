@@ -5,7 +5,7 @@ import de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance;
 import java.util.Locale;
 
 /**
- * Trail of ET Pets, a walkable terrain that pets reinforce and that decays without them.
+ * Trail of Extraterrestrial pets, a walkable terrain that pets reinforce and that decays without them.
  */
 public final class Trail implements TerrainEntity {
 

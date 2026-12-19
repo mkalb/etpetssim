@@ -6,7 +6,7 @@ import de.mkalb.etpetssim.simulations.etpets.shared.EtpetsTerrainChoice;
 import de.mkalb.etpetssim.ui.InputChoiceProperty;
 
 /**
- * Edit tool bar ViewModel of ET Pets with the terrain and the resource that the edit actions set.
+ * Edit tool bar ViewModel of Extraterrestrial pets with the terrain and the resource that the edit actions set.
  */
 public final class EtpetsEditToolBarViewModel {
 

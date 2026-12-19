@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Cyclic turn sequence of Langton's Ant.
+ * Cyclic turn sequence of Langton's ant.
  *
  * @param turns the ordered turn sequence applied to successive cell states
  */

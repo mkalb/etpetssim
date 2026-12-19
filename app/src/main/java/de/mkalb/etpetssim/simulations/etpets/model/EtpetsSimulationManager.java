@@ -25,7 +25,7 @@ import java.util.Random;
 import static de.mkalb.etpetssim.engine.support.WorkCheckpoints.isCancellationCheckpoint;
 
 /**
- * Simulation manager of ET Pets.
+ * Simulation manager of Extraterrestrial pets.
  */
 public final class EtpetsSimulationManager
         extends AbstractSimulationManager<EtpetsEntity, EtpetsGridModel, EtpetsConfig, EtpetsStatistics> {

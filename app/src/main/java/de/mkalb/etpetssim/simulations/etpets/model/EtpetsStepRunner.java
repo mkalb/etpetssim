@@ -5,7 +5,7 @@ import de.mkalb.etpetssim.engine.executor.SimulationStepRunner;
 import java.util.Random;
 
 /**
- * Step runner of ET Pets that applies the agent, resource, and terrain phases in this order.
+ * Step runner of Extraterrestrial pets that applies the agent, resource, and terrain phases in this order.
  */
 public final class EtpetsStepRunner implements SimulationStepRunner<EtpetsStatistics> {
 

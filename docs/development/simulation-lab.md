@@ -1,6 +1,6 @@
-# Simulation Lab
+# Simulation lab
 
-The Simulation Lab (`de.mkalb.etpetssim.simulations.lab`) is a development tool and a visual test bench for grid
+The Simulation lab (`de.mkalb.etpetssim.simulations.lab`) is a development tool and a visual test bench for grid
 rendering, cell shapes, neighborhoods, edge behavior, the grid initializers and patterns of `engine.support`, and the
 drawing toolkit of `ui`, including methods that no simulation uses yet. It is built like the other simulations, with
 the same `simulations.core` classes, but its steps change no cells. It is hidden from the start screen and the README
@@ -36,10 +36,10 @@ The grid model selection (`LabGridModelType`) chooses the `WritableGridModel` im
 compared for every distribution and grid size; the highlighted cells are the same for the same seed. "Sparse" is the
 default.
 
-| Grid model | Class             | Storage                             | Used by                                  |
-|------------|-------------------|-------------------------------------|------------------------------------------|
-| Sparse     | `SparseGridModel` | `HashMap` of the non-`NORMAL` cells | Conway, ETPets, Rebounding, Snake, Sugar |
-| Array      | `ArrayGridModel`  | one entity reference per cell       | Forest, Wa-Tor, Langton's terrain        |
+| Grid model | Class             | Storage                             | Used by                                                 |
+|------------|-------------------|-------------------------------------|---------------------------------------------------------|
+| Sparse     | `SparseGridModel` | `HashMap` of the non-`NORMAL` cells | Conway, Extraterrestrial pets, Rebounding, Snake, Sugar |
+| Array      | `ArrayGridModel`  | one entity reference per cell       | Forest, Wa-Tor, Langton's terrain                       |
 
 ## Distributions
 
@@ -211,6 +211,6 @@ corresponding lab feature.
 
 ## Screenshots
 
-![Simulation Lab - Hexagon](../../assets/screenshots/screenshot_lab_01.png)
-![Simulation Lab - Triangle](../../assets/screenshots/screenshot_lab_02.png)
-![Simulation Lab - Square](../../assets/screenshots/screenshot_lab_03.png)
+![Simulation lab - Hexagon](../../assets/screenshots/screenshot_lab_01.png)
+![Simulation lab - Triangle](../../assets/screenshots/screenshot_lab_02.png)
+![Simulation lab - Square](../../assets/screenshots/screenshot_lab_03.png)

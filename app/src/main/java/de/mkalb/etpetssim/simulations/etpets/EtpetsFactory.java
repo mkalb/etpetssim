@@ -22,7 +22,7 @@ import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 
 /**
- * Factory for the ET Pets main view.
+ * Factory for the Extraterrestrial pets main view.
  */
 public final class EtpetsFactory {
 

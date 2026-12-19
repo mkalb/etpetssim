@@ -9,7 +9,7 @@ import de.mkalb.etpetssim.simulations.core.shared.CellDisplayMode;
 import java.util.List;
 
 /**
- * Defaults, limits, and allowed values of the ET Pets configuration.
+ * Defaults, limits, and allowed values of the Extraterrestrial pets configuration.
  */
 public final class EtpetsConstraints {
 

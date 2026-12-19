@@ -21,7 +21,7 @@ import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 
 /**
- * Factory for the Langton's Ant main view.
+ * Factory for the Langton's ant main view.
  */
 public final class LangtonFactory {
 

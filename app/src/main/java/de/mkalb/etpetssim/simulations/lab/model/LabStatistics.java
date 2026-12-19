@@ -9,7 +9,7 @@ import de.mkalb.etpetssim.simulations.core.model.StatisticsMetric;
 import java.util.List;
 
 /**
- * Statistics of the Simulation Lab with the highlighted and normal cell counts.
+ * Statistics of the Simulation lab with the highlighted and normal cell counts.
  */
 public final class LabStatistics extends BaseSimulationStatistics {
 

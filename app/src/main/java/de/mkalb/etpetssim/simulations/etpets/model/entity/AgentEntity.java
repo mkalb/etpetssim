@@ -1,7 +1,7 @@
 package de.mkalb.etpetssim.simulations.etpets.model.entity;
 
 /**
- * Contract for agent entities in the ET Pets simulation.
+ * Contract for agent entities in the Extraterrestrial pets simulation.
  */
 public sealed interface AgentEntity extends EtpetsEntity
         permits NoAgent, Pet, PetEgg {

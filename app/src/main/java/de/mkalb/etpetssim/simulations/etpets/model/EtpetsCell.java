@@ -11,7 +11,7 @@ import de.mkalb.etpetssim.simulations.etpets.model.entity.TerrainEntity;
 import java.util.Locale;
 
 /**
- * Snapshot of all ET Pets layers for a single grid coordinate.
+ * Snapshot of all layers of Extraterrestrial pets for a single grid coordinate.
  *
  * <p>The record stores all three layer entities (terrain, resource, agent) and exposes an effective top-most entity
  * via {@link #entity()}.
@@ -31,9 +31,9 @@ public record EtpetsCell(GridCoordinate coordinate,
         implements GridCellView<EtpetsEntity> {
 
     /**
-     * Creates a layered ET Pets cell snapshot from the given grid model.
+     * Creates a layered cell snapshot from the given grid model.
      *
-     * @param model      the ET Pets grid model providing all layers
+     * @param model      the grid model providing all layers
      * @param coordinate the coordinate to read
      * @return the composed cell snapshot for the coordinate
      */
@@ -68,7 +68,7 @@ public record EtpetsCell(GridCoordinate coordinate,
      * <p>Format: {@code <coordinate-display> <terrain-display> <resource-display> <agent-display>}, for example
      * {@code (1, 2) [GROUND] [NO_RESOURCE] [NO_AGENT]}.
      *
-     * @return a layer-complete display string for this ET Pets cell
+     * @return a layer-complete display string for this cell
      */
     @Override
     public String toDisplayString() {

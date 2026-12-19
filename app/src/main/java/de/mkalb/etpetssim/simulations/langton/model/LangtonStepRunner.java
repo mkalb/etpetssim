@@ -17,7 +17,7 @@ import de.mkalb.etpetssim.simulations.langton.model.entity.TerrainConstant;
 import java.util.List;
 
 /**
- * Step runner of Langton's Ant that moves the ants and changes the color of the cells they enter.
+ * Step runner of Langton's ant that moves the ants and changes the color of the cells they enter.
  */
 public final class LangtonStepRunner implements SimulationStepRunner<LangtonStatistics> {
 

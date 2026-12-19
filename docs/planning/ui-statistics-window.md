@@ -34,7 +34,7 @@ them as files.
 - Opened with a button in the observation view, next to the charts. The shortcut `F8` is reserved for this button
   in #218.
 - The shortcuts `F5` (start, pause, and resume) and `F6` (cancel) of #218 also work while this window has the focus.
-- Works for all simulations, including the Simulation Lab, with shared infrastructure in `simulations.core`.
+- Works for all simulations, including the Simulation lab, with shared infrastructure in `simulations.core`.
 - Closes when the user leaves the simulation or exits the application, and releases its listeners. On a restart, it
   stays open and is cleared.
 

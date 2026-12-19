@@ -6,7 +6,7 @@ import javafx.scene.paint.Color;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Entity descriptors for the ET Pets simulation.
+ * Entity descriptors for the Extraterrestrial pets simulation.
  *
  * <p>Provides visual and metadata specifications for terrain, resources, pets, and pet eggs.
  */

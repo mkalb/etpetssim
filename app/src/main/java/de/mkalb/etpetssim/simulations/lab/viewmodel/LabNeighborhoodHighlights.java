@@ -20,7 +20,7 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 
 /**
- * Computed neighborhood data for a selected cell in the Simulation Lab, used to draw its neighborhood highlights on
+ * Computed neighborhood data for a selected cell in the Simulation lab, used to draw its neighborhood highlights on
  * the canvas.
  *
  * @param ringCellsByRadius              cells grouped by radius ring, used for ring highlight rendering

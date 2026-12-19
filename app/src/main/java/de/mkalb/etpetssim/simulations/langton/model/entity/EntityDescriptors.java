@@ -6,7 +6,7 @@ import javafx.scene.paint.Color;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Entity descriptor for the Langton's Ant simulation.
+ * Entity descriptor for the Langton's ant simulation.
  *
  * <p>Provides visual and metadata specifications for the ant entity.
  */

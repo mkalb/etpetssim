@@ -8,7 +8,7 @@ import de.mkalb.etpetssim.simulations.core.model.StatisticsMetric;
 import java.util.List;
 
 /**
- * Statistics of Langton's Ant with the ant and visited cell counts.
+ * Statistics of Langton's ant with the ant and visited cell counts.
  */
 public final class LangtonStatistics extends BaseSimulationStatistics {
 

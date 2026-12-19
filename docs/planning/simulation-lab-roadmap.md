@@ -1,13 +1,13 @@
-# Simulation Lab - Roadmap
+# Simulation lab - Roadmap
 
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
-**Related issues:** #139 (Simulation Lab review, done), #153 (skip drawing cells outside the canvas, done), #54
+**Related issues:** #139 (Simulation lab review, done), #153 (skip drawing cells outside the canvas, done), #54
 (rendering performance), #58 (statistics history and charts)
 
 ## Goal
 
-The Simulation Lab is a development tool and a visual test bench for the engine and the drawing toolkit of `ui`; it is
+The Simulation lab is a development tool and a visual test bench for the engine and the drawing toolkit of `ui`; it is
 hidden from the start screen. Details are in `docs/development/simulation-lab.md`.
 
 It is also the tool for performance measurements of the engine and the drawing on large grids, as in #139 and #153.

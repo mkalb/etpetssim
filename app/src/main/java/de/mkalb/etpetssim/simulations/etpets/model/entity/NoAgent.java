@@ -3,7 +3,7 @@ package de.mkalb.etpetssim.simulations.etpets.model.entity;
 import de.mkalb.etpetssim.engine.model.entity.ConstantGridEntity;
 
 /**
- * Represents the absence of a pet in the ET Pets simulation.
+ * Represents the absence of a pet in the Extraterrestrial pets simulation.
  *
  * <p>This singleton enum is used as a placeholder when a cell does not contain any agent entity.
  */

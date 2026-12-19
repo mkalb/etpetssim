@@ -155,8 +155,8 @@ the English name; a descriptive title is translated (`Außerirdische Haustiere`)
 | `living`                    | `lebend`                    | general    | not dead; adjective of count metrics                                                |
 | `max age`                   | `Max. Alter`                | project    | age at which an entity dies of old age                                              |
 | `min reproduction age`      | `Min. Vermehrungsalter`     | project    | age from which an entity can reproduce                                              |
-| `min reproduction energy`   | `Min. Vermehrungsenergie`   | project    | energy an entity needs to reproduce; ET Pets: a trait                               |
-| `min reproduction interval` | `Min. Vermehrungsintervall` | project    | steps between two reproductions; ET Pets: a trait                                   |
+| `min reproduction energy`   | `Min. Vermehrungsenergie`   | project    | energy an entity needs to reproduce; Extraterrestrial pets: a trait                 |
+| `min reproduction interval` | `Min. Vermehrungsintervall` | project    | steps between two reproductions; Extraterrestrial pets: a trait                     |
 | `old age`                   | `Altersschwäche`            | general    | cause of death: `die of old age`/`an Altersschwäche sterben`; metrics: `Alterstode` |
 | `permadeath`                | `endgültiger Tod`           | project    | death mode: a dead entity stays dead                                                |
 | `reproduction`              | `Vermehrung`                | [WaTor-de] | verb: `reproduce`/`vermehren`                                                       |

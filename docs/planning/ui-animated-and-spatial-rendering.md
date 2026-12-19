@@ -123,7 +123,7 @@ decided and implemented separately. Most of them are large or uncertain, so rese
   cell from each simulation.
 - Color modes are filters on the finished image, e.g., grayscale, black and white, and inverted. Different colors of the
   same brightness look the same in grayscale. Separate color palettes per entity are a possible later extension. The
-  color modes of the Simulation Lab (`LabColorMode`) are not a model, because `LabMainView` hard-codes two separate
+  color modes of the Simulation lab (`LabColorMode`) are not a model, because `LabMainView` hard-codes two separate
   color schemes.
 - Possible stages:
     1. the dialog with a 2D view that can be rotated by 90 degrees, the color modes, and the save action,

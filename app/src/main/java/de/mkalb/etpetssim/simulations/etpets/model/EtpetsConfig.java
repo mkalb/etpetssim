@@ -29,7 +29,7 @@ import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.WATE
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.WATER_PERCENT_MIN;
 
 /**
- * Immutable configuration of the ET Pets simulation.
+ * Immutable configuration of the Extraterrestrial pets simulation.
  *
  * <p>The components are grouped into structure, layout, initialization, and rules. Instances are created
  * from unvalidated input; check them with {@link #isValid()} before passing them to the model.
@@ -75,7 +75,7 @@ public record EtpetsConfig(
         implements SimulationConfig {
 
     /**
-     * Validates the common simulation settings and the ET Pets-specific selections, ranges, and combined ranges.
+     * Validates the common simulation settings and the simulation-specific selections, ranges, and combined ranges.
      *
      * @return {@code true} if this configuration is valid, otherwise {@code false}
      */

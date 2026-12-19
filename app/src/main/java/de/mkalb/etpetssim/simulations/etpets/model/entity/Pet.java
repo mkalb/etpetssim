@@ -9,7 +9,7 @@ import java.util.Deque;
 import java.util.Locale;
 
 /**
- * Pet of ET Pets, the agent that waits, moves, eats, and reproduces by the best-scored action.
+ * Pet of Extraterrestrial pets, the agent that waits, moves, eats, and reproduces by the best-scored action.
  */
 public final class Pet implements AgentEntity {
 

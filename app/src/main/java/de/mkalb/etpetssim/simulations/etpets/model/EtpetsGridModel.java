@@ -12,7 +12,7 @@ import de.mkalb.etpetssim.simulations.etpets.model.entity.TerrainEntity;
 import java.util.List;
 
 /**
- * Composite grid model for ET Pets with terrain, resource, and agent layers.
+ * Composite grid model for Extraterrestrial pets with terrain, resource, and agent layers.
  *
  * <p>The record groups the writable layers of a running simulation without copying them; it has no state of its
  * own.

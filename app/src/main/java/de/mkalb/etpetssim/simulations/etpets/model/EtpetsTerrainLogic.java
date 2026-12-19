@@ -5,7 +5,7 @@ import de.mkalb.etpetssim.simulations.etpets.model.entity.TerrainEntity;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.Trail;
 
 /**
- * Terrain phase of an ET Pets step: the decay of the trails.
+ * Terrain phase of an Extraterrestrial pets step: the decay of the trails.
  */
 public final class EtpetsTerrainLogic {
 

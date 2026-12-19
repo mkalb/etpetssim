@@ -29,7 +29,7 @@ import static de.mkalb.etpetssim.simulations.langton.model.LangtonConstraints.NE
 import static de.mkalb.etpetssim.simulations.langton.model.LangtonConstraints.SEED_DEFAULT;
 
 /**
- * Config ViewModel of Langton's Ant.
+ * Config ViewModel of Langton's ant.
  */
 public final class LangtonConfigViewModel extends AbstractConfigViewModel<LangtonConfig> {
 

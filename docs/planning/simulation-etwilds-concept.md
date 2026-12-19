@@ -53,7 +53,7 @@ starts in a circle on the grid. They face obstacles and dangers, and they can we
   names are provisional:
     - Aggression: whether an agent rather avoids fights (0.0) or attacks other agents (1.0).
     - Curiosity: whether an agent rather hides and waits (0.0) or explores and searches the grid (1.0).
-- The sight is a pure radius, as the rings of the Simulation Lab, and not a spread across passable edges, which would
+- The sight is a pure radius, as the rings of the Simulation lab, and not a spread across passable edges, which would
   let agents look around obstacles. Real lines of sight would be much more complex.
 - For their decisions, the agents know how many agents are alive, how many there were at the start, and when or in
   which rhythm the next danger appears.

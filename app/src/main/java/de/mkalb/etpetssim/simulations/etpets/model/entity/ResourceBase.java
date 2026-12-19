@@ -1,7 +1,8 @@
 package de.mkalb.etpetssim.simulations.etpets.model.entity;
 
 /**
- * Base class of the ET Pets resources, whose amount pets consume and that regenerates up to its maximum amount.
+ * Base class of the Extraterrestrial pets resources, whose amount pets consume and that regenerates up to its maximum
+ * amount.
  */
 public abstract sealed class ResourceBase implements ResourceEntity
         permits Plant, Insect {

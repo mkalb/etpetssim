@@ -93,7 +93,7 @@ final class LangtonSimulationManagerTest {
         executeSteps(first, STEPS);
         executeSteps(second, STEPS);
 
-        // Langton's Ant uses no random numbers, so the seed must not change the run.
+        // Langton's ant uses no random numbers, so the seed must not change the run.
         assertAll(
                 () -> assertEquals(first.currentGridModel().terrainModel().allCells(),
                         second.currentGridModel().terrainModel().allCells()),

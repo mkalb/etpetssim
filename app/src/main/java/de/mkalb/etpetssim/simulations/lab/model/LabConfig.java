@@ -27,7 +27,7 @@ import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.TEST_INTER
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.TEST_INTERVAL_MIN;
 
 /**
- * Immutable configuration of the Simulation Lab.
+ * Immutable configuration of the Simulation lab.
  *
  * <p>The components are grouped into structure, layout, initialization, and rules. Instances are created
  * from unvalidated input; check them with {@link #isValid()} before passing them to the model.

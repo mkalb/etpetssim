@@ -5,7 +5,7 @@ import de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance;
 import java.util.Random;
 
 /**
- * Immutable genome wrapper for ET Pets.
+ * Immutable genome wrapper for Extraterrestrial pets.
  *
  * @param traits the encoded pet traits used for gameplay behavior
  */

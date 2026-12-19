@@ -12,7 +12,7 @@ import javafx.scene.layout.Region;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Observation view of the Rebound Arena.
+ * Observation view of the Rebound arena.
  */
 public final class ReboundingObservationView
         extends AbstractObservationView<ReboundingEntity, GridCell<ReboundingEntity>, ReboundingStatistics> {

@@ -9,7 +9,7 @@ import de.mkalb.etpetssim.simulations.core.model.StatisticsMetric;
 import java.util.List;
 
 /**
- * Statistics of ET Pets with the active pet and egg cell counts and the cumulative pet deaths.
+ * Statistics of Extraterrestrial pets with the active pet and egg cell counts and the cumulative pet deaths.
  */
 public final class EtpetsStatistics extends BaseSimulationStatistics {
 

@@ -3,7 +3,7 @@ package de.mkalb.etpetssim.simulations.etpets.model.entity;
 import java.util.Locale;
 
 /**
- * Pet egg of ET Pets that two pets lay and that hatches into a pet after its incubation.
+ * Pet egg of Extraterrestrial pets that two pets lay and that hatches into a pet after its incubation.
  */
 public final class PetEgg implements AgentEntity {
 

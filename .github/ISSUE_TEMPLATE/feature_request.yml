@@ -12,12 +12,12 @@ body:
     attributes:
       label: Affected simulation or area
       options:
-        - ET Pets
+        - Extraterrestrial pets
         - Wa-Tor
         - Sugarscape
-        - Langton's Ant
+        - Langton's ant
         - Snake
-        - Rebound Arena
+        - Rebound arena
         - Conway's Game of Life
         - Forest-fire model
         - General / not simulation-specific

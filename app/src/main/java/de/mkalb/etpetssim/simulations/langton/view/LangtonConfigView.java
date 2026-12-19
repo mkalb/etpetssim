@@ -11,7 +11,7 @@ import de.mkalb.etpetssim.ui.FXStyleClasses;
 import javafx.scene.layout.Region;
 
 /**
- * Config view of Langton's Ant.
+ * Config view of Langton's ant.
  */
 public final class LangtonConfigView extends AbstractConfigView<LangtonConfig, LangtonConfigViewModel> {
 

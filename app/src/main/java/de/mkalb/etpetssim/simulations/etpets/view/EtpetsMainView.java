@@ -46,7 +46,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
- * Main view of ET Pets.
+ * Main view of Extraterrestrial pets.
  */
 public final class EtpetsMainView extends AbstractMainView<
         EtpetsEntity,

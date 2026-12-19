@@ -8,7 +8,7 @@ import de.mkalb.etpetssim.simulations.lab.model.entity.LabEntity;
 import org.jspecify.annotations.Nullable;
 
 /**
- * User action of the Simulation Lab that switches a cell between normal and highlighted.
+ * User action of the Simulation lab that switches a cell between normal and highlighted.
  */
 public final class LabUserAction
         implements SimulationUserAction<

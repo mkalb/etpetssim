@@ -12,7 +12,7 @@ import de.mkalb.etpetssim.simulations.langton.shared.LangtonUserActionContext;
 import org.jspecify.annotations.Nullable;
 
 /**
- * User action of Langton's Ant that adds or removes ants.
+ * User action of Langton's ant that adds or removes ants.
  */
 public final class LangtonUserAction
         implements SimulationUserAction<

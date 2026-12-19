@@ -36,7 +36,8 @@ import java.util.Set;
 import java.util.SortedMap;
 
 /**
- * Agent phase of an ET Pets step: the life cycle of eggs and pets and the selection and execution of pet actions.
+ * Agent phase of an Extraterrestrial pets step: the life cycle of eggs and pets and the selection and execution of pet
+ * actions.
  */
 public final class EtpetsAgentLogic {
 

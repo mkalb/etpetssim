@@ -9,7 +9,7 @@ import de.mkalb.etpetssim.simulations.lab.model.entity.LabEntity;
 import javafx.scene.layout.Region;
 
 /**
- * Observation view of the Simulation Lab.
+ * Observation view of the Simulation lab.
  */
 public final class LabObservationView extends AbstractObservationView<LabEntity, GridCell<LabEntity>, LabStatistics> {
 

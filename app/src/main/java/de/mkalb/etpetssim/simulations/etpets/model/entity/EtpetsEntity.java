@@ -3,7 +3,7 @@ package de.mkalb.etpetssim.simulations.etpets.model.entity;
 import de.mkalb.etpetssim.engine.model.entity.GridEntity;
 
 /**
- * Common contract for all entity categories in the ET Pets simulation.
+ * Common contract for all entity categories in the Extraterrestrial pets simulation.
  */
 public sealed interface EtpetsEntity extends GridEntity
         permits TerrainEntity, ResourceEntity, AgentEntity {

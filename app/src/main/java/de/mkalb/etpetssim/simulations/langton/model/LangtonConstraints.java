@@ -9,7 +9,7 @@ import de.mkalb.etpetssim.simulations.core.shared.CellDisplayMode;
 import java.util.List;
 
 /**
- * Defaults, limits, and allowed values of the Langton's Ant configuration.
+ * Defaults, limits, and allowed values of the Langton's ant configuration.
  */
 public final class LangtonConstraints {
 

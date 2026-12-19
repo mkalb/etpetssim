@@ -15,7 +15,7 @@ import de.mkalb.etpetssim.simulations.lab.shared.LabPattern;
 import java.util.List;
 
 /**
- * Defaults, limits, and allowed values of the Simulation Lab configuration.
+ * Defaults, limits, and allowed values of the Simulation lab configuration.
  */
 public final class LabConstraints {
 

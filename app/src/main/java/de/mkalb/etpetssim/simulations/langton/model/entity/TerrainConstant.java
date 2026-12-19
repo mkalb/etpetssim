@@ -8,12 +8,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Terrain cell states for the Langton's Ant simulation.
+ * Terrain cell states for the Langton's ant simulation.
  *
  * <p>Each constant represents one terrain cell state identified by a {@code ruleIndex}.
  * The special value {@link #UNVISITED} (rule index {@code -1}) marks cells that have
  * not yet been visited by any ant. Constants {@link #COLOR_0} through {@link #COLOR_15}
- * represent the 16 color states used by Langton's Ant rule sets.
+ * represent the 16 color states used by Langton's ant rule sets.
  *
  * <p>The colors are chosen by brightness: {@link #COLOR_0} is light, {@link #COLOR_1} is black, {@link #COLOR_2}
  * has a medium brightness, and from {@link #COLOR_3} on, light and dark colors alternate. Neighboring states up to
@@ -91,7 +91,7 @@ public enum TerrainConstant implements LangtonEntity, ConstantGridEntityDescript
      * Returns the rule index of this terrain constant.
      *
      * <p>The value {@code -1} is used for {@link #UNVISITED}; values {@code 0} to {@code 15}
-     * correspond to the color states used in Langton's Ant rule sets.
+     * correspond to the color states used in Langton's ant rule sets.
      *
      * @return the rule index
      */

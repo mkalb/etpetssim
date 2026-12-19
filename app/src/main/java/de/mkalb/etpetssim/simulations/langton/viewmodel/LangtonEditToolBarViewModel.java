@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.Optional;
 
 /**
- * Edit tool bar ViewModel of Langton's Ant with the initial directions available for the current cell shape.
+ * Edit tool bar ViewModel of Langton's ant with the initial directions available for the current cell shape.
  */
 public final class LangtonEditToolBarViewModel {
 

@@ -1,7 +1,7 @@
 package de.mkalb.etpetssim.simulations.lab.shared;
 
 /**
- * Patterns of highlighted cells that the Simulation Lab places at the center of the grid, scaled to the grid size.
+ * Patterns of highlighted cells that the Simulation lab places at the center of the grid, scaled to the grid size.
  *
  * <p>Offsets, rotations, and mirrors work on coordinates, so the shapes may look distorted on triangle and hexagon
  * grids.

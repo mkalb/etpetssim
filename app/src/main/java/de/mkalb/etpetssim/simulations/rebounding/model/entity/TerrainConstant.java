@@ -3,7 +3,7 @@ package de.mkalb.etpetssim.simulations.rebounding.model.entity;
 import de.mkalb.etpetssim.engine.model.entity.ConstantGridEntity;
 
 /**
- * Terrain cell states for the Rebound Arena simulation.
+ * Terrain cell states for the Rebound arena simulation.
  *
  * <p>Represents static terrain elements: ground cells and wall cells.
  */

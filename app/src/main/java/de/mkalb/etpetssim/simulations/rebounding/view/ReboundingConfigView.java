@@ -10,7 +10,7 @@ import de.mkalb.etpetssim.ui.FXStyleClasses;
 import javafx.scene.layout.Region;
 
 /**
- * Config view of the Rebound Arena.
+ * Config view of the Rebound arena.
  */
 public final class ReboundingConfigView extends AbstractConfigView<ReboundingConfig, ReboundingConfigViewModel> {
 

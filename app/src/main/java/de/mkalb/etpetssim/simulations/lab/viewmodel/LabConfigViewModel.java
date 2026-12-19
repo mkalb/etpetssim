@@ -61,7 +61,7 @@ import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.TEST_INTER
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.TEST_INTERVAL_UPPER_DEFAULT;
 
 /**
- * Config ViewModel of the Simulation Lab.
+ * Config ViewModel of the Simulation lab.
  */
 public final class LabConfigViewModel extends AbstractConfigViewModel<LabConfig> {
 

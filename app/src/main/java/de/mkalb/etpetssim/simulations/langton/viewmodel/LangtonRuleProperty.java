@@ -14,7 +14,7 @@ import javafx.beans.property.StringProperty;
 import static de.mkalb.etpetssim.simulations.langton.model.LangtonConstraints.MOVEMENT_RULES_DEFAULT;
 
 /**
- * Rule input of Langton's Ant with one preset selection per cell shape and the editable rule string.
+ * Rule input of Langton's ant with one preset selection per cell shape and the editable rule string.
  */
 public final class LangtonRuleProperty {
 

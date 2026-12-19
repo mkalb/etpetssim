@@ -20,7 +20,7 @@ import java.util.Collections;
 import java.util.Random;
 
 /**
- * Simulation manager of the Simulation Lab.
+ * Simulation manager of the Simulation lab.
  */
 public final class LabSimulationManager
         extends AbstractSimulationManager<LabEntity, WritableGridModel<LabEntity>, LabConfig, LabStatistics> {

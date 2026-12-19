@@ -1,7 +1,7 @@
 package de.mkalb.etpetssim.simulations.lab.shared;
 
 /**
- * Color rendering modes of the Simulation Lab canvas.
+ * Color rendering modes of the Simulation lab canvas.
  */
 public enum LabColorMode {
 

@@ -3,7 +3,7 @@ package de.mkalb.etpetssim.simulations.etpets.shared;
 import de.mkalb.etpetssim.simulations.core.shared.SimulationUserActionContext;
 
 /**
- * Identifies which ET Pets edit action should be applied.
+ * Identifies which Extraterrestrial pets edit action should be applied.
  */
 public sealed interface EtpetsUserActionContext extends SimulationUserActionContext
         permits EtpetsUserActionContext.FixedAction, EtpetsUserActionContext.SetTerrain,

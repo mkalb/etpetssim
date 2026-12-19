@@ -11,7 +11,7 @@ import de.mkalb.etpetssim.simulations.langton.model.entity.TerrainConstant;
 import java.util.List;
 
 /**
- * Composite grid model for Langton's Ant with terrain and ant layers.
+ * Composite grid model for Langton's ant with terrain and ant layers.
  *
  * <p>The record groups the writable layers of a running simulation without copying them; it has no state of its
  * own.

@@ -1,7 +1,7 @@
 package de.mkalb.etpetssim.simulations.etpets.model.entity;
 
 /**
- * Contract for terrain entities in the ET Pets simulation.
+ * Contract for terrain entities in the Extraterrestrial pets simulation.
  */
 public sealed interface TerrainEntity extends EtpetsEntity
         permits TerrainConstant, Trail {

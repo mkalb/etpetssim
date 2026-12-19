@@ -21,7 +21,7 @@ import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 
 /**
- * Factory for the Simulation Lab main view.
+ * Factory for the Simulation lab main view.
  */
 public final class LabFactory {
 

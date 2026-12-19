@@ -57,7 +57,7 @@ import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.WATE
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsConstraints.WATER_PERCENT_MIN;
 
 /**
- * Config ViewModel of ET Pets.
+ * Config ViewModel of Extraterrestrial pets.
  */
 public final class EtpetsConfigViewModel extends AbstractConfigViewModel<EtpetsConfig> {
 

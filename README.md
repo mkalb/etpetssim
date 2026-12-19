@@ -9,6 +9,8 @@
   <br>
   <a href="#simulations">Simulations</a>
   ·
+  <a href="https://github.com/mkalb/etpetssim/releases/latest">Download</a>
+  ·
   <a href="#run-the-app">Run the App</a>
   ·
   <a href="docs/simulations">Docs</a>
@@ -17,6 +19,8 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/mkalb/etpetssim/actions/workflows/ci.yml"><img src="https://github.com/mkalb/etpetssim/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/mkalb/etpetssim/releases/latest"><img src="https://img.shields.io/github/v/release/mkalb/etpetssim" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/mkalb/etpetssim" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Java-27-ED8B00?logo=openjdk&logoColor=white" alt="Java 27">
   <img src="https://img.shields.io/badge/JavaFX-27-5382A1" alt="JavaFX 27">
@@ -46,20 +50,20 @@ scientific classification.
 
 | Simulation                                                                     | Category                         | Description                                                                                          | Docs                                            |
 |--------------------------------------------------------------------------------|----------------------------------|------------------------------------------------------------------------------------------------------|-------------------------------------------------|
-| ET Pets                                                                        | Agent- and Movement-Based Models | Agents search for plants and insects, avoid obstacles, create trails, and reproduce with inheritance | [etpets.md](docs/simulations/etpets.md)         |
-| [Wa-Tor](https://en.wikipedia.org/wiki/Wa-Tor)                                 | Agent- and Movement-Based Models | Agents (fish and sharks) interact in a predator–prey system                                          | [wator.md](docs/simulations/wator.md)           |
-| [Sugarscape](https://en.wikipedia.org/wiki/Sugarscape)                         | Agent- and Movement-Based Models | Agents collect and consume sugar resources                                                           | [sugar.md](docs/simulations/sugar.md)           |
-| [Langton's ant](https://en.wikipedia.org/wiki/Langton%27s_ant)                 | Agent- and Movement-Based Models | A moving ant updates cell states using simple rules                                                  | [langton.md](docs/simulations/langton.md)       |
-| [Snake](https://en.wikipedia.org/wiki/Snake_(video_game_genre))                | Agent- and Movement-Based Models | Snakes move, grow, and avoid collisions while consuming food                                         | [snake.md](docs/simulations/snake.md)           |
-| Rebound arena                                                                  | Agent- and Movement-Based Models | Entities move directionally, bounce off boundaries, and destroy obstacles and other agents           | [rebounding.md](docs/simulations/rebounding.md) |
-| [Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) | Cellular Automata                | Cells evolve based on simple local birth and survival rules                                          | [conway.md](docs/simulations/conway.md)         |
-| [Forest-fire model](https://en.wikipedia.org/wiki/Forest-fire_model)           | Cellular Automata                | Cells model tree growth and fire spread through local rules                                          | [forest.md](docs/simulations/forest.md)         |
+| Extraterrestrial pets                                                          | Agent- and movement-based models | Agents search for plants and insects, avoid obstacles, create trails, and reproduce with inheritance | [etpets.md](docs/simulations/etpets.md)         |
+| [Wa-Tor](https://en.wikipedia.org/wiki/Wa-Tor)                                 | Agent- and movement-based models | Agents (fish and sharks) interact in a predator–prey system                                          | [wator.md](docs/simulations/wator.md)           |
+| [Sugarscape](https://en.wikipedia.org/wiki/Sugarscape)                         | Agent- and movement-based models | Agents collect and consume sugar resources                                                           | [sugar.md](docs/simulations/sugar.md)           |
+| [Langton's ant](https://en.wikipedia.org/wiki/Langton%27s_ant)                 | Agent- and movement-based models | A moving ant updates cell states using simple rules                                                  | [langton.md](docs/simulations/langton.md)       |
+| [Snake](https://en.wikipedia.org/wiki/Snake_(video_game_genre))                | Agent- and movement-based models | Snakes move, grow, and avoid collisions while consuming food                                         | [snake.md](docs/simulations/snake.md)           |
+| Rebound arena                                                                  | Agent- and movement-based models | Entities move directionally, bounce off boundaries, and destroy obstacles and other entities         | [rebounding.md](docs/simulations/rebounding.md) |
+| [Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) | Cellular automata                | Cells evolve based on simple local birth and survival rules                                          | [conway.md](docs/simulations/conway.md)         |
+| [Forest-fire model](https://en.wikipedia.org/wiki/Forest-fire_model)           | Cellular automata                | Cells model tree growth and fire spread through local rules                                          | [forest.md](docs/simulations/forest.md)         |
 
 ### Simulation Gallery
 
-#### ET Pets
+#### Extraterrestrial pets
 
-![ET Pets](assets/screenshots/screenshot_etpets_01.png)
+![Extraterrestrial pets](assets/screenshots/screenshot_etpets_01.png)
 
 #### Wa-Tor
 
@@ -154,10 +158,10 @@ Supported application arguments:
 | `--log-console`       | Enables logging to the console                                                                                             |
 | `--log-file`          | Enables logging to the file `ExtraterrestrialPetsSimulation.log` in the application's log directory                        |
 | `--log-level=<level>` | Sets the log level: `debug`, `info`, `warn`, or `error` (case-insensitive); default: `info`                                |
-| `--simulation=<name>` | Starts a simulation directly, e.g. `etpets`, `wator`, `sugar`, `langton`, `snake`, `rebounding`, `conway`, `forest`        |
+| `--simulation=<name>` | Starts a simulation directly, e.g., `etpets`, `wator`, `sugar`, `langton`, `snake`, `rebounding`, `conway`, `forest`       |
 
 Argument names are case-insensitive. Flags can also take a boolean value (`true`/`false`, `1`/`0`, `yes`/`no`, or
-`on`/`off`), e.g. `--log-console=false`; any other value enables the flag. Several arguments are passed to Gradle as
+`on`/`off`), e.g., `--log-console=false`; any other value enables the flag. Several arguments are passed to Gradle as
 one quoted string, separated by spaces.
 
 Argument values may contain spaces (e.g., file paths). Quote such an argument so that it reaches the application as one
@@ -174,7 +178,7 @@ and does not change the saved setting. To reset the settings, delete the file. I
 directory:
 
 - Windows: `%LOCALAPPDATA%\ExtraterrestrialPetsSimulation`
-- macOS: `~/Library/Application Support/ExtraterrestrialPetsSimulation`
+- macOS (experimental): `~/Library/Application Support/ExtraterrestrialPetsSimulation`
 - Linux: `~/.config/ExtraterrestrialPetsSimulation`
 
 ### Run the Distribution
@@ -182,7 +186,8 @@ directory:
 The distribution ZIP of a release, or one built with `:app:distZip`, can be run without Gradle. It requires a Java 27
 runtime (JRE or JDK), found via `JAVA_HOME` or on the `PATH`. JavaFX is included in `lib`.
 
-1. Extract the ZIP of your platform.
+1. Download the ZIP of your platform from the [latest release](https://github.com/mkalb/etpetssim/releases/latest), or
+   use the one built with `:app:distZip`, and extract it.
 2. Open a terminal in the extracted directory (the one that contains `bin` and `lib`).
 3. Start the application from there, optionally with the arguments listed above.
 
@@ -242,7 +247,8 @@ for the simulations.
 ## Feedback and Issues
 
 Bug reports, ideas, and questions are welcome as [GitHub Issues](https://github.com/mkalb/etpetssim/issues). Before
-opening an issue or a pull request, please read the [contributing guidelines](CONTRIBUTING.md).
+opening an issue or a pull request, please read the
+[contributing guidelines](https://github.com/mkalb/etpetssim/blob/main/CONTRIBUTING.md).
 
 ## Technologies Used
 

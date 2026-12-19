@@ -6,7 +6,7 @@ import de.mkalb.etpetssim.engine.model.WritableGridModel;
 import de.mkalb.etpetssim.simulations.lab.model.entity.LabEntity;
 
 /**
- * Synchronous step logic of the Simulation Lab that keeps every cell unchanged.
+ * Synchronous step logic of the Simulation lab that keeps every cell unchanged.
  */
 public final class LabStepLogic implements SynchronousStepLogic<LabEntity, LabStatistics> {
 

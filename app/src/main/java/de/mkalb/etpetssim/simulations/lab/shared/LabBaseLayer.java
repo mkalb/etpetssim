@@ -1,7 +1,7 @@
 package de.mkalb.etpetssim.simulations.lab.shared;
 
 /**
- * Contents of the base layer of the Simulation Lab canvas, drawn once at the start.
+ * Contents of the base layer of the Simulation lab canvas, drawn once at the start.
  */
 public enum LabBaseLayer {
 

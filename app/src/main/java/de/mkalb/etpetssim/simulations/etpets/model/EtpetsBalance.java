@@ -1,7 +1,7 @@
 package de.mkalb.etpetssim.simulations.etpets.model;
 
 /**
- * Fixed balance values of the ET Pets simulation that are not part of its configuration.
+ * Fixed balance values of the Extraterrestrial pets simulation that are not part of its configuration.
  *
  * <p>The configurable values and their limits are in {@link EtpetsConstraints}.
  */

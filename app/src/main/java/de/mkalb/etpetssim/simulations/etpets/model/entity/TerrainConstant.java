@@ -3,7 +3,7 @@ package de.mkalb.etpetssim.simulations.etpets.model.entity;
 import de.mkalb.etpetssim.engine.model.entity.ConstantGridEntity;
 
 /**
- * Terrain cell states for the ET Pets simulation.
+ * Terrain cell states for the Extraterrestrial pets simulation.
  *
  * <p>Represents static terrain elements: ground, rock, and water; only ground is walkable.
  */

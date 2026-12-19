@@ -10,7 +10,7 @@ import de.mkalb.etpetssim.ui.FXStyleClasses;
 import javafx.scene.layout.Region;
 
 /**
- * Config view of ET Pets.
+ * Config view of Extraterrestrial pets.
  */
 public final class EtpetsConfigView extends AbstractConfigView<EtpetsConfig, EtpetsConfigViewModel> {
 

@@ -8,7 +8,7 @@ import de.mkalb.etpetssim.simulations.core.model.StatisticsMetric;
 import java.util.List;
 
 /**
- * Statistics of the Rebound Arena with the wall and rebounder cell counts and the cumulative broken walls and
+ * Statistics of the Rebound arena with the wall and rebounder cell counts and the cumulative broken walls and
  * knocked-out rebounders.
  */
 public final class ReboundingStatistics extends BaseSimulationStatistics {

@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 import java.text.NumberFormat;
 
 /**
- * Observation view of ET Pets.
+ * Observation view of Extraterrestrial pets.
  */
 public final class EtpetsObservationView extends AbstractObservationView<EtpetsEntity, EtpetsCell, EtpetsStatistics> {
 

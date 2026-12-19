@@ -1,7 +1,7 @@
 package de.mkalb.etpetssim.simulations.etpets.shared;
 
 /**
- * Discrete resource options used by ET Pets edit actions.
+ * Discrete resource options used by Extraterrestrial pets edit actions.
  */
 public enum EtpetsResourceChoice {
 

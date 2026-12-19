@@ -3,7 +3,7 @@ package de.mkalb.etpetssim.simulations.etpets.model;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.ResourceBase;
 
 /**
- * Resource phase of an ET Pets step: the regeneration of the resources.
+ * Resource phase of an Extraterrestrial pets step: the regeneration of the resources.
  */
 public final class EtpetsResourceLogic {
 

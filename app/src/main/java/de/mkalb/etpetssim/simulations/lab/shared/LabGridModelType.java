@@ -1,7 +1,7 @@
 package de.mkalb.etpetssim.simulations.lab.shared;
 
 /**
- * Implementation of the grid model of the Simulation Lab, so that the grid models can be compared for every
+ * Implementation of the grid model of the Simulation lab, so that the grid models can be compared for every
  * distribution and grid size.
  */
 public enum LabGridModelType {

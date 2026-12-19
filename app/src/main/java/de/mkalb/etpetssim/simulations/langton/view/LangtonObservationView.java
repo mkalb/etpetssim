@@ -9,7 +9,7 @@ import de.mkalb.etpetssim.simulations.langton.model.entity.LangtonEntity;
 import javafx.scene.layout.Region;
 
 /**
- * Observation view of Langton's Ant.
+ * Observation view of Langton's ant.
  */
 public final class LangtonObservationView
         extends AbstractObservationView<LangtonEntity, LangtonCell, LangtonStatistics> {

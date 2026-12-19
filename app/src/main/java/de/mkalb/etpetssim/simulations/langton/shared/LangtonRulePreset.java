@@ -1,7 +1,7 @@
 package de.mkalb.etpetssim.simulations.langton.shared;
 
 /**
- * Common sealed interface for the preset rule sets of Langton's Ant.
+ * Common sealed interface for the preset rule sets of Langton's ant.
  *
  * <p>Exactly three implementations are permitted, one per supported cell shape:
  * {@link LangtonRulePresetSquare}, {@link LangtonRulePresetTriangle}, and {@link LangtonRulePresetHexagon}.

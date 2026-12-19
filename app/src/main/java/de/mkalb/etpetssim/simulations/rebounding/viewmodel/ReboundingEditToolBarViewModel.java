@@ -9,7 +9,7 @@ import de.mkalb.etpetssim.simulations.rebounding.shared.ReboundingUserActionCont
 import java.util.Optional;
 
 /**
- * Edit tool bar ViewModel of the Rebound Arena with the direction of new rebounders.
+ * Edit tool bar ViewModel of the Rebound arena with the direction of new rebounders.
  */
 public final class ReboundingEditToolBarViewModel {
 

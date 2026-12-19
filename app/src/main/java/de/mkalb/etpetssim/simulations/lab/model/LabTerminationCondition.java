@@ -5,7 +5,7 @@ import de.mkalb.etpetssim.engine.model.ReadableGridModel;
 import de.mkalb.etpetssim.simulations.lab.model.entity.LabEntity;
 
 /**
- * Termination condition of the Simulation Lab that is always fulfilled.
+ * Termination condition of the Simulation lab that is always fulfilled.
  *
  * <p>With the termination check of the control panel active, the simulation pauses after every step.
  */

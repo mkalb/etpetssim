@@ -53,7 +53,7 @@ Lists of simulations (e.g., the README table and gallery and the simulation drop
 
 Give every public type of a simulation a type Javadoc whose first sentence names its role and the simulation by its
 title (`simulation.<name>.title`), without describing its content in detail (e.g., "Main view of Wa-Tor.",
-"Simulation manager of the Simulation Lab."); further sentences are for contracts, such as the condition of a
+"Simulation manager of the Simulation lab."); further sentences are for contracts, such as the condition of a
 termination condition. Javadoc names a simulation by its title; compound adjectives and attributive short forms
 (e.g., "Conway-specific", "Rebounding edit action") may stay.
 
@@ -174,7 +174,7 @@ Use the engine helpers instead of own logic: `EdgeBehaviorAction.isWithinGrid()`
 and `WRAPPED`, `CellNeighborhoods.directionRing(..)` for the direction ring of a cell shape and neighborhood mode,
 `GridStructure.coordinatesList()` for all coordinates in row-major order, and `Collections.shuffle(list, random)`
 without cancellation checks instead of an own shuffle. A simulation whose directions do not follow the neighborhood
-mode may use the ring constants of `CellNeighborhoods` directly (e.g., Langton's Ant turns on the hexagon ring also
+mode may use the ring constants of `CellNeighborhoods` directly (e.g., Langton's ant turns on the hexagon ring also
 for triangle cells).
 
 Use prefix `Abstract` only for classes that must be abstract; use prefix `Base` for complete base implementations that

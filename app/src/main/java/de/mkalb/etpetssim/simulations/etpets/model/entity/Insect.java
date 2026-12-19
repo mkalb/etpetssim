@@ -5,7 +5,7 @@ import de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance;
 import java.util.Locale;
 
 /**
- * Insect of ET Pets, a resource with a large energy gain that regenerates slowly.
+ * Insect of Extraterrestrial pets, a resource with a large energy gain that regenerates slowly.
  */
 public final class Insect extends ResourceBase {
 

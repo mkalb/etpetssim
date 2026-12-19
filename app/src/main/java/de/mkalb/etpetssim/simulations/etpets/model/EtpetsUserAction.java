@@ -19,7 +19,7 @@ import de.mkalb.etpetssim.simulations.etpets.shared.EtpetsUserActionContext;
 import org.jspecify.annotations.Nullable;
 
 /**
- * User action of ET Pets that sets the terrain or the resource of a cell, or removes its pet or egg.
+ * User action of Extraterrestrial pets that sets the terrain or the resource of a cell, or removes its pet or egg.
  */
 public final class EtpetsUserAction
         implements SimulationUserAction<

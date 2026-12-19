@@ -13,7 +13,7 @@ import static de.mkalb.etpetssim.simulations.langton.model.LangtonConstraints.GR
 import static de.mkalb.etpetssim.simulations.langton.model.LangtonConstraints.NEIGHBORHOOD_MODE_DEFAULT;
 
 /**
- * Immutable configuration of the Langton's Ant simulation.
+ * Immutable configuration of the Langton's ant simulation.
  *
  * <p>The components are grouped into structure, layout, initialization, and rules. Instances are created
  * from unvalidated input; check them with {@link #isValid()} before passing them to the model.
@@ -24,7 +24,7 @@ import static de.mkalb.etpetssim.simulations.langton.model.LangtonConstraints.NE
  * @param gridHeight       the grid height in cells
  * @param cellEdgeLength   the rendered cell edge length in pixels
  * @param cellDisplayMode  the cell display mode used by the UI
- * @param seed             the random seed; unused, because Langton's Ant uses no random numbers, but required by
+ * @param seed             the random seed; unused, because Langton's ant uses no random numbers, but required by
  *                         {@link SimulationConfig}
  * @param neighborhoodMode the neighborhood mode used for movement
  * @param movementRules    the cyclic movement rule set for visited states

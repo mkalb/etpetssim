@@ -15,7 +15,7 @@ import de.mkalb.etpetssim.simulations.langton.model.entity.NoAgent;
 import de.mkalb.etpetssim.simulations.langton.model.entity.TerrainConstant;
 
 /**
- * Simulation manager of Langton's Ant.
+ * Simulation manager of Langton's ant.
  */
 public final class LangtonSimulationManager
         extends AbstractSimulationManager<LangtonEntity, LangtonGridModel, LangtonConfig, LangtonStatistics> {

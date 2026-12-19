@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Patterns of highlighted cells of the Simulation Lab, built with {@link GridPatterns} and the transformations of
+ * Patterns of highlighted cells of the Simulation lab, built with {@link GridPatterns} and the transformations of
  * {@link GridPattern} and scaled to the grid size.
  *
  * <p>All patterns are normalized and designed for an anchor with an even column and row.

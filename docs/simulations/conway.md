@@ -77,7 +77,7 @@ offers well-known rules for its cell shape; no preset is selected by default. Se
 transition rule; choosing the selected preset again restores its rule after a manual change.
 
 **Rule input** (default 23/3) takes a rule in S/B notation, with single-digit survival counts, a slash, and
-single-digit birth counts (e.g. 23/3), or in B/S notation (e.g. B3/S23). A valid entry updates the checkboxes of the
+single-digit birth counts (e.g., 23/3), or in B/S notation (e.g., B3/S23). A valid entry updates the checkboxes of the
 transition rule; invalid input leaves them unchanged. Counts that the cell shape does not allow stay in the field and
 are applied after a change to a cell shape that allows them. After a change of the checkboxes, the field shows the
 current rule in S/B notation.
@@ -95,5 +95,5 @@ the S/B notation uses single digits, their rule is limited to 9.
 
 - https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life
 - LifeWiki, the wiki of the Conway's Game of Life community, where you can look up the patterns and the rule presets for
-  square cells by name; a few rules have another main name there (e.g. "Move" is listed as "Morley"):
+  square cells by name; a few rules have another main name there (e.g., "Move" is listed as "Morley"):
   https://conwaylife.com/wiki/

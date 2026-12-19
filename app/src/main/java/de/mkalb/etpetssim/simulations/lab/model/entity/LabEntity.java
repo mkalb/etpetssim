@@ -6,7 +6,7 @@ import javafx.scene.paint.Color;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Cell states of the Simulation Lab.
+ * Cell states of the Simulation lab.
  *
  * <p>Each enum constant represents one grid cell state and carries descriptor metadata
  * used for descriptor registry registration and rendering.

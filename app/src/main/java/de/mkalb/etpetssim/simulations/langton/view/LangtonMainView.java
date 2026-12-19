@@ -38,7 +38,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
- * Main view of Langton's Ant.
+ * Main view of Langton's ant.
  */
 public final class LangtonMainView
         extends AbstractMainView<

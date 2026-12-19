@@ -48,7 +48,7 @@ import java.util.OptionalInt;
 import java.util.SortedMap;
 
 /**
- * Main view of the Simulation Lab.
+ * Main view of the Simulation lab.
  *
  * <p>The base layer shows the configured {@link LabBaseLayer}, with or without its texts ({@link LabCellText}); the
  * dynamic layer shows the highlighted cells and the neighborhood highlights of the selected cell; the overlay shows

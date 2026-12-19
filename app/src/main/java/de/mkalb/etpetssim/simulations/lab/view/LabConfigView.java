@@ -20,7 +20,7 @@ import javafx.scene.layout.Region;
 import java.util.function.Predicate;
 
 /**
- * Config view of the Simulation Lab.
+ * Config view of the Simulation lab.
  */
 public final class LabConfigView extends AbstractConfigView<LabConfig, LabConfigViewModel> {
 

@@ -1,7 +1,7 @@
 package de.mkalb.etpetssim.simulations.lab.shared;
 
 /**
- * Visibility of the texts of the base layer of the Simulation Lab: the coordinates of the checkerboard and the variant
+ * Visibility of the texts of the base layer of the Simulation lab: the coordinates of the checkerboard and the variant
  * numbers of the painter test.
  */
 public enum LabCellText {

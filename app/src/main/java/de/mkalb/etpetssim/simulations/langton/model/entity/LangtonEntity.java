@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Common contract for all entities in Langton's Ant.
+ * Common contract for all entities in Langton's ant.
  */
 public sealed interface LangtonEntity extends GridEntity
         permits AntEntity, TerrainConstant {
@@ -17,7 +17,7 @@ public sealed interface LangtonEntity extends GridEntity
     String DESCRIPTOR_ID_NO_AGENT = "no_agent";
 
     /**
-     * Returns all descriptor providers used by Langton's Ant.
+     * Returns all descriptor providers used by Langton's ant.
      *
      * @return immutable list of descriptor providers
      */

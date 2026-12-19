@@ -3,7 +3,7 @@ package de.mkalb.etpetssim.simulations.langton.model.entity;
 import de.mkalb.etpetssim.engine.model.entity.ConstantGridEntity;
 
 /**
- * Represents the absence of an ant in Langton's Ant simulation.
+ * Represents the absence of an ant in Langton's ant simulation.
  *
  * <p>This singleton enum is used as a placeholder when a cell does not contain any ant entity.
  */

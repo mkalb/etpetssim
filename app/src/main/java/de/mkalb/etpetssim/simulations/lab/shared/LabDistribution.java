@@ -1,7 +1,7 @@
 package de.mkalb.etpetssim.simulations.lab.shared;
 
 /**
- * Distributions of the highlighted cells at the start of the Simulation Lab.
+ * Distributions of the highlighted cells at the start of the Simulation lab.
  *
  * <p>Each distribution uses one grid initializer of the engine; the random distributions take their amount
  * from the configured percentage of highlighted cells, the pattern distribution places the configured pattern.

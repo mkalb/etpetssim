@@ -5,7 +5,7 @@ import de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance;
 import java.util.Locale;
 
 /**
- * Plant of ET Pets, a resource with a small energy gain that regenerates quickly.
+ * Plant of Extraterrestrial pets, a resource with a small energy gain that regenerates quickly.
  */
 public final class Plant extends ResourceBase {
 

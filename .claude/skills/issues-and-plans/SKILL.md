@@ -206,7 +206,7 @@ chat before changing anything:
 
 ### Roadmaps
 
-- Each simulation, including the Simulation Lab, has one roadmap with the status
+- Each simulation, including the Simulation lab, has one roadmap with the status
   `idea (roadmap; turn a topic into an issue when it is planned)`.
 - Its minimal structure is a title `# <Simulation name> - Roadmap`, the `**Status:**` and `**Related issues:**`
   lines, and the sections `## Goal` (one or two sentences on what makes the simulation special and, once known, where
