@@ -22,8 +22,8 @@
   <a href="https://github.com/mkalb/etpetssim/actions/workflows/ci.yml"><img src="https://github.com/mkalb/etpetssim/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <a href="https://github.com/mkalb/etpetssim/releases/latest"><img src="https://img.shields.io/github/v/release/mkalb/etpetssim" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/mkalb/etpetssim" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/Java-27-ED8B00?logo=openjdk&logoColor=white" alt="Java 27">
-  <img src="https://img.shields.io/badge/JavaFX-27-5382A1" alt="JavaFX 27">
+  <a href="https://adoptium.net/"><img src="https://img.shields.io/badge/Java-27-ED8B00?logo=openjdk&logoColor=white" alt="Java 27"></a>
+  <a href="https://openjfx.io/"><img src="https://img.shields.io/badge/JavaFX-27-5382A1" alt="JavaFX 27"></a>
 </p>
 
 ## Overview
