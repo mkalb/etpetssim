@@ -232,6 +232,7 @@ final class AbstractConfigViewTest {
         });
     }
 
+    @SuppressWarnings("TestMethodWithoutAssertion")
     @Test
     void testCreateConfigMainBoxUpdatesToggleButtonWithPanes() {
         FXTestSupport.runAndWait(() -> {

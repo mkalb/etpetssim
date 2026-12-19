@@ -7,6 +7,7 @@
       <w>conway</w>
       <w>conwayslife</w>
       <w>debugf</w>
+      <w>dialogpane</w>
       <w>errorf</w>
       <w>etpets</w>
       <w>etpetssim</w>
@@ -33,6 +34,7 @@
       <w>titledpane</w>
       <w>transitionrules</w>
       <w>vbox</w>
+      <w>viewmodel</w>
       <w>warnf</w>
       <w>wator</w>
     </words>

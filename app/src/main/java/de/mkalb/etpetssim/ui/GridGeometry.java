@@ -534,6 +534,7 @@ public final class GridGeometry {
      * @param cellDimension the dimensions of the hexagon cell
      * @return a 2D array: [0] = xPoints, [1] = yPoints
      */
+    @SuppressWarnings("DuplicatedCode")
     static double[][] computeHexagonPolygon(Point2D topLeft, CellDimension cellDimension) {
         double x = topLeft.getX();
         double y = topLeft.getY();
@@ -560,6 +561,7 @@ public final class GridGeometry {
      * @param side          the side or segment of the hexagon cell frame to compute
      * @return a 2D array: [0] = xPoints, [1] = yPoints, representing the polyline segment
      */
+    @SuppressWarnings("DuplicatedCode")
     static double[][] computeHexagonFrameSegmentPolyline(Point2D topLeft, CellDimension cellDimension,
                                                          CellShapeSide side) {
         double x = topLeft.getX();

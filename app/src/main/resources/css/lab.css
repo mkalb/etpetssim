@@ -3,8 +3,7 @@
 /* One gradient per side (top, right, bottom, left); adjacent sides have the same color at their common corner */
 .simulation-blocked-x-stackpane,
 .simulation-blocked-y-stackpane {
-    -fx-border-color: linear-gradient(to right, #ff0000, #ffff00) linear-gradient(to bottom, #ffff00, #00ff00)
-        linear-gradient(to right, #0000ff, #00ff00) linear-gradient(to bottom, #ff0000, #0000ff);
+    -fx-border-color: linear-gradient(to right, #ff0000, #ffff00) linear-gradient(to bottom, #ffff00, #00ff00) linear-gradient(to right, #0000ff, #00ff00) linear-gradient(to bottom, #ff0000, #0000ff);
 }
 
 .simulation-blocked-x-stackpane {

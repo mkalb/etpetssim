@@ -182,6 +182,7 @@ public record GridCoordinate(int x, int y) implements Comparable<GridCoordinate>
      * @throws IllegalArgumentException if {@code maxX} is not greater than {@code minX} or {@code maxY} is not
      *                                  greater than {@code minY}
      */
+    @SuppressWarnings("SpellCheckingInspection")
     public GridCoordinate clampToBounds(int minX, int minY, int maxX, int maxY) {
         if (maxX <= minX) {
             throw new IllegalArgumentException("maxX must be greater than minX, but was: minX=" + minX

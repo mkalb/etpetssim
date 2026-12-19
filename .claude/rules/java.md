@@ -23,10 +23,10 @@ Rules for all `.java` files; repository-wide instructions still apply.
   its own line after the closing parenthesis (e.g., the `*Config` records).
 - Use single-type imports, also for static members; do not use on-demand imports (`.*`). Import a nested type with
   a regular import, not with `import static`.
-- Group imports as IntelliJ does, with one blank line between the groups: all other packages, `javax.*`, `java.*`,
-  then static imports. Sort each group by name with uppercase before lowercase letters (`engine.GridCoordinate`
-  before `engine.model.GridModel`). Add new imports at their sorted position and remove imports that a change
-  leaves unused; leave the other imports unchanged.
+- Group imports as IntelliJ does: all other packages, `javax.*`, `java.*`, then static imports, with one blank line
+  between the groups, but none between `javax.*` and `java.*`. Sort each group by name with uppercase before
+  lowercase letters (`engine.GridCoordinate` before `engine.model.GridModel`). Add new imports at their sorted
+  position and remove imports that a change leaves unused; leave the other imports unchanged.
 - Prefer modern Java 27 APIs and language features when they improve clarity; avoid novelty.
 - `var` is allowed for local variables when the type is evident from the right-hand side (e.g., a constructor,
   factory, or cast); write the type otherwise. Do not change existing declarations between `var` and an explicit

@@ -107,6 +107,7 @@ public record SugarConfig(
                 && hasValidCombinedRanges();
     }
 
+    @SuppressWarnings("DuplicatedCode")
     private boolean hasValidRanges() {
         return isInRangeDouble(agentPercent, AGENT_PERCENT_MIN, AGENT_PERCENT_MAX)
                 && isInRangeInt(sugarPeaks, SUGAR_PEAKS_MIN, SUGAR_PEAKS_MAX)

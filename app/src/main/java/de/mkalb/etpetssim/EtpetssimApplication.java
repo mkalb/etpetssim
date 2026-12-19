@@ -108,8 +108,11 @@ public final class EtpetssimApplication extends Application {
      * @param visualBounds   visual bounds of the screen that contains the window
      * @return new bounds of the window including the decoration
      */
+    @SuppressWarnings("MathClampMigration")
     static Rectangle2D computeWindowBounds(Rectangle2D currentBounds, double requiredWidth, double requiredHeight,
                                            Rectangle2D visualBounds) {
+        // Not Math.clamp, which rejects a lower limit above the upper one: the current or required size may exceed the
+        // visual bounds, and rounding may put the upper limit of the position slightly below the lower one
         double width = Math.min(Math.max(currentBounds.getWidth(), requiredWidth), visualBounds.getWidth());
         double height = Math.min(Math.max(currentBounds.getHeight(), requiredHeight), visualBounds.getHeight());
         if ((Math.abs(width - currentBounds.getWidth()) <= WINDOW_SIZE_TOLERANCE)
@@ -119,7 +122,6 @@ public final class EtpetssimApplication extends Application {
 
         double centeredX = currentBounds.getMinX() + ((currentBounds.getWidth() - width) / 2.0d);
         double centeredY = currentBounds.getMinY() + ((currentBounds.getHeight() - height) / 2.0d);
-        // Not Math.clamp: rounding may put the upper limit slightly below the lower one, which it rejects
         return new Rectangle2D(
                 Math.max(visualBounds.getMinX(), Math.min(centeredX, visualBounds.getMaxX() - width)),
                 Math.max(visualBounds.getMinY(), Math.min(centeredY, visualBounds.getMaxY() - height)),

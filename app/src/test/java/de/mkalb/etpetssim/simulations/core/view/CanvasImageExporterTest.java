@@ -16,7 +16,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import javax.imageio.ImageIO;
-
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -127,7 +126,7 @@ final class CanvasImageExporterTest {
     }
 
     @Test
-    void testExportImage(@TempDir Path tempDir) throws InterruptedException, IOException {
+    void testExportImage(@TempDir Path tempDir) throws Exception {
         File file = tempDir.resolve("image.png").toFile();
         List<String> initialFileNames = new ArrayList<>();
         CanvasImageExporter exporter = new CanvasImageExporter((fileChooser, _) -> {
