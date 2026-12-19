@@ -1,8 +1,9 @@
 # Cell Geometry in the Engine Idea
 
-**Status:** idea (not planned; priority: later, when a simulation needs round shapes)
+**Status:** idea (circles and rings are not planned; priority: later, when a simulation needs round shapes)
 
-**Related issues:** none; create one only when a concrete simulation needs this feature.
+**Related issues:** #229 (the basis: cell centers and distances in `engine`, and the renaming in `ui`); create an issue
+for circles and rings only when a concrete simulation needs them.
 
 ## Idea
 
@@ -10,6 +11,8 @@ Simulation models can place entities in geometrically correct circles and comput
 all three cell shapes. The calculations work without pixels and JavaFX, so that the model layer may use them.
 
 ## Current State
+
+This is the state before #229.
 
 - `CellNeighborhoods` (`neighborCoordinatesWithinRadius(..)`, `cellsByRadiusRings(..)`) measures a radius in steps from
   cell to cell. The resulting areas are diamonds or squares on square cells and hexagons on hexagon cells, not circles.
@@ -26,18 +29,29 @@ all three cell shapes. The calculations work without pixels and JavaFX, so that 
 
 ## Concept
 
-- Proposed name and package: a utility class `CellGeometry` in `de.mkalb.etpetssim.engine`, next to `GridTopology`.
-    - It does not belong in `CellNeighborhoods`, which describes the connections between cells (topology), not their
-      position in the plane (geometry).
-    - A separate package `engine.geometry` is only worthwhile if several types are needed.
-- All values use the cell edge length as the unit (edge length `1`).
-- Possible operations:
-    - the center of a cell,
-    - the Euclidean distance between the centers of two cells,
-    - all cells whose center lies within a circle (disk) or between two radii (ring),
-    - the cells closest to evenly spaced points on a circle.
+Decided, to be implemented in #229:
 
-The cell centers, derived from `GridGeometry.computeCellCenter(..)` for the edge length `1`:
+- The utility class `GridGeometry` in `de.mkalb.etpetssim.engine`, next to `GridTopology`, computes the geometry of the
+  grid in the plane. The existing `GridGeometry` in `ui` is renamed to `GridCanvasGeometry`, because it computes canvas
+  pixels.
+    - The new class does not belong in `CellNeighborhoods`, which describes the connections between cells (topology),
+      not their position in the plane (geometry).
+    - A separate package `engine.geometry` is not worthwhile for two types.
+- All values use the cell edge length as the unit (edge length `1`).
+- The record `PlanePoint` represents a point in the plane without JavaFX. Its components are `double` values, because
+  the cell centers do not lie on whole numbers.
+- The first operations are the center of a cell and the Euclidean distance between the centers of two cells. The
+  distance ignores the edge behavior.
+- Both classes keep their own calculation of the cell centers, and a test compares them. Scaling the results of the
+  engine class would save little, because `GridCanvasGeometry` still needs the column width, the row height, and the
+  hexagon offset for the polygons.
+
+Possible later operations, not part of #229:
+
+- all cells whose center lies within a circle (disk) or between two radii (ring),
+- the cells closest to evenly spaced points on a circle.
+
+The cell centers, derived from `computeCellCenter(..)` of the class in `ui` for the edge length `1`:
 
 | Cell shape | Center x      | Center y                                                                    |
 |------------|---------------|-----------------------------------------------------------------------------|
@@ -47,13 +61,12 @@ The cell centers, derived from `GridGeometry.computeCellCenter(..)` for the edge
 
 ## Open Points
 
-- Name: is `CellGeometry` distinct enough from `GridGeometry` in `ui`? An alternative is `UnitGridGeometry`, which names
-  the unit and the relation to `GridGeometry`.
+These points concern the later operations:
+
 - Unit of the radius: the edge length is simple to compute, but neighboring cell centers have a different distance per
   shape (about 0.58 for triangles, 1 for squares, and about 1.73 for hexagons). Would a radius in multiples of this
   distance be easier to configure?
-- Duplicate formulas: should `GridGeometry` scale the results of the engine class, or do tests only compare both?
 - Grid edges: is the distance measured across the edge with `EdgeBehavior.WRAP`, and are circles cut off at the other
   edges?
 - Center of a circle: only the center of a cell, or any point (e.g., the middle of a grid with an even size)? Any point
-  needs a small type for a position without JavaFX.
+  could be a `PlanePoint`.
