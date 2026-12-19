@@ -26,7 +26,7 @@ import de.mkalb.etpetssim.ui.FXComponentFactory;
 import de.mkalb.etpetssim.ui.FXGridCanvasPainter;
 import de.mkalb.etpetssim.ui.FXPaintFactory;
 import de.mkalb.etpetssim.ui.FXStyleClasses;
-import de.mkalb.etpetssim.ui.GridGeometry;
+import de.mkalb.etpetssim.ui.GridCanvasGeometry;
 import de.mkalb.etpetssim.ui.ImageExport;
 import de.mkalb.etpetssim.ui.InputChoiceProperty;
 import javafx.beans.property.BooleanProperty;
@@ -927,7 +927,7 @@ public abstract class AbstractMainView<
                     && (event.getClickCount() == 1)) {
                 FXGridCanvasPainter painter = currentPainters.overlay();
                 Point2D mousePoint = new Point2D(event.getX(), event.getY());
-                GridCoordinate mouseCoordinate = GridGeometry.fromCanvasPosition(mousePoint,
+                GridCoordinate mouseCoordinate = GridCanvasGeometry.fromCanvasPosition(mousePoint,
                         painter.cellDimension(), painter.gridDimension2D(), painter.gridStructure());
                 if (!mouseCoordinate.isIllegal() && painter.isInsideGrid(mouseCoordinate)) {
                     handleMouseClickedCoordinate(mouseCoordinate);

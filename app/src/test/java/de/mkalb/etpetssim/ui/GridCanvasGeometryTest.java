@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-final class GridGeometryTest {
+final class GridCanvasGeometryTest {
 
     private static final double DELTA = 0.000_1d;
     private static final double EDGE_LENGTH = 10.0d;
@@ -39,7 +39,7 @@ final class GridGeometryTest {
     private static final GridCoordinate UP_TRIANGLE = new GridCoordinate(1, 0);
 
     private static CellDimension createCellDimension(CellShape shape) {
-        return GridGeometry.computeCellDimension(EDGE_LENGTH, shape);
+        return GridCanvasGeometry.computeCellDimension(EDGE_LENGTH, shape);
     }
 
     private static GridStructure createStructure(CellShape shape) {
@@ -47,25 +47,25 @@ final class GridGeometryTest {
     }
 
     private static Dimension2D createGridDimension(CellShape shape) {
-        return GridGeometry.computeGridDimension(TEST_GRID_SIZE, createCellDimension(shape), shape);
+        return GridCanvasGeometry.computeGridDimension(TEST_GRID_SIZE, createCellDimension(shape), shape);
     }
 
     private static double computeEdgeLengthToMatchWidth(CellShape fromCellShape, CellShape toCellShape) {
-        return GridGeometry.computeEdgeLengthToMatchWidth(EDGE_LENGTH, fromCellShape, toCellShape);
+        return GridCanvasGeometry.computeEdgeLengthToMatchWidth(EDGE_LENGTH, fromCellShape, toCellShape);
     }
 
     private static GridCoordinate estimateGridCoordinate(Point2D point, CellShape shape) {
-        return GridGeometry.estimateGridCoordinate(point, createCellDimension(shape), createGridDimension(shape),
+        return GridCanvasGeometry.estimateGridCoordinate(point, createCellDimension(shape), createGridDimension(shape),
                 createStructure(shape));
     }
 
     private static GridCoordinate fromCanvasPosition(Point2D point, CellShape shape) {
-        return GridGeometry.fromCanvasPosition(point, createCellDimension(shape), createGridDimension(shape),
+        return GridCanvasGeometry.fromCanvasPosition(point, createCellDimension(shape), createGridDimension(shape),
                 createStructure(shape));
     }
 
     private static double[][] computeFrameSegment(GridCoordinate coordinate, CellShape shape, CellShapeSide side) {
-        return GridGeometry.computeCellFrameSegmentPolyline(coordinate, createCellDimension(shape), shape, side);
+        return GridCanvasGeometry.computeCellFrameSegmentPolyline(coordinate, createCellDimension(shape), shape, side);
     }
 
     private static void assertCellDimension(CellDimension expected, CellDimension actual) {
@@ -157,10 +157,12 @@ final class GridGeometryTest {
     @Test
     void testComputeCellDimensionAcceptsMinAndMaxEdgeLength() {
         assertAll(
-                () -> assertEquals(GridGeometry.MIN_EDGE_LENGTH,
-                        GridGeometry.computeCellDimension(GridGeometry.MIN_EDGE_LENGTH, CellShape.SQUARE).edgeLength()),
-                () -> assertEquals(GridGeometry.MAX_EDGE_LENGTH,
-                        GridGeometry.computeCellDimension(GridGeometry.MAX_EDGE_LENGTH, CellShape.SQUARE).edgeLength())
+                () -> assertEquals(GridCanvasGeometry.MIN_EDGE_LENGTH,
+                        GridCanvasGeometry.computeCellDimension(GridCanvasGeometry.MIN_EDGE_LENGTH, CellShape.SQUARE)
+                                .edgeLength()),
+                () -> assertEquals(GridCanvasGeometry.MAX_EDGE_LENGTH,
+                        GridCanvasGeometry.computeCellDimension(GridCanvasGeometry.MAX_EDGE_LENGTH, CellShape.SQUARE)
+                                .edgeLength())
         );
     }
 
@@ -168,9 +170,11 @@ final class GridGeometryTest {
     void testComputeCellDimensionRejectsEdgeLengthOutOfRange() {
         assertAll(
                 () -> assertThrows(IllegalArgumentException.class,
-                        () -> GridGeometry.computeCellDimension(GridGeometry.MIN_EDGE_LENGTH - 0.1d, CellShape.SQUARE)),
+                        () -> GridCanvasGeometry.computeCellDimension(GridCanvasGeometry.MIN_EDGE_LENGTH - 0.1d,
+                                CellShape.SQUARE)),
                 () -> assertThrows(IllegalArgumentException.class,
-                        () -> GridGeometry.computeCellDimension(GridGeometry.MAX_EDGE_LENGTH + 0.1d, CellShape.SQUARE))
+                        () -> GridCanvasGeometry.computeCellDimension(GridCanvasGeometry.MAX_EDGE_LENGTH + 0.1d,
+                                CellShape.SQUARE))
         );
     }
 
@@ -207,12 +211,12 @@ final class GridGeometryTest {
     @Test
     void testComputeGridDimensionWithEdgeLength() {
         assertEquals(createGridDimension(CellShape.HEXAGON),
-                GridGeometry.computeGridDimension(TEST_GRID_SIZE, EDGE_LENGTH, CellShape.HEXAGON));
+                GridCanvasGeometry.computeGridDimension(TEST_GRID_SIZE, EDGE_LENGTH, CellShape.HEXAGON));
     }
 
     @Test
     void testToCanvasPositionForTriangle() {
-        Point2D position = GridGeometry.toCanvasPosition(TEST_COORDINATE, createCellDimension(CellShape.TRIANGLE),
+        Point2D position = GridCanvasGeometry.toCanvasPosition(TEST_COORDINATE, createCellDimension(CellShape.TRIANGLE),
                 CellShape.TRIANGLE);
 
         assertPoint(15.0d, 4.0d * TRIANGLE_HEIGHT, position);
@@ -220,7 +224,7 @@ final class GridGeometryTest {
 
     @Test
     void testToCanvasPositionForSquare() {
-        Point2D position = GridGeometry.toCanvasPosition(TEST_COORDINATE, createCellDimension(CellShape.SQUARE),
+        Point2D position = GridCanvasGeometry.toCanvasPosition(TEST_COORDINATE, createCellDimension(CellShape.SQUARE),
                 CellShape.SQUARE);
 
         assertPoint(30.0d, 40.0d, position);
@@ -235,16 +239,16 @@ final class GridGeometryTest {
         assertAll(
                 () -> assertFalse(evenXCoordinate.hasHexagonCellYOffset()),
                 () -> assertPoint(30.0d, 3.0d * HEXAGON_HEIGHT,
-                        GridGeometry.toCanvasPosition(evenXCoordinate, cellDimension, CellShape.HEXAGON)),
+                        GridCanvasGeometry.toCanvasPosition(evenXCoordinate, cellDimension, CellShape.HEXAGON)),
                 () -> assertTrue(oddXCoordinate.hasHexagonCellYOffset()),
                 () -> assertPoint(45.0d, 3.5d * HEXAGON_HEIGHT,
-                        GridGeometry.toCanvasPosition(oddXCoordinate, cellDimension, CellShape.HEXAGON))
+                        GridCanvasGeometry.toCanvasPosition(oddXCoordinate, cellDimension, CellShape.HEXAGON))
         );
     }
 
     @Test
     void testEstimateGridCoordinateForTriangle() {
-        Point2D center = GridGeometry.computeCellCenter(TEST_COORDINATE, createCellDimension(CellShape.TRIANGLE),
+        Point2D center = GridCanvasGeometry.computeCellCenter(TEST_COORDINATE, createCellDimension(CellShape.TRIANGLE),
                 CellShape.TRIANGLE);
 
         assertEquals(TEST_COORDINATE, estimateGridCoordinate(center, CellShape.TRIANGLE));
@@ -257,7 +261,7 @@ final class GridGeometryTest {
 
     @Test
     void testEstimateGridCoordinateForHexagon() {
-        Point2D center = GridGeometry.computeCellCenter(TEST_COORDINATE, createCellDimension(CellShape.HEXAGON),
+        Point2D center = GridCanvasGeometry.computeCellCenter(TEST_COORDINATE, createCellDimension(CellShape.HEXAGON),
                 CellShape.HEXAGON);
 
         assertEquals(TEST_COORDINATE, estimateGridCoordinate(center, CellShape.HEXAGON));
@@ -283,8 +287,8 @@ final class GridGeometryTest {
         CellDimension cellDimension = createCellDimension(shape);
         List<Executable> checks = new ArrayList<>();
         for (GridCoordinate coordinate : createStructure(shape).coordinatesList()) {
-            Point2D center = GridGeometry.computeCellCenter(coordinate, cellDimension, shape);
-            double[][] polygon = GridGeometry.computeCellPolygon(coordinate, cellDimension, shape);
+            Point2D center = GridCanvasGeometry.computeCellCenter(coordinate, cellDimension, shape);
+            double[][] polygon = GridCanvasGeometry.computeCellPolygon(coordinate, cellDimension, shape);
             checks.add(() -> assertEquals(coordinate, fromCanvasPosition(center, shape), center::toString));
             for (int i = 0; i < polygon[0].length; i++) {
                 Point2D nearVertex = new Point2D(
@@ -327,15 +331,15 @@ final class GridGeometryTest {
 
         assertAll(
                 () -> assertPoint(5.0d, TRIANGLE_HEIGHT / 3.0d,
-                        GridGeometry.computeCellCenter(DOWN_TRIANGLE, cellDimension, CellShape.TRIANGLE)),
+                        GridCanvasGeometry.computeCellCenter(DOWN_TRIANGLE, cellDimension, CellShape.TRIANGLE)),
                 () -> assertPoint(10.0d, (TRIANGLE_HEIGHT * 2.0d) / 3.0d,
-                        GridGeometry.computeCellCenter(UP_TRIANGLE, cellDimension, CellShape.TRIANGLE))
+                        GridCanvasGeometry.computeCellCenter(UP_TRIANGLE, cellDimension, CellShape.TRIANGLE))
         );
     }
 
     @Test
     void testComputeCellCenterForSquare() {
-        Point2D center = GridGeometry.computeCellCenter(TEST_COORDINATE, createCellDimension(CellShape.SQUARE),
+        Point2D center = GridCanvasGeometry.computeCellCenter(TEST_COORDINATE, createCellDimension(CellShape.SQUARE),
                 CellShape.SQUARE);
 
         assertPoint(35.0d, 45.0d, center);
@@ -343,7 +347,7 @@ final class GridGeometryTest {
 
     @Test
     void testComputeCellCenterForHexagon() {
-        Point2D center = GridGeometry.computeCellCenter(TEST_COORDINATE, createCellDimension(CellShape.HEXAGON),
+        Point2D center = GridCanvasGeometry.computeCellCenter(TEST_COORDINATE, createCellDimension(CellShape.HEXAGON),
                 CellShape.HEXAGON);
 
         assertPoint(55.0d, 5.0d * HEXAGON_HEIGHT, center);
@@ -351,8 +355,8 @@ final class GridGeometryTest {
 
     @Test
     void testComputeCellBounds() {
-        Rectangle2D bounds = GridGeometry.computeCellBounds(TEST_COORDINATE, createCellDimension(CellShape.HEXAGON),
-                CellShape.HEXAGON);
+        Rectangle2D bounds = GridCanvasGeometry.computeCellBounds(TEST_COORDINATE,
+                createCellDimension(CellShape.HEXAGON), CellShape.HEXAGON);
 
         assertEquals(new Rectangle2D(45.0d, 4.5d * HEXAGON_HEIGHT, 20.0d, HEXAGON_HEIGHT), bounds);
     }
@@ -365,25 +369,25 @@ final class GridGeometryTest {
         assertAll(
                 () -> assertTrue(DOWN_TRIANGLE.isTriangleCellPointingDown()),
                 () -> assertPoints(new double[]{0, 5, 10}, new double[]{0, h, 0},
-                        GridGeometry.computeCellPolygon(DOWN_TRIANGLE, cellDimension, CellShape.TRIANGLE)),
+                        GridCanvasGeometry.computeCellPolygon(DOWN_TRIANGLE, cellDimension, CellShape.TRIANGLE)),
                 () -> assertFalse(UP_TRIANGLE.isTriangleCellPointingDown()),
                 () -> assertPoints(new double[]{5, 10, 15}, new double[]{h, 0, h},
-                        GridGeometry.computeCellPolygon(UP_TRIANGLE, cellDimension, CellShape.TRIANGLE))
+                        GridCanvasGeometry.computeCellPolygon(UP_TRIANGLE, cellDimension, CellShape.TRIANGLE))
         );
     }
 
     @Test
     void testComputeCellPolygonForSquare() {
-        double[][] polygon = GridGeometry.computeCellPolygon(TEST_COORDINATE, createCellDimension(CellShape.SQUARE),
-                CellShape.SQUARE);
+        double[][] polygon = GridCanvasGeometry.computeCellPolygon(TEST_COORDINATE,
+                createCellDimension(CellShape.SQUARE), CellShape.SQUARE);
 
         assertPoints(new double[]{30, 40, 40, 30}, new double[]{40, 40, 50, 50}, polygon);
     }
 
     @Test
     void testComputeCellPolygonForHexagon() {
-        double[][] polygon = GridGeometry.computeCellPolygon(TEST_COORDINATE, createCellDimension(CellShape.HEXAGON),
-                CellShape.HEXAGON);
+        double[][] polygon = GridCanvasGeometry.computeCellPolygon(TEST_COORDINATE,
+                createCellDimension(CellShape.HEXAGON), CellShape.HEXAGON);
         double y = 4.5d * HEXAGON_HEIGHT;
         double yCenter = y + (HEXAGON_HEIGHT / 2.0d);
         double yBottom = y + HEXAGON_HEIGHT;
@@ -455,7 +459,7 @@ final class GridGeometryTest {
         Point2D c = new Point2D(5, 10);
         Point2D p = new Point2D(5, 5);
 
-        assertTrue(GridGeometry.isPointInTriangle(p, a, b, c));
+        assertTrue(GridCanvasGeometry.isPointInTriangle(p, a, b, c));
     }
 
     @Test
@@ -465,7 +469,7 @@ final class GridGeometryTest {
         Point2D c = new Point2D(5, 10);
         Point2D p = new Point2D(15, 5);
 
-        assertFalse(GridGeometry.isPointInTriangle(p, a, b, c));
+        assertFalse(GridCanvasGeometry.isPointInTriangle(p, a, b, c));
     }
 
     @Test
@@ -475,9 +479,9 @@ final class GridGeometryTest {
         Point2D c = new Point2D(5, 10);
 
         assertAll(
-                () -> assertTrue(GridGeometry.isPointInTriangle(a, a, b, c)),
-                () -> assertTrue(GridGeometry.isPointInTriangle(b, a, b, c)),
-                () -> assertTrue(GridGeometry.isPointInTriangle(c, a, b, c))
+                () -> assertTrue(GridCanvasGeometry.isPointInTriangle(a, a, b, c)),
+                () -> assertTrue(GridCanvasGeometry.isPointInTriangle(b, a, b, c)),
+                () -> assertTrue(GridCanvasGeometry.isPointInTriangle(c, a, b, c))
         );
     }
 
@@ -488,19 +492,19 @@ final class GridGeometryTest {
         Point2D c = new Point2D(5, 10);
         Point2D p = new Point2D(5, 0);
 
-        assertTrue(GridGeometry.isPointInTriangle(p, a, b, c));
+        assertTrue(GridCanvasGeometry.isPointInTriangle(p, a, b, c));
     }
 
     @Test
     void testIsPointInTriangleCell() {
         CellDimension cellDimension = createCellDimension(CellShape.TRIANGLE);
-        Point2D downCenter = GridGeometry.computeCellCenter(DOWN_TRIANGLE, cellDimension, CellShape.TRIANGLE);
-        Point2D upCenter = GridGeometry.computeCellCenter(UP_TRIANGLE, cellDimension, CellShape.TRIANGLE);
+        Point2D downCenter = GridCanvasGeometry.computeCellCenter(DOWN_TRIANGLE, cellDimension, CellShape.TRIANGLE);
+        Point2D upCenter = GridCanvasGeometry.computeCellCenter(UP_TRIANGLE, cellDimension, CellShape.TRIANGLE);
 
         assertAll(
-                () -> assertTrue(GridGeometry.isPointInTriangleCell(downCenter, DOWN_TRIANGLE, cellDimension)),
-                () -> assertFalse(GridGeometry.isPointInTriangleCell(upCenter, DOWN_TRIANGLE, cellDimension)),
-                () -> assertTrue(GridGeometry.isPointInTriangleCell(upCenter, UP_TRIANGLE, cellDimension))
+                () -> assertTrue(GridCanvasGeometry.isPointInTriangleCell(downCenter, DOWN_TRIANGLE, cellDimension)),
+                () -> assertFalse(GridCanvasGeometry.isPointInTriangleCell(upCenter, DOWN_TRIANGLE, cellDimension)),
+                () -> assertTrue(GridCanvasGeometry.isPointInTriangleCell(upCenter, UP_TRIANGLE, cellDimension))
         );
     }
 
@@ -512,15 +516,15 @@ final class GridGeometryTest {
 
         assertAll(
                 () -> assertPoints(new double[]{10, 15, 20}, new double[]{20, yBottom, 20},
-                        GridGeometry.computeTrianglePolygon(topLeft, cellDimension, true)),
+                        GridCanvasGeometry.computeTrianglePolygon(topLeft, cellDimension, true)),
                 () -> assertPoints(new double[]{10, 15, 20}, new double[]{yBottom, 20, yBottom},
-                        GridGeometry.computeTrianglePolygon(topLeft, cellDimension, false))
+                        GridCanvasGeometry.computeTrianglePolygon(topLeft, cellDimension, false))
         );
     }
 
     @Test
     void testComputeSquarePolygon() {
-        double[][] polygon = GridGeometry.computeSquarePolygon(new Point2D(10, 20),
+        double[][] polygon = GridCanvasGeometry.computeSquarePolygon(new Point2D(10, 20),
                 createCellDimension(CellShape.SQUARE));
 
         assertPoints(new double[]{10, 20, 20, 10}, new double[]{20, 20, 30, 30}, polygon);
@@ -528,7 +532,7 @@ final class GridGeometryTest {
 
     @Test
     void testComputeHexagonPolygon() {
-        double[][] polygon = GridGeometry.computeHexagonPolygon(new Point2D(10, 20),
+        double[][] polygon = GridCanvasGeometry.computeHexagonPolygon(new Point2D(10, 20),
                 createCellDimension(CellShape.HEXAGON));
         double yCenter = 20.0d + (HEXAGON_HEIGHT / 2.0d);
         double yBottom = 20.0d + HEXAGON_HEIGHT;

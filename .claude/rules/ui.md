@@ -11,8 +11,8 @@ Rules for production code in `de.mkalb.etpetssim.ui`: reusable UI infrastructure
 
 - Add code here only when several UI or simulation components can reuse it; no simulation logic.
 - Depend only on the JDK, JSpecify, JavaFX, `core`, and `engine`.
-- Keep the complete public API of the drawing toolkit (`FXGridCanvasPainter`, `FXPaintFactory`, `GridGeometry`, and
-  `CellDimension`), also members without a current caller (e.g., `CellDimension.boundingBoxDimension()` or
+- Keep the complete public API of the drawing toolkit (`FXGridCanvasPainter`, `FXPaintFactory`, `GridCanvasGeometry`,
+  and `CellDimension`), also members without a current caller (e.g., `CellDimension.boundingBoxDimension()` or
   `FXPaintFactory.createRadialGradient(..)`); all simulations draw with it.
 
 ## UI Factories and Styles
@@ -39,8 +39,8 @@ Rules for production code in `de.mkalb.etpetssim.ui`: reusable UI infrastructure
 
 ## Grid Geometry and Rendering
 
-- Treat `GridGeometry` and `CellDimension` as the source of truth for cell sizes, canvas positions, polygons, bounds,
-  and point-to-cell conversion.
+- Treat `GridCanvasGeometry` and `CellDimension` as the source of truth for cell sizes, canvas positions, polygons,
+  bounds, and point-to-cell conversion.
 - Do not duplicate triangle, square, or hexagon geometry in painters or component code.
 - Drawing methods may accept a `@Nullable Paint` or `Color` only when `null` means "do not draw this layer".
 - Preserve bounds checks for direct pixel drawing and positive-size checks for shapes.

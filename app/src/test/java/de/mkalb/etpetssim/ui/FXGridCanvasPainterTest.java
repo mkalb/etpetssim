@@ -134,10 +134,10 @@ final class FXGridCanvasPainterTest {
                     () -> assertSame(canvas, painter.canvas()),
                     () -> assertSame(structure, painter.gridStructure()),
                     () -> assertSame(canvas.getGraphicsContext2D(), painter.graphicsContext2D()),
-                    () -> assertEquals(GridGeometry.computeCellDimension(EDGE_LENGTH, CellShape.SQUARE),
+                    () -> assertEquals(GridCanvasGeometry.computeCellDimension(EDGE_LENGTH, CellShape.SQUARE),
                             painter.cellDimension()),
                     () -> assertEquals(
-                            GridGeometry.computeGridDimension(structure.size(), EDGE_LENGTH, CellShape.SQUARE),
+                            GridCanvasGeometry.computeGridDimension(structure.size(), EDGE_LENGTH, CellShape.SQUARE),
                             painter.gridDimension2D())
             );
         });
@@ -151,9 +151,11 @@ final class FXGridCanvasPainterTest {
 
             assertAll(
                     () -> assertThrows(IllegalArgumentException.class,
-                            () -> new FXGridCanvasPainter(canvas, structure, GridGeometry.MIN_EDGE_LENGTH - 0.5d)),
+                            () -> new FXGridCanvasPainter(canvas, structure,
+                                    GridCanvasGeometry.MIN_EDGE_LENGTH - 0.5d)),
                     () -> assertThrows(IllegalArgumentException.class,
-                            () -> new FXGridCanvasPainter(canvas, structure, GridGeometry.MAX_EDGE_LENGTH + 0.5d))
+                            () -> new FXGridCanvasPainter(canvas, structure,
+                                    GridCanvasGeometry.MAX_EDGE_LENGTH + 0.5d))
             );
         });
     }
@@ -258,7 +260,7 @@ final class FXGridCanvasPainterTest {
             Canvas canvas = new Canvas(CANVAS_SIZE, CANVAS_SIZE);
             FXGridCanvasPainter painter = new FXGridCanvasPainter(canvas, createStructure(shape), EDGE_LENGTH);
             GridCoordinate coordinate = new GridCoordinate(1, 1);
-            Point2D center = GridGeometry.computeCellCenter(coordinate, painter.cellDimension(), shape);
+            Point2D center = GridCanvasGeometry.computeCellCenter(coordinate, painter.cellDimension(), shape);
             int centerX = Math.toIntExact(Math.round(center.getX()));
             int centerY = Math.toIntExact(Math.round(center.getY()));
 
@@ -377,7 +379,7 @@ final class FXGridCanvasPainterTest {
     @Test
     void testDrawTriangleMatchingCellWidthSkipsEdgeLengthAboveMax() {
         FXTestSupport.runAndWait(() -> {
-            double maxHexagonEdgeLength = GridGeometry.MAX_EDGE_LENGTH / 2.0d;
+            double maxHexagonEdgeLength = GridCanvasGeometry.MAX_EDGE_LENGTH / 2.0d;
             Canvas atMaxCanvas = new Canvas(CANVAS_SIZE, CANVAS_SIZE);
             Canvas aboveMaxCanvas = new Canvas(CANVAS_SIZE, CANVAS_SIZE);
 
@@ -420,13 +422,13 @@ final class FXGridCanvasPainterTest {
     @Test
     void testDrawHexagonMatchingCellWidthSkipsEdgeLengthBelowMin() {
         FXTestSupport.runAndWait(() -> {
-            double minSquareEdgeLength = GridGeometry.MIN_EDGE_LENGTH * 2.0d;
+            double minSquareEdgeLength = GridCanvasGeometry.MIN_EDGE_LENGTH * 2.0d;
             Canvas atMinCanvas = new Canvas(CANVAS_SIZE, CANVAS_SIZE);
             Canvas belowMinCanvas = new Canvas(CANVAS_SIZE, CANVAS_SIZE);
 
             new FXGridCanvasPainter(atMinCanvas, createStructure(), minSquareEdgeLength)
                     .drawHexagonMatchingCellWidth(new GridCoordinate(1, 1), Color.YELLOW, null, 0.0d);
-            new FXGridCanvasPainter(belowMinCanvas, createStructure(), GridGeometry.MIN_EDGE_LENGTH)
+            new FXGridCanvasPainter(belowMinCanvas, createStructure(), GridCanvasGeometry.MIN_EDGE_LENGTH)
                     .drawHexagonMatchingCellWidth(new GridCoordinate(1, 1), Color.YELLOW, null, 0.0d);
 
             assertAll(
@@ -679,7 +681,7 @@ final class FXGridCanvasPainterTest {
             Canvas canvas = new Canvas(CANVAS_SIZE, CANVAS_SIZE);
             FXGridCanvasPainter painter = new FXGridCanvasPainter(canvas, createStructure(shape), EDGE_LENGTH);
             GridCoordinate coordinate = new GridCoordinate(3, 3);
-            Rectangle2D bounds = GridGeometry.computeCellBounds(coordinate, painter.cellDimension(), shape);
+            Rectangle2D bounds = GridCanvasGeometry.computeCellBounds(coordinate, painter.cellDimension(), shape);
             double left = bounds.getMinX();
             double top = bounds.getMinY();
 

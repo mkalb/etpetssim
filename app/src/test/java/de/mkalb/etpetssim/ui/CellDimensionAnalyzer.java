@@ -8,7 +8,7 @@ import java.util.Locale;
  * Manual analyzer for cell dimension calculations and stroke line width values.
  * Generates tabular output of computed cell dimensions and corresponding stroke line widths
  * for various edge lengths and cell shapes to support iterative optimization and comparison
- * of {@code GridGeometry} calculations and {@code CellDimension} derived values.
+ * of {@code GridCanvasGeometry} calculations and {@code CellDimension} derived values.
  */
 public final class CellDimensionAnalyzer {
 
@@ -23,7 +23,7 @@ public final class CellDimensionAnalyzer {
     /**
      * Runs cell dimension and stroke line width analysis.
      * Intended for manual invocation from the IDE to iteratively analyze and optimize
-     * {@code GridGeometry} calculations for different cell shapes and edge lengths.
+     * {@code GridCanvasGeometry} calculations for different cell shapes and edge lengths.
      */
     static void main() {
         Locale.setDefault(Locale.ROOT);
@@ -48,7 +48,7 @@ public final class CellDimensionAnalyzer {
             System.out.println(COLUMNS_DIMENSIONS);
 
             for (int edgeLength = 1; edgeLength < 20; edgeLength++) {
-                CellDimension dimension = GridGeometry.computeCellDimension(edgeLength, shape);
+                CellDimension dimension = GridCanvasGeometry.computeCellDimension(edgeLength, shape);
                 System.out.printf(Locale.ROOT,
                         "%10d, %8.3f, %8.3f, %12.3f, %11.3f%n",
                         edgeLength,
@@ -67,9 +67,9 @@ public final class CellDimensionAnalyzer {
         System.out.println(COLUMNS_STROKE);
 
         for (int edgeLength = 1; edgeLength < 20; edgeLength++) {
-            CellDimension square = GridGeometry.computeCellDimension(edgeLength, CellShape.SQUARE);
-            CellDimension hexagon = GridGeometry.computeCellDimension(edgeLength, CellShape.HEXAGON);
-            CellDimension triangle = GridGeometry.computeCellDimension(edgeLength, CellShape.TRIANGLE);
+            CellDimension square = GridCanvasGeometry.computeCellDimension(edgeLength, CellShape.SQUARE);
+            CellDimension hexagon = GridCanvasGeometry.computeCellDimension(edgeLength, CellShape.HEXAGON);
+            CellDimension triangle = GridCanvasGeometry.computeCellDimension(edgeLength, CellShape.TRIANGLE);
 
             double squareStroke = computeStrokeLineWidth(square.innerRadius());
             double hexagonStroke = computeStrokeLineWidth(hexagon.innerRadius());

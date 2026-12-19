@@ -30,7 +30,7 @@ import de.mkalb.etpetssim.ui.CellDimension;
 import de.mkalb.etpetssim.ui.CellShapeSide;
 import de.mkalb.etpetssim.ui.FXGridCanvasPainter;
 import de.mkalb.etpetssim.ui.FXPaintFactory;
-import de.mkalb.etpetssim.ui.GridGeometry;
+import de.mkalb.etpetssim.ui.GridCanvasGeometry;
 import javafx.geometry.Point2D;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.paint.Color;
@@ -188,7 +188,7 @@ public final class LabMainView
     }
 
     private static Rectangle2D computeCellBounds(FXGridCanvasPainter painter, GridCoordinate coordinate) {
-        return GridGeometry.computeCellBounds(coordinate, painter.cellDimension(),
+        return GridCanvasGeometry.computeCellBounds(coordinate, painter.cellDimension(),
                 painter.gridStructure().cellShape());
     }
 
@@ -396,7 +396,7 @@ public final class LabMainView
         variants.get(variantNumber).draw(basePainter, coordinate);
         if (textFont != null) {
             CellDimension cellDimension = basePainter.cellDimension();
-            Point2D center = GridGeometry.computeCellCenter(coordinate, cellDimension,
+            Point2D center = GridCanvasGeometry.computeCellCenter(coordinate, cellDimension,
                     basePainter.gridStructure().cellShape());
             basePainter.drawCenteredTextAt(
                     center.add(0.0d, cellDimension.innerRadius() * PAINTER_TEST_NUMBER_OFFSET_FACTOR),
@@ -605,7 +605,7 @@ public final class LabMainView
     }
 
     private void drawEstimatedHoverCoordinate(Point2D mousePoint, FXGridCanvasPainter overlayPainter) {
-        GridCoordinate estimatedCoordinate = GridGeometry.estimateGridCoordinate(
+        GridCoordinate estimatedCoordinate = GridCanvasGeometry.estimateGridCoordinate(
                 mousePoint,
                 overlayPainter.cellDimension(),
                 overlayPainter.gridDimension2D(),
@@ -617,7 +617,7 @@ public final class LabMainView
     }
 
     private void drawPreciseHoverCoordinate(Point2D mousePoint, FXGridCanvasPainter overlayPainter) {
-        GridCoordinate coordinate = GridGeometry.fromCanvasPosition(
+        GridCoordinate coordinate = GridCanvasGeometry.fromCanvasPosition(
                 mousePoint,
                 overlayPainter.cellDimension(),
                 overlayPainter.gridDimension2D(),
@@ -647,7 +647,7 @@ public final class LabMainView
         if (selectedGridCell == null) {
             return;
         }
-        GridCoordinate hoverCoordinate = GridGeometry.fromCanvasPosition(
+        GridCoordinate hoverCoordinate = GridCanvasGeometry.fromCanvasPosition(
                 mousePoint,
                 overlayPainter.cellDimension(),
                 overlayPainter.gridDimension2D(),

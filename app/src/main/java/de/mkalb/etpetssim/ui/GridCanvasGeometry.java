@@ -18,7 +18,7 @@ import java.util.List;
  * <p>All coordinates are canvas pixels; polygons and polylines are returned as a 2D array with the x points at
  * index {@code 0} and the y points at index {@code 1}.
  */
-public final class GridGeometry {
+public final class GridCanvasGeometry {
 
     /**
      * Minimum edge length of a cell in pixels.
@@ -56,7 +56,7 @@ public final class GridGeometry {
             new GridOffset(-1, 1)
     );
 
-    private GridGeometry() {
+    private GridCanvasGeometry() {
     }
 
     /**

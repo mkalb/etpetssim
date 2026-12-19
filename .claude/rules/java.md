@@ -191,7 +191,7 @@ Rules for classes with only static members (constants, static methods, or both).
   alphabetically by name, and check the order in its test with `ConstantTestSupport.assertConstantNamesSorted(..)`.
 - Name a utility class with static factories for an interface after the plural of the interface (`GridPatterns` for
   `GridPattern`, `GridInitializers` for `GridInitializer`), as in `Collections`; name classes that create JavaFX
-  objects `FX*Factory` (see `ui.md`); name other utility classes after their role (e.g., `GridGeometry`,
+  objects `FX*Factory` (see `ui.md`); name other utility classes after their role (e.g., `GridCanvasGeometry`,
   `CellNeighborhoods`, `<Simulation>Constraints`).
 
 ## Test Access

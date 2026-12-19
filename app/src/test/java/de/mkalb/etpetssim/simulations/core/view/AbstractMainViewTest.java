@@ -44,7 +44,7 @@ import de.mkalb.etpetssim.ui.CellDimension;
 import de.mkalb.etpetssim.ui.FXGridCanvasPainter;
 import de.mkalb.etpetssim.ui.FXPaintFactory;
 import de.mkalb.etpetssim.ui.FXStyleClasses;
-import de.mkalb.etpetssim.ui.GridGeometry;
+import de.mkalb.etpetssim.ui.GridCanvasGeometry;
 import de.mkalb.etpetssim.ui.InputChoiceProperty;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
@@ -215,7 +215,7 @@ final class AbstractMainViewTest {
             "20.0, 2.302585092994046"
     })
     void testComputeStrokeLineWidth(double edgeLength, double expectedLineWidth) {
-        CellDimension cellDimension = GridGeometry.computeCellDimension(edgeLength, CellShape.SQUARE);
+        CellDimension cellDimension = GridCanvasGeometry.computeCellDimension(edgeLength, CellShape.SQUARE);
 
         assertEquals(expectedLineWidth, AbstractMainView.computeStrokeLineWidth(cellDimension), 1.0e-12);
     }
@@ -230,7 +230,7 @@ final class AbstractMainViewTest {
             "HEXAGON, 2.0, true"
     })
     void testIsInnerCircleVisible(CellShape cellShape, double edgeLength, boolean expectedVisible) {
-        CellDimension cellDimension = GridGeometry.computeCellDimension(edgeLength, cellShape);
+        CellDimension cellDimension = GridCanvasGeometry.computeCellDimension(edgeLength, cellShape);
 
         assertEquals(expectedVisible, AbstractMainView.isInnerCircleVisible(cellDimension));
     }
@@ -625,7 +625,7 @@ final class AbstractMainViewTest {
     })
     void testResolveCellDisplayModeWithoutEmojiFont(CellDisplayMode cellDisplayMode, double edgeLength,
                                                     CellDisplayMode expectedMode) {
-        CellDimension cellDimension = GridGeometry.computeCellDimension(edgeLength, CellShape.SQUARE);
+        CellDimension cellDimension = GridCanvasGeometry.computeCellDimension(edgeLength, CellShape.SQUARE);
         FXTestSupport.runAndWait(() -> {
             AbstractMainView<?, ?, ?, ?, ?, ?, ?, ?> view = createMainView();
 
@@ -636,7 +636,7 @@ final class AbstractMainViewTest {
 
     @Test
     void testResolveCellDisplayModeKeepsEmojiWithEmojiFont() {
-        CellDimension cellDimension = GridGeometry.computeCellDimension(1.0d, CellShape.SQUARE);
+        CellDimension cellDimension = GridCanvasGeometry.computeCellDimension(1.0d, CellShape.SQUARE);
         FXTestSupport.runAndWait(() -> {
             AbstractMainView<?, ?, ?, ?, ?, ?, ?, ?> view = createMainView();
             view.cellEmojiFont = Font.getDefault();

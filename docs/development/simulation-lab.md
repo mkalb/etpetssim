@@ -143,9 +143,9 @@ one color gradient per blocked side; a wrapped side has no border.
 
 On hover, after the start and except during batch runs:
 
-- red outline: the estimated cell (`GridGeometry.estimateGridCoordinate`),
+- red outline: the estimated cell (`GridCanvasGeometry.estimateGridCoordinate`),
 - dark slate blue bounding box and white inner circle with the name of the entity in red: the exact cell
-  (`GridGeometry.fromCanvasPosition`), the circle only from an edge length of 6,
+  (`GridCanvasGeometry.fromCanvasPosition`), the circle only from an edge length of 6,
 - green dot: the mouse position,
 - while a cell is selected, a label above the pointer: the ring distance from the selected cell and the coordinate
   difference (for example, `Ring: 2, dx/dy: [+1, -1]`). The ring distance comes from the radius rings of
@@ -202,7 +202,7 @@ corresponding lab feature.
 - `GridPatterns.empty`, `of` with an entity and offsets, `combine`, `horizontalLine`, `verticalLine`, and
   `rectangleOutline`
 - `GridPattern.shift`, `rotate90`, `rotate180`, `rotate270`, `flipX`, and `flipY`
-- `GridGeometry.estimateGridCoordinate`
+- `GridCanvasGeometry.estimateGridCoordinate`
 - `FXGridCanvasPainter`: `fillGridBackground`, `drawCellBoundingBox`, `drawScaledCell`,
   `drawTriangleMatchingCellWidth`, `drawHexagonMatchingCellWidth`, `drawCellFrameSegment`, `drawCenteredTextAt`,
   `drawPolygon`, `drawPolyline`, `drawPixelDirect`, `drawPixelRect`, and `drawCircle`

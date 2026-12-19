@@ -46,14 +46,16 @@ public final class FXGridCanvasPainter {
      * @param structure      the structure of the grid, defining its cell shape and size
      * @param cellEdgeLength the length of each edge of the cell in pixels
      * @throws IllegalArgumentException if {@code cellEdgeLength} is outside the inclusive range
-     *                                  [{@link GridGeometry#MIN_EDGE_LENGTH}, {@link GridGeometry#MAX_EDGE_LENGTH}]
+     *                                  [{@link GridCanvasGeometry#MIN_EDGE_LENGTH},
+     *                                  {@link GridCanvasGeometry#MAX_EDGE_LENGTH}]
      */
     public FXGridCanvasPainter(Canvas canvas, GridStructure structure, double cellEdgeLength) {
         this.canvas = canvas;
         this.structure = structure;
         graphicsContext2D = canvas.getGraphicsContext2D();
-        cellDimension = GridGeometry.computeCellDimension(cellEdgeLength, structure.cellShape());
-        gridDimension2D = GridGeometry.computeGridDimension(structure.size(), cellDimension, structure.cellShape());
+        cellDimension = GridCanvasGeometry.computeCellDimension(cellEdgeLength, structure.cellShape());
+        gridDimension2D = GridCanvasGeometry.computeGridDimension(structure.size(), cellDimension,
+                structure.cellShape());
         // Reusable Text instance for measuring text.
         textHelper = new Text();
     }
@@ -83,7 +85,7 @@ public final class FXGridCanvasPainter {
     }
 
     private static boolean isDrawableEdgeLength(double edgeLength) {
-        return (edgeLength >= GridGeometry.MIN_EDGE_LENGTH) && (edgeLength <= GridGeometry.MAX_EDGE_LENGTH);
+        return (edgeLength >= GridCanvasGeometry.MIN_EDGE_LENGTH) && (edgeLength <= GridCanvasGeometry.MAX_EDGE_LENGTH);
     }
 
     public Canvas canvas() {
@@ -185,7 +187,8 @@ public final class FXGridCanvasPainter {
             return;
         }
         // Optimization hint: Consider using `fillRect` or `PixelWriter.setColor()` for SQUARE cells.
-        double[][] cellPolygon = GridGeometry.computeCellPolygon(coordinate, cellDimension, structure.cellShape());
+        double[][] cellPolygon = GridCanvasGeometry.computeCellPolygon(coordinate, cellDimension,
+                structure.cellShape());
         drawPolygon(cellPolygon[0], cellPolygon[1], fillColor, strokeColor, strokeLineWidth);
     }
 
@@ -208,8 +211,9 @@ public final class FXGridCanvasPainter {
         if (isCellOutsideCanvas(coordinate)) {
             return;
         }
-        double[][] cellPolygon = GridGeometry.computeCellPolygon(coordinate, cellDimension, structure.cellShape());
-        Point2D center = GridGeometry.computeCellCenter(coordinate, cellDimension, structure.cellShape());
+        double[][] cellPolygon = GridCanvasGeometry.computeCellPolygon(coordinate, cellDimension,
+                structure.cellShape());
+        Point2D center = GridCanvasGeometry.computeCellCenter(coordinate, cellDimension, structure.cellShape());
         double[][] scaled = scalePolygonFromCenter(cellPolygon[0], cellPolygon[1], center.getX(), center.getY(), scale);
         drawPolygon(scaled[0], scaled[1], fillColor, strokeColor, strokeLineWidth);
     }
@@ -231,7 +235,7 @@ public final class FXGridCanvasPainter {
         if (isCellOutsideCanvas(coordinate)) {
             return;
         }
-        double[][] polyline = GridGeometry.computeCellFrameSegmentPolyline(coordinate, cellDimension,
+        double[][] polyline = GridCanvasGeometry.computeCellFrameSegmentPolyline(coordinate, cellDimension,
                 structure.cellShape(), side);
         drawPolyline(polyline[0], polyline[1], strokeColor, strokeLineWidth);
     }
@@ -253,7 +257,7 @@ public final class FXGridCanvasPainter {
         if (isCellOutsideCanvas(coordinate)) {
             return;
         }
-        Rectangle2D cellBounds = GridGeometry.computeCellBounds(coordinate, cellDimension, structure.cellShape());
+        Rectangle2D cellBounds = GridCanvasGeometry.computeCellBounds(coordinate, cellDimension, structure.cellShape());
         drawRectangle(cellBounds, fillColor, strokeColor, strokeLineWidth, strokeType);
     }
 
@@ -274,7 +278,7 @@ public final class FXGridCanvasPainter {
         if (isCellOutsideCanvas(coordinate)) {
             return;
         }
-        Point2D cellCenter = GridGeometry.computeCellCenter(coordinate, cellDimension, structure.cellShape());
+        Point2D cellCenter = GridCanvasGeometry.computeCellCenter(coordinate, cellDimension, structure.cellShape());
         drawCircle(cellCenter, cellDimension.innerRadius(), fillColor, strokeColor, strokeLineWidth, strokeType);
     }
 
@@ -295,7 +299,7 @@ public final class FXGridCanvasPainter {
         if (isCellOutsideCanvas(coordinate)) {
             return;
         }
-        Point2D cellCenter = GridGeometry.computeCellCenter(coordinate, cellDimension, structure.cellShape());
+        Point2D cellCenter = GridCanvasGeometry.computeCellCenter(coordinate, cellDimension, structure.cellShape());
         drawCircle(cellCenter, cellDimension.outerRadius(), fillColor, strokeColor, strokeLineWidth, strokeType);
     }
 
@@ -310,17 +314,19 @@ public final class FXGridCanvasPainter {
      * @param strokeColor        the color used to draw the triangle's border, or {@code null} if no border is desired
      * @param strokeLineWidth    the width of the stroke line in pixels
      * @throws IllegalArgumentException if {@code triangleEdgeLength} is outside
-     *                                  [{@link GridGeometry#MIN_EDGE_LENGTH}, {@link GridGeometry#MAX_EDGE_LENGTH}]
+     *                                  [{@link GridCanvasGeometry#MIN_EDGE_LENGTH},
+     *                                  {@link GridCanvasGeometry#MAX_EDGE_LENGTH}]
      */
     public void drawTriangle(GridCoordinate coordinate, double triangleEdgeLength,
                              @Nullable Paint fillColor, @Nullable Paint strokeColor,
                              double strokeLineWidth) {
-        Point2D cellTopLeft = GridGeometry.toCanvasPosition(coordinate, cellDimension, structure.cellShape());
+        Point2D cellTopLeft = GridCanvasGeometry.toCanvasPosition(coordinate, cellDimension, structure.cellShape());
         if (isOutsideCanvas(cellTopLeft)) {
             return;
         }
-        CellDimension triangleCellDimension = GridGeometry.computeCellDimension(triangleEdgeLength, CellShape.TRIANGLE);
-        double[][] trianglePoints = GridGeometry.computeTrianglePolygon(cellTopLeft, triangleCellDimension,
+        CellDimension triangleCellDimension = GridCanvasGeometry.computeCellDimension(triangleEdgeLength,
+                CellShape.TRIANGLE);
+        double[][] trianglePoints = GridCanvasGeometry.computeTrianglePolygon(cellTopLeft, triangleCellDimension,
                 coordinate.isTriangleCellPointingDown());
         drawPolygon(trianglePoints[0], trianglePoints[1], fillColor, strokeColor, strokeLineWidth);
     }
@@ -330,7 +336,7 @@ public final class FXGridCanvasPainter {
      * so that the triangle matches the width of the current cell shape.
      * The triangle is drawn with optional fill and stroke properties.
      * Nothing is drawn if the converted edge length is outside
-     * [{@link GridGeometry#MIN_EDGE_LENGTH}, {@link GridGeometry#MAX_EDGE_LENGTH}].
+     * [{@link GridCanvasGeometry#MIN_EDGE_LENGTH}, {@link GridCanvasGeometry#MAX_EDGE_LENGTH}].
      * Nothing is drawn for a cell outside the canvas (see the class description).
      *
      * @param coordinate      the grid coordinate where the triangle will be drawn
@@ -341,7 +347,7 @@ public final class FXGridCanvasPainter {
     public void drawTriangleMatchingCellWidth(GridCoordinate coordinate,
                                               @Nullable Paint fillColor, @Nullable Paint strokeColor,
                                               double strokeLineWidth) {
-        double convertedEdgeLength = GridGeometry.computeEdgeLengthToMatchWidth(cellDimension.edgeLength(),
+        double convertedEdgeLength = GridCanvasGeometry.computeEdgeLengthToMatchWidth(cellDimension.edgeLength(),
                 structure.cellShape(), CellShape.TRIANGLE);
         if (isDrawableEdgeLength(convertedEdgeLength)) {
             drawTriangle(coordinate, convertedEdgeLength, fillColor, strokeColor, strokeLineWidth);
@@ -359,17 +365,19 @@ public final class FXGridCanvasPainter {
      * @param strokeColor       the color used to draw the hexagon's border, or {@code null} if no border is desired
      * @param strokeLineWidth   the width of the stroke line in pixels
      * @throws IllegalArgumentException if {@code hexagonEdgeLength} is outside
-     *                                  [{@link GridGeometry#MIN_EDGE_LENGTH}, {@link GridGeometry#MAX_EDGE_LENGTH}]
+     *                                  [{@link GridCanvasGeometry#MIN_EDGE_LENGTH},
+     *                                  {@link GridCanvasGeometry#MAX_EDGE_LENGTH}]
      */
     public void drawHexagon(GridCoordinate coordinate, double hexagonEdgeLength,
                             @Nullable Paint fillColor, @Nullable Paint strokeColor,
                             double strokeLineWidth) {
-        Point2D cellTopLeft = GridGeometry.toCanvasPosition(coordinate, cellDimension, structure.cellShape());
+        Point2D cellTopLeft = GridCanvasGeometry.toCanvasPosition(coordinate, cellDimension, structure.cellShape());
         if (isOutsideCanvas(cellTopLeft)) {
             return;
         }
-        CellDimension hexagonCellDimension = GridGeometry.computeCellDimension(hexagonEdgeLength, CellShape.HEXAGON);
-        double[][] hexagonPoints = GridGeometry.computeHexagonPolygon(cellTopLeft, hexagonCellDimension);
+        CellDimension hexagonCellDimension = GridCanvasGeometry.computeCellDimension(hexagonEdgeLength,
+                CellShape.HEXAGON);
+        double[][] hexagonPoints = GridCanvasGeometry.computeHexagonPolygon(cellTopLeft, hexagonCellDimension);
         drawPolygon(hexagonPoints[0], hexagonPoints[1], fillColor, strokeColor, strokeLineWidth);
     }
 
@@ -378,7 +386,7 @@ public final class FXGridCanvasPainter {
      * so that the hexagon matches the width of the current cell shape.
      * The hexagon is drawn with optional fill and stroke properties.
      * Nothing is drawn if the converted edge length is outside
-     * [{@link GridGeometry#MIN_EDGE_LENGTH}, {@link GridGeometry#MAX_EDGE_LENGTH}].
+     * [{@link GridCanvasGeometry#MIN_EDGE_LENGTH}, {@link GridCanvasGeometry#MAX_EDGE_LENGTH}].
      * Nothing is drawn for a cell outside the canvas (see the class description).
      *
      * @param coordinate      the grid coordinate where the hexagon will be drawn
@@ -389,7 +397,7 @@ public final class FXGridCanvasPainter {
     public void drawHexagonMatchingCellWidth(GridCoordinate coordinate,
                                              @Nullable Paint fillColor, @Nullable Paint strokeColor,
                                              double strokeLineWidth) {
-        double convertedEdgeLength = GridGeometry.computeEdgeLengthToMatchWidth(cellDimension.edgeLength(),
+        double convertedEdgeLength = GridCanvasGeometry.computeEdgeLengthToMatchWidth(cellDimension.edgeLength(),
                 structure.cellShape(), CellShape.HEXAGON);
         if (isDrawableEdgeLength(convertedEdgeLength)) {
             drawHexagon(coordinate, convertedEdgeLength, fillColor, strokeColor, strokeLineWidth);
@@ -532,7 +540,7 @@ public final class FXGridCanvasPainter {
         if (isCellOutsideCanvas(coordinate)) {
             return;
         }
-        Point2D center = GridGeometry.computeCellCenter(coordinate, cellDimension, structure.cellShape());
+        Point2D center = GridCanvasGeometry.computeCellCenter(coordinate, cellDimension, structure.cellShape());
         drawCenteredTextAt(center, text, textColor, font);
     }
 
@@ -651,7 +659,7 @@ public final class FXGridCanvasPainter {
      * canvas, {@code false} otherwise
      */
     boolean isCellOutsideCanvas(GridCoordinate coordinate) {
-        return isOutsideCanvas(GridGeometry.toCanvasPosition(coordinate, cellDimension, structure.cellShape()));
+        return isOutsideCanvas(GridCanvasGeometry.toCanvasPosition(coordinate, cellDimension, structure.cellShape()));
     }
 
     /**
