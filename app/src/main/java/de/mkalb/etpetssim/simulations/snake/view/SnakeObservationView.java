@@ -4,6 +4,7 @@ import de.mkalb.etpetssim.engine.model.GridCell;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorRegistry;
 import de.mkalb.etpetssim.simulations.core.view.AbstractObservationView;
 import de.mkalb.etpetssim.simulations.core.viewmodel.ObservationViewModel;
+import de.mkalb.etpetssim.simulations.snake.model.SnakeAgentOverview;
 import de.mkalb.etpetssim.simulations.snake.model.SnakeStatistics;
 import de.mkalb.etpetssim.simulations.snake.model.entity.SnakeEntity;
 import de.mkalb.etpetssim.simulations.snake.model.entity.SnakeHead;
@@ -57,7 +58,7 @@ public final class SnakeObservationView
 
         Optional<SnakeStatistics> statistics = viewModel.getStatistics();
         if ((gridCell != null) && statistics.isPresent() && (gridCell.entity() instanceof SnakeHead snakeHead)) {
-            snakeIdLabel.setText("#" + snakeHead.id());
+            snakeIdLabel.setText(formatAgentId(snakeHead.id()));
             setFormattedIntegerValue(snakeAgeLabel, snakeHead.ageAtStepCount(statistics.get().stepCount()));
             setFormattedIntegerValue(snakeDeathsLabel, snakeHead.deaths());
             snakeStrategyLabel.setText(snakeHead.strategy().displayName());
@@ -98,6 +99,7 @@ public final class SnakeObservationView
                 gridSection,
                 metricsSection,
                 createChartSection(),
+                createAgentOverviewSection(SnakeAgentOverview.valueLabelKeys()),
                 selectedCellSection
         );
     }

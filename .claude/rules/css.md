@@ -107,7 +107,7 @@ of Modena. Choose a color by its use, not by its value; some colors share a valu
 | `-app-accent-muted`         | scroll bars, border line at the grid, decoration; not as a background of text        |
 | `-app-accent-dark`          | dark band of the border around the grid                                              |
 | `-app-focus`                | focus only                                                                           |
-| `-app-line`                 | grid lines, slider track, borders of unselected tabs, hover of titled pane titles    |
+| `-app-line`                 | lines of grids and tables, slider track, borders of unselected tabs, hover of titles |
 | `-app-chart-series0` to `3` | lines and legend symbols of the chart series                                         |
 
 - Write color literals only in the palette on `.root`; the demonstration colors in `lab.css` are the only exception.
@@ -135,7 +135,7 @@ JavaFX has no variables for sizes, so this table is the only place that defines 
 | 12   | bold    | edit toolbar buttons, table headers                                                   |
 | 12   | regular | small controls: links, tooltips, language selection, rest of the edit toolbar         |
 | 12   | regular | small text: subtitles of the start cards, author and version, text area, density hint |
-| 12   | regular | scales and tables: chart legend, values below sliders, transition rule table          |
+| 12   | regular | scales and tables: chart legend, values below sliders, rule table, agent table        |
 | 10   | regular | axes of the charts                                                                    |
 
 - Use only these sizes and weights, and choose a size by its use. Only titles, text buttons, and table headers are
@@ -162,8 +162,8 @@ All interactive controls show their states in the same way:
 | Disabled | translucent as in Modena                               | menu items: text in `-app-text-muted`             |
 
 - Exceptions for hover: combo boxes, their list items, check boxes, and radio buttons use `-app-surface-raised`,
-  titles of titled panes `-app-line`, slider thumbs and control buttons `-app-accent`, and links text in
-  `-app-accent-hover`; text fields do not change.
+  titles of titled panes and column headers of tables `-app-line`, slider thumbs and control buttons `-app-accent`,
+  and links text in `-app-accent-hover`; text fields and table rows do not change.
 - Exceptions for the focus: links use text in `-app-focus`, and menu items, which get the focus under the mouse, the
   background `-app-surface-raised` with text in `-app-accent`.
 - The arrow buttons of a spinner and of a scroll bar count as buttons. The focus border of a slider is on its thumb,

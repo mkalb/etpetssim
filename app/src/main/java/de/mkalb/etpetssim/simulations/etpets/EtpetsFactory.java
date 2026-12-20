@@ -7,6 +7,7 @@ import de.mkalb.etpetssim.simulations.core.viewmodel.ControlViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.MainViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.ObservationViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationState;
+import de.mkalb.etpetssim.simulations.etpets.model.EtpetsAgentOverview;
 import de.mkalb.etpetssim.simulations.etpets.model.EtpetsCell;
 import de.mkalb.etpetssim.simulations.etpets.model.EtpetsSimulationManager;
 import de.mkalb.etpetssim.simulations.etpets.model.EtpetsStatistics;
@@ -42,7 +43,8 @@ public final class EtpetsFactory {
         var observationViewModel = new ObservationViewModel<EtpetsEntity, EtpetsCell, EtpetsStatistics>();
         var viewModel =
                 new MainViewModel<>(simulationState, configViewModel, controlViewModel, observationViewModel,
-                        EtpetsSimulationManager::new, EtpetsCell::from, new EtpetsUserAction());
+                        EtpetsSimulationManager::new, EtpetsCell::from, new EtpetsUserAction(),
+                        EtpetsAgentOverview::createRows);
 
         // View
         var configView = new EtpetsConfigView(configViewModel);

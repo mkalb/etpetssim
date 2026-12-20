@@ -242,6 +242,9 @@ below.
   return type is non-null.
 - Handle `null` from JDK methods documented to return it (e.g., `Map.get` for a missing key); `@NullMarked` does not
   cover JDK types.
+- IntelliJ treats the values of JavaFX controls with a non-null type argument as non-null (e.g., `getSelectedItem()` or
+  the `item` of a cell), although JavaFX returns `null` for an empty selection or cell. Check `isEmpty()` or the `empty`
+  parameter instead of comparing with `null`.
 - When adding or removing `@Nullable` on an existing contract, update all callers, overrides, and implementations.
 - Name added or removed `@Nullable` contracts in your final summary, so that reviewers can check them in IntelliJ.
 

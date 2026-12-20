@@ -5,6 +5,7 @@ import de.mkalb.etpetssim.engine.GridStructure;
 import de.mkalb.etpetssim.engine.executor.StepTimingStatistics;
 import de.mkalb.etpetssim.engine.model.GridCell;
 import de.mkalb.etpetssim.simulations.conway.model.entity.ConwayEntity;
+import de.mkalb.etpetssim.simulations.core.model.AgentOverviewRow;
 import de.mkalb.etpetssim.simulations.core.model.SimulationStatistics;
 import de.mkalb.etpetssim.simulations.core.model.StatisticsExtrema;
 import de.mkalb.etpetssim.simulations.core.model.StatisticsExtremum;
@@ -24,6 +25,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 @Execution(ExecutionMode.SAME_THREAD)
@@ -157,6 +159,22 @@ final class ObservationViewModelTest {
                     () -> assertEquals(Optional.empty(), viewModel.getStatistics()),
                     () -> assertEquals(StatisticsExtrema.empty(), viewModel.getStatisticsExtrema()),
                     () -> assertEquals(List.of(), viewModel.statisticsHistoryProperty().get())
+            );
+        });
+    }
+
+    @Test
+    void testSetAgentRowsEndsPendingState() {
+        var viewModel = FXTestSupport.supplyAndWaitNonNull(ObservationViewModelTest::createViewModel);
+        var rows = List.of(new AgentOverviewRow(1L, new GridCoordinate(2, 3), "test.status", List.of(4)));
+
+        FXTestSupport.runAndWait(() -> {
+            viewModel.setAgentRowsPending(true);
+            viewModel.setAgentRows(rows);
+
+            assertAll(
+                    () -> assertEquals(rows, viewModel.agentRowsProperty().get()),
+                    () -> assertFalse(viewModel.agentRowsPendingProperty().get())
             );
         });
     }

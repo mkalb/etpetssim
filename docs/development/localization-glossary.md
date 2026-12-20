@@ -148,6 +148,9 @@ the English name; a descriptive title is translated (`Außerirdische Haustiere`)
 | en_US                       | de_DE                       | Source     | Notes                                                                               |
 |-----------------------------|-----------------------------|------------|-------------------------------------------------------------------------------------|
 | `age`                       | `Alter`                     | general    | steps since an entity hatched, was born, or spawned                                 |
+| `agent`                     | `Agent`                     | [ABM-de]   | individual entity with an ID, e.g., a snake, pet, or egg; observation section       |
+| `alive`                     | `lebend`                    | general    | status of an agent; count metrics use `living`                                      |
+| `dead`                      | `tot`                       | general    | status of an agent                                                                  |
 | `death`                     | `Tod`                       | general    | `deaths`/`Tode` in metrics                                                          |
 | `death mode`                | `Todesmodus`                | project    | what happens when an entity dies                                                    |
 | `energy`                    | `Energie`                   | general    |                                                                                     |

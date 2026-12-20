@@ -135,7 +135,8 @@ final class SnakeUserActionTest {
 
         SnakeEntity entity = manager.currentGridModel().getEntity(coordinate);
         assertAll(
-                () -> assertInstanceOf(SnakeHead.class, entity),
+                () -> assertEquals(1, assertInstanceOf(SnakeHead.class, entity).id()),
+                () -> assertEquals(2, manager.nextSnakeId()),
                 () -> assertEquals(1, manager.statistics().snakeHeadCells()),
                 () -> assertEquals(1, manager.statistics().livingSnakeHeadCells())
         );

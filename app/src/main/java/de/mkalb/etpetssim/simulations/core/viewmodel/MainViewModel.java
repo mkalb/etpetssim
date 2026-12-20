@@ -8,6 +8,7 @@ import de.mkalb.etpetssim.engine.model.GridModel;
 import de.mkalb.etpetssim.engine.model.entity.GridEntity;
 import de.mkalb.etpetssim.simulations.core.SimulationShutdownHandle;
 import de.mkalb.etpetssim.simulations.core.model.AbstractSimulationManager;
+import de.mkalb.etpetssim.simulations.core.model.AgentOverviewRow;
 import de.mkalb.etpetssim.simulations.core.model.SimulationConfig;
 import de.mkalb.etpetssim.simulations.core.model.SimulationInitializationCanceledException;
 import de.mkalb.etpetssim.simulations.core.model.SimulationInitializationCancellation;
@@ -77,11 +78,13 @@ public final class MainViewModel<
     private final ChangeListener<Boolean> cancelButtonRequestedListener;
     private final ChangeListener<SimulationState> simulationStateListener;
     private final ChangeListener<@Nullable GridCoordinate> lastClickedCoordinateListener;
+    private final ChangeListener<Boolean> agentOverviewExpandedListener;
     private final ObjectProperty<@Nullable GridCoordinate> lastClickedCoordinate = new SimpleObjectProperty<>();
     private final ObjectProperty<@Nullable GC> selectedGridCell = new SimpleObjectProperty<>();
     private final ObjectProperty<@Nullable ENT> lastSelectedEntity = new SimpleObjectProperty<>();
     private final BiFunction<GM, GridCoordinate, GC> selectedGridCellProvider;
     private final SimulationUserAction<ENT, GM, CON, STA, SM, CTX> simulationUserAction;
+    private final BiFunction<GM, Integer, List<AgentOverviewRow>> agentRowProvider;
     private final EditToolBarViewModel<CTX> editToolBarViewModel;
     private @Nullable SM simulationManager;
     private @Nullable Future<?> initializationFuture;
@@ -100,7 +103,7 @@ public final class MainViewModel<
     private Runnable simulationResetListener = NO_OP_SIMULATION_RESET_LISTENER;
 
     /**
-     * Creates a main view model.
+     * Creates a main view model for a simulation without an agent overview.
      *
      * @param simulationState          shared simulation state property
      * @param configViewModel          config view model
@@ -118,7 +121,32 @@ public final class MainViewModel<
                          BiFunction<GM, GridCoordinate, GC> selectedGridCellProvider,
                          SimulationUserAction<ENT, GM, CON, STA, SM, CTX> simulationUserAction) {
         this(simulationState, configViewModel, controlViewModel, observationViewModel, simulationManagerFactory,
-                selectedGridCellProvider, simulationUserAction, createLifecycleExecutor());
+                selectedGridCellProvider, simulationUserAction, (_, _) -> List.of());
+    }
+
+    /**
+     * Creates a main view model for a simulation with an agent overview.
+     *
+     * @param simulationState          shared simulation state property
+     * @param configViewModel          config view model
+     * @param controlViewModel         control view model
+     * @param observationViewModel     observation view model
+     * @param simulationManagerFactory factory used to create simulation managers for validated configurations
+     * @param selectedGridCellProvider mapping from a clicked coordinate to the corresponding selected cell
+     * @param simulationUserAction     user action applied to the current paused simulation state
+     * @param agentRowProvider         mapping from the grid model and its step count to the immutable rows of the
+     *                                 agent overview, sorted by ID
+     */
+    public MainViewModel(ObjectProperty<SimulationState> simulationState,
+                         AbstractConfigViewModel<CON> configViewModel,
+                         ControlViewModel controlViewModel,
+                         ObservationViewModel<ENT, GC, STA> observationViewModel,
+                         BiFunction<CON, SimulationInitializationCancellation, SM> simulationManagerFactory,
+                         BiFunction<GM, GridCoordinate, GC> selectedGridCellProvider,
+                         SimulationUserAction<ENT, GM, CON, STA, SM, CTX> simulationUserAction,
+                         BiFunction<GM, Integer, List<AgentOverviewRow>> agentRowProvider) {
+        this(simulationState, configViewModel, controlViewModel, observationViewModel, simulationManagerFactory,
+                selectedGridCellProvider, simulationUserAction, agentRowProvider, createLifecycleExecutor());
     }
 
     MainViewModel(ObjectProperty<SimulationState> simulationState,
@@ -128,6 +156,7 @@ public final class MainViewModel<
                   BiFunction<CON, SimulationInitializationCancellation, SM> simulationManagerFactory,
                   BiFunction<GM, GridCoordinate, GC> selectedGridCellProvider,
                   SimulationUserAction<ENT, GM, CON, STA, SM, CTX> simulationUserAction,
+                  BiFunction<GM, Integer, List<AgentOverviewRow>> agentRowProvider,
                   ExecutorService lifecycleExecutor) {
         this.simulationState = simulationState;
         this.configViewModel = configViewModel;
@@ -136,6 +165,7 @@ public final class MainViewModel<
         this.simulationManagerFactory = simulationManagerFactory;
         this.selectedGridCellProvider = selectedGridCellProvider;
         this.simulationUserAction = simulationUserAction;
+        this.agentRowProvider = agentRowProvider;
         editToolBarViewModel = new EditToolBarViewModel<>();
         timer = new SimulationTimer(this::executeTimerStep);
         this.lifecycleExecutor = lifecycleExecutor;
@@ -160,6 +190,10 @@ public final class MainViewModel<
             if (newState != SimulationState.PAUSED) {
                 editToolBarViewModel.resetToSelectMode();
             }
+            observationViewModel.setAgentSelectionEnabled(isSelectionState(newState));
+            if (!isBatchState(newState)) {
+                observationViewModel.setAgentRowsPending(false);
+            }
         };
         simulationStateProperty().addListener(simulationStateListener);
 
@@ -173,6 +207,9 @@ public final class MainViewModel<
             }
         };
         lastClickedCoordinate.addListener(lastClickedCoordinateListener);
+
+        agentOverviewExpandedListener = (_, _, expanded) -> handleAgentOverviewExpanded(expanded);
+        observationViewModel.agentOverviewExpandedProperty().addListener(agentOverviewExpandedListener);
     }
 
     private static ExecutorService createLifecycleExecutor() {
@@ -189,6 +226,26 @@ public final class MainViewModel<
             case READY, INITIALIZING, RUNNING_TIMED, RUNNING_BATCH, PAUSING_BATCH, CANCELLING_BATCH, ERROR,
                  SHUTTING_DOWN -> false;
         };
+    }
+
+    private static boolean isBatchState(SimulationState simulationState) {
+        return switch (simulationState) {
+            case RUNNING_BATCH, PAUSING_BATCH, CANCELLING_BATCH -> true;
+            case READY, INITIALIZING, RUNNING_TIMED, PAUSED, CANCELED, FINISHED, ERROR, SHUTTING_DOWN -> false;
+        };
+    }
+
+    /**
+     * Returns whether the JavaFX Application Thread may read the grid model: not during a batch run, whose background
+     * thread changes the model, and not after an error, which may leave the model inconsistent.
+     *
+     * @param simulationState the current simulation state
+     * @return {@code true} if the grid model may be read
+     */
+    private static boolean isModelReadable(SimulationState simulationState) {
+        return !isBatchState(simulationState)
+                && (simulationState != SimulationState.ERROR)
+                && (simulationState != SimulationState.SHUTTING_DOWN);
     }
 
     /**
@@ -314,6 +371,7 @@ public final class MainViewModel<
         lastClickedCoordinate.removeListener(lastClickedCoordinateListener);
         simulationStateProperty().removeListener(simulationStateListener);
         observationViewModel.selectedGridCellProperty().unbind();
+        observationViewModel.agentOverviewExpandedProperty().removeListener(agentOverviewExpandedListener);
 
         editToolBarViewModel.resetToSelectMode();
         resetSelectedProperties();
@@ -324,6 +382,7 @@ public final class MainViewModel<
         shutdownLifecycleExecutor();
         simulationManager = null;
         observationViewModel.resetStatistics();
+        observationViewModel.setAgentRows(List.of());
         shutdownHandle = new ExecutorShutdownHandle(lifecycleExecutor);
         Runnable resetListener = simulationResetListener;
         simulationInitializedListener = NO_OP_SIMULATION_INITIALIZED_LISTENER;
@@ -387,6 +446,10 @@ public final class MainViewModel<
      * @param coordinate new coordinate
      */
     public void updateClickedCoordinate(GridCoordinate coordinate) {
+        if (selectedGridCell.get() == null) {
+            // A click during a run selects nothing, but the same cell must be selectable after the run
+            lastClickedCoordinate.set(null);
+        }
         lastClickedCoordinate.set(coordinate);
     }
 
@@ -412,6 +475,7 @@ public final class MainViewModel<
             if (currentSelectedCell != null) {
                 refreshSelectedGridCell(manager.currentGridModel(), currentSelectedCell.coordinate());
             }
+            updateAgentRows();
             return true;
         } else {
             AppLogger.errorf("%s: Failed to apply user action: invalid state, "
@@ -552,6 +616,7 @@ public final class MainViewModel<
         resetSelectedProperties();
 
         observationViewModel.resetStatistics();
+        observationViewModel.setAgentRows(List.of());
         simulationResetListener.run();
         simulationManager = null;
 
@@ -660,6 +725,7 @@ public final class MainViewModel<
             simulationManager = manager;
             configureSimulationTimeout(request.timedMode(), request.stepDurationMillis());
             updateObservationStatistics(manager.statistics());
+            updateAgentRows();
             simulationInitializedListener.run();
 
             long durationMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startNanos);
@@ -748,6 +814,7 @@ public final class MainViewModel<
             }
 
             long startViewNanos = System.nanoTime();
+            updateAgentRows();
             simulationStepListener.accept(new SimulationStepEvent(false, simulationManager.stepCount(), false));
             long durationViewMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startViewNanos);
 
@@ -842,6 +909,7 @@ public final class MainViewModel<
                             }
                         }
                         updateObservationStatistics(statistics);
+                        updateAgentRows();
                         simulationStepListener.accept(stepEvent);
                         if (restartBatchIfPossible && !executionResult.isFinished()) {
                             setSimulationState(SimulationState.RUNNING_BATCH);
@@ -870,12 +938,14 @@ public final class MainViewModel<
                             }
                         }
                         updateObservationStatistics(statistics);
+                        updateAgentRows();
                         simulationStepListener.accept(stepEvent);
                     } else if (getSimulationState() == SimulationState.CANCELLING_BATCH) {
                         setSimulationState(SimulationState.CANCELED);
                         logSimulationInfo("Simulation (batch) finished: transition=CANCELLING_BATCH -> CANCELED, "
                                 + "count=" + count + ", executionResult=" + executionResult);
                         updateObservationStatistics(statistics);
+                        updateAgentRows();
                         simulationStepListener.accept(stepEvent);
                     } else if (getSimulationState() == SimulationState.SHUTTING_DOWN) {
                         logSimulationInfo("Simulation (batch) finished: state=SHUTTING_DOWN, count=" + count
@@ -970,6 +1040,29 @@ public final class MainViewModel<
                 }
             }
         });
+    }
+
+    private void handleAgentOverviewExpanded(boolean expanded) {
+        if (!expanded) {
+            observationViewModel.setAgentRows(List.of());
+        } else if (isBatchState(getSimulationState())) {
+            observationViewModel.setAgentRowsPending(true);
+        } else {
+            updateAgentRows();
+        }
+    }
+
+    /**
+     * Updates the rows of the agent overview from the current model; keeps the rows if the overview is collapsed or
+     * the simulation state does not allow reading the model.
+     */
+    private void updateAgentRows() {
+        var manager = simulationManager;
+        if ((manager != null)
+                && observationViewModel.isAgentOverviewExpanded()
+                && isModelReadable(getSimulationState())) {
+            observationViewModel.setAgentRows(agentRowProvider.apply(manager.currentGridModel(), manager.stepCount()));
+        }
     }
 
     private void logSimulationInfo(String message) {

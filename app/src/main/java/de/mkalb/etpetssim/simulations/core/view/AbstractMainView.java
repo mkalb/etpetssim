@@ -38,6 +38,7 @@ import javafx.geometry.Dimension2D;
 import javafx.geometry.Orientation;
 import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -236,6 +237,38 @@ public abstract class AbstractMainView<
         return new Dimension2D(
                 Math.min(width, Math.floor(MAX_CANVAS_WIDTH / textureScale)),
                 Math.min(height, Math.floor(MAX_CANVAS_HEIGHT / textureScale)));
+    }
+
+    /**
+     * Computes the scroll value that centers a position of the content in the viewport, as far as the content allows.
+     *
+     * @param center         the position in the content
+     * @param viewportLength the width or height of the viewport
+     * @param contentLength  the width or height of the content
+     * @return the scroll value between {@code 0.0} and {@code 1.0}; {@code 0.0} if the content fits into the viewport
+     */
+    static double computeCenteredScrollValue(double center, double viewportLength, double contentLength) {
+        double maxOffset = contentLength - viewportLength;
+        if (maxOffset <= 0.0d) {
+            return 0.0d;
+        }
+        return Math.clamp((center - (viewportLength / 2.0d)) / maxOffset, 0.0d, 1.0d);
+    }
+
+    /**
+     * Checks whether a range of the content lies completely in the visible part.
+     *
+     * @param min            the start of the range in the content
+     * @param max            the end of the range in the content
+     * @param scrollValue    the scroll value between {@code 0.0} and {@code 1.0}
+     * @param viewportLength the width or height of the viewport
+     * @param contentLength  the width or height of the content
+     * @return {@code true} if the whole range is visible
+     */
+    static boolean isRangeVisible(double min, double max, double scrollValue, double viewportLength,
+                                  double contentLength) {
+        double offset = scrollValue * Math.max(0.0d, contentLength - viewportLength);
+        return (min >= offset) && (max <= (offset + viewportLength));
     }
 
     private static double computeCellFontSize(CellDimension cellDimension, CellShape cellShape) {
@@ -627,6 +660,7 @@ public abstract class AbstractMainView<
             }
         };
         viewModel.selectedGridCellProperty().addListener(selectedGridCellListener);
+        observationView.setAgentSelectionHandler(this::handleAgentSelected);
     }
 
     private HBox createOptionBox(Label label, Region control, String toolId, ObjectProperty<String> selectedToolId) {
@@ -657,6 +691,16 @@ public abstract class AbstractMainView<
     private void handleMouseClickedCoordinate(GridCoordinate mouseCoordinate) {
         viewModel.updateClickedCoordinate(mouseCoordinate);
         applySelectedCellUserActionAndRedraw();
+    }
+
+    /**
+     * Selects the cell of an agent without applying the active edit tool and brings it into view.
+     *
+     * @param coordinate the coordinate of the agent
+     */
+    private void handleAgentSelected(GridCoordinate coordinate) {
+        viewModel.updateClickedCoordinate(coordinate);
+        scrollToCell(coordinate);
     }
 
     private void rebuildEditToolBar() {
@@ -886,6 +930,33 @@ public abstract class AbstractMainView<
         double y = y0 + (viewportHeight / 2.0d);
 
         return new Point2D(x, y);
+    }
+
+    private void scrollToCell(GridCoordinate coordinate) {
+        CanvasPainters currentPainters = painters();
+        if (currentPainters == null) {
+            return;
+        }
+        FXGridCanvasPainter painter = currentPainters.overlay();
+        Rectangle2D cellBounds = GridCanvasGeometry.computeCellBounds(coordinate, painter.cellDimension(),
+                painter.gridStructure().cellShape());
+        // The border around the canvas belongs to the scrolled content
+        double minX = overlayCanvas.getLayoutX() + cellBounds.getMinX();
+        double minY = overlayCanvas.getLayoutY() + cellBounds.getMinY();
+        double viewportWidth = canvasScrollPane.getViewportBounds().getWidth();
+        double viewportHeight = canvasScrollPane.getViewportBounds().getHeight();
+        double contentWidth = canvasStackPane.getWidth();
+        double contentHeight = canvasStackPane.getHeight();
+
+        if (!isRangeVisible(minX, minX + cellBounds.getWidth(), canvasScrollPane.getHvalue(), viewportWidth,
+                contentWidth)
+                || !isRangeVisible(minY, minY + cellBounds.getHeight(), canvasScrollPane.getVvalue(), viewportHeight,
+                contentHeight)) {
+            canvasScrollPane.setHvalue(computeCenteredScrollValue(minX + (cellBounds.getWidth() / 2.0d),
+                    viewportWidth, contentWidth));
+            canvasScrollPane.setVvalue(computeCenteredScrollValue(minY + (cellBounds.getHeight() / 2.0d),
+                    viewportHeight, contentHeight));
+        }
     }
 
     private Font resolvePreferredFont(double size) {

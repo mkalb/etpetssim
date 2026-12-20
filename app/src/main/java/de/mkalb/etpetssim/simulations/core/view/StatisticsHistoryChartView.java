@@ -99,7 +99,7 @@ final class StatisticsHistoryChartView {
         titledPane = new TitledPane(
                 AppLocalization.getText(SimulationLocalizationKeys.OBSERVATION_SECTION_CHARTS),
                 chartsBox);
-        titledPane.getStyleClass().add(FXStyleClasses.OBSERVATION_CHART_TITLEDPANE);
+        titledPane.getStyleClass().add(FXStyleClasses.OBSERVATION_TITLEDPANE);
         titledPane.setExpanded(false);
         titledPane.setManaged(false);
         titledPane.setVisible(false);

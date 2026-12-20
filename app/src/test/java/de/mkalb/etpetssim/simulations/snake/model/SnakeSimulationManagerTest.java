@@ -77,15 +77,15 @@ final class SnakeSimulationManagerTest {
         List<SnakeMoveStrategy> strategies = SnakeMoveStrategies.strategies();
 
         assertAll(
-                () -> assertEquals(IntStream.range(0, SnakeConstraints.SNAKES_DEFAULT).boxed().toList(),
+                () -> assertEquals(IntStream.rangeClosed(1, SnakeConstraints.SNAKES_DEFAULT).boxed().toList(),
                         snakeHeads.stream().map(SnakeHead::id).toList()),
                 () -> assertEquals(IntStream.range(0, SnakeConstraints.SNAKES_DEFAULT)
-                                .mapToObj(id -> strategies.get(id % strategies.size()))
+                                .mapToObj(index -> strategies.get(index % strategies.size()))
                                 .toList(),
                         snakeHeads.stream().map(SnakeHead::strategy).toList()),
                 () -> assertTrue(snakeHeads.stream()
                         .allMatch(snakeHead -> !snakeHead.isDead() && (snakeHead.segmentCount() == 0))),
-                () -> assertEquals(SnakeConstraints.SNAKES_DEFAULT, manager.nextSnakeId()),
+                () -> assertEquals(SnakeConstraints.SNAKES_DEFAULT + 1, manager.nextSnakeId()),
                 () -> assertEquals(SnakeConstraints.SNAKES_DEFAULT, statistics.snakeHeadCells()),
                 () -> assertEquals(SnakeConstraints.SNAKES_DEFAULT, statistics.livingSnakeHeadCells()),
                 () -> assertEquals(SnakeConstraints.FOOD_CELLS_DEFAULT, statistics.foodCells()),
@@ -131,9 +131,9 @@ final class SnakeSimulationManagerTest {
 
         assertAll(
                 () -> assertEquals(verticalWalls > 0, wallCells > 0),
-                () -> assertEquals(IntStream.range(0, expectedSnakes).boxed().toList(),
+                () -> assertEquals(IntStream.rangeClosed(1, expectedSnakes).boxed().toList(),
                         snakeHeads(manager).stream().map(SnakeHead::id).toList()),
-                () -> assertEquals(expectedSnakes, manager.nextSnakeId()),
+                () -> assertEquals(expectedSnakes + 1, manager.nextSnakeId()),
                 () -> assertEquals(expectedSnakes, statistics.snakeHeadCells()),
                 () -> assertEquals(expectedSnakes, statistics.livingSnakeHeadCells()),
                 () -> assertEquals(0, statistics.foodCells())

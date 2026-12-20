@@ -176,7 +176,8 @@
 .config-toggle-button:focused,
 .simulation-edit-toolbar-button:focused,
 .simulation-edit-toolbar-combobox:focused,
-.control-button:focused {
+.control-button:focused,
+.observation-agent-tableview:focused {
     -fx-border-color: -app-focus;
     -fx-border-width: 2;
     -fx-border-insets: -1;
@@ -197,7 +198,7 @@
 }
 
 .config-titledpane:focused > .title,
-.observation-chart-titledpane:focused > .title {
+.observation-titledpane:focused > .title {
     -fx-border-color: -app-focus;
     -fx-border-width: 2;
     -fx-border-insets: -2;
@@ -205,13 +206,13 @@
 }
 
 .config-titledpane > .title:hover,
-.observation-chart-titledpane > .title:hover {
+.observation-titledpane > .title:hover {
     -fx-background-color: -app-line;
 }
 
 /* Resets the focus style of Modena, which enlarges the arrow and adds a glow */
 .config-titledpane > .title > .arrow-button > .arrow,
-.observation-chart-titledpane > .title > .arrow-button > .arrow {
+.observation-titledpane > .title > .arrow-button > .arrow {
     -fx-background-color: -app-text;
     -fx-background-insets: 0;
     -fx-effect: null;
@@ -1042,7 +1043,7 @@
 }
 
 .observation-section-vbox,
-.observation-chart-titledpane {
+.observation-titledpane {
     -fx-background-color: linear-gradient(to bottom, -app-surface-raised, -app-surface);
     -fx-background-radius: 6;
     -fx-border-color: -app-accent;
@@ -1084,11 +1085,11 @@
     -fx-text-fill: -app-value;
 }
 
-.observation-chart-titledpane {
+.observation-titledpane {
     -fx-text-fill: -app-text;
 }
 
-.observation-chart-titledpane > .title {
+.observation-titledpane > .title {
     -fx-padding: 4 10 4 10;
     -fx-background-color: -app-surface-raised;
     -fx-background-radius: 6 6 0 0;
@@ -1096,16 +1097,71 @@
     -fx-cursor: hand;
 }
 
-.observation-chart-titledpane:collapsed > .title {
+.observation-titledpane:collapsed > .title {
     -fx-background-radius: 6;
     -fx-border-radius: 6;
 }
 
-.observation-chart-titledpane > .content {
+.observation-titledpane > .content {
     -fx-padding: 6;
     -fx-background-color: -app-surface;
     -fx-background-radius: 0 0 6 6;
     -fx-border-width: 0;
+}
+
+/* The height shows the header and eight rows */
+.observation-agent-tableview {
+    -fx-table-cell-border-color: -app-line;
+    -fx-pref-height: 219;
+    -fx-background-color: -app-background;
+    -fx-background-insets: 0;
+    -fx-border-color: -app-line;
+    -fx-border-width: 1;
+    -fx-font-size: 12;
+    -fx-fixed-cell-size: 24;
+}
+
+.observation-agent-tableview .column-header-background,
+.observation-agent-tableview .column-header,
+.observation-agent-tableview .filler {
+    -fx-background-color: -app-surface-raised;
+    -fx-background-insets: 0;
+}
+
+.observation-agent-tableview .column-header:hover {
+    -fx-background-color: -app-line;
+}
+
+.observation-agent-tableview .column-header .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-text;
+}
+
+.observation-agent-tableview .column-header .arrow {
+    -fx-background-color: -app-accent;
+}
+
+.observation-agent-tableview .table-row-cell {
+    -fx-background-color: -app-background;
+    -fx-background-insets: 0;
+}
+
+.observation-agent-tableview .table-row-cell:selected {
+    -fx-background-color: -app-accent;
+}
+
+.observation-agent-tableview .table-cell {
+    -fx-text-fill: -app-value;
+}
+
+.observation-agent-tableview .table-row-cell:selected .table-cell {
+    -fx-text-fill: -app-text-on-accent;
+}
+
+.observation-agent-hint-label {
+    -fx-padding: 8;
+    -fx-font-size: 12;
+    -fx-text-fill: -app-text-secondary;
 }
 
 .observation-chart {

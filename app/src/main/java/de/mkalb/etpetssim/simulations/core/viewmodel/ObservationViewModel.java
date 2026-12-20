@@ -2,12 +2,17 @@ package de.mkalb.etpetssim.simulations.core.viewmodel;
 
 import de.mkalb.etpetssim.engine.model.GridCellView;
 import de.mkalb.etpetssim.engine.model.entity.GridEntity;
+import de.mkalb.etpetssim.simulations.core.model.AgentOverviewRow;
 import de.mkalb.etpetssim.simulations.core.model.SimulationStatistics;
 import de.mkalb.etpetssim.simulations.core.model.StatisticsExtrema;
 import de.mkalb.etpetssim.simulations.core.model.StatisticsSample;
+import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.ReadOnlyBooleanProperty;
+import javafx.beans.property.ReadOnlyBooleanWrapper;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import org.jspecify.annotations.Nullable;
 
@@ -15,7 +20,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * View model of the observation state: statistics, extrema, history, and the selected grid cell.
+ * View model of the observation state: statistics, extrema, history, agent overview, and the selected grid cell.
  *
  * @param <ENT> entity type stored in grid cells
  * @param <GC>  grid cell type used for cell selection
@@ -32,6 +37,10 @@ public final class ObservationViewModel<
             new SimpleObjectProperty<>(StatisticsExtrema.empty());
     private final ReadOnlyObjectWrapper<List<StatisticsSample>> statisticsHistory =
             new ReadOnlyObjectWrapper<>(List.of());
+    private final BooleanProperty agentOverviewExpanded = new SimpleBooleanProperty();
+    private final ReadOnlyObjectWrapper<List<AgentOverviewRow>> agentRows = new ReadOnlyObjectWrapper<>(List.of());
+    private final ReadOnlyBooleanWrapper agentRowsPending = new ReadOnlyBooleanWrapper();
+    private final ReadOnlyBooleanWrapper agentSelectionEnabled = new ReadOnlyBooleanWrapper();
 
     /**
      * Returns the current statistics snapshot.
@@ -95,6 +104,64 @@ public final class ObservationViewModel<
         statisticsExtrema.set(StatisticsExtrema.empty());
         statisticsHistory.set(List.of());
         statistics.set(null);
+    }
+
+    /**
+     * Exposes whether the agent overview is expanded; the main view model provides rows only while it is.
+     *
+     * @return mutable property that is {@code false} initially
+     */
+    public BooleanProperty agentOverviewExpandedProperty() {
+        return agentOverviewExpanded;
+    }
+
+    public boolean isAgentOverviewExpanded() {
+        return agentOverviewExpanded.get();
+    }
+
+    /**
+     * Exposes the rows of the agent overview.
+     *
+     * @return read-only property containing an immutable list of snapshots sorted by ID
+     */
+    public ReadOnlyObjectProperty<List<AgentOverviewRow>> agentRowsProperty() {
+        return agentRows.getReadOnlyProperty();
+    }
+
+    /**
+     * Updates the rows of the agent overview, which are then no longer pending.
+     *
+     * @param rows immutable list of snapshots sorted by ID
+     */
+    public void setAgentRows(List<AgentOverviewRow> rows) {
+        agentRowsPending.set(false);
+        agentRows.set(rows);
+    }
+
+    /**
+     * Exposes whether the rows are missing only because a batch run does not allow reading the model.
+     *
+     * @return read-only property that is {@code true} until the batch run provides the rows or fails
+     */
+    public ReadOnlyBooleanProperty agentRowsPendingProperty() {
+        return agentRowsPending.getReadOnlyProperty();
+    }
+
+    public void setAgentRowsPending(boolean pending) {
+        agentRowsPending.set(pending);
+    }
+
+    /**
+     * Exposes whether the simulation state allows selecting an agent.
+     *
+     * @return read-only property that is {@code false} initially
+     */
+    public ReadOnlyBooleanProperty agentSelectionEnabledProperty() {
+        return agentSelectionEnabled.getReadOnlyProperty();
+    }
+
+    public void setAgentSelectionEnabled(boolean enabled) {
+        agentSelectionEnabled.set(enabled);
     }
 
     /**

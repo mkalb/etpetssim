@@ -22,6 +22,7 @@ import de.mkalb.etpetssim.simulations.conway.shared.ConwayUserActionContext;
 import de.mkalb.etpetssim.simulations.conway.viewmodel.ConwayConfigViewModel;
 import de.mkalb.etpetssim.simulations.core.SimulationShutdownHandle;
 import de.mkalb.etpetssim.simulations.core.model.AbstractSimulationManager;
+import de.mkalb.etpetssim.simulations.core.model.AgentOverviewRow;
 import de.mkalb.etpetssim.simulations.core.model.SimulationInitializationCancellation;
 import de.mkalb.etpetssim.simulations.core.model.SimulationUserAction;
 import de.mkalb.etpetssim.simulations.core.model.StatisticsExtrema;
@@ -34,8 +35,11 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -51,6 +55,7 @@ import java.util.function.BiFunction;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -88,6 +93,7 @@ final class MainViewModelTest {
         controlViewModel.startModeProperty().setValue(SimulationStartMode.START_PAUSED);
         var observationViewModel = new ObservationViewModel<ConwayEntity, GridCell<ConwayEntity>, ConwayStatistics>();
         var userAction = new RecordingUserAction();
+        List<Boolean> agentRowReadsOnFxThread = Collections.synchronizedList(new ArrayList<>());
         return new Fixture(
                 new MainViewModel<>(
                         simulationState,
@@ -97,8 +103,23 @@ final class MainViewModelTest {
                         simulationManagerFactory,
                         ReadableGridModel::getGridCell,
                         userAction,
+                        (model, stepCount) -> {
+                            agentRowReadsOnFxThread.add(Platform.isFxApplicationThread());
+                            return createAgentRows(model, stepCount);
+                        },
                         lifecycleExecutor),
-                configViewModel, controlViewModel, observationViewModel, userAction);
+                configViewModel, controlViewModel, observationViewModel, userAction, agentRowReadsOnFxThread);
+    }
+
+    private static List<AgentOverviewRow> createAgentRows(WritableGridModel<ConwayEntity> model, int stepCount) {
+        return List.of(new AgentOverviewRow(1L, SELECTED_COORDINATE, "test.status",
+                List.of(stepCount, Math.toIntExact(model.countEntities(ConwayEntity.ALIVE::equals)))));
+    }
+
+    private static List<Integer> agentRowSteps(Fixture fixture) {
+        return fixture.observationViewModel().agentRowsProperty().get().stream()
+                .map(row -> row.values().getFirst())
+                .toList();
     }
 
     private static Fixture createFixtureCapturingManager(
@@ -505,6 +526,30 @@ final class MainViewModelTest {
                     () -> assertNull(fixture.mainViewModel().lastSelectedEntityProperty().get())
             );
             fixture.mainViewModel().shutdownSimulation();
+        });
+    }
+
+    @Test
+    void testUpdateClickedCoordinateSelectsCellClickedDuringRun() throws InterruptedException {
+        Fixture fixture = createPausedFixture();
+
+        FXTestSupport.runAndWait(() -> {
+            var mainViewModel = fixture.mainViewModel();
+            fixture.controlViewModel().requestActionButton();
+            mainViewModel.updateClickedCoordinate(SELECTED_COORDINATE);
+            boolean selectedDuringRun = mainViewModel.selectedGridCellProperty().get() != null;
+            mainViewModel.updateClickedCoordinate(SELECTED_COORDINATE);
+            fixture.controlViewModel().requestActionButton();
+            mainViewModel.updateClickedCoordinate(SELECTED_COORDINATE);
+            var selectedCell = mainViewModel.selectedGridCellProperty().get();
+            assertNotNull(selectedCell);
+            GridCoordinate selectedCoordinate = selectedCell.coordinate();
+
+            assertAll(
+                    () -> assertFalse(selectedDuringRun),
+                    () -> assertEquals(SELECTED_COORDINATE, selectedCoordinate)
+            );
+            mainViewModel.shutdownSimulation();
         });
     }
 
@@ -1171,6 +1216,216 @@ final class MainViewModelTest {
         FXTestSupport.runAndWait(fixture.mainViewModel()::shutdownSimulation);
     }
 
+    @Test
+    void testHandleAgentOverviewExpanded() throws InterruptedException {
+        Fixture fixture = createPausedFixture();
+
+        FXTestSupport.runAndWait(() -> {
+            ObservationViewModel<?, ?, ?> observationViewModel = fixture.observationViewModel();
+            List<Integer> collapsedSteps = agentRowSteps(fixture);
+            observationViewModel.agentOverviewExpandedProperty().set(true);
+            List<Integer> expandedSteps = agentRowSteps(fixture);
+            observationViewModel.agentOverviewExpandedProperty().set(false);
+
+            assertAll(
+                    () -> assertEquals(List.of(), collapsedSteps),
+                    () -> assertEquals(List.of(0), expandedSteps),
+                    () -> assertEquals(List.of(), agentRowSteps(fixture)),
+                    () -> assertTrue(observationViewModel.agentSelectionEnabledProperty().get())
+            );
+            fixture.mainViewModel().shutdownSimulation();
+        });
+    }
+
+    @Test
+    void testHandleAgentOverviewExpandedWaitsForBatchRun() throws InterruptedException {
+        Fixture fixture = FXTestSupport.supplyAndWaitNonNull(MainViewModelTest::createFixture);
+        ObservationViewModel<?, ?, ?> observationViewModel = fixture.observationViewModel();
+        AtomicReference<CountDownLatch> paused = new AtomicReference<>();
+        List<Boolean> pendingStates = new ArrayList<>();
+        List<List<Integer>> batchSteps = new ArrayList<>();
+
+        FXTestSupport.runAndWait(() -> {
+            paused.set(createStateLatch(fixture, SimulationState.PAUSED));
+            startBatchAndRunOnFirstBatchStep(fixture, () -> {
+                observationViewModel.agentOverviewExpandedProperty().set(true);
+                pendingStates.add(observationViewModel.agentRowsPendingProperty().get());
+                pendingStates.add(observationViewModel.agentSelectionEnabledProperty().get());
+                batchSteps.add(agentRowSteps(fixture));
+                fixture.controlViewModel().requestActionButton();
+            });
+        });
+        assertTrue(paused.get().await(FXTestSupport.DEFAULT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
+
+        FXTestSupport.runAndWait(() -> {
+            assertAll(
+                    () -> assertEquals(List.of(true, false), pendingStates),
+                    () -> assertEquals(List.of(List.of()), batchSteps),
+                    () -> assertFalse(observationViewModel.agentRowsPendingProperty().get()),
+                    () -> assertEquals(List.of(fixture.mainViewModel().getStepCount()), agentRowSteps(fixture))
+            );
+            fixture.mainViewModel().shutdownSimulation();
+        });
+    }
+
+    @Test
+    void testHandleAgentOverviewExpandedStaysEmptyAfterError() throws InterruptedException {
+        Fixture fixture = createFixtureWithFailingStep(() -> {
+            throw new ArithmeticException("Test batch step failure");
+        });
+        FXTestSupport.runAndWait(() -> {
+            configureBatch(fixture);
+            fixture.observationViewModel().agentOverviewExpandedProperty().set(true);
+        });
+        startAndAwaitError(fixture, new ArrayList<>());
+
+        FXTestSupport.runAndWait(() -> {
+            List<Integer> stepsAfterError = agentRowSteps(fixture);
+            fixture.observationViewModel().agentOverviewExpandedProperty().set(false);
+            fixture.observationViewModel().agentOverviewExpandedProperty().set(true);
+
+            assertAll(
+                    () -> assertEquals(List.of(0), stepsAfterError),
+                    () -> assertEquals(List.of(), agentRowSteps(fixture)),
+                    () -> assertFalse(fixture.observationViewModel().agentRowsPendingProperty().get())
+            );
+            fixture.mainViewModel().shutdownSimulation();
+        });
+    }
+
+    @Test
+    void testUpdateAgentRowsFollowsStepsActionsAndRestart() throws InterruptedException {
+        Fixture fixture = createPausedFixture();
+        CountDownLatch stepExecuted = new CountDownLatch(1);
+        List<Integer> stepsAtEvent = new ArrayList<>();
+
+        FXTestSupport.runAndWait(() -> {
+            fixture.observationViewModel().agentOverviewExpandedProperty().set(true);
+            fixture.mainViewModel().setSimulationStepListener(event -> {
+                if (stepExecuted.getCount() > 0L) {
+                    stepsAtEvent.addAll(agentRowSteps(fixture));
+                    stepsAtEvent.add(event.stepCount());
+                    stepExecuted.countDown();
+                }
+            });
+            fixture.controlViewModel().requestActionButton();
+        });
+        assertTrue(stepExecuted.await(FXTestSupport.DEFAULT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
+        FXTestSupport.runAndWait(() -> {
+            fixture.controlViewModel().requestActionButton();
+            var model = fixture.mainViewModel().getCurrentGridModel();
+            model.setEntity(SELECTED_COORDINATE, ConwayEntity.DEAD);
+            fixture.mainViewModel().updateClickedCoordinate(SELECTED_COORDINATE);
+            fixture.mainViewModel().applyUserAction(ConwayUserActionContext.FixedAction.CLEAR_GRID);
+
+            assertAll(
+                    () -> assertEquals(List.of(1, 1), stepsAtEvent),
+                    () -> assertEquals(createAgentRows(model, fixture.mainViewModel().getStepCount()),
+                            fixture.observationViewModel().agentRowsProperty().get())
+            );
+            fixture.controlViewModel().requestCancelButton();
+        });
+        startAndAwaitInitialization(fixture);
+        FXTestSupport.runAndWait(() -> {
+            assertEquals(List.of(0), agentRowSteps(fixture));
+            fixture.mainViewModel().shutdownSimulation();
+            assertEquals(List.of(), agentRowSteps(fixture));
+        });
+    }
+
+    @Test
+    void testUpdateAgentRowsSkipsStepsWhileCollapsed() throws InterruptedException {
+        Fixture fixture = createPausedFixture();
+        CountDownLatch stepExecuted = new CountDownLatch(1);
+
+        FXTestSupport.runAndWait(() -> {
+            fixture.mainViewModel().setSimulationStepListener(_ -> stepExecuted.countDown());
+            fixture.controlViewModel().requestActionButton();
+        });
+        assertTrue(stepExecuted.await(FXTestSupport.DEFAULT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
+
+        FXTestSupport.runAndWait(() -> {
+            assertEquals(List.of(), fixture.agentRowReadsOnFxThread());
+            fixture.mainViewModel().shutdownSimulation();
+        });
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = SimulationState.class, names = {"PAUSED", "CANCELED"})
+    void testUpdateAgentRowsKeepsRowsDuringBatch(SimulationState finalState) throws InterruptedException {
+        Fixture fixture = FXTestSupport.supplyAndWaitNonNull(MainViewModelTest::createFixture);
+        CountDownLatch batchCompleted = new CountDownLatch(1);
+        List<Integer> stepsDuringBatch = new ArrayList<>();
+        List<Integer> readCountsDuringBatch = new ArrayList<>();
+
+        FXTestSupport.runAndWait(() -> {
+            configureBatch(fixture);
+            fixture.observationViewModel().agentOverviewExpandedProperty().set(true);
+            fixture.mainViewModel().setSimulationStepListener(event -> {
+                if (event.finalStep()) {
+                    batchCompleted.countDown();
+                } else if (stepsDuringBatch.isEmpty()) {
+                    stepsDuringBatch.addAll(agentRowSteps(fixture));
+                    readCountsDuringBatch.add(fixture.agentRowReadsOnFxThread().size());
+                    if (finalState == SimulationState.CANCELED) {
+                        fixture.controlViewModel().requestCancelButton();
+                    }
+                }
+            });
+            fixture.controlViewModel().requestActionButton();
+        });
+        assertTrue(batchCompleted.await(FXTestSupport.DEFAULT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
+
+        FXTestSupport.runAndWait(() -> {
+            int stepCount = fixture.mainViewModel().getStepCount();
+            assertAll(
+                    () -> assertEquals(finalState, fixture.mainViewModel().getSimulationState()),
+                    () -> assertTrue(stepCount > 0),
+                    () -> assertEquals(List.of(0), stepsDuringBatch),
+                    () -> assertEquals(List.of(1), readCountsDuringBatch),
+                    () -> assertEquals(List.of(stepCount), agentRowSteps(fixture)),
+                    () -> assertEquals(List.of(true, true), fixture.agentRowReadsOnFxThread())
+            );
+            fixture.mainViewModel().shutdownSimulation();
+        });
+    }
+
+    @Test
+    void testUpdateAgentRowsFollowsContinuousBatches() throws InterruptedException {
+        Fixture fixture = FXTestSupport.supplyAndWaitNonNull(MainViewModelTest::createFixture);
+        ObservationViewModel<?, ?, ?> observationViewModel = fixture.observationViewModel();
+        CountDownLatch batchesCompleted = new CountDownLatch(2);
+        List<Boolean> pendingStates = new ArrayList<>();
+        List<Integer> steps = new ArrayList<>();
+
+        FXTestSupport.runAndWait(() -> {
+            configureBatch(fixture);
+            fixture.controlViewModel().simulationExecutionModeProperty()
+                    .setValue(SimulationExecutionMode.BATCH_CONTINUOUS);
+            fixture.mainViewModel().setSimulationStepListener(event -> {
+                if (!observationViewModel.isAgentOverviewExpanded()) {
+                    observationViewModel.agentOverviewExpandedProperty().set(true);
+                    pendingStates.add(observationViewModel.agentRowsPendingProperty().get());
+                } else if (event.finalStep() && (batchesCompleted.getCount() > 0L)) {
+                    pendingStates.add(observationViewModel.agentRowsPendingProperty().get());
+                    steps.addAll(agentRowSteps(fixture));
+                    batchesCompleted.countDown();
+                }
+            });
+            fixture.controlViewModel().requestActionButton();
+        });
+        assertTrue(batchesCompleted.await(FXTestSupport.DEFAULT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
+
+        FXTestSupport.runAndWait(() -> {
+            fixture.mainViewModel().shutdownSimulation();
+            assertAll(
+                    () -> assertEquals(List.of(true, false, false), pendingStates),
+                    () -> assertEquals(List.of(10, 20), steps),
+                    () -> assertFalse(fixture.agentRowReadsOnFxThread().contains(false))
+            );
+        });
+    }
+
     private record Fixture(
             MainViewModel<
                     ConwayEntity,
@@ -1184,7 +1439,8 @@ final class MainViewModelTest {
             ConwayConfigViewModel configViewModel,
             ControlViewModel controlViewModel,
             ObservationViewModel<ConwayEntity, GridCell<ConwayEntity>, ConwayStatistics> observationViewModel,
-            RecordingUserAction userAction) {
+            RecordingUserAction userAction,
+            List<Boolean> agentRowReadsOnFxThread) {
     }
 
     private static final class RecordingUserAction implements SimulationUserAction<ConwayEntity,
