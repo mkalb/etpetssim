@@ -41,6 +41,7 @@ public final class ObservationViewModel<
     private final ReadOnlyObjectWrapper<List<AgentOverviewRow>> agentRows = new ReadOnlyObjectWrapper<>(List.of());
     private final ReadOnlyBooleanWrapper agentRowsPending = new ReadOnlyBooleanWrapper();
     private final ReadOnlyBooleanWrapper agentSelectionEnabled = new ReadOnlyBooleanWrapper();
+    private final ReadOnlyObjectWrapper<@Nullable Long> selectedAgentId = new ReadOnlyObjectWrapper<>();
 
     /**
      * Returns the current statistics snapshot.
@@ -162,6 +163,23 @@ public final class ObservationViewModel<
 
     public void setAgentSelectionEnabled(boolean enabled) {
         agentSelectionEnabled.set(enabled);
+    }
+
+    /**
+     * Exposes the ID of the selected agent, which stays the same while the agent moves.
+     *
+     * @return read-only property that is {@code null} if no cell or a cell without an agent is selected
+     */
+    public ReadOnlyObjectProperty<@Nullable Long> selectedAgentIdProperty() {
+        return selectedAgentId.getReadOnlyProperty();
+    }
+
+    public @Nullable Long getSelectedAgentId() {
+        return selectedAgentId.get();
+    }
+
+    public void setSelectedAgentId(@Nullable Long agentId) {
+        selectedAgentId.set(agentId);
     }
 
     /**

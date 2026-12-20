@@ -167,7 +167,6 @@ Open points:
 
 ### 6. Following a pet
 
-- Keeping a selected pet selected while the simulation is running: #197.
 - Statistics of the followed pet, such as the number of children and the consumed resources.
 - More details for the selected cell in the observation view, beyond N1.
 - F7 More metrics: births, resources, average energy, and trait averages; candidates for #58.

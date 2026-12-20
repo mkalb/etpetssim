@@ -35,9 +35,9 @@ import java.util.function.Function;
  * Collapsible section with a table of all agents on the grid.
  *
  * <p>The rows come from {@link ObservationViewModel#agentRowsProperty()}, which is filled only while the section is
- * expanded. The table marks the row of the agent in the selected cell. Rows can be selected only while
- * {@link ObservationViewModel#agentSelectionEnabledProperty()} is {@code true}; the table can always be scrolled and
- * sorted.
+ * expanded. The table marks the row of {@link ObservationViewModel#selectedAgentIdProperty()}. Rows can be selected
+ * only while {@link ObservationViewModel#agentSelectionEnabledProperty()} is {@code true}; the table can always be
+ * scrolled and sorted.
  */
 final class AgentOverviewView {
 
@@ -57,11 +57,11 @@ final class AgentOverviewView {
     private final TitledPane titledPane;
     private final ChangeListener<List<AgentOverviewRow>> rowsListener;
     private final ChangeListener<Boolean> rowsPendingListener;
+    private final ChangeListener<@Nullable Long> selectedAgentIdListener;
     /**
      * Whether the view itself changes the selection of the table, which must not select a cell.
      */
     private boolean selectionUpdating;
-    private @Nullable GridCoordinate selectedCoordinate;
 
     /**
      * Creates a collapsed section.
@@ -97,6 +97,8 @@ final class AgentOverviewView {
         rowsPendingListener = (_, _, pending) -> updatePlaceholder(pending);
         viewModel.agentRowsProperty().addListener(rowsListener);
         viewModel.agentRowsPendingProperty().addListener(rowsPendingListener);
+        selectedAgentIdListener = (_, _, _) -> handleSelectedAgentChanged();
+        viewModel.selectedAgentIdProperty().addListener(selectedAgentIdListener);
         updateRows(viewModel.agentRowsProperty().get());
         updatePlaceholder(viewModel.agentRowsPendingProperty().get());
     }
@@ -141,6 +143,7 @@ final class AgentOverviewView {
         titledPane.expandedProperty().unbindBidirectional(viewModel.agentOverviewExpandedProperty());
         viewModel.agentRowsProperty().removeListener(rowsListener);
         viewModel.agentRowsPendingProperty().removeListener(rowsPendingListener);
+        viewModel.selectedAgentIdProperty().removeListener(selectedAgentIdListener);
         updateRows(List.of());
     }
 
@@ -150,21 +153,6 @@ final class AgentOverviewView {
 
     TableView<AgentOverviewRow> table() {
         return table;
-    }
-
-    /**
-     * Marks the row of the agent at the coordinate of the selected cell and scrolls the table to it, unless the row is
-     * already marked.
-     *
-     * @param coordinate the coordinate of the selected cell, or {@code null} if no cell is selected
-     */
-    void updateSelectedCoordinate(@Nullable GridCoordinate coordinate) {
-        selectedCoordinate = coordinate;
-        AgentOverviewRow previousRow = selectionModel.getSelectedItem();
-        markSelectedRow();
-        if (!selectionModel.isEmpty() && !selectionModel.getSelectedItem().equals(previousRow)) {
-            table.scrollTo(selectionModel.getSelectedIndex());
-        }
     }
 
     private void addColumns(List<String> valueLabelKeys) {
@@ -204,7 +192,7 @@ final class AgentOverviewView {
         TableRow<AgentOverviewRow> tableRow = new TableRow<>();
         // A click on the marked row does not change the selection, but must bring its agent into view again
         tableRow.setOnMouseClicked(_ -> {
-            if (!tableRow.isEmpty() && tableRow.isSelected()) {
+            if (viewModel.agentSelectionEnabledProperty().get() && !tableRow.isEmpty() && tableRow.isSelected()) {
                 handleRowSelected(tableRow.getItem());
             }
         });
@@ -240,9 +228,20 @@ final class AgentOverviewView {
         }
         if (row != null) {
             selectionHandler.accept(row.coordinate());
-        } else if (selectedCoordinate != null) {
+        } else if (viewModel.getSelectedAgentId() != null) {
             // The user removed the mark (e.g., with Ctrl and a click), but the cell of the agent is still selected
             Platform.runLater(this::markSelectedRow);
+        }
+    }
+
+    /**
+     * Marks the row of the selected agent and scrolls the table to it, unless the row is already marked.
+     */
+    private void handleSelectedAgentChanged() {
+        AgentOverviewRow previousRow = selectionModel.getSelectedItem();
+        markSelectedRow();
+        if (!selectionModel.isEmpty() && !selectionModel.getSelectedItem().equals(previousRow)) {
+            table.scrollTo(selectionModel.getSelectedIndex());
         }
     }
 
@@ -286,11 +285,12 @@ final class AgentOverviewView {
     }
 
     private @Nullable AgentOverviewRow findSelectedRow() {
-        if (selectedCoordinate == null) {
+        Long selectedAgentId = viewModel.getSelectedAgentId();
+        if (selectedAgentId == null) {
             return null;
         }
         for (AgentOverviewRow row : table.getItems()) {
-            if (row.coordinate().equals(selectedCoordinate)) {
+            if (row.id() == selectedAgentId) {
                 return row;
             }
         }

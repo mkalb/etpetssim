@@ -156,6 +156,10 @@ public abstract class AbstractMainView<
     private @Nullable ChangeListener<SimulationNotificationType> notificationListener;
     private @Nullable ChangeListener<@Nullable GC> selectedGridCellListener;
     private @Nullable Region mainRegion;
+    /**
+     * The cell whose marker the overlay shows. It lags behind the selected cell while draws are skipped.
+     */
+    private @Nullable GC markedGridCell;
     private int lastDrawnStepCount = Integer.MIN_VALUE;
     private boolean skipOverlayActive;
 
@@ -362,6 +366,7 @@ public abstract class AbstractMainView<
         observationView.shutdownObservation();
         SimulationShutdownHandle shutdownHandle = viewModel.shutdownSimulation();
         canvasPainters = null;
+        markedGridCell = null;
         canvasDrawn.set(false);
         cellFont = null;
         cellEmojiFont = null;
@@ -557,6 +562,16 @@ public abstract class AbstractMainView<
         };
     }
 
+    /**
+     * Updates the marker of the selected cell on the overlay.
+     *
+     * <p>Called when the selected cell changes and, while a selected agent is followed, after each draw; then both
+     * cells may be equal, although the entity of the cell has changed.
+     *
+     * @param painter     the painter of the overlay
+     * @param oldGridCell the marked cell, whose marker must be cleared, or {@code null} if no cell is marked
+     * @param newGridCell the cell to mark, or {@code null} if no cell is selected
+     */
     protected abstract void handleSelectedGridCellChanged(FXGridCanvasPainter painter,
                                                           @Nullable GC oldGridCell,
                                                           @Nullable GC newGridCell);
@@ -653,10 +668,11 @@ public abstract class AbstractMainView<
         viewModel.setSimulationInitializedListener(this::handleSimulationInitialized);
         viewModel.setSimulationResetListener(this::handleSimulationReset);
         viewModel.setSimulationStepListener(this::handleSimulationStep);
-        selectedGridCellListener = (_, oldGridCell, newGridCell) -> {
+        selectedGridCellListener = (_, _, _) -> {
             CanvasPainters currentPainters = painters();
-            if (currentPainters != null) {
-                handleSelectedGridCellChanged(currentPainters.overlay(), oldGridCell, newGridCell);
+            // The marker of a followed agent moves with the next draw, so that it always matches the drawn step
+            if ((currentPainters != null) && !viewModel.getSimulationState().isRunning()) {
+                updateSelectionMarker(currentPainters.overlay());
             }
         };
         viewModel.selectedGridCellProperty().addListener(selectedGridCellListener);
@@ -775,8 +791,15 @@ public abstract class AbstractMainView<
         if (currentPainters != null) {
             currentPainters.clearCanvasBackgrounds();
         }
+        markedGridCell = null;
         skipOverlayActive = false;
         canvasDrawn.set(false);
+    }
+
+    private void updateSelectionMarker(FXGridCanvasPainter overlayPainter) {
+        GC selectedGridCell = viewModel.selectedGridCellProperty().get();
+        handleSelectedGridCellChanged(overlayPainter, markedGridCell, selectedGridCell);
+        markedGridCell = selectedGridCell;
     }
 
     private void drawAndMeasureSimulationStep(CanvasPainters currentPainters, int stepCount) {
@@ -803,6 +826,9 @@ public abstract class AbstractMainView<
         if (finalStep || !drawThrottler.shouldSkip(throttleDrawMillis)) {
             clearSkipOverlay(currentPainters.overlay());
             drawAndMeasureSimulationStep(currentPainters, stepCount);
+            if ((markedGridCell != null) || (viewModel.selectedGridCellProperty().get() != null)) {
+                updateSelectionMarker(currentPainters.overlay());
+            }
         } else {
             showSkipOverlay(currentPainters.overlay());
             if (DEBUG_MODE) {
@@ -819,8 +845,6 @@ public abstract class AbstractMainView<
 
     private void showSkipOverlay(FXGridCanvasPainter overlayPainter) {
         if (!skipOverlayActive) {
-            overlayPainter.clearCanvasBackground();
-
             Point2D center = computeVisibleCanvasCenter();
 
             overlayPainter.drawCenteredTextWithBackgroundAt(
