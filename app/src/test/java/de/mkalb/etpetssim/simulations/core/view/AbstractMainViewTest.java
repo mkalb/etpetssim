@@ -10,6 +10,7 @@ import de.mkalb.etpetssim.engine.GridSize;
 import de.mkalb.etpetssim.engine.GridStructure;
 import de.mkalb.etpetssim.engine.GridTopology;
 import de.mkalb.etpetssim.engine.model.GridCell;
+import de.mkalb.etpetssim.engine.model.GridCellView;
 import de.mkalb.etpetssim.engine.model.ReadableGridModel;
 import de.mkalb.etpetssim.engine.model.WritableGridModel;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptor;
@@ -26,6 +27,7 @@ import de.mkalb.etpetssim.simulations.conway.view.ConwayConfigView;
 import de.mkalb.etpetssim.simulations.conway.view.ConwayObservationView;
 import de.mkalb.etpetssim.simulations.conway.viewmodel.ConwayConfigViewModel;
 import de.mkalb.etpetssim.simulations.core.SimulationShutdownHandle;
+import de.mkalb.etpetssim.simulations.core.model.AgentOverviewRow;
 import de.mkalb.etpetssim.simulations.core.shared.CellDisplayMode;
 import de.mkalb.etpetssim.simulations.core.viewmodel.ConfigDependentChoices;
 import de.mkalb.etpetssim.simulations.core.viewmodel.ControlViewModel;
@@ -39,6 +41,7 @@ import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationStepEvent;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationTerminationCheckMode;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionDescriptor;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionScope;
+import de.mkalb.etpetssim.simulations.snake.SnakeFactory;
 import de.mkalb.etpetssim.testsupport.FXTestSupport;
 import de.mkalb.etpetssim.ui.CellDimension;
 import de.mkalb.etpetssim.ui.FXGridCanvasPainter;
@@ -46,6 +49,7 @@ import de.mkalb.etpetssim.ui.FXPaintFactory;
 import de.mkalb.etpetssim.ui.FXStyleClasses;
 import de.mkalb.etpetssim.ui.GridCanvasGeometry;
 import de.mkalb.etpetssim.ui.InputChoiceProperty;
+import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
@@ -55,6 +59,7 @@ import javafx.event.EventType;
 import javafx.geometry.Dimension2D;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -62,6 +67,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SplitPane;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.control.TitledPane;
 import javafx.scene.image.PixelReader;
 import javafx.scene.image.WritableImage;
@@ -257,6 +264,36 @@ final class AbstractMainViewTest {
                                double expectedHeight) {
         assertEquals(new Dimension2D(expectedWidth, expectedHeight),
                 AbstractMainView.computeCanvasSize(new Dimension2D(gridWidth, gridHeight), highestOutputScale));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "500.0, 200.0, 1000.0, 0.5",
+            "300.0, 200.0, 1000.0, 0.25",
+            "50.0, 200.0, 1000.0, 0.0",
+            "990.0, 200.0, 1000.0, 1.0",
+            "1500.0, 200.0, 1000.0, 1.0",
+            "50.0, 200.0, 200.0, 0.0",
+            "50.0, 200.0, 100.0, 0.0"
+    })
+    void testComputeCenteredScrollValue(double center, double viewportLength, double contentLength,
+                                        double expectedValue) {
+        assertEquals(expectedValue,
+                AbstractMainView.computeCenteredScrollValue(center, viewportLength, contentLength), 1.0e-9);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "400.0, 410.0, 0.5, 200.0, 1000.0, true",
+            "590.0, 600.0, 0.5, 200.0, 1000.0, true",
+            "395.0, 405.0, 0.5, 200.0, 1000.0, false",
+            "595.0, 605.0, 0.5, 200.0, 1000.0, false",
+            "0.0, 10.0, 1.0, 200.0, 100.0, true"
+    })
+    void testIsRangeVisible(double min, double max, double scrollValue, double viewportLength, double contentLength,
+                            boolean expectedVisible) {
+        assertEquals(expectedVisible,
+                AbstractMainView.isRangeVisible(min, max, scrollValue, viewportLength, contentLength));
     }
 
     @Test
@@ -718,6 +755,87 @@ final class AbstractMainViewTest {
             view.viewModel.updateClickedCoordinate(SELECTED_COORDINATE);
 
             assertEquals(List.of(SELECTED_COORDINATE), view.selectedCoordinates());
+            view.shutdownSimulation();
+        });
+    }
+
+    @Test
+    void testHandleAgentSelected() throws InterruptedException {
+        CountDownLatch paused = new CountDownLatch(1);
+        AbstractMainView<?, ?, ?, ?, ?, ?, ?, ?> view = FXTestSupport.supplyAndWaitNonNull(
+                () -> assertInstanceOf(AbstractMainView.class, SnakeFactory.createMainView()));
+        Scene scene = FXTestSupport.supplyAndWaitNonNull(() -> {
+            Scene snakeScene = new Scene(view.buildMainRegion(), 1_100.0d, 420.0d);
+            view.viewModel.simulationStateProperty().addListener((_, _, state) -> {
+                if (state == SimulationState.RUNNING_TIMED) {
+                    Platform.runLater(() -> {
+                        pressAndRelease(snakeScene, KeyCode.F5);
+                        paused.countDown();
+                    });
+                }
+            });
+            snakeScene.getRoot().applyCss();
+            snakeScene.getRoot().layout();
+            snakeScene.getRoot().lookupAll(".text-field").stream()
+                    .map(node -> assertInstanceOf(TextField.class, node))
+                    .filter(field -> AppLocalization.getText(SimulationLocalizationKeys.CONFIG_SEED_PROMPT)
+                            .equals(field.getPromptText()))
+                    .findFirst()
+                    .orElseThrow()
+                    .setText("1");
+            pressAndRelease(snakeScene, KeyCode.F5);
+            return snakeScene;
+        });
+        assertTrue(paused.await(FXTestSupport.DEFAULT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
+
+        FXTestSupport.runAndWait(() -> {
+            pressAndRelease(scene, KeyCode.F2);
+            view.viewModel.selectedUserActionToolIdProperty().set("snake.removeSnake");
+            assertTrue(view.viewModel.editModeActiveProperty().get());
+            scene.getRoot().applyCss();
+            scene.getRoot().layout();
+            scene.getRoot().lookupAll("." + FXStyleClasses.OBSERVATION_TITLEDPANE).stream()
+                    .map(TitledPane.class::cast)
+                    .forEach(pane -> {
+                        pane.setAnimated(false);
+                        pane.setExpanded(true);
+                    });
+            scene.getRoot().applyCss();
+            scene.getRoot().layout();
+            TableView<?> table = assertInstanceOf(TableView.class,
+                    scene.getRoot().lookup("." + FXStyleClasses.OBSERVATION_AGENT_TABLEVIEW));
+            ScrollPane canvasScrollPane = assertInstanceOf(ScrollPane.class,
+                    simulationRegion(view.buildMainRegion()).getChildren().get(2));
+            var painters = view.painters();
+            assertNotNull(painters);
+            FXGridCanvasPainter painter = painters.overlay();
+            int agentCount = table.getItems().size();
+            List<Double> scrollValues = new ArrayList<>();
+
+            for (int i = 0; i < agentCount; i++) {
+                AgentOverviewRow row = assertInstanceOf(AgentOverviewRow.class, table.getItems().get(i));
+                table.getSelectionModel().select(i);
+                scrollValues.add(canvasScrollPane.getVvalue());
+                GridCellView<?> selectedCell = view.viewModel.selectedGridCellProperty().get();
+                assertNotNull(selectedCell);
+                GridCoordinate selectedCoordinate = selectedCell.coordinate();
+
+                Rectangle2D bounds = GridCanvasGeometry.computeCellBounds(row.coordinate(), painter.cellDimension(),
+                        painter.gridStructure().cellShape());
+                double minY = view.overlayCanvas().getLayoutY() + bounds.getMinY();
+                assertAll(
+                        () -> assertEquals(row.coordinate(), selectedCoordinate),
+                        () -> assertTrue(AbstractMainView.isRangeVisible(minY, minY + bounds.getHeight(),
+                                canvasScrollPane.getVvalue(), canvasScrollPane.getViewportBounds().getHeight(),
+                                canvasStackPane(view.buildMainRegion()).getHeight()))
+                );
+            }
+
+            assertAll(
+                    () -> assertTrue(agentCount > 1),
+                    () -> assertEquals(agentCount, table.getItems().size()),
+                    () -> assertTrue(scrollValues.stream().distinct().count() > 1L)
+            );
             view.shutdownSimulation();
         });
     }

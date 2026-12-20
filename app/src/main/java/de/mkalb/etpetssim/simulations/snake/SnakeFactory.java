@@ -9,6 +9,7 @@ import de.mkalb.etpetssim.simulations.core.viewmodel.ControlViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.MainViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.ObservationViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationState;
+import de.mkalb.etpetssim.simulations.snake.model.SnakeAgentOverview;
 import de.mkalb.etpetssim.simulations.snake.model.SnakeSimulationManager;
 import de.mkalb.etpetssim.simulations.snake.model.SnakeStatistics;
 import de.mkalb.etpetssim.simulations.snake.model.SnakeUserAction;
@@ -43,7 +44,8 @@ public final class SnakeFactory {
         var observationViewModel = new ObservationViewModel<SnakeEntity, GridCell<SnakeEntity>, SnakeStatistics>();
         var viewModel =
                 new MainViewModel<>(simulationState, configViewModel, controlViewModel, observationViewModel,
-                        SnakeSimulationManager::new, ReadableGridModel::getGridCell, new SnakeUserAction());
+                        SnakeSimulationManager::new, ReadableGridModel::getGridCell, new SnakeUserAction(),
+                        (model, _) -> SnakeAgentOverview.createRows(model));
 
         // View
         var configView = new SnakeConfigView(configViewModel);

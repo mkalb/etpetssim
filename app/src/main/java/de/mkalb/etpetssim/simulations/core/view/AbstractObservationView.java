@@ -1,6 +1,7 @@
 package de.mkalb.etpetssim.simulations.core.view;
 
 import de.mkalb.etpetssim.core.AppLocalization;
+import de.mkalb.etpetssim.engine.GridCoordinate;
 import de.mkalb.etpetssim.engine.model.GridCellView;
 import de.mkalb.etpetssim.engine.model.entity.GridEntity;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptor;
@@ -31,6 +32,7 @@ import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 /**
  * Base class for simulation observation views.
@@ -45,6 +47,7 @@ public abstract class AbstractObservationView<
         STA extends SimulationStatistics> {
 
     private static final String LABEL_SEPARATOR = ":";
+    private static final Consumer<GridCoordinate> NO_OP_AGENT_SELECTION_HANDLER = _ -> {};
 
     protected final ObservationViewModel<ENT, GC, STA> viewModel;
     private final GridEntityDescriptorRegistry entityDescriptorRegistry;
@@ -54,6 +57,8 @@ public abstract class AbstractObservationView<
     private final Label selectedCellTypeLabel = new Label();
     private final Tooltip selectedCellTypeTooltip = new Tooltip();
     private final List<StatisticsHistoryChartView> statisticsHistoryChartViews = new ArrayList<>();
+    private Consumer<GridCoordinate> agentSelectionHandler = NO_OP_AGENT_SELECTION_HANDLER;
+    private @Nullable AgentOverviewView agentOverviewView;
     private @Nullable GC selectedGridCell;
     private @Nullable VBox selectedCellSection;
     private @Nullable NumberFormat integerFormat;
@@ -66,6 +71,16 @@ public abstract class AbstractObservationView<
                                       GridEntityDescriptorRegistry entityDescriptorRegistry) {
         this.viewModel = viewModel;
         this.entityDescriptorRegistry = entityDescriptorRegistry;
+    }
+
+    /**
+     * Formats the ID of an agent in the same way as the agent overview.
+     *
+     * @param id the ID of the agent
+     * @return the display text, e.g., {@code #3}
+     */
+    protected static String formatAgentId(long id) {
+        return AgentOverviewView.formatAgentId(id);
     }
 
     /**
@@ -97,6 +112,12 @@ public abstract class AbstractObservationView<
             chartView.shutdown();
         }
         statisticsHistoryChartViews.clear();
+
+        if (agentOverviewView != null) {
+            agentOverviewView.shutdown();
+            agentOverviewView = null;
+        }
+        agentSelectionHandler = NO_OP_AGENT_SELECTION_HANDLER;
     }
 
     /**
@@ -198,6 +219,7 @@ public abstract class AbstractObservationView<
         selectedGridCellListener = (_, _, newCell) -> {
             selectedGridCell = newCell;
             handleSelectedGridCellChanged(newCell);
+            updateAgentOverviewSelection();
         };
         property.addListener(selectedGridCellListener);
     }
@@ -357,6 +379,32 @@ public abstract class AbstractObservationView<
     }
 
     /**
+     * Creates the collapsible section with the overview of all agents on the grid.
+     *
+     * <p>The main view model must have a provider for the rows; otherwise, the table stays empty.
+     *
+     * @param valueLabelKeys localization keys of the simulation-specific columns, in the order of the row values
+     * @return a collapsed {@link TitledPane} wrapping the table of the agents
+     */
+    protected final TitledPane createAgentOverviewSection(List<String> valueLabelKeys) {
+        AgentOverviewView overviewView = new AgentOverviewView(viewModel, valueLabelKeys,
+                coordinate -> agentSelectionHandler.accept(coordinate));
+        agentOverviewView = overviewView;
+        updateAgentOverviewSelection();
+        return overviewView.titledPane();
+    }
+
+    /**
+     * Sets the handler that is called when the user selects an agent in the agent overview; replaces any previous
+     * handler.
+     *
+     * @param handler receives the coordinate of the selected agent
+     */
+    final void setAgentSelectionHandler(Consumer<GridCoordinate> handler) {
+        agentSelectionHandler = handler;
+    }
+
+    /**
      * Updates the step count and the generic metrics section with the latest statistics and extrema.
      * Called by {@link #initializeObservationLabels()} on simulation creation and by the main view
      * whenever a step has been executed or a user action has changed the simulation state.
@@ -368,6 +416,13 @@ public abstract class AbstractObservationView<
 
     final boolean hasSelectedGridCellListener() {
         return selectedGridCellListener != null;
+    }
+
+    private void updateAgentOverviewSelection() {
+        if (agentOverviewView != null) {
+            agentOverviewView.updateSelectedCoordinate(
+                    (selectedGridCell == null) ? null : selectedGridCell.coordinate());
+        }
     }
 
     private void setSelectedCellType(GridEntityDescriptor descriptor) {

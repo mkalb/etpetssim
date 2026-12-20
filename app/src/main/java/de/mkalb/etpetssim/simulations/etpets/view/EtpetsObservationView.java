@@ -4,6 +4,7 @@ import de.mkalb.etpetssim.core.AppLocalization;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorRegistry;
 import de.mkalb.etpetssim.simulations.core.view.AbstractObservationView;
 import de.mkalb.etpetssim.simulations.core.viewmodel.ObservationViewModel;
+import de.mkalb.etpetssim.simulations.etpets.model.EtpetsAgentOverview;
 import de.mkalb.etpetssim.simulations.etpets.model.EtpetsCell;
 import de.mkalb.etpetssim.simulations.etpets.model.EtpetsStatistics;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.EtpetsEntity;
@@ -154,6 +155,7 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
                 gridSection,
                 metricsSection,
                 createChartSection(),
+                createAgentOverviewSection(EtpetsAgentOverview.valueLabelKeys()),
                 selectedCellSection
         );
     }
@@ -185,10 +187,9 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
     private void updateIdLabels(long id,
                                 @Nullable Long parentAId,
                                 @Nullable Long parentBId) {
-        // IDs are identifiers, not quantities, so they are shown without grouping separators.
-        petIdLabel.setText(Long.toString(id));
+        petIdLabel.setText(formatAgentId(id));
         if ((parentAId != null) && (parentBId != null)) {
-            parentsLabel.setText(parentAId + PARENT_ID_SEPARATOR + parentBId);
+            parentsLabel.setText(formatAgentId(parentAId) + PARENT_ID_SEPARATOR + formatAgentId(parentBId));
         }
     }
 

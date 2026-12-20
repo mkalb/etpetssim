@@ -52,6 +52,7 @@ public final class SnakeSimulationManager
      * Minimum vertical clearance (in cells) that walls must leave at the bottom.
      */
     private static final int WALL_HEIGHT_MARGIN = 4;
+    private static final int FIRST_SNAKE_ID = 1;
 
     private final GridStructure structure;
     private final SnakeStatistics statistics;
@@ -80,7 +81,7 @@ public final class SnakeSimulationManager
         initializeGrid(model, random, cancellation);
         cancellation.checkCanceled();
         initializeStatistics(model);
-        nextSnakeId = statistics.snakeHeadCells();
+        nextSnakeId = FIRST_SNAKE_ID + statistics.snakeHeadCells();
         recordInitialStatisticsSample();
     }
 
@@ -173,7 +174,7 @@ public final class SnakeSimulationManager
             List<SnakeEntity> snakeHeads = new ArrayList<>(snakeCount);
             for (int i = 0; i < snakeCount; i++) {
                 SnakeMoveStrategy strategy = strategies.get(i % strategies.size());
-                snakeHeads.add(new SnakeHead(i, strategy, config().initialPendingGrowth(), -1));
+                snakeHeads.add(new SnakeHead(FIRST_SNAKE_ID + i, strategy, config().initialPendingGrowth(), -1));
             }
             return GridInitializers.placeAtRandomCells(
                     snakeHeads,

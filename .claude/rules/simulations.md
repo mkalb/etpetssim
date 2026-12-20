@@ -304,6 +304,11 @@ Use `CellDrawer` from `simulations.core.view`:
 - Use `ObservationViewModel` with the statistics type of the simulation, a subclass of `BaseSimulationStatistics`, and
   extend `AbstractObservationView` for simulation-specific sections.
 - Format statistics in the ViewModel and localize labels with `AppLocalization`.
+- Show the agents of a simulation with `AbstractObservationView.createAgentOverviewSection(..)`. Create the rows and the
+  keys of the value columns in a utility class `<Simulation>AgentOverview` in the `model` package and pass its
+  `createRows(..)` to `MainViewModel`, which reads the model only while the section is expanded and never during a
+  batch run or after an error.
+- Format agent IDs with `formatAgentId(..)` and number agents from 1.
 - Name a statistics class `<Simulation>Statistics`, make it `final`, and extend `BaseSimulationStatistics`. Make
   only the constructor, the noun-style getters, `metrics()`, and the `KEY_*` constants `public`; the mutators are
   package-private, because only the `model` package of the simulation changes the statistics.

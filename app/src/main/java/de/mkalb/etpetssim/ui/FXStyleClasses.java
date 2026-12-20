@@ -50,8 +50,9 @@ public final class FXStyleClasses {
     public static final String HEADER_URL_HYPERLINK = "header-url-hyperlink";
     public static final String MAIN_BORDERPANE = "main-borderpane";
     public static final String MAIN_SPLITPANE = "main-splitpane";
+    public static final String OBSERVATION_AGENT_HINT_LABEL = "observation-agent-hint-label";
+    public static final String OBSERVATION_AGENT_TABLEVIEW = "observation-agent-tableview";
     public static final String OBSERVATION_CHART = "observation-chart";
-    public static final String OBSERVATION_CHART_TITLEDPANE = "observation-chart-titledpane";
     public static final String OBSERVATION_CONTENT_VBOX = "observation-content-vbox";
     public static final String OBSERVATION_EXTREMUM_HEADER_LABEL = "observation-extremum-header-label";
     public static final String OBSERVATION_GRIDPANE = "observation-gridpane";
@@ -59,6 +60,7 @@ public final class FXStyleClasses {
     public static final String OBSERVATION_SCROLLPANE = "observation-scrollpane";
     public static final String OBSERVATION_SECTION_TITLE_LABEL = "observation-section-title-label";
     public static final String OBSERVATION_SECTION_VBOX = "observation-section-vbox";
+    public static final String OBSERVATION_TITLEDPANE = "observation-titledpane";
     public static final String OBSERVATION_VALUE_LABEL = "observation-value-label";
     public static final String SIMULATION_BLOCKED_X_STACKPANE = "simulation-blocked-x-stackpane";
     public static final String SIMULATION_BLOCKED_Y_STACKPANE = "simulation-blocked-y-stackpane";

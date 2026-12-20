@@ -55,6 +55,9 @@ public final class SimulationLocalizationKeys {
     public static final String CONTROL_STEP_TITLE = "control.step.title";
     public static final String CONTROL_TERMINATION_CHECK = "control.terminationcheck";
     public static final String CONTROL_TERMINATION_CHECK_TOOLTIP = "control.terminationcheck.tooltip";
+    public static final String OBSERVATION_AGENTS_HINT = "observation.agents.hint";
+    public static final String OBSERVATION_AGENTS_ID = "observation.agents.id";
+    public static final String OBSERVATION_AGENTS_STATUS = "observation.agents.status";
     public static final String OBSERVATION_CELL_TYPE = "observation.celltype";
     public static final String OBSERVATION_CHART_AXIS_STEP = "observation.chart.axis.step";
     public static final String OBSERVATION_COORDINATE = "observation.coordinate";
@@ -62,6 +65,7 @@ public final class SimulationLocalizationKeys {
     public static final String OBSERVATION_EXTREMUM_MAX = "observation.extremum.max";
     public static final String OBSERVATION_EXTREMUM_MIN = "observation.extremum.min";
     public static final String OBSERVATION_GRID_TOTAL_CELLS = "observation.grid.totalcells";
+    public static final String OBSERVATION_SECTION_AGENTS = "observation.section.agents";
     public static final String OBSERVATION_SECTION_CHARTS = "observation.section.charts";
     public static final String OBSERVATION_SECTION_GRID = "observation.section.grid";
     public static final String OBSERVATION_SECTION_METRICS = "observation.section.metrics";
