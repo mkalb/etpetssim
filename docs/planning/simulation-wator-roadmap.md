@@ -2,8 +2,8 @@
 
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
-**Related issues:** #71 (Wa-Tor review, done), #124 (configuration presets), #58 (statistics history and
-charts), #155 (performance and stability in the running application), #52 (non-uniform initial distributions)
+**Related issues:** #71 (Wa-Tor review, done), #124 (configuration presets), #155 (performance and stability in the
+running application), #52 (non-uniform initial distributions)
 
 ## Goal
 
@@ -98,7 +98,7 @@ Not from #71; proposed by the agent during the roadmap update.
   configuration, 80% of the initial fish and 65% of the initial sharks are old enough to reproduce in the first step,
   which causes a wave of births that does not come from the hunting.
 - Phase plot: a chart of the shark count over the fish count, which shows the predator-prey cycles as a closed curve,
-  as known from the Lotka-Volterra equations. Check whether it belongs to #58 as a general chart type.
+  as known from the Lotka-Volterra equations. `ui-statistics-window.md` lists it as a general chart type (stage 3).
 
 ## Maybe in the future
 
@@ -115,7 +115,8 @@ Not planned; possibly never.
 ## Covered elsewhere
 
 - Presets for hexagon cells and `EDGES_AND_VERTICES`, for which the default rules do not suit: #124.
-- Derived and aggregate metrics, e.g., sharks per fish and the mean shark energy: #58 (ideas 3 and 9).
+- Derived and aggregate metrics, e.g., sharks per fish and the mean shark energy: `ui-statistics-ideas.md` (Topics 2
+  and 3).
 - The step time on large grids, mostly spent in `CellNeighborhoods.neighborEdgeBehaviorResults` (measured in #71),
   needs changes to the engine; performance in the running application: #155.
 - Animated movement of the creatures and a torus view for wrapping edges: `ui-animated-and-spatial-rendering.md`.

@@ -3,8 +3,8 @@
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
 **Related issues:** #73 (Langton's ant review, done), #51 (former research of extension ideas, closed as not planned),
-#123 (polygon shapes for entities), #58 (observation values), #52 (non-uniform initialization), #124 (configuration
-presets), #54 (rendering performance)
+#123 (polygon shapes for entities), #52 (non-uniform initialization), #124 (configuration presets), #54 (rendering
+performance)
 
 ## Goal
 
@@ -129,6 +129,6 @@ Not planned; possibly never.
 ## Covered elsewhere
 
 - Initial ground patterns or obstacles: #52 (non-uniform initialization).
-- Cells per terrain state as an observation value: idea 11 in #58.
+- Cells per terrain state as an observation value: `ui-statistics-ideas.md` (Topic 4).
 - Configuration presets that set several values: #124.
 - Each step clears and redraws all non-default cells: #54.

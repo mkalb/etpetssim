@@ -2,9 +2,8 @@
 
 **Status:** idea (not planned; after the 1.0 release)
 
-**Related issues:** none yet; related: #58 (observation values, statistics history, and charts), #125 (PNG export,
-done), #155 (performance and stability), #196 (agent overview in the observation view), #218 (keyboard
-shortcuts)
+**Related issues:** none yet; related: #125 (PNG export, done), #155 (performance and stability), #196 (agent overview
+in the observation view), #218 (keyboard shortcuts)
 
 ## Idea
 
@@ -12,7 +11,8 @@ The observation view is already crowded, and planned extensions (e.g., the agent
 limited space. A separate window shows many different charts and statistics of the current simulation and can export
 them as files.
 
-#58 stays the collection of ideas for values, metrics, and chart types. This plan covers the window that shows them.
+`ui-statistics-ideas.md` collects the ideas for values, metrics, and chart types. This plan covers the window that
+shows them.
 
 ## Current State
 
@@ -57,14 +57,15 @@ them as files.
 
 - Each chart can be saved as a PNG image; the PNG writing of #125 is reused.
 - The statistics history can be saved as a data file. The format and the included run configuration are decided with
-  idea 1 of #58.
+  Topic 10 of `ui-statistics-ideas.md`.
 
 ## Possible Stages
 
 1. The window with large, live charts of the statistics history and the PNG export.
-2. The data export (#58, idea 1) and rolling averages (#58, idea 4).
-3. A phase plot (e.g., sharks over fish, see `simulation-wator-roadmap.md`) and a distribution chart (#58, idea 13).
-4. The heatmap of the grid (#58, idea 12), which needs a counter per cell.
+2. The data export and rolling averages (Topics 10 and 7 of `ui-statistics-ideas.md`).
+3. A phase plot (e.g., sharks over fish, see `simulation-wator-roadmap.md`) and a distribution chart (Topic 8 of
+   `ui-statistics-ideas.md`).
+4. The heatmap of the grid (Topic 9 of `ui-statistics-ideas.md`), which needs a counter per cell.
 
 ## Open Questions
 

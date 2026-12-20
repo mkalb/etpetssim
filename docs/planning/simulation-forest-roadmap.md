@@ -2,8 +2,7 @@
 
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
-**Related issues:** #74 (Forest-fire model review, done), #58 (statistics history and charts), #52 (non-uniform
-initial distributions)
+**Related issues:** #74 (Forest-fire model review, done), #52 (non-uniform initial distributions)
 
 ## Goal
 
@@ -63,7 +62,7 @@ Not from #74; proposed by the agent during the roadmap update.
 
 - Fire size distribution: record the size of each fire and show its distribution (e.g., a histogram on logarithmic
   axes). The power law of the fire sizes is the hallmark of self-organized criticality in this model. Builds on the
-  per-step events of #58 (idea 6).
+  per-step events of `ui-statistics-ideas.md` (Topic 11).
 - Wind: a configurable wind direction in which the fire spreads with a higher probability, so that the fires form
   elongated shapes instead of round fronts.
 - Immunity: a probability that a tree does not catch fire from a burning neighbor, a known extension of the
@@ -142,6 +141,6 @@ Not planned; possibly never.
 
 ## Covered elsewhere
 
-- Share of trees in all cells and size of the last fire: #58 (ideas 3 and 6).
+- Share of trees in all cells and size of the last fire: `ui-statistics-ideas.md` (Topics 2 and 11).
 - Smooth color transitions of growing, burning, and burned-down trees: `ui-animated-and-spatial-rendering.md`.
 - Non-uniform initial tree distributions (e.g., patches of forest): #52.

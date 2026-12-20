@@ -3,7 +3,7 @@
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
 **Related issues:** #70 (ET Pets review, done), #124 (configuration presets), #123 (polygon shapes for entities), #122
-(connected-area display mode), #58 (statistics history and charts), #197 (following the selected agent)
+(connected-area display mode), #197 (following the selected agent)
 
 ## Goal
 
@@ -36,10 +36,10 @@ State after #70.
 - Genetics: initial pets get random values for all four traits; a child takes each trait from a random parent, and
   one mutation chance applies to all traits (configurable, default 8% per trait, change of 5% of the value).
 - Statistics: three metrics (active pets, eggs, cumulative deaths); `EtpetsStatistics` already assigns the metric of
-  the active pets to the primary chart group (window of 1,000 steps), while #58 (open, `needs-refinement`) covers
-  further statistics history and charts. The observation view shows the details of the selected pet or egg (N1) and
-  the food of a selected plant or insect. For a cell without a resource and an agent, `EtpetsCell.entity()` returns
-  the terrain, so that the observation view shows "Ground" or "Trail" as its type.
+  the active pets to the primary chart group (window of 1,000 steps), while `ui-statistics-ideas.md` collects further
+  metrics and charts. The observation view shows the details of the selected pet or egg (N1) and the food of a selected
+  plant or insect. For a cell without a resource and an agent, `EtpetsCell.entity()` returns the terrain, so that the
+  observation view shows "Ground" or "Trail" as its type.
 - Display: pets are circles in `#EC62D2` whose hue shifts with their genome quality (N2); the energy is shown only in
   the observation view. The minimum cell edge length is 5, the maximum grid size is 200 x 200.
 - Editing: terrain and resources can be set, and pets and eggs can be removed (N4); pets and eggs cannot be placed.
@@ -103,7 +103,7 @@ Open points:
 - Per-trait mutation rates; reproduction history and lineage tracking.
 - Optional names for pets.
 - Make inheritance visible in the observation view and the statistics (e.g., trait averages over time, building on
-  #58).
+  Topic 3 of `ui-statistics-ideas.md`).
 
 Open points:
 
@@ -169,8 +169,8 @@ Open points:
 
 - Statistics of the followed pet, such as the number of children and the consumed resources.
 - More details for the selected cell in the observation view, beyond N1.
-- F7 More metrics: births, resources, average energy, and trait averages; candidates for #58.
-- Lineage visualization and analytics; may build on the statistics history (#58).
+- F7 More metrics: births, resources, average energy, and trait averages; Topic 3 of `ui-statistics-ideas.md`.
+- Lineage visualization and analytics; may build on the statistics history (`ui-statistics-ideas.md`).
 
 ### 7. Editing
 
@@ -192,7 +192,7 @@ Not planned; possibly never.
 - Advanced sensing beyond sight: scent and probabilistic vision.
 - Mendelian-like genetics model.
 - Dynamic ecosystem balancing.
-- Event system with disasters; may build on per-step events (#58, idea 6).
+- Event system with disasters; may build on per-step events (Topic 11 of `ui-statistics-ideas.md`).
 
 ## Discarded
 
@@ -203,5 +203,5 @@ Not planned; possibly never.
 
 ## Covered elsewhere
 
-- Replay and time travel: statistics history (#58) and edit history (#59).
+- Replay and time travel: statistics history (`ui-statistics-ideas.md`) and edit history (#59).
 - Saving and loading configurations: configuration files (#43, #44); presets: #124.

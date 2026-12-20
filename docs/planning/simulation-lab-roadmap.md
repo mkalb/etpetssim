@@ -3,7 +3,7 @@
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
 **Related issues:** #139 (Simulation lab review, done), #153 (skip drawing cells outside the canvas, done), #54
-(rendering performance), #58 (statistics history and charts)
+(rendering performance)
 
 ## Goal
 
@@ -40,8 +40,8 @@ Not from #139; proposed by the agent during the roadmap update.
 
 - Measurement values in the UI: show the duration of the initialization (today only logged as
   `managerDurationMillis`) and of the last drawing in the observation view of the lab, so that a measurement needs no
-  log reading and no temporary code. #58 (idea 7) covers the step durations of the other simulations; the lab records
-  no step timing.
+  log reading and no temporary code. `ui-statistics-ideas.md` (Topic 6) covers the step durations of all simulations;
+  a step of the lab changes no cells, so its duration shows only the overhead of a step.
 - Repeatable measurement runs: a permanent way to repeat the measurement tables of #139 and #153 with fixed
   configurations (e.g., a test tagged like the skill tests and excluded from `app:test`), instead of temporary
   measurement code for each issue.

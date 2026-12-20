@@ -3,10 +3,10 @@
 **Status:** idea (idea 2 is done in #228; further parts should be implemented before the 1.0 release, see "Proposed
 Order")
 
-**Related issues:** #228 (idea 2, done); related: #43 and #44 (configuration files), #58 (export of the statistics
-history), #81 (Claude Code mods and plugins), #125 (PNG export, done), #155 (performance and stability), #194
-(`ScreenshotRunner`), #214 (JavaFX-free packages, done), #217 (canvas size with display scaling, done), #218 (keyboard
-shortcuts, done), #231 (golden values of all tested simulations)
+**Related issues:** #228 (idea 2, done); related: #43 and #44 (configuration files), #81 (Claude Code mods and
+plugins), #125 (PNG export, done), #155 (performance and stability), #194 (`ScreenshotRunner`), #214 (JavaFX-free
+packages, done), #217 (canvas size with display scaling, done), #218 (keyboard shortcuts, done), #231 (golden values of
+all tested simulations)
 
 ## Goal
 
@@ -211,11 +211,11 @@ Proposed direction:
 Related issues:
 
 - #43 and #44: configuration files and loading them from the command line.
-- #58 (idea 1): export of the statistics history; both should use the same format.
 - #125 (done): snapshot and PNG writing.
 - #155: checks of performance and stability could use these runs.
 - #194: `ScreenshotRunner`.
 - #214 (done): only needed for a run without JavaFX.
+- `ui-statistics-ideas.md` (Topic 10): export of the statistics history; both should use the same format.
 
 Open questions:
 
@@ -245,8 +245,8 @@ Proposed direction:
 Related issues:
 
 - #43: format of the configuration files.
-- #58 (idea 1): export of the statistics history.
 - #218 (done): keyboard shortcuts; a new shortcut must not conflict with them.
+- `ui-statistics-ideas.md` (Topic 10): export of the statistics history.
 
 Open questions:
 

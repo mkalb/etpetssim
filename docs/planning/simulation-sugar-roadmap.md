@@ -2,8 +2,7 @@
 
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
-**Related issues:** #75 (Sugarscape review, done), #58 (statistics history and charts), #155 (performance and
-stability in the running application)
+**Related issues:** #75 (Sugarscape review, done), #155 (performance and stability in the running application)
 
 ## Goal
 
@@ -122,7 +121,7 @@ Not planned; possibly never.
 
 ## Covered elsewhere
 
-- Mean vision and mean metabolism of the living agents, and a histogram or Lorenz curve of the agent energy: #58
-  (comment from #75).
+- Mean vision and mean metabolism of the living agents, and a histogram or Lorenz curve of the agent energy:
+  `ui-statistics-ideas.md` (Topics 3 and 8).
 - The step time with a high vision (raised to at most 20 after the measurement in #75) and on the largest grid:
   #155.

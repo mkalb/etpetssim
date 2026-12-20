@@ -2,7 +2,7 @@
 
 **Status:** idea (not planned; after the 1.0 release, possibly never)
 
-**Related issues:** none yet; related: #58 (idea 6, per-step events), #125 (exception for `java.desktop`)
+**Related issues:** none yet; related: #125 (exception for `java.desktop`)
 
 ## Idea
 
@@ -30,7 +30,7 @@ An event that all simulations share, such as the end of a run, is a further cand
 ## Constraints
 
 - Events: the simulations record only values per step today, not single events. The sounds need the per-step events of
-  #58 (idea 6) or a similar mechanism.
+  `ui-statistics-ideas.md` (Topic 11) or a similar mechanism.
 - Frequency: limit the number of sounds per time, and combine equal events of a step into one sound. Batch mode and very
   short step durations play no sounds.
 - Control: sounds are off by default or can be muted easily, and the choice is saved as an application setting.

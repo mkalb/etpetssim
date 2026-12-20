@@ -2,8 +2,7 @@
 
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
-**Related issues:** #76 (Snake review, done), #58 (statistics history and charts), #155 (performance and stability in
-the running application)
+**Related issues:** #76 (Snake review, done), #155 (performance and stability in the running application)
 
 ## Goal
 
@@ -156,7 +155,8 @@ Not planned; possibly never.
 
 ## Covered elsewhere
 
-- Longest snake, highest score, and the comparison of the strategies (e.g., points per strategy): #58 (idea 9).
+- Longest snake, highest score, and the comparison of the strategies (e.g., points per strategy):
+  `ui-statistics-ideas.md` (Topic 3).
 - The agent selection of the shared step runner, which scans all non-default cells to find the snake heads and is the
   larger share of the step time on large grids (measured in #76): engine and step runner; performance in the running
   application: #155.
