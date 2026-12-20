@@ -100,9 +100,9 @@ Measured on 2026-12-20 on the Windows computer of the maintainer, with compiled 
 | Unit tests          | 262 classes, 2,452 tests | Application, partly headless JavaFX | `app:test`         | 11 s  |
 | One unit test class | 1 class                  | Check during development            | `app:test --tests` | 2 s   |
 | Skill tests         | 2 classes, 28 tests      | Scripts in `.claude/skills`         | `app:skillTest`    | 33 s  |
-| Manual utilities    | 3 classes with `main()`  | Tables for analysis, no checks      | IDE or `java`      | 0.4 s |
+| Manual utilities    | 3 classes with `main()`  | Tables for analysis, no checks      | IDE or `java`      | 0.9 s |
 
-The time of the manual utilities is that of `ExtremaGoldenValueAnalyzer`.
+The time of the manual utilities is that of `GoldenValueAnalyzer`.
 
 Gradle Wrapper compared with `java` from the PATH:
 
@@ -119,7 +119,7 @@ Gradle Wrapper compared with `java` from the PATH:
 Results:
 
 - Use the Gradle Wrapper for all JUnit tests, and `java` only for the manual utilities and the skill scripts.
-- The three manual utilities `ExtremaGoldenValueAnalyzer`, `EtpetsScoreTuningRunner`, and `CellDimensionAnalyzer` run
+- The three manual utilities `GoldenValueAnalyzer`, `EtpetsScoreTuningRunner`, and `CellDimensionAnalyzer` run
   without module arguments and without JavaFX on the class path. Run `app:compileTestJava` first, then, for example (on
   Windows; other systems separate the class path with `:`):
 
@@ -129,8 +129,7 @@ Results:
 
 - This supports the decision against a Gradle task for the existing utilities. The `ScreenshotRunner` also needs the
   jar files of JavaFX, so its start stays open in #194.
-- `ExtremaGoldenValueAnalyzer` covers only three of the six simulations with golden values in `SimulationManagerTest`;
-  #231 adds the others.
+- `GoldenValueAnalyzer` prints all golden values of the six simulations that `SimulationManagerTest` checks (#231).
 
 #### Experience: Checks in a Real Window (#217)
 
@@ -195,7 +194,8 @@ without a screenshot from the maintainer.
 Current state: the simulation managers run steps and collect statistics without the UI
 (`AbstractSimulationManager.executeSteps(..)`), and the same seed produces identical runs. The grid is drawn by the
 JavaFX views; `ImageExport` provides the snapshot and the PNG writing (#125). Runs that only need metrics already work
-without JavaFX: `ExtremaGoldenValueAnalyzer` runs Conway, Forest, and Wator without it on the class path (see idea 3).
+without JavaFX: `GoldenValueAnalyzer` runs all six simulations with golden values without it on the class path (see
+idea 3).
 
 Proposed direction:
 
