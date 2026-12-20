@@ -246,6 +246,12 @@ final class AbstractMainViewTest {
     }
 
     @ParameterizedTest
+    @CsvSource({"0.5, 1.0", "1.0, 1.0", "1.25, 2.0", "2.0, 2.0", "2.25, 3.0"})
+    void testComputeTextureScale(double highestOutputScale, double expectedTextureScale) {
+        assertEquals(expectedTextureScale, AbstractMainView.computeTextureScale(highestOutputScale), 0.000_001d);
+    }
+
+    @ParameterizedTest
     @CsvSource({
             "799.5, 600.2, 1.0, 800.0, 601.0",
             "6400.0, 4800.0, 0.5, 6400.0, 4800.0",

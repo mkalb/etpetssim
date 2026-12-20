@@ -216,6 +216,16 @@ public abstract class AbstractMainView<
     }
 
     /**
+     * Computes the number of texture pixels per logical pixel that JavaFX uses for a canvas in each direction.
+     *
+     * @param highestOutputScale the highest display scaling of all screens ({@code 1.0} for 100 percent)
+     * @return the display scaling rounded up to a whole number, at least {@code 1.0}
+     */
+    static double computeTextureScale(double highestOutputScale) {
+        return Math.max(1.0d, Math.ceil(highestOutputScale));
+    }
+
+    /**
      * Computes the canvas size in logical pixels for a grid and the display scaling.
      *
      * <p>JavaFX keeps each canvas as a texture and fails to render the window when the textures exceed its texture
@@ -229,7 +239,7 @@ public abstract class AbstractMainView<
      * @return the canvas size in whole pixels; smaller than the grid if the grid does not fit
      */
     static Dimension2D computeCanvasSize(Dimension2D gridDimension, double highestOutputScale) {
-        double textureScale = Math.max(1.0d, Math.ceil(highestOutputScale));
+        double textureScale = computeTextureScale(highestOutputScale);
         double width = Math.ceil(gridDimension.getWidth());
         double height = Math.ceil(gridDimension.getHeight());
         double textureWidth = width * textureScale;
@@ -892,16 +902,20 @@ public abstract class AbstractMainView<
     private CanvasPainters recreatePaintersAndResizeCanvases(GridStructure structure, double cellEdgeLength) {
         clearPainters();
 
-        FXGridCanvasPainter basePainter = new FXGridCanvasPainter(baseCanvas, structure, cellEdgeLength);
+        double textureScale = computeTextureScale(highestOutputScale);
+        FXGridCanvasPainter basePainter = new FXGridCanvasPainter(baseCanvas, structure, cellEdgeLength,
+                textureScale);
         Dimension2D canvasSize = computeCanvasSize(basePainter.gridDimension2D(), highestOutputScale);
         baseCanvas.setWidth(canvasSize.getWidth());
         baseCanvas.setHeight(canvasSize.getHeight());
 
-        FXGridCanvasPainter dynamicPainter = new FXGridCanvasPainter(dynamicCanvas, structure, cellEdgeLength);
+        FXGridCanvasPainter dynamicPainter = new FXGridCanvasPainter(dynamicCanvas, structure, cellEdgeLength,
+                textureScale);
         dynamicCanvas.setWidth(baseCanvas.getWidth());
         dynamicCanvas.setHeight(baseCanvas.getHeight());
 
-        FXGridCanvasPainter overlayPainter = new FXGridCanvasPainter(overlayCanvas, structure, cellEdgeLength);
+        FXGridCanvasPainter overlayPainter = new FXGridCanvasPainter(overlayCanvas, structure, cellEdgeLength,
+                textureScale);
         overlayCanvas.setWidth(baseCanvas.getWidth());
         overlayCanvas.setHeight(baseCanvas.getHeight());
 
