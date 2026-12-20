@@ -1,11 +1,12 @@
 # Interaction of Claude Code with the Application
 
-**Status:** idea (idea 2 is done in #228; the other ideas are not planned, after the 1.0 release)
+**Status:** idea (idea 2 is done in #228; further parts should be implemented before the 1.0 release, see "Proposed
+Order")
 
-**Related issues:** #228 (idea 2); related: #43 and #44 (configuration files), #58 (export of the statistics
+**Related issues:** #228 (idea 2, done); related: #43 and #44 (configuration files), #58 (export of the statistics
 history), #81 (Claude Code mods and plugins), #125 (PNG export, done), #155 (performance and stability), #194
 (`ScreenshotRunner`), #214 (JavaFX-free packages, done), #217 (canvas size with display scaling, done), #218 (keyboard
-shortcuts, done)
+shortcuts, done), #231 (golden values of all tested simulations)
 
 ## Goal
 
@@ -13,6 +14,25 @@ Claude Code can interact better with the application during development and test
 application or a complete simulation by itself, and receive the current state from the maintainer without much effort.
 
 This plan is a collection of ideas. Each idea without an issue needs refinement before it becomes one.
+
+## Proposed Order
+
+The maintainer wants to implement further parts of this plan before the 1.0 release (2026-12-20). Which parts these are
+is still open; the proposed order follows the dependencies:
+
+| Step | Work                                    | Reason                                                            |
+|------|-----------------------------------------|-------------------------------------------------------------------|
+| 1    | #194: `ScreenshotRunner`                | Already required for 1.0; idea 4 builds on it.                    |
+| 2    | #43: configuration files in the UI      | Defines the text format that ideas 4 and 5 use.                   |
+| 3    | Idea 5: copy the current state as text  | Small, and also useful for bug reports of users.                  |
+| 4    | #44: configuration file as an argument  | Follows #43; idea 4 can use the same way to pass a configuration. |
+| 5    | Idea 4: simulation run without a window | Greatest benefit for Claude Code, but needs the steps before it.  |
+| 6    | Idea 1: request window                  | Uses the results of ideas 2 and 5.                                |
+
+- #194 needs refinement first. The runner can be implemented before #121 and #196; only the final screenshots have to
+  wait for them.
+- Idea 3 needs no issue of its own, because the existing ways are sufficient.
+- #231 is independent of this order.
 
 ## Ideas
 
@@ -54,6 +74,7 @@ Available without further work:
   `app/build/test-results/test/`; images go to a folder in `.exchange/`.
 - **Checks in a real window:** a temporary program outside the repository, as in "Experience: Checks in a Real Window
   (#217)". The headless platform cannot show rendering problems of the graphics card.
+- **Manual test utilities:** started directly with `java`; see "Analysis: Ways to Run Tests and Utilities".
 
 Decision (2026-12-19): no separate issue for a Gradle task that starts the manual test utilities.
 
@@ -68,7 +89,48 @@ started alone.
 
 Open question:
 
-- Which parts does Claude Code need to start alone that the two ways above do not cover?
+- Which parts does Claude Code need to start alone that the ways above do not cover?
+
+#### Analysis: Ways to Run Tests and Utilities
+
+Measured on 2026-12-20 on the Windows computer of the maintainer, with compiled classes:
+
+| Type                | Size                     | Purpose                             | Start              | Time  |
+|---------------------|--------------------------|-------------------------------------|--------------------|-------|
+| Unit tests          | 262 classes, 2,452 tests | Application, partly headless JavaFX | `app:test`         | 11 s  |
+| One unit test class | 1 class                  | Check during development            | `app:test --tests` | 2 s   |
+| Skill tests         | 2 classes, 28 tests      | Scripts in `.claude/skills`         | `app:skillTest`    | 33 s  |
+| Manual utilities    | 3 classes with `main()`  | Tables for analysis, no checks      | IDE or `java`      | 0.4 s |
+
+The time of the manual utilities is that of `ExtremaGoldenValueAnalyzer`.
+
+Gradle Wrapper compared with `java` from the PATH:
+
+| Aspect             | Gradle Wrapper                                | `java` from the PATH                          |
+|--------------------|-----------------------------------------------|-----------------------------------------------|
+| Java version       | Toolchain of the build (Adoptium 27)          | Version on the PATH, possibly a wrong one     |
+| Compilation        | Automatic, when needed                        | None; compiled classes can be outdated        |
+| JUnit tests        | Configured (modules, headless platform, tags) | Everything has to be set up by hand           |
+| `main()` utilities | No task                                       | Simple                                        |
+| Single source file | Not intended                                  | Can be started directly (e.g., skill scripts) |
+| Modules            | Tests run patched into the application module | No module checks on the class path            |
+| Permission         | Allowed in `.claude/settings.json`            | Not in the allow list; it runs any code       |
+
+Results:
+
+- Use the Gradle Wrapper for all JUnit tests, and `java` only for the manual utilities and the skill scripts.
+- The three manual utilities `ExtremaGoldenValueAnalyzer`, `EtpetsScoreTuningRunner`, and `CellDimensionAnalyzer` run
+  without module arguments and without JavaFX on the class path. Run `app:compileTestJava` first, then, for example (on
+  Windows; other systems separate the class path with `:`):
+
+  ```text
+  java -cp "app/build/classes/java/main;app/build/classes/java/test;app/build/resources/main" de.mkalb.etpetssim.ui.CellDimensionAnalyzer
+  ```
+
+- This supports the decision against a Gradle task for the existing utilities. The `ScreenshotRunner` also needs the
+  jar files of JavaFX, so its start stays open in #194.
+- `ExtremaGoldenValueAnalyzer` covers only three of the six simulations with golden values in `SimulationManagerTest`;
+  #231 adds the others.
 
 #### Experience: Checks in a Real Window (#217)
 
@@ -132,7 +194,8 @@ without a screenshot from the maintainer.
 
 Current state: the simulation managers run steps and collect statistics without the UI
 (`AbstractSimulationManager.executeSteps(..)`), and the same seed produces identical runs. The grid is drawn by the
-JavaFX views; `ImageExport` provides the snapshot and the PNG writing (#125).
+JavaFX views; `ImageExport` provides the snapshot and the PNG writing (#125). Runs that only need metrics already work
+without JavaFX: `ExtremaGoldenValueAnalyzer` runs Conway, Forest, and Wator without it on the class path (see idea 3).
 
 Proposed direction:
 
@@ -197,5 +260,5 @@ Open questions:
 
 ## Open Questions
 
-- In which order are the other ideas implemented? This is decided when the plan is refined. Known relations: idea 1
-  uses the results of ideas 2 and 5, and ideas 3 and 4 can share the way to start the `ScreenshotRunner` of #194.
+- Which steps of "Proposed Order" are implemented before the 1.0 release? Their issues then get the label
+  `release-1.0`.
