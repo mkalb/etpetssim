@@ -218,6 +218,7 @@ public final class AppArgs {
         LOCALE("locale", AppLocalizationKeys.ARGS_LOCALE, false),
         LOG_CONSOLE("log-console", AppLocalizationKeys.ARGS_LOG_CONSOLE, true),
         LOG_FILE("log-file", AppLocalizationKeys.ARGS_LOG_FILE, true),
+        LOG_DIR("log-dir", AppLocalizationKeys.ARGS_LOG_DIR, false),
         LOG_LEVEL("log-level", AppLocalizationKeys.ARGS_LOG_LEVEL, false),
         SIMULATION("simulation", AppLocalizationKeys.ARGS_SIMULATION, false);
 

@@ -11,7 +11,7 @@
       <option name="taskNames">
         <list>
           <option value="app:run" />
-          <option value="--args=&quot;--locale=en_US --log-console --log-level=INFO&quot;" />
+          <option value="--args=&quot;--locale=en_US --log-console --log-file --log-dir=../.exchange/logs --log-level=INFO&quot;" />
         </list>
       </option>
       <option name="vmOptions" />

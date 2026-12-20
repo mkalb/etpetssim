@@ -113,6 +113,16 @@ final class AppArgsTest {
     }
 
     @Test
+    void testConstructorParsesLogDirWithSpaces() {
+        AppArgs cli = parse("--log-file", "--log-dir=../my logs");
+
+        assertAll(
+                () -> assertEquals(Set.of(AppArgs.Key.LOG_FILE, AppArgs.Key.LOG_DIR), cli.keys()),
+                () -> assertEquals(Optional.of("../my logs"), cli.getValue(AppArgs.Key.LOG_DIR))
+        );
+    }
+
+    @Test
     void testConstructorStripsValue() {
         AppArgs cli = parse("--simulation= \tvalue with spaces \t", "--log-console= false ");
 
@@ -316,6 +326,7 @@ final class AppArgsTest {
                         AppArgs.Key.LOCALE,
                         AppArgs.Key.LOG_CONSOLE,
                         AppArgs.Key.LOG_FILE,
+                        AppArgs.Key.LOG_DIR,
                         AppArgs.Key.LOG_LEVEL,
                         AppArgs.Key.SIMULATION
                 },
@@ -332,6 +343,7 @@ final class AppArgsTest {
                 () -> assertEquals(Optional.of(AppArgs.Key.LOCALE), AppArgs.Key.fromKeyName("Locale")),
                 () -> assertEquals(Optional.of(AppArgs.Key.LOG_CONSOLE), AppArgs.Key.fromKeyName("Log-Console")),
                 () -> assertEquals(Optional.of(AppArgs.Key.LOG_FILE), AppArgs.Key.fromKeyName("log-file")),
+                () -> assertEquals(Optional.of(AppArgs.Key.LOG_DIR), AppArgs.Key.fromKeyName("log-dir")),
                 () -> assertEquals(Optional.of(AppArgs.Key.LOG_LEVEL), AppArgs.Key.fromKeyName("LOG-LEVEL")),
                 () -> assertEquals(Optional.of(AppArgs.Key.SIMULATION), AppArgs.Key.fromKeyName("simulation"))
         );
@@ -398,6 +410,7 @@ final class AppArgsTest {
                 () -> assertEquals("locale", AppArgs.Key.LOCALE.key()),
                 () -> assertEquals("log-console", AppArgs.Key.LOG_CONSOLE.key()),
                 () -> assertEquals("log-file", AppArgs.Key.LOG_FILE.key()),
+                () -> assertEquals("log-dir", AppArgs.Key.LOG_DIR.key()),
                 () -> assertEquals("log-level", AppArgs.Key.LOG_LEVEL.key()),
                 () -> assertEquals("simulation", AppArgs.Key.SIMULATION.key())
         );
@@ -416,6 +429,7 @@ final class AppArgsTest {
                 () -> assertFalse(AppArgs.Key.LOCALE.isFlag()),
                 () -> assertTrue(AppArgs.Key.LOG_CONSOLE.isFlag()),
                 () -> assertTrue(AppArgs.Key.LOG_FILE.isFlag()),
+                () -> assertFalse(AppArgs.Key.LOG_DIR.isFlag()),
                 () -> assertFalse(AppArgs.Key.LOG_LEVEL.isFlag()),
                 () -> assertFalse(AppArgs.Key.SIMULATION.isFlag())
         );

@@ -4,13 +4,15 @@ import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.Locale;
 
 /**
  * Files of the application in the per-user directories for application data, logs, and cache files.
  *
- * <p>Directory locations are selected per operating system and created on demand.
+ * <p>Directory locations are selected per operating system and created on demand. The log directory can also be
+ * supplied by the caller.
  */
 public final class AppStorage {
 
@@ -75,6 +77,33 @@ public final class AppStorage {
      */
     public static Path getLogFile(String fileName, OperatingSystem os) throws IOException {
         return resolveFileInDirectory(getOrCreateLogDir(os), fileName);
+    }
+
+    /**
+     * Resolves a file path inside a supplied log directory instead of the per-user log directory.
+     *
+     * <p>A relative directory is resolved against the working directory of the process. The directory is normalized
+     * and created, including its parents, if it is missing.
+     *
+     * @param fileName     file name relative to the log directory
+     * @param logDirectory path of the log directory
+     * @return resolved log file path, absolute and normalized
+     * @throws IllegalArgumentException if {@code fileName} or {@code logDirectory} is empty or blank
+     * @throws IOException              if {@code logDirectory} is not a valid path, the log directory cannot be
+     *                                  created/validated, or {@code fileName} escapes or resolves to that directory
+     */
+    public static Path getLogFile(String fileName, String logDirectory) throws IOException {
+        if (logDirectory.isBlank()) {
+            throw new IllegalArgumentException("logDirectory must not be blank, but was: \"" + logDirectory + '"');
+        }
+
+        Path directory;
+        try {
+            directory = Path.of(logDirectory).toAbsolutePath().normalize();
+        } catch (InvalidPathException e) {
+            throw new IOException("logDirectory must be a valid path, but was: " + logDirectory, e);
+        }
+        return resolveFileInDirectory(createAndCheckDirectory(directory), fileName);
     }
 
     /**

@@ -7,6 +7,7 @@ import de.mkalb.etpetssim.core.AppManifest;
 import de.mkalb.etpetssim.core.AppSettings;
 import de.mkalb.etpetssim.core.AppStorage;
 import javafx.application.Application;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -69,9 +70,10 @@ public final class EtpetssimLauncher {
     /**
      * Initializes application logging from parsed arguments.
      *
-     * <p>An unknown log level is ignored with a warning, and the default log level is used. If the log file is
-     * requested but its directory cannot be created, the error is logged and logging continues without a file; without
-     * console logging, it is disabled after the error.
+     * <p>An unknown log level is ignored with a warning, and the default log level is used. A log directory without a
+     * requested log file is also ignored with a warning. If the log file is requested but its directory is invalid or
+     * cannot be created, the error is logged and logging continues without a file; without console logging, it is
+     * disabled after the error.
      *
      * @param arguments parsed command-line arguments
      */
@@ -81,10 +83,14 @@ public final class EtpetssimLauncher {
         var logLevel = requestedLogLevel.orElse(AppLogger.DEFAULT_LOG_LEVEL);
         boolean useConsole = arguments.getBoolean(AppArgs.Key.LOG_CONSOLE, false);
         boolean useFile = arguments.getBoolean(AppArgs.Key.LOG_FILE, false);
+        Optional<String> logDirectoryArgument = arguments.getValue(AppArgs.Key.LOG_DIR);
+        if (logDirectoryArgument.isPresent() && !useFile) {
+            // Log before the initialization, because it disables logging if console logging is not requested either.
+            AppLogger.warnf("EtpetssimLauncher: Ignoring log directory argument without active --log-file: '%s'",
+                    logDirectoryArgument.get());
+        }
         try {
-            Path logPath = useFile
-                    ? AppStorage.getLogFile(AppLogger.LOG_FILE_NAME, AppStorage.OperatingSystem.detect())
-                    : null;
+            Path logPath = useFile ? resolveLogFile(logDirectoryArgument.orElse(null)) : null;
             AppLogger.initialize(logLevel, useConsole, logPath);
         } catch (IOException e) {
             String message = "EtpetssimLauncher: Failed to initialize log file";
@@ -100,6 +106,12 @@ public final class EtpetssimLauncher {
         if (logLevelArgument.isPresent() && requestedLogLevel.isEmpty()) {
             AppLogger.warnf("EtpetssimLauncher: Ignoring unknown log level argument: '%s'", logLevelArgument.get());
         }
+    }
+
+    private static Path resolveLogFile(@Nullable String logDirectory) throws IOException {
+        return (logDirectory == null)
+                ? AppStorage.getLogFile(AppLogger.LOG_FILE_NAME, AppStorage.OperatingSystem.detect())
+                : AppStorage.getLogFile(AppLogger.LOG_FILE_NAME, logDirectory);
     }
 
     /**

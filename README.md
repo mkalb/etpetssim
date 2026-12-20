@@ -156,13 +156,18 @@ Supported application arguments:
 | `--version`           | Prints the application version and exits                                                                                   |
 | `--locale=<locale>`   | Sets the UI language: `en`, `de`, `en_US`, or `de_DE` (case-sensitive); default: saved language, system locale, or `en_US` |
 | `--log-console`       | Enables logging to the console                                                                                             |
-| `--log-file`          | Enables logging to the file `ExtraterrestrialPetsSimulation.log` in the application's log directory                        |
+| `--log-file`          | Enables logging to the file `ExtraterrestrialPetsSimulation.log` in the directory set by `--log-dir`                       |
+| `--log-dir=<path>`    | Sets the directory of the log file for `--log-file`; default: the application's log directory                              |
 | `--log-level=<level>` | Sets the log level: `debug`, `info`, `warn`, or `error` (case-insensitive); default: `info`                                |
 | `--simulation=<name>` | Starts a simulation directly, e.g., `etpets`, `wator`, `sugar`, `langton`, `snake`, `rebounding`, `conway`, `forest`       |
 
 Argument names are case-insensitive. Flags can also take a boolean value (`true`/`false`, `1`/`0`, `yes`/`no`, or
 `on`/`off`), e.g., `--log-console=false`; any other value enables the flag. Several arguments are passed to Gradle as
 one quoted string, separated by spaces.
+
+`--log-dir` creates a missing directory and has no effect without `--log-file`. A relative path is resolved against the
+working directory of the application; when started with `:app:run`, this is the directory `app/`, so that
+`--log-dir=../logs` writes to `logs/` in the repository root. Each start overwrites the log file.
 
 Argument values may contain spaces (e.g., file paths). Quote such an argument so that it reaches the application as one
 argument; inside the Gradle `--args` string, use single quotes:
