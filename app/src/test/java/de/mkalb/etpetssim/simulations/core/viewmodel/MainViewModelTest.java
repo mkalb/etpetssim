@@ -725,6 +725,53 @@ final class MainViewModelTest {
     }
 
     @Test
+    void testHandleButtonRequestResetsActionRequestWhenHandlingFails() {
+        Fixture fixture = FXTestSupport.supplyAndWaitNonNull(MainViewModelTest::createFixture);
+
+        FXTestSupport.runAndWait(() -> {
+            fixture.mainViewModel().setSimulationResetListener(() -> {
+                throw new IllegalStateException("Test reset listener failure");
+            });
+            fixture.controlViewModel().requestActionButton();
+            boolean requestedAfterFailure = fixture.controlViewModel().actionButtonRequestedProperty().get();
+            SimulationState stateAfterFailure = fixture.mainViewModel().getSimulationState();
+
+            fixture.mainViewModel().setSimulationResetListener(() -> {});
+            fixture.controlViewModel().requestActionButton();
+
+            assertAll(
+                    () -> assertFalse(requestedAfterFailure),
+                    () -> assertEquals(SimulationState.READY, stateAfterFailure),
+                    () -> assertEquals(SimulationState.INITIALIZING, fixture.mainViewModel().getSimulationState())
+            );
+            fixture.mainViewModel().shutdownSimulation();
+        });
+    }
+
+    @Test
+    void testHandleButtonRequestResetsCancelRequestWhenHandlingFails() throws InterruptedException {
+        Fixture fixture = createPausedFixture();
+
+        FXTestSupport.runAndWait(() -> {
+            fixture.controlViewModel().simulationExecutionModeProperty().setValue(SimulationExecutionMode.TIMED);
+            fixture.controlViewModel().stepDurationProperty().setValue(2_000);
+            fixture.controlViewModel().requestActionButton();
+            fixture.mainViewModel().setSimulationStepListener(_ -> {
+                throw new IllegalStateException("Test step listener failure");
+            });
+
+            fixture.controlViewModel().requestCancelButton();
+
+            assertAll(
+                    () -> assertFalse(fixture.controlViewModel().cancelButtonRequestedProperty().get()),
+                    () -> assertEquals(SimulationState.CANCELED, fixture.mainViewModel().getSimulationState()),
+                    () -> assertFalse(fixture.mainViewModel().isTimerRunning())
+            );
+            fixture.mainViewModel().shutdownSimulation();
+        });
+    }
+
+    @Test
     void testHandleCancelButtonCancelsInitialization() throws InterruptedException {
         CountDownLatch constructionStarted = new CountDownLatch(1);
         CountDownLatch constructionEnded = new CountDownLatch(1);
@@ -1194,6 +1241,38 @@ final class MainViewModelTest {
                 List.of(SimulationState.RUNNING_BATCH, SimulationState.ERROR),
                 statesFrom(states, SimulationState.RUNNING_BATCH)));
         FXTestSupport.runAndWait(fixture.mainViewModel()::shutdownSimulation);
+    }
+
+    @Test
+    void testExecuteBatchStepsHandlesActionRequestedWhenPaused() throws InterruptedException {
+        Fixture fixture = FXTestSupport.supplyAndWaitNonNull(MainViewModelTest::createFixture);
+        List<SimulationState> states = new ArrayList<>();
+        CountDownLatch pausedTwice = new CountDownLatch(2);
+
+        FXTestSupport.runAndWait(() -> {
+            configureBatch(fixture);
+            recordStates(fixture, states);
+            fixture.mainViewModel().simulationStateProperty().addListener((_, _, newState) -> {
+                if (newState == SimulationState.PAUSED) {
+                    pausedTwice.countDown();
+                    if (pausedTwice.getCount() == 1L) {
+                        Platform.runLater(fixture.controlViewModel()::requestActionButton);
+                    }
+                }
+            });
+            fixture.controlViewModel().requestActionButton();
+        });
+
+        assertTrue(pausedTwice.await(FXTestSupport.DEFAULT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
+        FXTestSupport.runAndWait(() -> {
+            assertAll(
+                    () -> assertEquals(List.of(SimulationState.RUNNING_BATCH, SimulationState.PAUSED,
+                                    SimulationState.RUNNING_BATCH, SimulationState.PAUSED),
+                            statesFrom(states, SimulationState.RUNNING_BATCH)),
+                    () -> assertEquals(20, fixture.mainViewModel().getStepCount())
+            );
+            fixture.mainViewModel().shutdownSimulation();
+        });
     }
 
     @Test
