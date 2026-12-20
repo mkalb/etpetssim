@@ -177,19 +177,19 @@ final class AgentOverviewViewTest {
     }
 
     @Test
-    void testUpdateSelectedCoordinateMarksRowWithoutSelectingCell() {
+    void testHandleSelectedAgentChangedMarksRowWithoutSelectingCell() {
         FXTestSupport.runAndWait(() -> {
             Fixture fixture = createExpandedFixture(createRows(500));
             fixture.viewModel().setAgentSelectionEnabled(true);
             var selectionModel = fixture.view().table().getSelectionModel();
 
-            fixture.view().updateSelectedCoordinate(new GridCoordinate(60, 0));
+            fixture.viewModel().setSelectedAgentId(60L);
             layout(fixture);
             AgentOverviewRow markedRow = selectionModel.getSelectedItem();
             double scrollValueAfterMark = verticalScrollBar(fixture).getValue();
             fixture.viewModel().setAgentRows(createRows(700));
             AgentOverviewRow markedRowAfterUpdate = selectionModel.getSelectedItem();
-            fixture.view().updateSelectedCoordinate(new GridCoordinate(0, 5));
+            fixture.viewModel().setSelectedAgentId(null);
 
             assertAll(
                     () -> assertEquals(createRow(60, 60, 440), markedRow),
@@ -206,9 +206,11 @@ final class AgentOverviewViewTest {
         FXTestSupport.runAndWait(() -> {
             Fixture fixture = createExpandedFixture(createRows(500));
             fixture.viewModel().setAgentSelectionEnabled(true);
-            fixture.view().updateSelectedCoordinate(new GridCoordinate(1, 0));
+            fixture.viewModel().setSelectedAgentId(1L);
             layout(fixture);
 
+            click(tableRow(fixture, 0));
+            fixture.viewModel().setAgentSelectionEnabled(false);
             click(tableRow(fixture, 0));
 
             assertEquals(List.of(new GridCoordinate(1, 0)), fixture.selections());
@@ -255,7 +257,7 @@ final class AgentOverviewViewTest {
         FXTestSupport.runAndWait(() -> {
             Fixture fixture = createExpandedFixture(createRows(500));
             fixture.viewModel().setAgentSelectionEnabled(true);
-            fixture.view().updateSelectedCoordinate(new GridCoordinate(3, 0));
+            fixture.viewModel().setSelectedAgentId(3L);
 
             fixture.view().table().getSortOrder().setAll(List.of(fixture.view().table().getColumns().getLast()));
 
@@ -273,7 +275,7 @@ final class AgentOverviewViewTest {
 
         FXTestSupport.runAndWait(() -> {
             fixture.viewModel().setAgentSelectionEnabled(true);
-            fixture.view().updateSelectedCoordinate(new GridCoordinate(1, 0));
+            fixture.viewModel().setSelectedAgentId(1L);
             layout(fixture);
             click(tableCell(fixture, 0), true);
             assertTrue(selectionModel.isEmpty());
@@ -347,6 +349,28 @@ final class AgentOverviewViewTest {
     }
 
     @Test
+    void testUpdateRowsKeepsMarkAndScrollPositionWhenAgentMoves() {
+        FXTestSupport.runAndWait(() -> {
+            Fixture fixture = createExpandedFixture(createRows(500));
+            fixture.viewModel().setSelectedAgentId(2L);
+            fixture.view().table().scrollTo(50);
+            layout(fixture);
+            List<AgentOverviewRow> movedRows = createRows(500).stream()
+                    .map(row -> new AgentOverviewRow(row.id(), new GridCoordinate(row.coordinate().x() + 1, 0),
+                            row.statusKey(), row.values()))
+                    .toList();
+
+            fixture.viewModel().setAgentRows(movedRows);
+            layout(fixture);
+
+            assertAll(
+                    () -> assertEquals(movedRows.get(1), fixture.view().table().getSelectionModel().getSelectedItem()),
+                    () -> assertEquals(50, firstVisibleRowIndex(fixture))
+            );
+        });
+    }
+
+    @Test
     void testUpdateRowsKeepsFirstVisibleRowWhenRowCountChanges() {
         FXTestSupport.runAndWait(() -> {
             Fixture fixture = createExpandedFixture(createRows(500));
@@ -397,7 +421,7 @@ final class AgentOverviewViewTest {
         FXTestSupport.runAndWait(() -> {
             Fixture fixture = createFixture();
             fixture.viewModel().setAgentSelectionEnabled(true);
-            fixture.view().updateSelectedCoordinate(new GridCoordinate(60, 0));
+            fixture.viewModel().setSelectedAgentId(60L);
 
             fixture.view().titledPane().setExpanded(true);
             fixture.viewModel().setAgentRows(createRows(500));

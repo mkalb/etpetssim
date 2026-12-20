@@ -507,8 +507,8 @@ final class MainViewModelTest {
             var selectedCell = fixture.mainViewModel().selectedGridCellProperty().get();
             assertAll(
                     () -> assertEquals(new GridCell<>(SELECTED_COORDINATE, expectedEntity), selectedCell),
-                    () -> assertEquals(expectedEntity, fixture.mainViewModel().lastSelectedEntityProperty().get()),
-                    () -> assertEquals(selectedCell, fixture.observationViewModel().selectedGridCellProperty().get())
+                    () -> assertEquals(selectedCell, fixture.observationViewModel().selectedGridCellProperty().get()),
+                    () -> assertEquals(1L, fixture.observationViewModel().getSelectedAgentId())
             );
             fixture.mainViewModel().shutdownSimulation();
         });
@@ -521,10 +521,7 @@ final class MainViewModelTest {
         FXTestSupport.runAndWait(() -> {
             fixture.mainViewModel().updateClickedCoordinate(SELECTED_COORDINATE);
 
-            assertAll(
-                    () -> assertNull(fixture.mainViewModel().selectedGridCellProperty().get()),
-                    () -> assertNull(fixture.mainViewModel().lastSelectedEntityProperty().get())
-            );
+            assertNull(fixture.mainViewModel().selectedGridCellProperty().get());
             fixture.mainViewModel().shutdownSimulation();
         });
     }
@@ -554,25 +551,6 @@ final class MainViewModelTest {
     }
 
     @Test
-    void testUpdateClickedCoordinateKeepsLastSelectedEntityWhenSelectionClears() throws InterruptedException {
-        Fixture fixture = createPausedFixture();
-
-        FXTestSupport.runAndWait(() -> {
-            fixture.mainViewModel().updateClickedCoordinate(SELECTED_COORDINATE);
-            var expectedEntity = fixture.mainViewModel().getCurrentGridModel().getEntity(SELECTED_COORDINATE);
-
-            fixture.controlViewModel().requestCancelButton();
-
-            assertAll(
-                    () -> assertEquals(SimulationState.CANCELED, fixture.mainViewModel().getSimulationState()),
-                    () -> assertNull(fixture.mainViewModel().selectedGridCellProperty().get()),
-                    () -> assertEquals(expectedEntity, fixture.mainViewModel().lastSelectedEntityProperty().get())
-            );
-            fixture.mainViewModel().shutdownSimulation();
-        });
-    }
-
-    @Test
     void testUpdateClickedCoordinateClearsSelectionWhenCellLookupFails() throws InterruptedException {
         Fixture fixture = createPausedFixture();
 
@@ -581,7 +559,10 @@ final class MainViewModelTest {
 
             fixture.mainViewModel().updateClickedCoordinate(COORDINATE_OUTSIDE_GRID);
 
-            assertNull(fixture.mainViewModel().selectedGridCellProperty().get());
+            assertAll(
+                    () -> assertNull(fixture.mainViewModel().selectedGridCellProperty().get()),
+                    () -> assertNull(fixture.observationViewModel().getSelectedAgentId())
+            );
             fixture.mainViewModel().shutdownSimulation();
         });
     }
@@ -603,8 +584,7 @@ final class MainViewModelTest {
                     () -> assertEquals(List.of(new GridCell<>(SELECTED_COORDINATE, ConwayEntity.DEAD)),
                             fixture.userAction().selectedCells()),
                     () -> assertEquals(new GridCell<>(SELECTED_COORDINATE, ConwayEntity.ALIVE),
-                            fixture.mainViewModel().selectedGridCellProperty().get()),
-                    () -> assertEquals(ConwayEntity.ALIVE, fixture.mainViewModel().lastSelectedEntityProperty().get())
+                            fixture.mainViewModel().selectedGridCellProperty().get())
             );
             fixture.mainViewModel().shutdownSimulation();
         });
@@ -1294,7 +1274,7 @@ final class MainViewModelTest {
     }
 
     @Test
-    void testUpdateAgentRowsFollowsStepsActionsAndRestart() throws InterruptedException {
+    void testUpdateAgentsFollowsStepsActionsAndRestart() throws InterruptedException {
         Fixture fixture = createPausedFixture();
         CountDownLatch stepExecuted = new CountDownLatch(1);
         List<Integer> stepsAtEvent = new ArrayList<>();
@@ -1334,7 +1314,7 @@ final class MainViewModelTest {
     }
 
     @Test
-    void testUpdateAgentRowsSkipsStepsWhileCollapsed() throws InterruptedException {
+    void testUpdateAgentsSkipsStepsWhileCollapsed() throws InterruptedException {
         Fixture fixture = createPausedFixture();
         CountDownLatch stepExecuted = new CountDownLatch(1);
 
@@ -1352,7 +1332,7 @@ final class MainViewModelTest {
 
     @ParameterizedTest
     @EnumSource(value = SimulationState.class, names = {"PAUSED", "CANCELED"})
-    void testUpdateAgentRowsKeepsRowsDuringBatch(SimulationState finalState) throws InterruptedException {
+    void testUpdateAgentsKeepsRowsDuringBatch(SimulationState finalState) throws InterruptedException {
         Fixture fixture = FXTestSupport.supplyAndWaitNonNull(MainViewModelTest::createFixture);
         CountDownLatch batchCompleted = new CountDownLatch(1);
         List<Integer> stepsDuringBatch = new ArrayList<>();
@@ -1391,7 +1371,7 @@ final class MainViewModelTest {
     }
 
     @Test
-    void testUpdateAgentRowsFollowsContinuousBatches() throws InterruptedException {
+    void testUpdateAgentsFollowsContinuousBatches() throws InterruptedException {
         Fixture fixture = FXTestSupport.supplyAndWaitNonNull(MainViewModelTest::createFixture);
         ObservationViewModel<?, ?, ?> observationViewModel = fixture.observationViewModel();
         CountDownLatch batchesCompleted = new CountDownLatch(2);

@@ -73,9 +73,6 @@ public final class SnakeMainView
     private static final double DEAD_FILL_BRIGHTNESS_FACTOR = 0.75d;
     private static final double DEAD_BORDER_BRIGHTNESS_FACTOR = 0.55d;
 
-    // Entity selected colors are derived from the alive colors as a white blend.
-    private static final double ALIVE_SELECTED_WHITE_BLEND_FACTOR = 0.3d;
-
     // Entity stroke widths
     private static final double WALL_STROKE_LINE_WIDTH = 0.5d;
     private static final double FOOD_STROKE_LINE_WIDTH = 2.0d;
@@ -92,7 +89,6 @@ public final class SnakeMainView
 
     private final SnakeEditToolBarViewModel editToolBarViewModel;
     private final SnakeColors aliveColors;
-    private final SnakeColors selectedColors;
     private final SnakeColors deadColors;
 
     public SnakeMainView(MainViewModel<SnakeEntity, GridCell<SnakeEntity>, WritableGridModel<SnakeEntity>,
@@ -118,20 +114,7 @@ public final class SnakeMainView
                 Objects.requireNonNull(headDescriptor.borderColor()),
                 Objects.requireNonNull(segmentDescriptor.color()),
                 Objects.requireNonNull(segmentDescriptor.borderColor()));
-        selectedColors = toSelectedColors(aliveColors);
         deadColors = toDeadColors(aliveColors);
-    }
-
-    private static SnakeColors toSelectedColors(SnakeColors aliveColors) {
-        return new SnakeColors(
-                toSelectedColor(aliveColors.head()),
-                toSelectedColor(aliveColors.headBorder()),
-                toSelectedColor(aliveColors.segment()),
-                toSelectedColor(aliveColors.segmentBorder()));
-    }
-
-    private static Color toSelectedColor(Color aliveColor) {
-        return aliveColor.interpolate(Color.WHITE, ALIVE_SELECTED_WHITE_BLEND_FACTOR);
     }
 
     private static SnakeColors toDeadColors(SnakeColors aliveColors) {
@@ -265,7 +248,7 @@ public final class SnakeMainView
 
     private void drawSnake(FXGridCanvasPainter painter, CellDimension cellDimension,
                            GridCoordinate headCoordinate, SnakeHead head) {
-        SnakeColors colors = resolveSnakeColors(head);
+        SnakeColors colors = head.isDead() ? deadColors : aliveColors;
         Color segmentStrokeColor = (cellDimension.edgeLength() >= SNAKE_SEGMENT_STROKE_EDGE_LENGTH_MIN)
                 ? colors.segmentBorder() : null;
         for (GridCoordinate coordinate : head.currentSegments()) {
@@ -277,17 +260,6 @@ public final class SnakeMainView
         } else {
             painter.drawCell(headCoordinate, colors.head(), null, NO_STROKE_LINE_WIDTH);
         }
-    }
-
-    private SnakeColors resolveSnakeColors(SnakeHead head) {
-        if (head.isDead()) {
-            return deadColors;
-        }
-        return isSelected(head) ? selectedColors : aliveColors;
-    }
-
-    private boolean isSelected(SnakeHead head) {
-        return Objects.equals(head, viewModel.lastSelectedEntityProperty().getValue());
     }
 
     private record SnakeColors(

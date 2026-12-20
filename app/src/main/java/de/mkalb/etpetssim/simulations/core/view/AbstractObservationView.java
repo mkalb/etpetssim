@@ -107,6 +107,7 @@ public abstract class AbstractObservationView<
         }
         selectedGridCellProperty = null;
         selectedGridCellListener = null;
+        selectedGridCell = null;
 
         for (StatisticsHistoryChartView chartView : statisticsHistoryChartViews) {
             chartView.shutdown();
@@ -219,33 +220,34 @@ public abstract class AbstractObservationView<
         selectedGridCellListener = (_, _, newCell) -> {
             selectedGridCell = newCell;
             handleSelectedGridCellChanged(newCell);
-            updateAgentOverviewSelection();
         };
         property.addListener(selectedGridCellListener);
     }
 
     /**
-     * Handles a change of the selected grid cell.
+     * Handles a change of the selected grid cell. It is also called with the same cell when its entity may have
+     * changed, e.g., after each step with a followed agent.
      *
      * <p>The default implementation updates the selected cell section visibility
      * and the standard coordinate and cell type labels; the cell type label shows the description of the
      * entity as its tooltip.
      * Override to add simulation-specific selected cell behavior.
      *
-     * @param gridCell the newly selected grid cell, or {@code null} if no cell is selected
+     * @param gridCell the selected grid cell, or {@code null} if no cell is selected
      */
     protected void handleSelectedGridCellChanged(@Nullable GC gridCell) {
         if (selectedCellSection != null) {
             boolean hasSelectedCell = (gridCell != null);
             selectedCellSection.setManaged(hasSelectedCell);
             selectedCellSection.setVisible(hasSelectedCell);
-            setUnknownValues(selectedCellCoordinateLabel, selectedCellTypeLabel);
-            selectedCellTypeLabel.setTooltip(null);
 
             if (hasSelectedCell) {
                 selectedCellCoordinateLabel.setText(gridCell.coordinate().toDisplayString());
                 entityDescriptorRegistry.findByDescriptorId(gridCell.entity().descriptorId())
-                        .ifPresent(this::setSelectedCellType);
+                        .ifPresentOrElse(this::setSelectedCellType, this::clearSelectedCellType);
+            } else {
+                setUnknownValues(selectedCellCoordinateLabel);
+                clearSelectedCellType();
             }
         }
     }
@@ -390,7 +392,6 @@ public abstract class AbstractObservationView<
         AgentOverviewView overviewView = new AgentOverviewView(viewModel, valueLabelKeys,
                 coordinate -> agentSelectionHandler.accept(coordinate));
         agentOverviewView = overviewView;
-        updateAgentOverviewSelection();
         return overviewView.titledPane();
     }
 
@@ -405,30 +406,33 @@ public abstract class AbstractObservationView<
     }
 
     /**
-     * Updates the step count and the generic metrics section with the latest statistics and extrema.
+     * Updates the step count and the generic metrics section with the latest statistics and extrema, and the selected
+     * cell section with the current values of the selected cell.
      * Called by {@link #initializeObservationLabels()} on simulation creation and by the main view
      * whenever a step has been executed or a user action has changed the simulation state.
      */
     final void updateObservationLabels() {
         updateStatusSectionLabel();
         updateGenericMetricSection();
+        // The listener is not notified when a followed agent stays on its cell
+        if (selectedGridCell != null) {
+            handleSelectedGridCellChanged(selectedGridCell);
+        }
     }
 
     final boolean hasSelectedGridCellListener() {
         return selectedGridCellListener != null;
     }
 
-    private void updateAgentOverviewSelection() {
-        if (agentOverviewView != null) {
-            agentOverviewView.updateSelectedCoordinate(
-                    (selectedGridCell == null) ? null : selectedGridCell.coordinate());
-        }
-    }
-
     private void setSelectedCellType(GridEntityDescriptor descriptor) {
         selectedCellTypeLabel.setText(descriptor.name());
         selectedCellTypeTooltip.setText(descriptor.description());
         selectedCellTypeLabel.setTooltip(selectedCellTypeTooltip);
+    }
+
+    private void clearSelectedCellType() {
+        setUnknownValues(selectedCellTypeLabel);
+        selectedCellTypeLabel.setTooltip(null);
     }
 
     private void updateGridSectionLabel() {

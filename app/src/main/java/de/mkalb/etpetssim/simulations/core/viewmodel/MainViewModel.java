@@ -38,7 +38,9 @@ import java.util.function.Consumer;
 /**
  * Main view model of the simulations that orchestrates timed and batch execution.
  *
- * <p>Coordinates the config, control, and observation view models, the notification, and the cell selection.
+ * <p>Coordinates the config, control, and observation view models, the notification, and the cell selection. A selected
+ * agent stays selected while the simulation is running: it is followed by its ID until it leaves the grid or an error
+ * occurs. A selected cell without an agent is cleared when the simulation is resumed or canceled.
  *
  * @param <ENT> entity type stored in grid cells
  * @param <GC>  grid cell type used for cell selection
@@ -77,11 +79,8 @@ public final class MainViewModel<
     private final ChangeListener<Boolean> actionButtonRequestedListener;
     private final ChangeListener<Boolean> cancelButtonRequestedListener;
     private final ChangeListener<SimulationState> simulationStateListener;
-    private final ChangeListener<@Nullable GridCoordinate> lastClickedCoordinateListener;
     private final ChangeListener<Boolean> agentOverviewExpandedListener;
-    private final ObjectProperty<@Nullable GridCoordinate> lastClickedCoordinate = new SimpleObjectProperty<>();
     private final ObjectProperty<@Nullable GC> selectedGridCell = new SimpleObjectProperty<>();
-    private final ObjectProperty<@Nullable ENT> lastSelectedEntity = new SimpleObjectProperty<>();
     private final BiFunction<GM, GridCoordinate, GC> selectedGridCellProvider;
     private final SimulationUserAction<ENT, GM, CON, STA, SM, CTX> simulationUserAction;
     private final BiFunction<GM, Integer, List<AgentOverviewRow>> agentRowProvider;
@@ -103,7 +102,7 @@ public final class MainViewModel<
     private Runnable simulationResetListener = NO_OP_SIMULATION_RESET_LISTENER;
 
     /**
-     * Creates a main view model for a simulation without an agent overview.
+     * Creates a main view model for a simulation without an agent overview, which does not follow a selected agent.
      *
      * @param simulationState          shared simulation state property
      * @param configViewModel          config view model
@@ -125,7 +124,7 @@ public final class MainViewModel<
     }
 
     /**
-     * Creates a main view model for a simulation with an agent overview.
+     * Creates a main view model for a simulation with an agent overview, which follows a selected agent.
      *
      * @param simulationState          shared simulation state property
      * @param configViewModel          config view model
@@ -135,7 +134,8 @@ public final class MainViewModel<
      * @param selectedGridCellProvider mapping from a clicked coordinate to the corresponding selected cell
      * @param simulationUserAction     user action applied to the current paused simulation state
      * @param agentRowProvider         mapping from the grid model and its step count to the immutable rows of the
-     *                                 agent overview, sorted by ID
+     *                                 agent overview, sorted by ID; a selected agent is identified and found by these
+     *                                 rows
      */
     public MainViewModel(ObjectProperty<SimulationState> simulationState,
                          AbstractConfigViewModel<CON> configViewModel,
@@ -190,6 +190,9 @@ public final class MainViewModel<
             if (newState != SimulationState.PAUSED) {
                 editToolBarViewModel.resetToSelectMode();
             }
+            if (newState == SimulationState.ERROR) {
+                clearSelection();
+            }
             observationViewModel.setAgentSelectionEnabled(isSelectionState(newState));
             if (!isBatchState(newState)) {
                 observationViewModel.setAgentRowsPending(false);
@@ -197,16 +200,7 @@ public final class MainViewModel<
         };
         simulationStateProperty().addListener(simulationStateListener);
 
-        // Initialize selected grid cell handling
         observationViewModel.bindSelectedGridCellProperty(selectedGridCell);
-        lastClickedCoordinateListener = (_, _, newValue) -> {
-            if ((newValue != null) && hasSimulationManager() && isSelectionState(getSimulationState())) {
-                refreshSelectedGridCell(getCurrentGridModel(), newValue);
-            } else {
-                selectedGridCell.set(null);
-            }
-        };
-        lastClickedCoordinate.addListener(lastClickedCoordinateListener);
 
         agentOverviewExpandedListener = (_, _, expanded) -> handleAgentOverviewExpanded(expanded);
         observationViewModel.agentOverviewExpandedProperty().addListener(agentOverviewExpandedListener);
@@ -249,21 +243,16 @@ public final class MainViewModel<
     }
 
     /**
-     * Exposes the selected grid cell resolved from the latest click.
+     * Exposes the selected grid cell.
+     *
+     * <p>The cell of a selected agent is updated after each step in timed mode and at the end of a batch run; during a
+     * batch run, it is the cell from before the run. A change listener is not notified when a followed agent stays
+     * on its cell, although its values may have changed.
      *
      * @return selected-cell property, nullable when no cell is selected
      */
     public ObjectProperty<@Nullable GC> selectedGridCellProperty() {
         return selectedGridCell;
-    }
-
-    /**
-     * Exposes the entity of the last non-null selected cell.
-     *
-     * @return last-selected entity property
-     */
-    public ObjectProperty<@Nullable ENT> lastSelectedEntityProperty() {
-        return lastSelectedEntity;
     }
 
     public BooleanProperty editModeActiveProperty() {
@@ -368,14 +357,12 @@ public final class MainViewModel<
 
         controlViewModel.actionButtonRequestedProperty().removeListener(actionButtonRequestedListener);
         controlViewModel.cancelButtonRequestedProperty().removeListener(cancelButtonRequestedListener);
-        lastClickedCoordinate.removeListener(lastClickedCoordinateListener);
         simulationStateProperty().removeListener(simulationStateListener);
         observationViewModel.selectedGridCellProperty().unbind();
         observationViewModel.agentOverviewExpandedProperty().removeListener(agentOverviewExpandedListener);
 
         editToolBarViewModel.resetToSelectMode();
-        resetSelectedProperties();
-        resetClickedCoordinate();
+        clearSelection();
         stopTimer();
         cancelInitialization();
         cancelBatch();
@@ -440,17 +427,20 @@ public final class MainViewModel<
     }
 
     /**
-     * Stores a new last-clicked coordinate, which selects the cell at this coordinate if the simulation state allows a
-     * selection.
+     * Selects the cell at the clicked coordinate and its agent, if any; ignores the click if the simulation state does
+     * not allow a selection or the cell is already selected.
      *
-     * @param coordinate new coordinate
+     * @param coordinate clicked coordinate
      */
     public void updateClickedCoordinate(GridCoordinate coordinate) {
-        if (selectedGridCell.get() == null) {
-            // A click during a run selects nothing, but the same cell must be selectable after the run
-            lastClickedCoordinate.set(null);
+        var manager = simulationManager;
+        if ((manager == null) || !isSelectionState(getSimulationState())) {
+            return;
         }
-        lastClickedCoordinate.set(coordinate);
+        GC currentSelectedCell = selectedGridCell.get();
+        if ((currentSelectedCell == null) || !currentSelectedCell.coordinate().equals(coordinate)) {
+            selectGridCell(manager, coordinate);
+        }
     }
 
     /**
@@ -473,9 +463,9 @@ public final class MainViewModel<
                     + ((currentSelectedCell != null) ? currentSelectedCell.toDisplayString() : "null"));
             simulationUserAction.apply(manager, context, currentSelectedCell);
             if (currentSelectedCell != null) {
-                refreshSelectedGridCell(manager.currentGridModel(), currentSelectedCell.coordinate());
+                selectGridCell(manager, currentSelectedCell.coordinate());
             }
-            updateAgentRows();
+            updateAgents();
             return true;
         } else {
             AppLogger.errorf("%s: Failed to apply user action: invalid state, "
@@ -536,25 +526,32 @@ public final class MainViewModel<
                 || !NO_OP_SIMULATION_RESET_LISTENER.equals(simulationResetListener);
     }
 
-    private void resetClickedCoordinate() {
-        lastClickedCoordinate.set(null);
-    }
-
-    private void resetSelectedProperties() {
+    private void clearSelection() {
         selectedGridCell.set(null);
-        lastSelectedEntity.set(null);
+        observationViewModel.setSelectedAgentId(null);
     }
 
-    private void refreshSelectedGridCell(GM currentGridModel, GridCoordinate coordinate) {
+    private void clearSelectionWithoutAgent() {
+        if (observationViewModel.getSelectedAgentId() == null) {
+            clearSelection();
+        }
+    }
+
+    private void selectGridCell(SM manager, GridCoordinate coordinate) {
         try {
-            var cell = selectedGridCellProvider.apply(currentGridModel, coordinate);
+            var cell = selectedGridCellProvider.apply(manager.currentGridModel(), coordinate);
+            Long agentId = createAgentRows(manager).stream()
+                    .filter(row -> row.coordinate().equals(coordinate))
+                    .map(AgentOverviewRow::id)
+                    .findFirst()
+                    .orElse(null);
             selectedGridCell.set(cell);
-            lastSelectedEntity.set(cell.entity());
+            observationViewModel.setSelectedAgentId(agentId);
             AppLogger.infof("%s: Cell selected: %s", LOG_COMPONENT, cell.toDisplayString());
         } catch (RuntimeException e) {
             AppLogger.errorf(e, "%s: Failed to determine selected cell: coordinate=%s", LOG_COMPONENT,
                     coordinate.toDisplayString());
-            selectedGridCell.set(null);
+            clearSelection();
         }
     }
 
@@ -577,7 +574,7 @@ public final class MainViewModel<
 
     private void handleCancelButton() {
         setNotificationType(SimulationNotificationType.NONE);
-        resetClickedCoordinate();
+        clearSelectionWithoutAgent();
 
         switch (getSimulationState()) {
             case INITIALIZING -> {
@@ -612,8 +609,7 @@ public final class MainViewModel<
 
     private void handleStartAction() {
         setNotificationType(SimulationNotificationType.NONE);
-        resetClickedCoordinate();
-        resetSelectedProperties();
+        clearSelection();
 
         observationViewModel.resetStatistics();
         observationViewModel.setAgentRows(List.of());
@@ -645,8 +641,6 @@ public final class MainViewModel<
     }
 
     private void handlePauseAction() {
-        resetClickedCoordinate();
-
         if (getSimulationState() == SimulationState.RUNNING_TIMED) {
             setSimulationState(SimulationState.PAUSED);
             logSimulationInfo("Simulation (timer) was paused by the user");
@@ -662,7 +656,7 @@ public final class MainViewModel<
 
     private void handleResumeAction() {
         setNotificationType(SimulationNotificationType.NONE);
-        resetClickedCoordinate();
+        clearSelectionWithoutAgent();
 
         configureSimulationTimeout(controlViewModel.isModeTimed(), controlViewModel.stepDurationProperty().getValue());
         if (controlViewModel.isModeTimed()) {
@@ -725,7 +719,7 @@ public final class MainViewModel<
             simulationManager = manager;
             configureSimulationTimeout(request.timedMode(), request.stepDurationMillis());
             updateObservationStatistics(manager.statistics());
-            updateAgentRows();
+            updateAgents();
             simulationInitializedListener.run();
 
             long durationMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startNanos);
@@ -814,7 +808,7 @@ public final class MainViewModel<
             }
 
             long startViewNanos = System.nanoTime();
-            updateAgentRows();
+            updateAgents();
             simulationStepListener.accept(new SimulationStepEvent(false, simulationManager.stepCount(), false));
             long durationViewMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startViewNanos);
 
@@ -909,7 +903,7 @@ public final class MainViewModel<
                             }
                         }
                         updateObservationStatistics(statistics);
-                        updateAgentRows();
+                        updateAgents();
                         simulationStepListener.accept(stepEvent);
                         if (restartBatchIfPossible && !executionResult.isFinished()) {
                             setSimulationState(SimulationState.RUNNING_BATCH);
@@ -938,14 +932,14 @@ public final class MainViewModel<
                             }
                         }
                         updateObservationStatistics(statistics);
-                        updateAgentRows();
+                        updateAgents();
                         simulationStepListener.accept(stepEvent);
                     } else if (getSimulationState() == SimulationState.CANCELLING_BATCH) {
                         setSimulationState(SimulationState.CANCELED);
                         logSimulationInfo("Simulation (batch) finished: transition=CANCELLING_BATCH -> CANCELED, "
                                 + "count=" + count + ", executionResult=" + executionResult);
                         updateObservationStatistics(statistics);
-                        updateAgentRows();
+                        updateAgents();
                         simulationStepListener.accept(stepEvent);
                     } else if (getSimulationState() == SimulationState.SHUTTING_DOWN) {
                         logSimulationInfo("Simulation (batch) finished: state=SHUTTING_DOWN, count=" + count
@@ -1048,21 +1042,45 @@ public final class MainViewModel<
         } else if (isBatchState(getSimulationState())) {
             observationViewModel.setAgentRowsPending(true);
         } else {
-            updateAgentRows();
+            updateAgents();
         }
     }
 
+    private List<AgentOverviewRow> createAgentRows(SM manager) {
+        return agentRowProvider.apply(manager.currentGridModel(), manager.stepCount());
+    }
+
     /**
-     * Updates the rows of the agent overview from the current model; keeps the rows if the overview is collapsed or
-     * the simulation state does not allow reading the model.
+     * Updates the selected cell to the current cell of the selected agent and, if the agent overview is expanded, its
+     * rows. Both share one read of the model, which is omitted if neither is needed or the simulation state does not
+     * allow reading the model.
      */
-    private void updateAgentRows() {
+    private void updateAgents() {
         var manager = simulationManager;
-        if ((manager != null)
-                && observationViewModel.isAgentOverviewExpanded()
-                && isModelReadable(getSimulationState())) {
-            observationViewModel.setAgentRows(agentRowProvider.apply(manager.currentGridModel(), manager.stepCount()));
+        Long selectedAgentId = observationViewModel.getSelectedAgentId();
+        boolean overviewExpanded = observationViewModel.isAgentOverviewExpanded();
+        if ((manager == null)
+                || ((selectedAgentId == null) && !overviewExpanded)
+                || !isModelReadable(getSimulationState())) {
+            return;
         }
+        List<AgentOverviewRow> rows = createAgentRows(manager);
+        if (selectedAgentId != null) {
+            followSelectedAgent(manager.currentGridModel(), rows, selectedAgentId);
+        }
+        if (overviewExpanded) {
+            observationViewModel.setAgentRows(rows);
+        }
+    }
+
+    private void followSelectedAgent(GM currentGridModel, List<AgentOverviewRow> rows, long agentId) {
+        for (AgentOverviewRow row : rows) {
+            if (row.id() == agentId) {
+                selectedGridCell.set(selectedGridCellProvider.apply(currentGridModel, row.coordinate()));
+                return;
+            }
+        }
+        clearSelection();
     }
 
     private void logSimulationInfo(String message) {

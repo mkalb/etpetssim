@@ -110,6 +110,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 final class AbstractMainViewTest {
 
     private static final GridCoordinate SELECTED_COORDINATE = new GridCoordinate(1, 2);
+    private static final GridCoordinate MOVED_COORDINATE = new GridCoordinate(1, 3);
+    private static final GridCoordinate SECOND_MOVED_COORDINATE = new GridCoordinate(1, 4);
+    private static final long SLOW_DRAW_MILLIS = 100L;
     private static final String TOOL_ID_GLOBAL = "test.global";
     private static final String TOOL_ID_OPTION = "test.option";
     private static final String TOOL_ID_OTHER = "test.other";
@@ -1013,6 +1016,81 @@ final class AbstractMainViewTest {
     }
 
     @Test
+    void testHandleSimulationStepKeepsMarkerWhileDrawsAreSkipped() throws InterruptedException {
+        RecordingMainView view = startPausedAndAwaitInitialDraw();
+
+        FXTestSupport.runAndWait(() -> {
+            ControlViewModel controlViewModel = view.controlViewModel();
+            controlViewModel.simulationExecutionModeProperty().setValue(SimulationExecutionMode.TIMED);
+            controlViewModel.stepDurationProperty().setValue(50);
+            controlViewModel.requestActionButton();
+            var selectedGridCell = view.viewModel.selectedGridCellProperty();
+            CanvasPainters painters = view.painters();
+            assertNotNull(painters);
+            view.setDrawDurationMillis(SLOW_DRAW_MILLIS);
+
+            selectedGridCell.set(new GridCell<>(MOVED_COORDINATE, ConwayEntity.ALIVE));
+            List<GridCoordinate> markedBeforeDraw = List.copyOf(view.selectedCoordinates());
+            for (int stepCount = 1; stepCount <= 2; stepCount++) {
+                view.handleSimulationStep(new SimulationStepEvent(false, stepCount, false));
+            }
+            List<GridCoordinate> markedAfterDraws = List.copyOf(view.selectedCoordinates());
+            painters.overlay().drawPixelDirect(200, 200, Color.LIME);
+            selectedGridCell.set(new GridCell<>(SECOND_MOVED_COORDINATE, ConwayEntity.ALIVE));
+            view.handleSimulationStep(new SimulationStepEvent(false, 3, false));
+            int lastDrawnStepWhileSkipped = view.lastDrawnStepCount();
+            List<GridCoordinate> markedWhileSkipped = List.copyOf(view.selectedCoordinates());
+            Color overlayColorWhileSkipped =
+                    view.overlayCanvas().snapshot(null, null).getPixelReader().getColor(200, 200);
+            view.handleSimulationStep(new SimulationStepEvent(false, 4, true));
+
+            assertAll(
+                    () -> assertEquals(List.of(), markedBeforeDraw),
+                    () -> assertEquals(List.of(MOVED_COORDINATE, MOVED_COORDINATE), markedAfterDraws),
+                    () -> assertEquals(2, lastDrawnStepWhileSkipped),
+                    () -> assertEquals(markedAfterDraws, markedWhileSkipped),
+                    () -> assertEquals(Color.LIME, overlayColorWhileSkipped),
+                    () -> assertEquals(SECOND_MOVED_COORDINATE, view.selectedCoordinates().getLast()),
+                    () -> assertEquals(3, view.selectedCoordinates().size())
+            );
+            view.shutdownSimulation();
+        });
+    }
+
+    @Test
+    void testHandleSimulationStepClearsMarkerWhenSelectionEnds() throws InterruptedException {
+        RecordingMainView view = startPausedAndAwaitInitialDraw();
+
+        FXTestSupport.runAndWait(() -> {
+            ControlViewModel controlViewModel = view.controlViewModel();
+            controlViewModel.simulationExecutionModeProperty().setValue(SimulationExecutionMode.TIMED);
+            controlViewModel.stepDurationProperty().setValue(50);
+            controlViewModel.requestActionButton();
+            var selectedGridCell = view.viewModel.selectedGridCellProperty();
+            view.setDrawDurationMillis(SLOW_DRAW_MILLIS);
+            selectedGridCell.set(new GridCell<>(MOVED_COORDINATE, ConwayEntity.ALIVE));
+            for (int stepCount = 1; stepCount <= 2; stepCount++) {
+                view.handleSimulationStep(new SimulationStepEvent(false, stepCount, false));
+            }
+
+            selectedGridCell.set(null);
+            List<GridCoordinate> clearedBeforeStep = List.copyOf(view.clearedCoordinates());
+            view.handleSimulationStep(new SimulationStepEvent(false, 3, false));
+            int lastDrawnStepWhileSkipped = view.lastDrawnStepCount();
+            List<GridCoordinate> clearedWhileSkipped = List.copyOf(view.clearedCoordinates());
+            view.handleSimulationStep(new SimulationStepEvent(false, 4, true));
+
+            assertAll(
+                    () -> assertEquals(List.of(), clearedBeforeStep),
+                    () -> assertEquals(2, lastDrawnStepWhileSkipped),
+                    () -> assertEquals(List.of(), clearedWhileSkipped),
+                    () -> assertEquals(List.of(MOVED_COORDINATE), view.clearedCoordinates())
+            );
+            view.shutdownSimulation();
+        });
+    }
+
+    @Test
     void testRegisterNotificationListener() {
         FXTestSupport.runAndWait(() -> {
             RecordingMainView view = createRecordingMainView();
@@ -1057,7 +1135,9 @@ final class AbstractMainViewTest {
         private final List<CellDimension> initializedCellDimensions = new ArrayList<>();
         private final List<DrawCall> drawCalls = new ArrayList<>();
         private final List<GridCoordinate> selectedCoordinates = new ArrayList<>();
+        private final List<GridCoordinate> clearedCoordinates = new ArrayList<>();
         private volatile CountDownLatch drawLatch = new CountDownLatch(0);
+        private long drawDurationMillis;
 
         RecordingMainView(MainViewModel<ConwayEntity, GridCell<ConwayEntity>, WritableGridModel<ConwayEntity>,
                                   ConwayConfig, ConwayStatistics, ConwaySimulationManager,
@@ -1086,6 +1166,10 @@ final class AbstractMainViewTest {
             return latch;
         }
 
+        void setDrawDurationMillis(long drawDurationMillis) {
+            this.drawDurationMillis = drawDurationMillis;
+        }
+
         List<ConwayConfig> initializedConfigs() {
             return initializedConfigs;
         }
@@ -1102,6 +1186,10 @@ final class AbstractMainViewTest {
             return selectedCoordinates;
         }
 
+        List<GridCoordinate> clearedCoordinates() {
+            return clearedCoordinates;
+        }
+
         @NonNull
         @Override
         protected List<SimulationUserActionDescriptor<ConwayUserActionContext>> createUserActionDescriptors() {
@@ -1116,6 +1204,8 @@ final class AbstractMainViewTest {
                                                      GridCell<ConwayEntity> newGridCell) {
             if (newGridCell != null) {
                 selectedCoordinates.add(newGridCell.coordinate());
+            } else if (oldGridCell != null) {
+                clearedCoordinates.add(oldGridCell.coordinate());
             }
         }
 
@@ -1132,6 +1222,10 @@ final class AbstractMainViewTest {
                                       @NonNull WritableGridModel<ConwayEntity> currentGridModel,
                                       int stepCount,
                                       int lastDrawnStepCount) {
+            long endNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(drawDurationMillis);
+            while (System.nanoTime() < endNanos) {
+                Thread.onSpinWait();
+            }
             drawCalls.add(new DrawCall(stepCount, lastDrawnStepCount));
             drawLatch.countDown();
         }

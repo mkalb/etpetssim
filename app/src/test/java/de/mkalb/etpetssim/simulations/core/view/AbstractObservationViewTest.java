@@ -34,6 +34,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -154,6 +155,21 @@ final class AbstractObservationViewTest {
                     () -> assertTrue(registeredBeforeShutdown),
                     () -> assertFalse(view.hasSelectedGridCellListener())
             );
+        });
+    }
+
+    @Test
+    void testShutdownObservationForgetsSelectedCell() {
+        FXTestSupport.runAndWait(() -> {
+            TestObservationView view = createView();
+            view.registerSelectedCellListener(view.viewModel.selectedGridCellProperty());
+            var selectedCell = new GridCell<>(SELECTED_COORDINATE, ConwayEntity.ALIVE);
+            view.viewModel.selectedGridCellProperty().set(selectedCell);
+
+            view.shutdownObservation();
+            view.initializeObservationLabels();
+
+            assertEquals(List.of(selectedCell), view.handledCells());
         });
     }
 
@@ -460,6 +476,44 @@ final class AbstractObservationViewTest {
         });
     }
 
+    @Test
+    void testUpdateObservationLabelsUpdatesUnchangedSelectedCell() {
+        FXTestSupport.runAndWait(() -> {
+            TestObservationView view = createView();
+            view.registerSelectedCellListener(view.viewModel.selectedGridCellProperty());
+            view.updateObservationLabels();
+            List<GridCell<ConwayEntity>> cellsWithoutSelection = List.copyOf(view.handledCells());
+            var selectedCell = new GridCell<>(SELECTED_COORDINATE, ConwayEntity.ALIVE);
+            view.viewModel.selectedGridCellProperty().set(selectedCell);
+
+            view.updateObservationLabels();
+
+            assertAll(
+                    () -> assertEquals(List.of(), cellsWithoutSelection),
+                    () -> assertEquals(List.of(selectedCell, selectedCell), view.handledCells())
+            );
+        });
+    }
+
+    @Test
+    void testUpdateObservationLabelsKeepsTooltipOfSelectedCell() {
+        FXTestSupport.runAndWait(() -> {
+            TestObservationView view = createView();
+            view.registerSelectedCellListener(view.viewModel.selectedGridCellProperty());
+            Label cellTypeLabel = cell(view.createSelectedCellSection(), 1, 1);
+            view.viewModel.selectedGridCellProperty().set(new GridCell<>(SELECTED_COORDINATE, ConwayEntity.ALIVE));
+            List<Tooltip> changedTooltips = new ArrayList<>();
+            cellTypeLabel.tooltipProperty().addListener((_, _, tooltip) -> changedTooltips.add(tooltip));
+
+            view.updateObservationLabels();
+
+            assertAll(
+                    () -> assertNotNull(cellTypeLabel.getTooltip()),
+                    () -> assertEquals(List.of(), changedTooltips)
+            );
+        });
+    }
+
     private record TestStatistics(GridStructure gridStructure, int stepCount, int aliveCells, int deadCells,
                                   int changedCells)
             implements SimulationStatistics {
@@ -468,9 +522,23 @@ final class AbstractObservationViewTest {
     private static final class TestObservationView
             extends AbstractObservationView<ConwayEntity, GridCell<ConwayEntity>, TestStatistics> {
 
+        private final List<GridCell<ConwayEntity>> handledCells = new ArrayList<>();
+
         TestObservationView(ObservationViewModel<ConwayEntity, GridCell<ConwayEntity>, TestStatistics> viewModel,
                             GridEntityDescriptorRegistry entityDescriptorRegistry) {
             super(viewModel, entityDescriptorRegistry);
+        }
+
+        List<GridCell<ConwayEntity>> handledCells() {
+            return handledCells;
+        }
+
+        @Override
+        protected void handleSelectedGridCellChanged(GridCell<ConwayEntity> gridCell) {
+            super.handleSelectedGridCellChanged(gridCell);
+            if (gridCell != null) {
+                handledCells.add(gridCell);
+            }
         }
 
         @NonNull
