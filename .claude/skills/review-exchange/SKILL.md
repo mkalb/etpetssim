@@ -13,6 +13,14 @@ subagent or `/code-review` in Claude Code) use the other tiers in "Review Tiers"
 
 ## Write a review to the file
 
+- Determine the scope from the request. Every scope includes new, changed, and deleted files:
+    - **Uncommitted changes** (default on `main`): staged and unstaged changes (`git diff HEAD`) and untracked files
+      (`git status --untracked-files=all`), which no diff shows; read them completely. Review only the staged
+      (`git diff --cached`) or only the unstaged changes (`git diff` and untracked files) when asked to.
+    - **Feature branch** (default on any other branch): all commits of the branch and its uncommitted changes, i.e.,
+      `git diff <base>` with the commit that `git merge-base main HEAD` prints, and untracked files. List the commits
+      with `git log --oneline main..HEAD`.
+    - **Commits or files:** a commit (`git show <commit>`), a range (`git diff <from>..<to>`), or specific files.
 - Before reviewing, identify every rule in `.claude/rules` whose `paths` match files in the review scope. Read each
   applicable rule file completely, even if a reference or a summary is already in context. If a tool truncates a
   file, read the remaining sections until the entire file has been read.
@@ -20,8 +28,9 @@ subagent or `/code-review` in Claude Code) use the other tiers in "Review Tiers"
   completely, state this limitation in the review block; do not present the review as complete.
 - Only append one block at the end. Never change or remove existing blocks.
 - Do not modify source files or run `git add`, `git commit`, or `git stash`.
-- Start the block with the header `## Review YYYY-MM-DD - <agent and model> - <scope>`, where the scope is the staged
-  changes, a commit or range, or specific files.
+- Start the block with the header `## Review YYYY-MM-DD - <agent and model> - <scope>`, where the scope names what was
+  reviewed (e.g., `uncommitted changes`, `staged changes`, `branch 73-grid-export with uncommitted changes`, or a
+  commit or range).
 - List findings by severity, highest first, each with its severity, file, symbol or quoted line, problem, and
   suggested fix; line numbers may become outdated.
 

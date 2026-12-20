@@ -185,8 +185,8 @@ sections apply as well.
 
 ### Commits and Branches
 
-- Do not commit, create branches, or run destructive git commands unless explicitly asked; the exceptions for feature
-  branches are in "Feature Branches".
+- Do not commit, create branches, or run destructive git commands unless explicitly asked; "Feature Branches" defines
+  when an agent creates a feature branch without being asked and what each confirmation there covers.
 - When asked to commit outside a feature branch, commit on the current branch (usually `main`); do not create a
   branch first. This overrides any default to branch first.
 - Changes reach `main` in one of two ways:
@@ -208,17 +208,24 @@ sections apply as well.
   `main` that matches `origin/main` or is ahead of it; if it is behind or has diverged, ask first. If it is ahead and
   the branch will end in a pull request (user-visible changes), propose pushing `main` first. A branch without an
   issue gets a name agreed with the maintainer; deleting a branch needs confirmation.
-- **Work:** Commit on the feature branch without being asked; do not push it. Keep the commits few and meaningful,
-  because a pull request sums up the change in its title; usually do not split the pending changes within one file
-  into several commits (e.g., by partial staging).
+- **Work:** Do not commit before the maintainer has tested or checked the change and agreed to the commit; if the
+  agreement is not explicit, ask. Until then, the changed files stay uncommitted for the maintainer's work in the IDE
+  (e.g., reformatting and inspections). After self-polish, stage the files of the change with `git add` as a baseline,
+  report that it is ready for testing, and propose a review if "Review Tiers" calls for one. Before each round of
+  fixes, stage the current state of the change, including the maintainer's edits, as the new baseline; leave the fixes
+  unstaged, so that `git diff` and new files in `git status` show only the last round. Before the commit, read changes
+  made since the last self-polish and run the relevant checks; then stage and commit the whole change, but leave out
+  unrelated changes and mention them. For work that spans several commits, do this for each completed step. Do not push
+  the branch. Keep the commits few and meaningful, because a pull request sums up the change in its title; usually do
+  not split the pending changes within one file into several commits (e.g., by partial staging).
 - **Finish:** On a feature branch, the agent's own changes are those since `git merge-base main HEAD`, including
   uncommitted changes and new files from `git status`; self-polish reads them, and a reviewer gets this scope
-  explicitly. After self-polish and the agreed reviews, run `git fetch` and compare `main` with `origin/main`
-  (`git rev-list --left-right --count main...origin/main` prints the commits ahead and behind): if `main` is only
-  behind, fast-forward it with `git fetch . origin/main:main`; if it has diverged, stop and ask. Then read the
-  branch's commits (`git log --oneline main..HEAD`): if later commits only fix or polish earlier commits of the branch
-  (e.g., review fixes, `@SuppressWarnings`, wording, or test corrections), propose combining them into one commit,
-  or a few meaningful ones, in the same proposal as the way into `main`; the confirmation covers
+  explicitly. After self-polish, the agreed reviews, and the last commit (see "Work"), run `git fetch` and compare
+  `main` with `origin/main` (`git rev-list --left-right --count main...origin/main` prints the commits ahead and
+  behind): if `main` is only behind, fast-forward it with `git fetch . origin/main:main`; if it has diverged, stop and
+  ask. Then read the branch's commits (`git log --oneline main..HEAD`): if later commits only fix or polish earlier
+  commits of the branch (e.g., review fixes, `@SuppressWarnings`, wording, or test corrections), propose combining
+  them into one commit, or a few meaningful ones, in the same proposal as the way into `main`; the confirmation covers
   `git reset --soft $(git merge-base main HEAD)` and a new commit whose message describes the whole change. Choose
   the way into `main` from the changes and the issue, propose it to the maintainer, and wait for confirmation; if
   unsure which way applies, ask:
