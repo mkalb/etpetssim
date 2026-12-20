@@ -40,6 +40,7 @@ public final class AppLocalizationKeys {
     public static final String ARGS_HELP_TITLE = "args.help.title";
     public static final String ARGS_LOCALE = "args.locale";
     public static final String ARGS_LOG_CONSOLE = "args.logconsole";
+    public static final String ARGS_LOG_DIR = "args.logdir";
     public static final String ARGS_LOG_FILE = "args.logfile";
     public static final String ARGS_LOG_LEVEL = "args.loglevel";
     public static final String ARGS_SIMULATION = "args.simulation";

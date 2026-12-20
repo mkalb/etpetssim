@@ -1,6 +1,6 @@
 # Interaction of Claude Code with the Application
 
-**Status:** idea (idea 2 is planned for the 1.0 release in #228; the other ideas are not planned, after the 1.0 release)
+**Status:** idea (idea 2 is done in #228; the other ideas are not planned, after the 1.0 release)
 
 **Related issues:** #228 (idea 2); related: #43 and #44 (configuration files), #58 (export of the statistics
 history), #81 (Claude Code mods and plugins), #125 (PNG export, done), #155 (performance and stability), #194
@@ -33,7 +33,7 @@ Open questions:
 
 ### Idea 2: Log File in the Repository
 
-Tracked in #228: the argument `--log-dir=<path>` sets the directory of the log file, and development runs write their
+Done in #228: the argument `--log-dir=<path>` sets the directory of the log file, and development runs write their
 log to `.exchange/logs/`, where Claude Code can read it.
 
 ### Idea 3: Temporary Runs of Parts of the Application

@@ -41,7 +41,7 @@ Other locations:
   renaming a rule, add or update its reference file with a matching `applyTo`.
 - `.exchange`: optional local folder for exchanging temporary files between the maintainer and agents (e.g.,
   `.exchange/review.md` of the `review-exchange` skill). It is ignored by Git and may be missing; create it when
-  needed.
+  needed. `.exchange/logs/` contains the log of the last development run, also when the maintainer started it.
 
 ## Package Boundaries
 
@@ -85,7 +85,10 @@ the rule file, the test, and the overview together.
       selected tests.
     - `app:javadoc` after changing Javadoc in main sources; it fails on any warning except missing comments and tags.
     - `app:build` for tests and distribution; `clean app:distZip` for a clean distribution ZIP.
-    - `app:run` only when running the JavaFX application is necessary.
+    - `app:run` only when running the JavaFX application is necessary; start it with
+      `--args="--log-file --log-dir=../.exchange/logs"` (plus other application arguments as needed) and read the log
+      in `.exchange/logs/`. The path starts with `..`, because `app:run` runs in the directory `app`. If another
+      instance is already running, the log goes to `ExtraterrestrialPetsSimulation.log.1` instead.
 - Run relevant checks when practical; if verification is skipped or blocked, say so briefly.
 - Prefer plain Gradle configuration over new Gradle plugins or build dependencies; propose one only when it is
   necessary, and name its cost.

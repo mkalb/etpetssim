@@ -10,7 +10,7 @@
       },
       "args": [
         "app:run",
-        "--args=--locale=en_US --log-console --log-level=INFO"
+        "--args=--locale=en_US --log-console --log-file --log-dir=../.exchange/logs --log-level=INFO"
       ],
       "problemMatcher": []
     },
@@ -23,7 +23,7 @@
       },
       "args": [
         "app:run",
-        "--args=--locale=de_DE --log-console --log-level=INFO"
+        "--args=--locale=de_DE --log-console --log-file --log-dir=../.exchange/logs --log-level=INFO"
       ],
       "problemMatcher": []
     },
@@ -36,7 +36,7 @@
       },
       "args": [
         "app:run",
-        "--args=--locale=de_DE --log-console --log-level=INFO --simulation=lab"
+        "--args=--locale=de_DE --log-console --log-file --log-dir=../.exchange/logs --log-level=INFO --simulation=lab"
       ],
       "problemMatcher": []
     },
@@ -90,8 +90,8 @@
     {
       "id": "appRunArgs",
       "type": "promptString",
-      "description": "Command-line arguments for the app (example: --locale=en_US --log-console --log-level=INFO)",
-      "default": "--locale=en_US --log-console --log-level=INFO"
+      "description": "Command-line arguments for the app (example: --locale=en_US --log-console --log-file --log-dir=../.exchange/logs --log-level=INFO)",
+      "default": "--locale=en_US --log-console --log-file --log-dir=../.exchange/logs --log-level=INFO"
     }
   ]
 }
