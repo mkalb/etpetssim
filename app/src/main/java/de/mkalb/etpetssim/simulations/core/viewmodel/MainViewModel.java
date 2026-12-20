@@ -88,7 +88,6 @@ public final class MainViewModel<
     private @Nullable SM simulationManager;
     private @Nullable Future<?> initializationFuture;
     private @Nullable Future<?> batchFuture;
-    private volatile @Nullable Thread batchThread;
     private long lifecycleGeneration;
     private boolean disposed;
     private @Nullable SimulationShutdownHandle shutdownHandle;
@@ -172,16 +171,16 @@ public final class MainViewModel<
 
         actionButtonRequestedListener = (_, _, newVal) -> {
             if (newVal) {
-                handleActionButton();
-                controlViewModel.actionButtonRequestedProperty().set(false);
+                handleButtonRequest(controlViewModel.actionButtonRequestedProperty(), this::handleActionButton,
+                        "action");
             }
         };
         controlViewModel.actionButtonRequestedProperty().addListener(actionButtonRequestedListener);
 
         cancelButtonRequestedListener = (_, _, newVal) -> {
             if (newVal) {
-                handleCancelButton();
-                controlViewModel.cancelButtonRequestedProperty().set(false);
+                handleButtonRequest(controlViewModel.cancelButtonRequestedProperty(), this::handleCancelButton,
+                        "cancel");
             }
         };
         controlViewModel.cancelButtonRequestedProperty().addListener(cancelButtonRequestedListener);
@@ -555,6 +554,25 @@ public final class MainViewModel<
         }
     }
 
+    /**
+     * Handles a button request and resets the request property afterward, also if handling fails, so that later
+     * requests change the property again and are not ignored.
+     *
+     * @param request    request property of the button
+     * @param handler    handler of the request
+     * @param buttonName name of the button for the log
+     */
+    private void handleButtonRequest(BooleanProperty request, Runnable handler, String buttonName) {
+        try {
+            handler.run();
+        } catch (RuntimeException e) {
+            AppLogger.errorf(e, "%s: Failed to handle %s button: state=%s", LOG_COMPONENT, buttonName,
+                    getSimulationState());
+        } finally {
+            request.set(false);
+        }
+    }
+
     private void handleActionButton() {
         if (!getSimulationState().isRunning() && (isTimerRunning() || isBatchRunning())) {
             throw new IllegalStateException("simulationState must be RUNNING_TIMED or RUNNING_BATCH, but was: "
@@ -856,7 +874,6 @@ public final class MainViewModel<
         ++lifecycleGeneration;
         long generation = lifecycleGeneration;
         batchFuture = lifecycleExecutor.submit(() -> {
-            batchThread = Thread.currentThread();
             try {
                 var manager = simulationManager;
                 if (manager == null) {
@@ -885,6 +902,7 @@ public final class MainViewModel<
                     if (!isActiveTask(generation)) {
                         return;
                     }
+                    batchFuture = null;
                     if (getSimulationState() == SimulationState.RUNNING_BATCH) {
                         if (executorFinished) {
                             setSimulationState(SimulationState.FINISHED);
@@ -956,20 +974,26 @@ public final class MainViewModel<
                     if (!isActiveTask(generation)) {
                         return;
                     }
+                    batchFuture = null;
                     setNotificationType(SimulationNotificationType.EXCEPTION);
 
                     setSimulationState(SimulationState.ERROR);
                     AppLogger.errorf(e, "%s: Failed to execute batch steps; simulation stopped", LOG_COMPONENT);
                 });
-            } finally {
-                batchThread = null;
             }
         });
     }
 
+    /**
+     * Returns whether a batch run is active: it was started, was neither paused nor canceled, and the JavaFX
+     * Application Thread has not yet handled its end. The runnable that handles the end clears the batch future before
+     * it changes the state, so the state and this check agree for the next user action, even if the background thread
+     * has not finished yet.
+     *
+     * @return {@code true} if a batch run is active
+     */
     private boolean isBatchRunning() {
-        Thread thread = batchThread;
-        return (thread != null) && thread.isAlive();
+        return batchFuture != null;
     }
 
     private void startTimer(double stepDurationMillis) {
