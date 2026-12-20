@@ -13,8 +13,8 @@ import javafx.geometry.Rectangle2D;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.image.PixelReader;
-import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
+import javafx.scene.paint.Paint;
 import javafx.scene.shape.StrokeType;
 import javafx.scene.text.Font;
 import org.junit.jupiter.api.BeforeAll;
@@ -22,7 +22,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -55,11 +57,14 @@ final class FXGridCanvasPainterTest {
         return new FXGridCanvasPainter(canvas, createStructure(), EDGE_LENGTH);
     }
 
-    private static Color snapshotColorAt(Canvas canvas, int x, int y) {
+    private static PixelReader createSnapshotReader(Canvas canvas) {
         SnapshotParameters parameters = new SnapshotParameters();
         parameters.setFill(Color.TRANSPARENT);
-        WritableImage snapshot = canvas.snapshot(parameters, null);
-        return snapshot.getPixelReader().getColor(x, y);
+        return canvas.snapshot(parameters, null).getPixelReader();
+    }
+
+    private static Color snapshotColorAt(Canvas canvas, int x, int y) {
+        return createSnapshotReader(canvas).getColor(x, y);
     }
 
     private static boolean isPaintedAt(Canvas canvas, int x, int y) {
@@ -67,18 +72,56 @@ final class FXGridCanvasPainterTest {
     }
 
     private static int countPaintedPixels(Canvas canvas) {
-        SnapshotParameters parameters = new SnapshotParameters();
-        parameters.setFill(Color.TRANSPARENT);
-        PixelReader pixelReader = canvas.snapshot(parameters, null).getPixelReader();
+        PixelReader pixelReader = createSnapshotReader(canvas);
         int count = 0;
-        for (int x = 0; x < CANVAS_SIZE; x++) {
-            for (int y = 0; y < CANVAS_SIZE; y++) {
+        for (int x = 0; x < canvas.getWidth(); x++) {
+            for (int y = 0; y < canvas.getHeight(); y++) {
                 if (pixelReader.getColor(x, y).getOpacity() > 0.0d) {
                     count++;
                 }
             }
         }
         return count;
+    }
+
+    private static double computeOpacitySum(Canvas canvas) {
+        PixelReader pixelReader = createSnapshotReader(canvas);
+        double sum = 0.0d;
+        for (int x = 0; x < canvas.getWidth(); x++) {
+            for (int y = 0; y < canvas.getHeight(); y++) {
+                sum += pixelReader.getColor(x, y).getOpacity();
+            }
+        }
+        return sum;
+    }
+
+    private static double computeMinOpacity(Canvas canvas, Rectangle2D area) {
+        PixelReader pixelReader = createSnapshotReader(canvas);
+        double minOpacity = 1.0d;
+        for (int x = Math.toIntExact(Math.round(area.getMinX())); x < area.getMaxX(); x++) {
+            for (int y = Math.toIntExact(Math.round(area.getMinY())); y < area.getMaxY(); y++) {
+                minOpacity = Math.min(minOpacity, pixelReader.getColor(x, y).getOpacity());
+            }
+        }
+        return minOpacity;
+    }
+
+    private static double computeDrawnCellOpacitySum(CellShape shape, double edgeLength, double textureScale,
+                                                     Paint fillColor, Paint strokeColor, double strokeLineWidth) {
+        Canvas canvas = new Canvas(CANVAS_SIZE, CANVAS_SIZE);
+        new FXGridCanvasPainter(canvas, createStructure(shape), edgeLength, textureScale)
+                .drawCell(new GridCoordinate(1, 1), fillColor, strokeColor, strokeLineWidth);
+        return computeOpacitySum(canvas);
+    }
+
+    private static double computeExactCellOpacitySum(CellShape shape, double edgeLength,
+                                                     Paint fillColor, Paint strokeColor, double strokeLineWidth) {
+        Canvas canvas = new Canvas(CANVAS_SIZE, CANVAS_SIZE);
+        FXGridCanvasPainter painter = new FXGridCanvasPainter(canvas, createStructure(shape), edgeLength);
+        double[][] polygon = GridCanvasGeometry.computeCellPolygon(new GridCoordinate(1, 1), painter.cellDimension(),
+                shape);
+        painter.drawPolygon(polygon[0], polygon[1], fillColor, strokeColor, strokeLineWidth);
+        return computeOpacitySum(canvas);
     }
 
     private static Canvas createStrokedRectangleCanvas(Rectangle2D rectangle, StrokeType strokeType) {
@@ -94,9 +137,7 @@ final class FXGridCanvasPainterTest {
     }
 
     private static boolean isPaintedNear(Canvas canvas, int x, int y) {
-        SnapshotParameters parameters = new SnapshotParameters();
-        parameters.setFill(Color.TRANSPARENT);
-        PixelReader pixelReader = canvas.snapshot(parameters, null).getPixelReader();
+        PixelReader pixelReader = createSnapshotReader(canvas);
         for (int dx = -4; dx <= 4; dx++) {
             for (int dy = -4; dy <= 4; dy++) {
                 if (pixelReader.getColor(x + dx, y + dy).getOpacity() > 0.0d) {
@@ -157,6 +198,18 @@ final class FXGridCanvasPainterTest {
                             () -> new FXGridCanvasPainter(canvas, structure,
                                     GridCanvasGeometry.MAX_EDGE_LENGTH + 0.5d))
             );
+        });
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {0.0d, 0.5d, Double.NaN, Double.POSITIVE_INFINITY})
+    void testConstructorRejectsInvalidTextureScale(double textureScale) {
+        FXTestSupport.runAndWait(() -> {
+            Canvas canvas = new Canvas(CANVAS_SIZE, CANVAS_SIZE);
+            GridStructure structure = createStructure();
+
+            assertThrows(IllegalArgumentException.class,
+                    () -> new FXGridCanvasPainter(canvas, structure, EDGE_LENGTH, textureScale));
         });
     }
 
@@ -285,6 +338,88 @@ final class FXGridCanvasPainterTest {
             assertAll(
                     () -> assertEquals(Color.RED, snapshotColorAt(canvas, 33, 5)),
                     () -> assertEquals(Color.BLUE, snapshotColorAt(canvas, 5, 33))
+            );
+        });
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = CellShape.class, names = {"TRIANGLE", "HEXAGON"})
+    void testDrawCellSkipsEnlargedCellOutsideCanvas(CellShape shape) {
+        FXTestSupport.runAndWait(() -> {
+            Canvas canvas = new Canvas(CANVAS_SIZE, CANVAS_SIZE);
+            FXGridCanvasPainter painter = new FXGridCanvasPainter(canvas, createStructure(shape), EDGE_LENGTH);
+            GridCoordinate coordinate = new GridCoordinate(2, 0);
+            canvas.setWidth(GridCanvasGeometry.computeCellBounds(coordinate, painter.cellDimension(), shape).getMinX());
+
+            painter.drawCell(coordinate, Color.RED, null, 0.0d);
+
+            assertEquals(0, countPaintedPixels(canvas));
+        });
+    }
+
+    @ParameterizedTest
+    @CsvSource({"TRIANGLE, 7", "TRIANGLE, 14", "HEXAGON, 3", "HEXAGON, 8"})
+    void testDrawCellLeavesNoSeamsBetweenAdjacentCells(CellShape shape, double edgeLength) {
+        FXTestSupport.runAndWait(() -> {
+            Canvas canvas = new Canvas(CANVAS_SIZE, CANVAS_SIZE);
+            FXGridCanvasPainter painter = new FXGridCanvasPainter(canvas, createStructure(shape), edgeLength);
+            double marginX = painter.cellDimension().width();
+            double marginY = painter.cellDimension().height();
+            Rectangle2D innerArea = new Rectangle2D(marginX, marginY,
+                    painter.gridDimension2D().getWidth() - (2.0d * marginX),
+                    painter.gridDimension2D().getHeight() - (2.0d * marginY));
+
+            painter.gridStructure().coordinatesList()
+                    .forEach(coordinate -> painter.drawCell(coordinate, Color.RED, null, 0.0d));
+
+            assertEquals(1.0d, computeMinOpacity(canvas, innerArea), 0.02d);
+        });
+    }
+
+    @ParameterizedTest
+    @CsvSource({"TRIANGLE, 7", "HEXAGON, 3"})
+    void testDrawCellEnlargesCellByHalfTexturePixel(CellShape shape, double edgeLength) {
+        FXTestSupport.runAndWait(() -> {
+            double innerRadius = GridCanvasGeometry.computeCellDimension(edgeLength, shape).innerRadius();
+            double exactSum = computeExactCellOpacitySum(shape, edgeLength, Color.RED, null, 0.0d);
+            double expectedSum = exactSum * Math.pow((innerRadius + 0.5d) / innerRadius, 2.0d);
+            double expectedScaledSum = exactSum * Math.pow((innerRadius + 0.25d) / innerRadius, 2.0d);
+
+            assertAll(
+                    () -> assertEquals(expectedSum,
+                            computeDrawnCellOpacitySum(shape, edgeLength, 1.0d, Color.RED, null, 0.0d), 1.0d),
+                    () -> assertEquals(expectedSum,
+                            computeDrawnCellOpacitySum(shape, edgeLength, 1.0d, Color.RED, Color.BLUE, 0.0d), 1.0d),
+                    () -> assertEquals(expectedScaledSum,
+                            computeDrawnCellOpacitySum(shape, edgeLength, 2.0d, Color.RED, null, 0.0d), 1.0d)
+            );
+        });
+    }
+
+    @ParameterizedTest
+    @CsvSource({"TRIANGLE, 6", "HEXAGON, 2", "SQUARE, 10"})
+    void testDrawCellKeepsExactShapeOfSmallAndSquareCells(CellShape shape, double edgeLength) {
+        FXTestSupport.runAndWait(() ->
+                assertEquals(computeExactCellOpacitySum(shape, edgeLength, Color.RED, null, 0.0d),
+                        computeDrawnCellOpacitySum(shape, edgeLength, 1.0d, Color.RED, null, 0.0d), 0.000_001d));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = CellShape.class, names = {"TRIANGLE", "HEXAGON"})
+    void testDrawCellKeepsExactShapeWithBorderOrTranslucentFill(CellShape shape) {
+        FXTestSupport.runAndWait(() -> {
+            double edgeLength = 20.0d;
+            Color translucentColor = Color.color(1.0d, 0.0d, 0.0d, 0.5d);
+
+            assertAll(
+                    () -> assertEquals(
+                            computeExactCellOpacitySum(shape, edgeLength, Color.RED, Color.BLUE, 1.0d),
+                            computeDrawnCellOpacitySum(shape, edgeLength, 1.0d, Color.RED, Color.BLUE, 1.0d),
+                            0.000_001d),
+                    () -> assertEquals(
+                            computeExactCellOpacitySum(shape, edgeLength, translucentColor, null, 0.0d),
+                            computeDrawnCellOpacitySum(shape, edgeLength, 1.0d, translucentColor, null, 0.0d),
+                            0.000_001d)
             );
         });
     }

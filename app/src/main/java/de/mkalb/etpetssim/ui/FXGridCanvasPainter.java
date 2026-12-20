@@ -25,11 +25,23 @@ import org.jspecify.annotations.Nullable;
  * <p>The methods that draw at a grid coordinate skip a cell outside the canvas, so that the drawing cost depends on
  * the canvas size instead of the grid size. The grid starts at the canvas origin, so a cell is outside the canvas if
  * the top-left corner of its bounds lies at or beyond the right or bottom edge of the canvas at the time of the call.
- * Partly visible cells are drawn. The check is not exact: strokes, scale factors, shapes matching the cell width,
- * outer circles, and texts that reach from a skipped cell into the canvas are missing. The methods that take canvas
- * positions instead of grid coordinates do not skip cells.
+ * Partly visible cells are drawn. The check is not exact: strokes, scale factors, enlarged cells, shapes matching the
+ * cell width, outer circles, and texts that reach from a skipped cell into the canvas are missing. The methods that
+ * take canvas positions instead of grid coordinates do not skip cells.
  */
 public final class FXGridCanvasPainter {
+
+    /**
+     * The minimum inner radius in pixels of a cell that {@link #drawCell(GridCoordinate, Paint, Paint, double)}
+     * enlarges. The enlargement would visibly distort smaller cells.
+     */
+    private static final double ENLARGED_CELL_INNER_RADIUS_MIN = 2.0d;
+
+    /**
+     * The distance in texture pixels by which the edges of an enlarged cell move outward.
+     */
+    private static final double CELL_ENLARGEMENT = 0.5d;
+    private static final double DEFAULT_TEXTURE_SCALE = 1.0d;
 
     private final Canvas canvas;
     private final GridStructure structure;
@@ -38,9 +50,13 @@ public final class FXGridCanvasPainter {
     private final CellDimension cellDimension;
     private final Dimension2D gridDimension2D;
     private final Text textHelper;
+    /**
+     * The scale factor for cells filled without seams; {@code 1.0} if the cells keep their exact shape.
+     */
+    private final double enlargedCellScale;
 
     /**
-     * Creates a painter for the given canvas and grid structure.
+     * Creates a painter for the given canvas and grid structure, whose canvas texture has one pixel per canvas pixel.
      *
      * @param canvas         the canvas to draw on
      * @param structure      the structure of the grid, defining its cell shape and size
@@ -50,6 +66,27 @@ public final class FXGridCanvasPainter {
      *                                  {@link GridCanvasGeometry#MAX_EDGE_LENGTH}]
      */
     public FXGridCanvasPainter(Canvas canvas, GridStructure structure, double cellEdgeLength) {
+        this(canvas, structure, cellEdgeLength, DEFAULT_TEXTURE_SCALE);
+    }
+
+    /**
+     * Creates a painter for the given canvas and grid structure and the scale of the canvas texture.
+     *
+     * @param canvas         the canvas to draw on
+     * @param structure      the structure of the grid, defining its cell shape and size
+     * @param cellEdgeLength the length of each edge of the cell in pixels
+     * @param textureScale   the number of texture pixels per canvas pixel in each direction, at least {@code 1.0};
+     *                       JavaFX uses the highest display scaling of all screens, rounded up to a whole number
+     * @throws IllegalArgumentException if {@code cellEdgeLength} is outside the inclusive range
+     *                                  [{@link GridCanvasGeometry#MIN_EDGE_LENGTH},
+     *                                  {@link GridCanvasGeometry#MAX_EDGE_LENGTH}], or if {@code textureScale} is not
+     *                                  finite or less than {@code 1.0}
+     */
+    public FXGridCanvasPainter(Canvas canvas, GridStructure structure, double cellEdgeLength, double textureScale) {
+        if (!Double.isFinite(textureScale) || (textureScale < 1.0d)) {
+            throw new IllegalArgumentException("textureScale must be finite and at least 1.0, but was: "
+                    + textureScale);
+        }
         this.canvas = canvas;
         this.structure = structure;
         graphicsContext2D = canvas.getGraphicsContext2D();
@@ -58,6 +95,21 @@ public final class FXGridCanvasPainter {
                 structure.cellShape());
         // Reusable Text instance for measuring text.
         textHelper = new Text();
+        enlargedCellScale = computeEnlargedCellScale(cellDimension, structure.cellShape(), textureScale);
+    }
+
+    private static double computeEnlargedCellScale(CellDimension cellDimension, CellShape cellShape,
+                                                   double textureScale) {
+        double innerRadius = cellDimension.innerRadius();
+        if ((cellShape == CellShape.SQUARE) || (innerRadius < ENLARGED_CELL_INNER_RADIUS_MIN)) {
+            return 1.0d;
+        }
+        // All edges of a regular polygon have the distance of the inner radius from the center.
+        return (innerRadius + (CELL_ENLARGEMENT / textureScale)) / innerRadius;
+    }
+
+    private static boolean hasStroke(@Nullable Paint strokeColor, double strokeLineWidth) {
+        return (strokeColor != null) && (strokeLineWidth > 0.0d);
     }
 
     /**
@@ -175,6 +227,11 @@ public final class FXGridCanvasPainter {
      * Draws a cell at the specified grid coordinate using the given fill and stroke colors.
      * Nothing is drawn for a cell outside the canvas (see the class description).
      *
+     * <p>Triangle and hexagon cells are enlarged slightly, so that no background shows through between adjacent cells:
+     * each edge moves outward by half a pixel of the canvas texture. A cell keeps its exact shape if its inner radius
+     * is less than 2 pixels, if a border is drawn, or if the fill is not opaque, because overlapping translucent cells
+     * would show darker lines. Square cells always keep their exact shape.
+     *
      * @param coordinate      the grid coordinate of the cell to draw
      * @param fillColor       the color used to fill the cell, or {@code null} if no fill is desired
      * @param strokeColor     the color used to draw the cell's border, or {@code null} if no border is desired
@@ -183,6 +240,11 @@ public final class FXGridCanvasPainter {
     public void drawCell(GridCoordinate coordinate,
                          @Nullable Paint fillColor, @Nullable Paint strokeColor,
                          double strokeLineWidth) {
+        if ((enlargedCellScale > 1.0d) && !hasStroke(strokeColor, strokeLineWidth)
+                && (fillColor != null) && fillColor.isOpaque()) {
+            drawScaledCell(coordinate, fillColor, null, 0.0d, enlargedCellScale);
+            return;
+        }
         if (isCellOutsideCanvas(coordinate)) {
             return;
         }
@@ -194,8 +256,8 @@ public final class FXGridCanvasPainter {
 
     /**
      * Draws a cell at the specified grid coordinate, scaling its polygon shape from the center
-     * by the given scale factor before rendering. This can be used to slightly enlarge or shrink
-     * the cell to avoid rendering gaps between adjacent cells.
+     * by the given scale factor before rendering. The scale factor is applied exactly; use
+     * {@link #drawCell(GridCoordinate, Paint, Paint, double)} to fill adjacent cells without visible seams.
      * Nothing is drawn for a cell outside the canvas (see the class description).
      *
      * @param coordinate      the grid coordinate of the cell to draw
@@ -465,7 +527,7 @@ public final class FXGridCanvasPainter {
                 graphicsContext2D.setFill(fillColor);
                 graphicsContext2D.fillPolygon(xPoints, yPoints, xPoints.length);
             }
-            if ((strokeColor != null) && (strokeLineWidth > 0)) {
+            if (hasStroke(strokeColor, strokeLineWidth)) {
                 graphicsContext2D.setStroke(strokeColor);
                 graphicsContext2D.setLineWidth(strokeLineWidth);
                 graphicsContext2D.strokePolygon(xPoints, yPoints, xPoints.length);
