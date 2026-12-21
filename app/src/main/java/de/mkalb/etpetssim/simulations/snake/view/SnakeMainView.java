@@ -73,16 +73,8 @@ public final class SnakeMainView
     private static final double DEAD_FILL_BRIGHTNESS_FACTOR = 0.75d;
     private static final double DEAD_BORDER_BRIGHTNESS_FACTOR = 0.55d;
 
-    // Entity stroke widths
-    private static final double WALL_STROKE_LINE_WIDTH = 0.5d;
-    private static final double FOOD_STROKE_LINE_WIDTH = 2.0d;
-    private static final double SNAKE_SEGMENT_STROKE_LINE_WIDTH = 1.0d;
-    private static final double SNAKE_HEAD_STROKE_LINE_WIDTH = 2.0d;
-
-    // Small cells skip details that would hide the fill or exceed the cell.
-    private static final double FOOD_STROKE_INNER_RADIUS_MIN = 2.0d * FOOD_STROKE_LINE_WIDTH;
+    // In small cells, the head fills the cell, because its circle and border would exceed the cell.
     private static final double SNAKE_HEAD_CIRCLE_INNER_RADIUS_MIN = 2.0d;
-    private static final double SNAKE_SEGMENT_STROKE_EDGE_LENGTH_MIN = 3.0d;
 
     private static final Color SELECTED_STROKE_COLOR = Color.PINK;
     private static final double SELECTED_STROKE_LINE_WIDTH = 1.5d;
@@ -132,9 +124,8 @@ public final class SnakeMainView
     private static void drawFood(FXGridCanvasPainter painter, CellDimension cellDimension,
                                  GridCoordinate coordinate, EntityRenderDescriptor foodDescriptor) {
         if (isInnerCircleVisible(cellDimension)) {
-            painter.drawCellInnerCircle(coordinate, foodDescriptor.color(),
-                    (cellDimension.innerRadius() > FOOD_STROKE_INNER_RADIUS_MIN) ? foodDescriptor.borderColor() : null,
-                    FOOD_STROKE_LINE_WIDTH, StrokeType.INSIDE);
+            painter.drawCellInnerCircle(coordinate, foodDescriptor.color(), foodDescriptor.borderColor(),
+                    computeStrokeLineWidth(cellDimension), StrokeType.INSIDE);
         } else {
             painter.drawCell(coordinate, foodDescriptor.color(), null, NO_STROKE_LINE_WIDTH);
         }
@@ -179,11 +170,12 @@ public final class SnakeMainView
         var growthFoodDescriptor = renderDescriptorRegistry
                 .requireByDescriptorId(SnakeEntity.DESCRIPTOR_ID_GROWTH_FOOD);
         CellDimension cellDimension = painters.dynamic().cellDimension();
+        double wallStrokeLineWidth = computeStrokeLineWidth(cellDimension);
 
         currentGridModel.filteredCoordinates(SnakeEntity::isWall)
                 .forEach(coordinate ->
                         painters.dynamic().drawCell(coordinate, wallDescriptor.color(), wallDescriptor.borderColor(),
-                                WALL_STROKE_LINE_WIDTH));
+                                wallStrokeLineWidth));
         currentGridModel.filteredCoordinates(SnakeEntity::isFood)
                 .forEach(coordinate -> drawFood(painters.dynamic(), cellDimension, coordinate, growthFoodDescriptor));
         for (var cell : currentGridModel.filteredCells(SnakeEntity::isAgent)) {
@@ -249,14 +241,13 @@ public final class SnakeMainView
     private void drawSnake(FXGridCanvasPainter painter, CellDimension cellDimension,
                            GridCoordinate headCoordinate, SnakeHead head) {
         SnakeColors colors = head.isDead() ? deadColors : aliveColors;
-        Color segmentStrokeColor = (cellDimension.edgeLength() >= SNAKE_SEGMENT_STROKE_EDGE_LENGTH_MIN)
-                ? colors.segmentBorder() : null;
+        double strokeLineWidth = computeStrokeLineWidth(cellDimension);
         for (GridCoordinate coordinate : head.currentSegments()) {
-            painter.drawCell(coordinate, colors.segment(), segmentStrokeColor, SNAKE_SEGMENT_STROKE_LINE_WIDTH);
+            painter.drawCell(coordinate, colors.segment(), colors.segmentBorder(), strokeLineWidth);
         }
         if (cellDimension.innerRadius() > SNAKE_HEAD_CIRCLE_INNER_RADIUS_MIN) {
             painter.drawCellInnerCircle(headCoordinate, colors.head(), colors.headBorder(),
-                    SNAKE_HEAD_STROKE_LINE_WIDTH, StrokeType.OUTSIDE);
+                    strokeLineWidth, StrokeType.OUTSIDE);
         } else {
             painter.drawCell(headCoordinate, colors.head(), null, NO_STROKE_LINE_WIDTH);
         }

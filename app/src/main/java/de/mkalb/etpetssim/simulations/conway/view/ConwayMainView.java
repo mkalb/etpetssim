@@ -89,6 +89,7 @@ public final class ConwayMainView
         var aliveBorderColor = descriptor.borderColorOrFallback();
 
         double strokeLineWidth = computeStrokeLineWidth(cellDimension);
+        double circleStrokeLineWidth = computeCircleStrokeLineWidth(cellDimension);
 
         coordinateDrawer = switch (resolveCellDisplayMode(config.cellDisplayMode(), cellDimension)) {
             case SHAPE -> (painter, coordinate, _) ->
@@ -115,7 +116,7 @@ public final class ConwayMainView
                             coordinate,
                             aliveColor,
                             aliveBorderColor,
-                            strokeLineWidth,
+                            circleStrokeLineWidth,
                             StrokeType.INSIDE);
             case EMOJI -> throw new IllegalArgumentException(
                     "cellDisplayMode must be SHAPE, SHAPE_BORDERED, CIRCLE, or CIRCLE_BORDERED, but was: "

@@ -73,6 +73,7 @@ public final class ForestMainView
         painters.base().fillCanvasBackground(backgroundColor);
 
         double strokeLineWidth = computeStrokeLineWidth(cellDimension);
+        double circleStrokeLineWidth = computeCircleStrokeLineWidth(cellDimension);
 
         cellDrawer = switch (resolveCellDisplayMode(config.cellDisplayMode(), cellDimension)) {
             case CellDisplayMode.SHAPE -> (descriptor, painter, cell, _) ->
@@ -99,7 +100,7 @@ public final class ForestMainView
                             cell.coordinate(),
                             descriptor.color(),
                             descriptor.borderColorAsOptional().orElse(backgroundColor),
-                            strokeLineWidth,
+                            circleStrokeLineWidth,
                             StrokeType.INSIDE);
             case CellDisplayMode.EMOJI -> {
                 Font emojiFont = Objects.requireNonNull(cellEmojiFont);

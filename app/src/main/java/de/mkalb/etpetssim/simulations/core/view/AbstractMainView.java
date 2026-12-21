@@ -110,6 +110,7 @@ public abstract class AbstractMainView<
     private static final double MIN_CELL_FONT_SIZE = 7.0d;
     private static final double MIN_EMOJI_FONT_SIZE = 5.0d;
     private static final double MIN_CIRCLE_INNER_RADIUS = 1.0d;
+    private static final double MIN_CIRCLE_STROKE_LINE_WIDTH = 0.5d;
     private static final double INITIAL_OBSERVATION_WIDTH = 460.0d;
     private static final Color SKIP_OVERLAY_TEXT_COLOR = FXPaintFactory.adjustColorAlpha(FXPaintFactory.BORDER_COLOR,
             0.95);
@@ -202,6 +203,22 @@ public abstract class AbstractMainView<
             return NO_STROKE_LINE_WIDTH;
         }
         return Math.log(cellDimension.innerRadius());
+    }
+
+    /**
+     * Computes the border width for an inner circle whose border is drawn with
+     * {@link javafx.scene.shape.StrokeType#INSIDE}, so that the circles of adjacent cells touch without overlapping.
+     *
+     * <p>It is half of {@link #computeStrokeLineWidth(CellDimension)}, because the border of a cell shape is centered
+     * on the cell edge; so both borders cover the same width inside the cell. A border thinner than half a pixel would
+     * hardly be visible and is omitted, so circles need larger cells for a border than cell shapes.
+     *
+     * @param cellDimension the dimension of the cells
+     * @return the border width in pixels, at least {@code 0.5}; {@code 0.0} if the cells are too small for a border
+     */
+    protected static double computeCircleStrokeLineWidth(CellDimension cellDimension) {
+        double strokeLineWidth = computeStrokeLineWidth(cellDimension) / 2.0d;
+        return (strokeLineWidth < MIN_CIRCLE_STROKE_LINE_WIDTH) ? NO_STROKE_LINE_WIDTH : strokeLineWidth;
     }
 
     /**
