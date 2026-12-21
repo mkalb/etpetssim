@@ -87,7 +87,6 @@ public final class EtpetsMainView extends AbstractMainView<
 
     private static final Color SELECTED_STROKE_COLOR = Color.WHITE;
     private static final double SELECTED_STROKE_LINE_WIDTH = 1.5d;
-    private static final double PET_EGG_STROKE_LINE_WIDTH = 1.0d;
 
     private final EtpetsEditToolBarViewModel editToolBarViewModel;
     private @Nullable Map<Integer, Color> trailColors;
@@ -218,6 +217,7 @@ public final class EtpetsMainView extends AbstractMainView<
                 PET_EGG_MAX_FACTOR_DELTA);
 
         double strokeLineWidth = computeStrokeLineWidth(cellDimension);
+        double circleStrokeLineWidth = computeCircleStrokeLineWidth(cellDimension);
 
         cellTerrainDrawer = (descriptor, painter, cell, _) ->
                 painter.drawCell(
@@ -249,7 +249,7 @@ public final class EtpetsMainView extends AbstractMainView<
                         cell.coordinate(),
                         resolveAgentFillColor(descriptor, cell.entity()),
                         descriptor.borderColorOrFallback(),
-                        PET_EGG_STROKE_LINE_WIDTH,
+                        circleStrokeLineWidth,
                         StrokeType.INSIDE);
             } else {
                 painter.drawCellInnerCircle(

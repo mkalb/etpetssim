@@ -232,6 +232,22 @@ final class AbstractMainViewTest {
 
     @ParameterizedTest
     @CsvSource({
+            "TRIANGLE, 9.0, 0.0",
+            "TRIANGLE, 10.0, 0.530065884050023",
+            "SQUARE, 5.0, 0.0",
+            "SQUARE, 6.0, 0.5493061443340549",
+            "SQUARE, 20.0, 1.151292546497023",
+            "HEXAGON, 3.0, 0.0",
+            "HEXAGON, 4.0, 0.6212266624470001"
+    })
+    void testComputeCircleStrokeLineWidth(CellShape cellShape, double edgeLength, double expectedLineWidth) {
+        CellDimension cellDimension = GridCanvasGeometry.computeCellDimension(edgeLength, cellShape);
+
+        assertEquals(expectedLineWidth, AbstractMainView.computeCircleStrokeLineWidth(cellDimension), 1.0e-12);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
             "TRIANGLE, 3.0, false",
             "TRIANGLE, 4.0, true",
             "SQUARE, 1.0, false",

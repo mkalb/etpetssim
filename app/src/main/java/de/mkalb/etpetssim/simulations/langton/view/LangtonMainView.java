@@ -201,8 +201,8 @@ public final class LangtonMainView
                 && (cellDimension.innerRadius() > 5.0d)
                 && (descriptor.borderColor() != null)
                 && (cell.entity() instanceof Ant ant)) {
-            painter.drawCellInnerCircle(cell.coordinate(), descriptor.color(), descriptor.borderColor(), 1.0d,
-                    StrokeType.INSIDE);
+            painter.drawCellInnerCircle(cell.coordinate(), descriptor.color(), descriptor.borderColor(),
+                    computeCircleStrokeLineWidth(cellDimension), StrokeType.INSIDE);
             painter.drawCenteredTextInCell(cell.coordinate(), ant.direction().arrow(), descriptor.borderColor(),
                     cellEmojiFont);
         } else if (cellDimension.innerRadius() > 2.0d) {

@@ -105,6 +105,7 @@ public final class WatorMainView
                 1, maxColorSharkEnergy, SHARK_GROUP_COUNT, SHARK_MAX_FACTOR_DELTA);
 
         double strokeLineWidth = computeStrokeLineWidth(cellDimension);
+        double circleStrokeLineWidth = computeCircleStrokeLineWidth(cellDimension);
 
         cellDrawer = switch (resolveCellDisplayMode(config.cellDisplayMode(), cellDimension)) {
             case CellDisplayMode.SHAPE -> (descriptor, painter, cell, stepCount) ->
@@ -131,7 +132,7 @@ public final class WatorMainView
                             cell.coordinate(),
                             resolveEntityFillColor(descriptor, cell.entity(), stepCount),
                             backgroundColor,
-                            strokeLineWidth,
+                            circleStrokeLineWidth,
                             StrokeType.INSIDE);
             case CellDisplayMode.EMOJI -> {
                 Font emojiFont = Objects.requireNonNull(cellEmojiFont);
