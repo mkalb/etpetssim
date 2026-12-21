@@ -230,6 +230,7 @@ LifeWiki names.
 | `max energy`           | `Max. Energie`          | project | trait: largest energy a pet can hold               |
 | `food`                 | `Nahrung`               | project | current amount of a plant or insect; not `Futter`  |
 | `max food`             | `Max. Nahrung`          | project | amount up to which a plant or insect regrows       |
+| `bite`                 | `Bissen`                | project | food that a pet eats in one step                   |
 
 ## Forest-Fire Model
 

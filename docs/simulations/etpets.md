@@ -35,8 +35,10 @@ and eggs hatch into new pets.
   crowded cells. Eating is preferred by hungry pets, especially when their energy is low, by young pets, and for food
   that gives more energy per bite; it is avoided when the food would overfill the pet, and a pet with full energy
   does not eat. Old pets wait more and more often.
-- Eating takes a bite from the food and gives the pet energy; insects give more energy per bite but hold less food
-  and regrow more slowly than plants. Pets only eat food that has enough left for a bite.
+- Eating takes a bite from the food and gives the pet energy. Plants are the main food: they hold many bites and regrow
+  quickly, but each bite gives only a little energy. Insects are a rich find: a single bite refills a hungry pet
+  quickly, but an insect holds only a few bites and needs a long time to regrow one. Pets only eat food that has
+  enough left for a bite.
 - Two pets can lay an egg when both are old enough, have enough energy, have rested since their last egg, and are not
   closely related (parent and child or siblings). The egg appears on a free ground or trail cell next to both
   partners, and both partners pay the energy that the child hatches with. The child inherits each trait (energy

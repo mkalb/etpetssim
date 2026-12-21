@@ -75,7 +75,7 @@ decisions, and commits is in the Git history; its last version is in commit `184
   `EtpetsConfig`. N3 is the first step. Candidates:
     - Food supply: the regeneration, the energy gain, and the maximum amount of plants and insects. They limit the
       population: with the default configuration, all plants together supply up to about 60 energy per step, all insects
-      only about 3.
+      only about 6.
     - Reproduction: the incubation time (20 steps), the birth energy (30% of the `maxEnergy` of the child), and the
       number of eggs (always one).
     - Initial pets: the age (0 to 100), the energy (at most 10 below `maxEnergy`), and the random traits. All initial
@@ -130,7 +130,6 @@ Open points:
 
 ### 4. Terrain and resources
 
-- Make insects a rare but rich food source and decouple the eat score from the insect values: #240.
 - Distinguish rock and water beyond the line of sight (see topic 3).
 - Water as a source: fish (or water plants) as a third resource that pets hunt from the shore, water as a drinking
   source, or both.

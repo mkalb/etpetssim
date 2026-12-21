@@ -96,7 +96,8 @@ public final class EtpetsScoreTuningRunner {
         System.out.println(HEADER_EAT_SCORE);
         System.out.println(COLUMNS_EAT);
         for (int age : List.of(0, 10, 100, 1_000)) {
-            for (int resourceEnergyGain : List.of(4, 20)) {
+            for (int resourceEnergyGain : List.of(EtpetsBalance.PLANT_ENERGY_GAIN_PER_ACT,
+                    EtpetsBalance.INSECT_ENERGY_GAIN_PER_ACT)) {
                 for (int maxEnergy : List.of(75, 100, 145)) {
                     for (int currentEnergy : List.of(1, 5, 40, 65, maxEnergy - 5, maxEnergy - 1)) {
                         double result = EtpetsScoreMath.computeRawEatScore(
