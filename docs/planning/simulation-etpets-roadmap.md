@@ -3,7 +3,7 @@
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
 **Related issues:** #70 (ET Pets review, done), #124 (configuration presets), #123 (polygon shapes for entities), #122
-(connected-area display mode), #197 (following the selected agent)
+(connected-area display mode), #197 (following the selected agent), #240 (insects as a rare but rich food source)
 
 ## Goal
 
@@ -130,20 +130,25 @@ Open points:
 
 ### 4. Terrain and resources
 
-- Make the difference between plants and insects clearer and visible (e.g., in regeneration, energy, or movement);
-  test the actual effect on the population first.
+- Make insects a rare but rich food source and decouple the eat score from the insect values: #240.
 - Distinguish rock and water beyond the line of sight (see topic 3).
 - Water as a source: fish (or water plants) as a third resource that pets hunt from the shore, water as a drinking
   source, or both.
 - Resources that change their place: plants spread to neighboring cells, and insects move. Today, all resources start
   with their maximum amount, stay on their cell, and never disappear, so the food map is the same for the whole run
   unless the user edits it.
+- Insects as feed from the alien owners: plants grow in the enclosure by themselves, while the owners place insects
+  as feed. Insects then do not regenerate; an eaten insect leaves an empty cell, and new insects appear at intervals
+  on random free ground cells, so that the food map changes during the run and exploration pays off. The insects are
+  either stationary (dead feed) or move, so that pets hunt them.
 - Terrain compatibility per resource type.
 - Better terrain generation: clustered obstacles and organic patterns instead of uniform random placement.
 
 Open points:
 
 - Fish, drinking, or both? Hunger and thirst together may become too complicated.
+- Feed insects: stationary or moving? Moving insects are agents rather than resources and need their own step logic;
+  how does the owner's feeding interval fit the configuration?
 - Resources exist only on ground today; resources on or next to water also affect the edit action "Set Resource".
 
 ### 5. Display
