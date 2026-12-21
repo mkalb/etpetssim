@@ -600,16 +600,16 @@ final class SimulationManagerTest {
         }
 
         assertAll(
-                () -> assertEquals(8,
+                () -> assertEquals(10,
                         batch.statisticsExtrema().minimumValues().get(EtpetsStatistics.KEY_ACTIVE_PET_CELLS).value(),
                         "batch: minActivePetCells"),
-                () -> assertEquals(11,
+                () -> assertEquals(17,
                         batch.statisticsExtrema().maximumValues().get(EtpetsStatistics.KEY_ACTIVE_PET_CELLS).value(),
                         "batch: maxActivePetCells"),
-                () -> assertEquals(1,
+                () -> assertEquals(2,
                         batch.statisticsExtrema().maximumValues().get(EtpetsStatistics.KEY_EGG_CELLS).value(),
                         "batch: maxEggCells"),
-                () -> assertEquals(11, batch.statistics().activePetCells(), "batch: activePetCells"),
+                () -> assertEquals(17, batch.statistics().activePetCells(), "batch: activePetCells"),
                 () -> assertEquals(0, batch.statistics().eggCells(), "batch: eggCells"),
                 () -> assertEquals(5, batch.statistics().cumulativePetDeathCount(),
                         "batch: cumulativePetDeathCount"),

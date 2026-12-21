@@ -1,6 +1,5 @@
 package de.mkalb.etpetssim.simulations.etpets.model;
 
-import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.INSECT_ENERGY_GAIN_PER_ACT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_EAT_SCORE_AGE_DECAY_STEPS;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_EAT_SCORE_AGE_WEIGHT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_EAT_SCORE_HUNGER_EXPONENT;
@@ -11,6 +10,7 @@ import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_EAT_
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_EAT_SCORE_PANIC_EXPONENT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_EAT_SCORE_PANIC_WEIGHT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_EAT_SCORE_RESOURCE_GAIN_EXPONENT;
+import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_EAT_SCORE_RESOURCE_GAIN_REFERENCE;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_EAT_SCORE_RESOURCE_GAIN_WEIGHT;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_MOVE_CROWDING_PENALTY;
 import static de.mkalb.etpetssim.simulations.etpets.model.EtpetsBalance.PET_MOVE_EXPLORATION_COST_EXPONENT;
@@ -178,8 +178,9 @@ final class EtpetsScoreMath {
     }
 
     private static double computeResourceGainScore(int resourceEnergyGain) {
-        // Resource gain term normalized against INSECT_ENERGY_GAIN_PER_ACT as upper reference.
-        double resourceGainNormalized = clampToUnitRange((double) resourceEnergyGain / INSECT_ENERGY_GAIN_PER_ACT);
+        // Resource gain term normalized against a fixed reference; larger gains are clamped to the maximum.
+        double resourceGainNormalized = clampToUnitRange(
+                (double) resourceEnergyGain / PET_EAT_SCORE_RESOURCE_GAIN_REFERENCE);
         return PET_EAT_SCORE_RESOURCE_GAIN_WEIGHT
                 * Math.pow(resourceGainNormalized, PET_EAT_SCORE_RESOURCE_GAIN_EXPONENT);
     }

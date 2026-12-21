@@ -32,13 +32,13 @@ public final class EtpetsBalance {
     public static final int INSECT_MAX_AMOUNT_MAX = 10;
     public static final int INSECT_CURRENT_AMOUNT_MIN = 0;
     public static final int INSECT_CURRENT_AMOUNT_MAX = INSECT_MAX_AMOUNT_MAX;
-    public static final double INSECT_REGENERATION_PER_STEP_BASE = 0.04d;
+    public static final double INSECT_REGENERATION_PER_STEP_BASE = 0.06d;
     /**
      * Maximum random deviation from {@link #INSECT_REGENERATION_PER_STEP_BASE}; must be positive.
      */
     public static final double INSECT_REGENERATION_PER_STEP_DELTA = 0.02d;
     public static final int INSECT_CONSUMPTION_PER_ACT = 3;
-    public static final int INSECT_ENERGY_GAIN_PER_ACT = 20;
+    public static final int INSECT_ENERGY_GAIN_PER_ACT = 30;
 
     // PetEgg
     public static final int PET_EGG_INCUBATION_REMAINING_MIN = 1;
@@ -122,6 +122,11 @@ public final class EtpetsBalance {
     public static final double PET_EAT_SCORE_PANIC_EXPONENT = 2.4d;
     public static final double PET_EAT_SCORE_RESOURCE_GAIN_WEIGHT = 18.0d;
     public static final double PET_EAT_SCORE_RESOURCE_GAIN_EXPONENT = 1.0d;
+    /**
+     * Energy gain per bite from which the resource gain term of the eat score reaches its maximum; independent of the
+     * energy gain of the resources, so that changing one resource does not change how eagerly pets eat another.
+     */
+    public static final int PET_EAT_SCORE_RESOURCE_GAIN_REFERENCE = 20;
     public static final double PET_EAT_SCORE_OVERFILL_PENALTY_WEIGHT = 70.0d;
     public static final double PET_EAT_SCORE_OVERFILL_PENALTY_EXPONENT = 3.0d;
     public static final double PET_EAT_SCORE_AGE_WEIGHT = 10.0d;

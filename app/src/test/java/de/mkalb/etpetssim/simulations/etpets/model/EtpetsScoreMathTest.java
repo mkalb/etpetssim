@@ -114,6 +114,27 @@ final class EtpetsScoreMathTest {
     }
 
     @Test
+    void testComputeRawEatScoreNormalizesResourceGainAgainstReference() {
+        int maxEnergy = EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX;
+        int currentEnergy = maxEnergy / 2;
+        int reference = EtpetsBalance.PET_EAT_SCORE_RESOURCE_GAIN_REFERENCE;
+        double scoreWithoutGain = EtpetsScoreMath.computeRawEatScore(currentEnergy, maxEnergy, 0, OLD_AGE);
+        double plantTerm = EtpetsBalance.PET_EAT_SCORE_RESOURCE_GAIN_WEIGHT
+                * Math.pow((double) EtpetsBalance.PLANT_ENERGY_GAIN_PER_ACT / reference,
+                EtpetsBalance.PET_EAT_SCORE_RESOURCE_GAIN_EXPONENT);
+        double maxScore = scoreWithoutGain + EtpetsBalance.PET_EAT_SCORE_RESOURCE_GAIN_WEIGHT;
+
+        assertAll(
+                () -> assertEquals(scoreWithoutGain + plantTerm, EtpetsScoreMath.computeRawEatScore(currentEnergy,
+                        maxEnergy, EtpetsBalance.PLANT_ENERGY_GAIN_PER_ACT, OLD_AGE), DELTA),
+                () -> assertEquals(maxScore,
+                        EtpetsScoreMath.computeRawEatScore(currentEnergy, maxEnergy, reference, OLD_AGE), DELTA),
+                () -> assertEquals(maxScore,
+                        EtpetsScoreMath.computeRawEatScore(currentEnergy, maxEnergy, reference + 10, OLD_AGE), DELTA)
+        );
+    }
+
+    @Test
     void testComputeRawEatScorePenalizesOverfill() {
         int maxEnergy = EtpetsBalance.PET_TRAITS_MAX_ENERGY_MAX;
         int gain = EtpetsBalance.INSECT_ENERGY_GAIN_PER_ACT;
