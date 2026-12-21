@@ -32,6 +32,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 
@@ -88,6 +89,11 @@ public final class MainViewModel<
     private @Nullable SM simulationManager;
     private @Nullable Future<?> initializationFuture;
     private @Nullable Future<?> batchFuture;
+    /**
+     * Decides who handles the end of the current batch run: the batch task sets it when it starts, and
+     * {@link #cancelBatch()} sets it to end a batch run whose task has not started. Only the first one succeeds.
+     */
+    private AtomicBoolean batchEndClaimed = new AtomicBoolean();
     private long lifecycleGeneration;
     private boolean disposed;
     private @Nullable SimulationShutdownHandle shutdownHandle;
@@ -873,7 +879,12 @@ public final class MainViewModel<
     private void executeBatchSteps(int count, boolean checkTermination, boolean restartBatchIfPossible) {
         ++lifecycleGeneration;
         long generation = lifecycleGeneration;
+        var endClaimed = new AtomicBoolean();
+        batchEndClaimed = endClaimed;
         batchFuture = lifecycleExecutor.submit(() -> {
+            if (!endClaimed.compareAndSet(false, true)) {
+                return;
+            }
             try {
                 var manager = simulationManager;
                 if (manager == null) {
@@ -1004,19 +1015,47 @@ public final class MainViewModel<
         timer.stop();
     }
 
-    private void notifyFinalStepAndStopTimer() {
+    private void notifyFinalStep() {
         if (simulationManager != null) {
             simulationStepListener.accept(new SimulationStepEvent(false, simulationManager.stepCount(), true));
         }
+    }
+
+    private void notifyFinalStepAndStopTimer() {
+        notifyFinalStep();
         stopTimer();
     }
 
+    /**
+     * Cancels the active batch run, if any. A batch task that has already started ends after the interruption and
+     * handles the end of the batch run itself; a task that has not started executes no steps, and the end is handled
+     * here.
+     */
     private void cancelBatch() {
+        boolean endedBeforeStart = (batchFuture != null) && batchEndClaimed.compareAndSet(false, true);
         if ((batchFuture != null) && !batchFuture.isDone()) {
             AppLogger.infof("%s: Requesting batch cancellation: state=%s", LOG_COMPONENT, getSimulationState());
             batchFuture.cancel(true); // Attempts to interrupt
         }
         batchFuture = null;
+        if (endedBeforeStart) {
+            handleBatchEndedBeforeStart();
+        }
+    }
+
+    private void handleBatchEndedBeforeStart() {
+        if (getSimulationState() == SimulationState.PAUSING_BATCH) {
+            setSimulationState(SimulationState.PAUSED);
+            logSimulationInfo("Simulation (batch) ended before its task started: transition=PAUSING_BATCH -> PAUSED");
+        } else if (getSimulationState() == SimulationState.CANCELLING_BATCH) {
+            setSimulationState(SimulationState.CANCELED);
+            logSimulationInfo("Simulation (batch) ended before its task started: "
+                    + "transition=CANCELLING_BATCH -> CANCELED");
+        } else {
+            return;
+        }
+        updateAgents();
+        notifyFinalStep();
     }
 
     private void cancelInitialization() {

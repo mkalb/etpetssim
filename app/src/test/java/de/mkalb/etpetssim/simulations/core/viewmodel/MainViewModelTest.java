@@ -220,12 +220,12 @@ final class MainViewModelTest {
         return List.copyOf(states.subList(states.indexOf(firstState), states.size()));
     }
 
-    private static void awaitRelease(CountDownLatch releaseConstruction) {
+    private static void awaitRelease(CountDownLatch release) {
         try {
-            releaseConstruction.await();
+            release.await();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("Unable to await the release of the construction", e);
+            throw new IllegalStateException("Unable to await the release: interrupted", e);
         }
     }
 
@@ -818,17 +818,25 @@ final class MainViewModelTest {
         Fixture fixture = FXTestSupport.supplyAndWaitNonNull(MainViewModelTest::createFixture);
         List<SimulationState> states = new ArrayList<>();
         AtomicReference<CountDownLatch> canceled = new AtomicReference<>();
+        AtomicReference<SimulationState> stateAfterRequest = new AtomicReference<>();
 
         FXTestSupport.runAndWait(() -> {
             recordStates(fixture, states);
             canceled.set(createStateLatch(fixture, SimulationState.CANCELED));
-            startBatchAndRunOnFirstBatchStep(fixture, fixture.controlViewModel()::requestCancelButton);
+            startBatchAndRunOnFirstBatchStep(fixture, () -> {
+                fixture.controlViewModel().requestCancelButton();
+                stateAfterRequest.set(fixture.mainViewModel().getSimulationState());
+            });
         });
 
         assertTrue(canceled.get().await(FXTestSupport.DEFAULT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
-        FXTestSupport.runAndWait(() -> assertEquals(
-                List.of(SimulationState.RUNNING_BATCH, SimulationState.CANCELLING_BATCH, SimulationState.CANCELED),
-                statesFrom(states, SimulationState.RUNNING_BATCH)));
+        FXTestSupport.runAndWait(() -> assertAll(
+                () -> assertEquals(SimulationState.CANCELLING_BATCH, stateAfterRequest.get()),
+                () -> assertEquals(
+                        List.of(SimulationState.RUNNING_BATCH, SimulationState.CANCELLING_BATCH,
+                                SimulationState.CANCELED),
+                        statesFrom(states, SimulationState.RUNNING_BATCH))
+        ));
         FXTestSupport.runAndWait(fixture.mainViewModel()::shutdownSimulation);
     }
 
@@ -1092,17 +1100,24 @@ final class MainViewModelTest {
         Fixture fixture = FXTestSupport.supplyAndWaitNonNull(MainViewModelTest::createFixture);
         List<SimulationState> states = new ArrayList<>();
         AtomicReference<CountDownLatch> paused = new AtomicReference<>();
+        AtomicReference<SimulationState> stateAfterRequest = new AtomicReference<>();
 
         FXTestSupport.runAndWait(() -> {
             recordStates(fixture, states);
             paused.set(createStateLatch(fixture, SimulationState.PAUSED));
-            startBatchAndRunOnFirstBatchStep(fixture, fixture.controlViewModel()::requestActionButton);
+            startBatchAndRunOnFirstBatchStep(fixture, () -> {
+                fixture.controlViewModel().requestActionButton();
+                stateAfterRequest.set(fixture.mainViewModel().getSimulationState());
+            });
         });
 
         assertTrue(paused.get().await(FXTestSupport.DEFAULT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
-        FXTestSupport.runAndWait(() -> assertEquals(
-                List.of(SimulationState.RUNNING_BATCH, SimulationState.PAUSING_BATCH, SimulationState.PAUSED),
-                statesFrom(states, SimulationState.RUNNING_BATCH)));
+        FXTestSupport.runAndWait(() -> assertAll(
+                () -> assertEquals(SimulationState.PAUSING_BATCH, stateAfterRequest.get()),
+                () -> assertEquals(
+                        List.of(SimulationState.RUNNING_BATCH, SimulationState.PAUSING_BATCH, SimulationState.PAUSED),
+                        statesFrom(states, SimulationState.RUNNING_BATCH))
+        ));
         FXTestSupport.runAndWait(fixture.mainViewModel()::shutdownSimulation);
     }
 
@@ -1270,6 +1285,50 @@ final class MainViewModelTest {
                                     SimulationState.RUNNING_BATCH, SimulationState.PAUSED),
                             statesFrom(states, SimulationState.RUNNING_BATCH)),
                     () -> assertEquals(20, fixture.mainViewModel().getStepCount())
+            );
+            fixture.mainViewModel().shutdownSimulation();
+        });
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = SimulationState.class, names = {"PAUSED", "CANCELED"})
+    void testCancelBatchEndsBatchBeforeTaskStarts(SimulationState finalState) throws InterruptedException {
+        ExecutorService lifecycleExecutor = Executors.newSingleThreadExecutor();
+        Fixture fixture = FXTestSupport.supplyAndWaitNonNull(
+                () -> createFixture(ConwaySimulationManager::new, lifecycleExecutor));
+        startAndAwaitInitialization(fixture);
+        CountDownLatch releaseExecutor = new CountDownLatch(1);
+        lifecycleExecutor.execute(() -> awaitRelease(releaseExecutor));
+        SimulationState stateBeforeEnd = (finalState == SimulationState.PAUSED)
+                ? SimulationState.PAUSING_BATCH : SimulationState.CANCELLING_BATCH;
+        List<SimulationState> states = new ArrayList<>();
+        List<SimulationStepEvent> events = new ArrayList<>();
+
+        FXTestSupport.runAndWait(() -> {
+            configureBatch(fixture);
+            recordStates(fixture, states);
+            fixture.mainViewModel().setSimulationStepListener(events::add);
+            fixture.controlViewModel().requestActionButton();
+            fixture.observationViewModel().agentOverviewExpandedProperty().set(true);
+            if (finalState == SimulationState.PAUSED) {
+                fixture.controlViewModel().requestActionButton();
+            } else {
+                fixture.controlViewModel().requestCancelButton();
+            }
+        });
+        releaseExecutor.countDown();
+        CountDownLatch executorIdle = new CountDownLatch(1);
+        lifecycleExecutor.execute(executorIdle::countDown);
+        assertTrue(executorIdle.await(FXTestSupport.DEFAULT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
+
+        FXTestSupport.runAndWait(() -> {
+            assertAll(
+                    () -> assertEquals(List.of(SimulationState.RUNNING_BATCH, stateBeforeEnd, finalState), states),
+                    () -> assertEquals(0, fixture.mainViewModel().getStepCount()),
+                    () -> assertEquals(1, fixture.observationViewModel().statisticsHistoryProperty().get().size()),
+                    () -> assertEquals(List.of(new SimulationStepEvent(false, 0, true)), events),
+                    () -> assertEquals(List.of(0), agentRowSteps(fixture)),
+                    () -> assertFalse(fixture.observationViewModel().agentRowsPendingProperty().get())
             );
             fixture.mainViewModel().shutdownSimulation();
         });
