@@ -27,7 +27,7 @@ State after #73.
 - Edge behavior: `WRAP_XY` and `ABSORB_XY`.
 - Termination: the run ends when no ant is left or all cells are visited.
 - The ant is drawn as a red circle with a direction arrow (`CompassDirection.arrow()` in `LangtonMainView`), shown
-  only for an inner radius above 5 px.
+  only for an inner radius of at least 8 px (#239).
 - A step only processes the ants; its duration does not depend on the grid size (measured in #73).
 
 ## Ideas
