@@ -40,8 +40,7 @@ public final class ConwayConstraints {
     public static final List<CellDisplayMode> CELL_DISPLAY_MODE_VALUES = List.of(
             CellDisplayMode.SHAPE,
             CellDisplayMode.SHAPE_BORDERED,
-            CellDisplayMode.CIRCLE,
-            CellDisplayMode.CIRCLE_BORDERED);
+            CellDisplayMode.CIRCLE);
 
     // Initialization
     public static final String SEED_DEFAULT = "";
