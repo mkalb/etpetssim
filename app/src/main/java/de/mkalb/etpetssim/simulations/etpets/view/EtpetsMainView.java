@@ -86,7 +86,6 @@ public final class EtpetsMainView extends AbstractMainView<
     private static final String ETPETS_TOOLBAR_SET_TERRAIN_TOOLTIP = "etpets.toolbar.setterrain.tooltip";
 
     private static final Color SELECTED_STROKE_COLOR = Color.WHITE;
-    private static final double SELECTED_STROKE_LINE_WIDTH = 1.5d;
 
     private final EtpetsEditToolBarViewModel editToolBarViewModel;
     private @Nullable Map<Integer, Color> trailColors;
@@ -270,9 +269,7 @@ public final class EtpetsMainView extends AbstractMainView<
             painter.clearCanvasBackground();
         }
         if (newGridCell != null) {
-            painter.drawCellOuterCircle(newGridCell.coordinate(), null,
-                    SELECTED_STROKE_COLOR, SELECTED_STROKE_LINE_WIDTH,
-                    StrokeType.OUTSIDE);
+            drawSelectionMarker(painter, newGridCell.coordinate(), SELECTED_STROKE_COLOR);
         }
     }
 

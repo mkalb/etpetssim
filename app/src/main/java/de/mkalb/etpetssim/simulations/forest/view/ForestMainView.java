@@ -47,7 +47,6 @@ public final class ForestMainView
     private static final String FOREST_TOOLBAR_CYCLE_STATE_TOOLTIP = "forest.toolbar.cyclestate.tooltip";
 
     private static final Color SELECTED_STROKE_COLOR = Color.WHITE;
-    private static final double SELECTED_STROKE_LINE_WIDTH = 1.5d;
 
     private @Nullable CellDrawer<ForestEntity> cellDrawer;
 
@@ -122,9 +121,7 @@ public final class ForestMainView
             painter.clearCanvasBackground();
         }
         if (newGridCell != null) {
-            painter.drawCellOuterCircle(newGridCell.coordinate(), null,
-                    SELECTED_STROKE_COLOR, SELECTED_STROKE_LINE_WIDTH,
-                    StrokeType.OUTSIDE);
+            drawSelectionMarker(painter, newGridCell.coordinate(), SELECTED_STROKE_COLOR);
         }
     }
 
