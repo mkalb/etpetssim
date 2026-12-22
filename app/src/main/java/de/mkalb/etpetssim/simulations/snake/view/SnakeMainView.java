@@ -77,7 +77,6 @@ public final class SnakeMainView
     private static final double SNAKE_HEAD_CIRCLE_INNER_RADIUS_MIN = 2.0d;
 
     private static final Color SELECTED_STROKE_COLOR = Color.PINK;
-    private static final double SELECTED_STROKE_LINE_WIDTH = 1.5d;
 
     private final SnakeEditToolBarViewModel editToolBarViewModel;
     private final SnakeColors aliveColors;
@@ -147,9 +146,7 @@ public final class SnakeMainView
             painter.clearCanvasBackground();
         }
         if (newGridCell != null) {
-            painter.drawCellOuterCircle(newGridCell.coordinate(), null,
-                    SELECTED_STROKE_COLOR, SELECTED_STROKE_LINE_WIDTH,
-                    StrokeType.OUTSIDE);
+            drawSelectionMarker(painter, newGridCell.coordinate(), SELECTED_STROKE_COLOR);
             if (newGridCell.entity() instanceof SnakeHead head) {
                 for (GridCoordinate coordinate : head.currentSegments()) {
                     painter.drawCell(coordinate, null,

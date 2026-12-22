@@ -56,6 +56,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.StrokeType;
 import javafx.scene.text.Font;
 import javafx.stage.Screen;
 import org.jspecify.annotations.Nullable;
@@ -94,6 +95,11 @@ public abstract class AbstractMainView<
         implements SimulationMainView {
 
     protected static final double NO_STROKE_LINE_WIDTH = 0.0d;
+    /**
+     * The line width of the marker of the selected cell in pixels. It does not depend on the cell size, so that the
+     * marker stays visible on small cells.
+     */
+    protected static final double SELECTED_STROKE_LINE_WIDTH = 1.5d;
 
     private static final double INITIAL_CANVAS_WIDTH = 640.0d;
     private static final double INITIAL_CANVAS_HEIGHT = 480.0d;
@@ -207,7 +213,7 @@ public abstract class AbstractMainView<
 
     /**
      * Computes the border width for an inner circle whose border is drawn with
-     * {@link javafx.scene.shape.StrokeType#INSIDE}, so that the circles of adjacent cells touch without overlapping.
+     * {@link StrokeType#INSIDE}, so that the circles of adjacent cells touch without overlapping.
      *
      * <p>It is half of {@link #computeStrokeLineWidth(CellDimension)}, because the border of a cell shape is centered
      * on the cell edge; so both borders cover the same width inside the cell. A border thinner than half a pixel would
@@ -230,6 +236,17 @@ public abstract class AbstractMainView<
      */
     protected static boolean isInnerCircleVisible(CellDimension cellDimension) {
         return cellDimension.innerRadius() >= MIN_CIRCLE_INNER_RADIUS;
+    }
+
+    /**
+     * Draws the marker of the selected cell as a circle around the cell.
+     *
+     * @param painter    the painter of the overlay
+     * @param coordinate the coordinate of the selected cell
+     * @param color      the color of the marker
+     */
+    protected static void drawSelectionMarker(FXGridCanvasPainter painter, GridCoordinate coordinate, Color color) {
+        painter.drawCellOuterCircle(coordinate, null, color, SELECTED_STROKE_LINE_WIDTH, StrokeType.OUTSIDE);
     }
 
     /**

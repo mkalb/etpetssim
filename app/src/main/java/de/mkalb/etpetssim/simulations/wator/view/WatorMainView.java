@@ -62,7 +62,6 @@ public final class WatorMainView
     private static final int SHARK_GROUP_COUNT = 6;
     private static final int MAX_COLOR_SHARK_ENERGY_FACTOR = 3;
     private static final Color SELECTED_STROKE_COLOR = Color.rgb(255, 255, 120);
-    private static final double SELECTED_STROKE_LINE_WIDTH = 1.5d;
 
     private @Nullable Map<Integer, Color> fishColors;
     private @Nullable Map<Integer, Color> sharkColors;
@@ -154,9 +153,7 @@ public final class WatorMainView
             painter.clearCanvasBackground();
         }
         if (newGridCell != null) {
-            painter.drawCellOuterCircle(newGridCell.coordinate(), null,
-                    SELECTED_STROKE_COLOR, SELECTED_STROKE_LINE_WIDTH,
-                    StrokeType.OUTSIDE);
+            drawSelectionMarker(painter, newGridCell.coordinate(), SELECTED_STROKE_COLOR);
         }
     }
 

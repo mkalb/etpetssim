@@ -44,7 +44,6 @@ public final class ConwayMainView
         ConwayObservationView> {
 
     private static final Color SELECTED_STROKE_COLOR = Color.BLACK;
-    private static final double SELECTED_STROKE_LINE_WIDTH = 1.5d;
     private static final String CONWAY_TOOL_ID_CLEAR_GRID = "conway.clearGrid";
     private static final String CONWAY_TOOL_ID_PLACE_PATTERN = "conway.placePattern";
     private static final String CONWAY_TOOL_ID_TOGGLE_CELL = "conway.toggleCell";
@@ -132,9 +131,7 @@ public final class ConwayMainView
             painter.clearCanvasBackground();
         }
         if (newGridCell != null) {
-            painter.drawCellOuterCircle(newGridCell.coordinate(), null,
-                    SELECTED_STROKE_COLOR, SELECTED_STROKE_LINE_WIDTH,
-                    StrokeType.OUTSIDE);
+            drawSelectionMarker(painter, newGridCell.coordinate(), SELECTED_STROKE_COLOR);
         }
     }
 

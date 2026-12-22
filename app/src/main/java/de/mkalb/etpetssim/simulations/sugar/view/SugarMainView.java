@@ -60,7 +60,6 @@ public final class SugarMainView
     private static final Color AGENT_STROKE_COLOR = Color.rgb(220, 220, 220);
     private static final double NEW_AGENT_STROKE_LINE_WIDTH_FACTOR = 2.0d;
     private static final Color SELECTED_STROKE_COLOR = Color.rgb(255, 120, 120);
-    private static final double SELECTED_STROKE_LINE_WIDTH = 1.5d;
     private static final String SUGAR_TOOLBAR_ADD_SUGAR = "sugar.toolbar.addsugar";
     private static final String SUGAR_TOOLBAR_ADD_SUGAR_LEVEL = "sugar.toolbar.addsugar.level";
     private static final String SUGAR_TOOLBAR_ADD_SUGAR_LEVEL_TOOLTIP = "sugar.toolbar.addsugar.level.tooltip";
@@ -176,9 +175,7 @@ public final class SugarMainView
             painter.clearCanvasBackground();
         }
         if (newGridCell != null) {
-            painter.drawCellOuterCircle(newGridCell.coordinate(), null,
-                    SELECTED_STROKE_COLOR, SELECTED_STROKE_LINE_WIDTH,
-                    StrokeType.OUTSIDE);
+            drawSelectionMarker(painter, newGridCell.coordinate(), SELECTED_STROKE_COLOR);
         }
     }
 

@@ -61,7 +61,6 @@ public final class LangtonMainView
     private static final String LANGTON_TOOLBAR_REMOVE_ANT_TOOLTIP = "langton.toolbar.removeant.tooltip";
 
     private static final Color SELECTED_STROKE_COLOR = Color.RED;
-    private static final double SELECTED_STROKE_LINE_WIDTH = 1.5d;
 
     private final LangtonEditToolBarViewModel editToolBarViewModel;
     private @Nullable CellDrawer<TerrainConstant> cellTerrainDrawer;
@@ -122,9 +121,7 @@ public final class LangtonMainView
             painter.clearCanvasBackground();
         }
         if (newGridCell != null) {
-            painter.drawCellOuterCircle(newGridCell.coordinate(), null,
-                    SELECTED_STROKE_COLOR, SELECTED_STROKE_LINE_WIDTH,
-                    StrokeType.OUTSIDE);
+            drawSelectionMarker(painter, newGridCell.coordinate(), SELECTED_STROKE_COLOR);
         }
     }
 

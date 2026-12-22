@@ -24,7 +24,6 @@ import de.mkalb.etpetssim.ui.FXGridCanvasPainter;
 import javafx.beans.property.ObjectProperty;
 import javafx.scene.Node;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.StrokeType;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -45,7 +44,6 @@ public final class ReboundingMainView
         ReboundingObservationView> {
 
     private static final Color SELECTED_STROKE_COLOR = Color.WHITE;
-    private static final double SELECTED_STROKE_LINE_WIDTH = 1.5d;
     private static final String REBOUNDING_TOOL_ID_ADD_REBOUNDER = "rebounding.addRebounder";
     private static final String REBOUNDING_TOOL_ID_ADD_WALL = "rebounding.addWall";
     private static final String REBOUNDING_TOOL_ID_FILL_WALLS = "rebounding.fillWalls";
@@ -123,9 +121,7 @@ public final class ReboundingMainView
             painter.clearCanvasBackground();
         }
         if (newGridCell != null) {
-            painter.drawCellOuterCircle(newGridCell.coordinate(), null,
-                    SELECTED_STROKE_COLOR, SELECTED_STROKE_LINE_WIDTH,
-                    StrokeType.OUTSIDE);
+            drawSelectionMarker(painter, newGridCell.coordinate(), SELECTED_STROKE_COLOR);
         }
     }
 
