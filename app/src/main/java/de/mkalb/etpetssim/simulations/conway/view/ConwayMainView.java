@@ -43,7 +43,7 @@ public final class ConwayMainView
         ConwayUserActionContext,
         ConwayObservationView> {
 
-    private static final Color SELECTED_STROKE_COLOR = Color.BLACK;
+    private static final Color SELECTED_STROKE_COLOR = Color.DODGERBLUE;
     private static final String CONWAY_TOOL_ID_CLEAR_GRID = "conway.clearGrid";
     private static final String CONWAY_TOOL_ID_PLACE_PATTERN = "conway.placePattern";
     private static final String CONWAY_TOOL_ID_TOGGLE_CELL = "conway.toggleCell";
@@ -88,7 +88,6 @@ public final class ConwayMainView
         var aliveBorderColor = descriptor.borderColorOrFallback();
 
         double strokeLineWidth = computeStrokeLineWidth(cellDimension);
-        double circleStrokeLineWidth = computeCircleStrokeLineWidth(cellDimension);
 
         coordinateDrawer = switch (resolveCellDisplayMode(config.cellDisplayMode(), cellDimension)) {
             case SHAPE -> (painter, coordinate, _) ->
@@ -110,15 +109,8 @@ public final class ConwayMainView
                             null,
                             NO_STROKE_LINE_WIDTH,
                             StrokeType.INSIDE);
-            case CIRCLE_BORDERED -> (painter, coordinate, _) ->
-                    painter.drawCellInnerCircle(
-                            coordinate,
-                            aliveColor,
-                            aliveBorderColor,
-                            circleStrokeLineWidth,
-                            StrokeType.INSIDE);
-            case EMOJI -> throw new IllegalArgumentException(
-                    "cellDisplayMode must be SHAPE, SHAPE_BORDERED, CIRCLE, or CIRCLE_BORDERED, but was: "
+            case CIRCLE_BORDERED, EMOJI -> throw new IllegalArgumentException(
+                    "cellDisplayMode must be SHAPE, SHAPE_BORDERED, or CIRCLE, but was: "
                             + config.cellDisplayMode());
         };
     }

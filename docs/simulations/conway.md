@@ -32,8 +32,8 @@ the population settles down or dies out.
 ## Entities
 
 - **Dead:** a cell without life; it forms the light yellow background of the grid.
-- **Alive:** a living cell, drawn in dark red. Depending on the **Cell display** setting, it fills the whole cell or
-  an inner circle, either plain or with a light red border.
+- **Alive:** a living cell, drawn in dark red. Depending on the **Cell display** setting, it fills the whole cell,
+  either plain or with a light red border, or a plain inner circle.
 
 ## Interactive editing
 
@@ -61,7 +61,7 @@ size of the grid.
 ### Layout
 
 **Cell edge length** (1 to 50 pixels, default 4) sets the size of each cell on the screen. **Cell display**
-(Bordered shape (default), Shape, Inner circle, Bordered inner circle) sets how the cells are drawn.
+(Bordered shape (default), Shape, Inner circle) sets how the cells are drawn.
 
 ### Initialization
 
