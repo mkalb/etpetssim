@@ -37,7 +37,9 @@ is listed here with the movement-based models because its ants move across the g
 ## Entities
 
 - **Ant:** an ant that walks across the grid, turns on each cell it enters, and recolors it; drawn as a red inner
-  circle with a black border and a black arrow that points in its current direction.
+  circle. In larger cells (from an edge length of 28 pixels for triangle, 16 for square, and 10 for hexagon cells), the
+  circle also has a black border and a black arrow that points in the ant's current direction; in very small cells, the
+  ant fills the whole cell.
 - **Unvisited terrain:** a cell that no ant has entered yet; drawn as the white background of the grid.
 - **Terrain 0** to **Terrain 15:** visited cells, numbered by their position in the turn rule; only as many colors
   appear as the rule has turns. With **Shape**, they fill the whole cell; with **Bordered shape**, the cell also has a
@@ -62,7 +64,7 @@ You can adjust the grid, its appearance, and the turn rule that drives the ants.
 ### Structure
 
 **Cell shape** and **Grid edge behavior** offer the choices listed under "Category and grid". **Grid width** (100 to
-2,000 cells in steps of 2, default 200) and **Grid height** (100 to 2,000 cells in steps of 2, default 200) set the
+2,000 cells in steps of 2, default 200) and **Grid height** (100 to 2,000 cells in steps of 2, default 100) set the
 size of the grid.
 
 ### Layout

@@ -61,6 +61,11 @@ public final class LangtonMainView
     private static final String LANGTON_TOOLBAR_REMOVE_ANT_TOOLTIP = "langton.toolbar.removeant.tooltip";
 
     private static final Color SELECTED_STROKE_COLOR = Color.RED;
+    /**
+     * The minimum inner radius of a cell in pixels for the direction arrow of an ant; in smaller cells, the arrow would
+     * be hard to read.
+     */
+    private static final double MIN_ARROW_INNER_RADIUS = 8.0d;
 
     private final LangtonEditToolBarViewModel editToolBarViewModel;
     private @Nullable CellDrawer<TerrainConstant> cellTerrainDrawer;
@@ -91,7 +96,8 @@ public final class LangtonMainView
         editToolBarViewModel.updateAvailableDirections(config);
         painters.base().fillCanvasBackground(backgroundColor);
 
-        double strokeLineWidth = computeStrokeLineWidth(cellDimension);
+        // Half the shared width, because a wide border in the background color breaks up the patterns
+        double strokeLineWidth = computeStrokeLineWidth(cellDimension) / 2.0d;
 
         cellTerrainDrawer = switch (config.cellDisplayMode()) {
             case CellDisplayMode.SHAPE -> (descriptor, painter, cell, _) ->
@@ -195,7 +201,7 @@ public final class LangtonMainView
                          GridCell<AntEntity> cell,
                          CellDimension cellDimension) {
         if ((cellEmojiFont != null)
-                && (cellDimension.innerRadius() > 5.0d)
+                && (cellDimension.innerRadius() >= MIN_ARROW_INNER_RADIUS)
                 && (descriptor.borderColor() != null)
                 && (cell.entity() instanceof Ant ant)) {
             painter.drawCellInnerCircle(cell.coordinate(), descriptor.color(), descriptor.borderColor(),
