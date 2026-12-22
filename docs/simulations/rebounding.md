@@ -39,10 +39,10 @@ number of rebounders shrinks over time.
 - **Ground:** the free space in which the rebounders move; it is drawn as the dark navy blue background of the grid.
 - **Wall:** an obstacle that breaks as soon as a rebounder bounces off it; it fills its cell in medium gray.
 - **Rebounder:** a moving entity that keeps its direction until it bounces and knocks out other rebounders in its
-  way; it fills its cell in golden yellow.
+  way; it is drawn in golden yellow and fills its cell or an inner circle.
 
-With **Cell display** set to **Bordered shape**, walls and rebounders get a thin border in the background color; with
-**Shape**, they fill their cells without a border.
+**Cell display** changes only the rebounders: with **Shape**, they fill their cells, and with **Inner circle**, they are
+drawn as circles. At a cell edge length of 1, they always fill their cells.
 
 ## Interactive editing
 
@@ -68,8 +68,8 @@ default 70) and **Grid height** (8 to 1,000 cells in steps of 2, default 30) set
 
 ### Layout
 
-**Cell edge length** (1 to 50 pixels, default 8) sets the size of each cell on the screen. **Cell display** (Shape
-(default), Bordered shape) sets how the cells are drawn.
+**Cell edge length** (1 to 50 pixels, default 8) sets the size of each cell on the screen. **Cell display** (Inner
+circle (default), Shape) sets how the rebounders are drawn.
 
 ### Initialization
 
