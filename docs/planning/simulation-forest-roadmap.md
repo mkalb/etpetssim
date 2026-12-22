@@ -25,8 +25,8 @@ State after #74.
 ## Ideas
 
 The measured values below come from a simplified copy of the rules, not from the application: the default configuration
-(100 x 50 hexagon cells, `BLOCK_XY`, tree growth 1%, lightning 0.002%) unless stated otherwise, 100 runs each, steps
-1,001 to 5,000. The sizes of fires that meet are assigned only approximately.
+before #239 (100 x 50 hexagon cells, `BLOCK_XY`, tree growth 1%, lightning 0.002%) unless stated otherwise, 100 runs
+each, steps 1,001 to 5,000. The sizes of fires that meet are assigned only approximately.
 
 ### 1. Percolation variant
 

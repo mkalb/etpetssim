@@ -35,8 +35,8 @@ grid, you see green forest areas grow back slowly while fire fronts sweep throug
 - **Burning tree:** a tree on fire that sets its neighboring trees on fire and is gone after one step; shown in gold,
   with an orange-red border in the bordered display modes, or as the 🔥 emoji in the **Emoji** display mode.
 
-Depending on the **Cell display** setting, trees and burning trees fill the whole cell shape or are drawn as an inner
-circle, with or without a border, or as an emoji.
+Depending on the **Cell display** setting, trees and burning trees fill the whole cell shape, with or without a border,
+or are drawn as an inner circle with a border or as an emoji.
 
 ## Interactive editing
 
@@ -51,13 +51,13 @@ and lightning.
 ### Structure
 
 **Cell shape** and **Grid edge behavior** offer the choices listed under "Category and grid". **Grid width** (8 to
-1,000 cells in steps of 2, default 100) and **Grid height** (8 to 1,000 cells in steps of 2, default 50) set the size
+1,000 cells in steps of 2, default 100) and **Grid height** (8 to 1,000 cells in steps of 2, default 40) set the size
 of the grid.
 
 ### Layout
 
-**Cell edge length** (1 to 50 pixels, default 4) sets the size of each cell on the screen. **Cell display**
-(Bordered inner circle (default), Shape, Bordered shape, Inner circle, Emoji) sets how the cells are drawn.
+**Cell edge length** (1 to 50 pixels, default 6) sets the size of each cell on the screen. **Cell display**
+(Bordered inner circle (default), Shape, Bordered shape, Emoji) sets how the cells are drawn.
 
 ### Initialization
 
