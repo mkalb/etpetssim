@@ -5,7 +5,6 @@ import de.mkalb.etpetssim.core.AppLogger;
 import de.mkalb.etpetssim.engine.model.GridCell;
 import de.mkalb.etpetssim.engine.model.WritableGridModel;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorRegistry;
-import de.mkalb.etpetssim.simulations.core.shared.CellDisplayMode;
 import de.mkalb.etpetssim.simulations.core.view.AbstractMainView;
 import de.mkalb.etpetssim.simulations.core.view.CanvasPainters;
 import de.mkalb.etpetssim.simulations.core.view.CellDrawer;
@@ -24,6 +23,7 @@ import de.mkalb.etpetssim.ui.FXGridCanvasPainter;
 import javafx.beans.property.ObjectProperty;
 import javafx.scene.Node;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.StrokeType;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -92,24 +92,32 @@ public final class ReboundingMainView
         editToolBarViewModel.updateAvailableDirections(config);
         painters.base().fillCanvasBackground(backgroundColor);
 
-        double strokeLineWidth = computeStrokeLineWidth(cellDimension);
-
-        cellDrawer = switch (config.cellDisplayMode()) {
-            case CellDisplayMode.SHAPE -> (descriptor, painter, cell, _) ->
+        cellDrawer = switch (resolveCellDisplayMode(config.cellDisplayMode(), cellDimension)) {
+            case SHAPE -> (descriptor, painter, cell, _) ->
                     painter.drawCell(
                             cell.coordinate(),
                             descriptor.colorOrFallback(),
                             null,
                             NO_STROKE_LINE_WIDTH);
-            case CellDisplayMode.SHAPE_BORDERED -> (descriptor, painter, cell, _) ->
+            case CIRCLE -> (descriptor, painter, cell, _) -> {
+                // Only rebounders are drawn as circles, so that walls stay closed and differ from them in shape
+                if (cell.entity().isRebounder()) {
+                    painter.drawCellInnerCircle(
+                            cell.coordinate(),
+                            descriptor.colorOrFallback(),
+                            null,
+                            NO_STROKE_LINE_WIDTH,
+                            StrokeType.INSIDE);
+                } else {
                     painter.drawCell(
                             cell.coordinate(),
                             descriptor.colorOrFallback(),
-                            backgroundColor,
-                            strokeLineWidth);
-            case CellDisplayMode.CIRCLE, CellDisplayMode.CIRCLE_BORDERED, CellDisplayMode.EMOJI ->
-                    throw new IllegalArgumentException("cellDisplayMode must be SHAPE or SHAPE_BORDERED, but was: "
-                            + config.cellDisplayMode());
+                            null,
+                            NO_STROKE_LINE_WIDTH);
+                }
+            };
+            case SHAPE_BORDERED, CIRCLE_BORDERED, EMOJI -> throw new IllegalArgumentException(
+                    "cellDisplayMode must be SHAPE or CIRCLE, but was: " + config.cellDisplayMode());
         };
     }
 

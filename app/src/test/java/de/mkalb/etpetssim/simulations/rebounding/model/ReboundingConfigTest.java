@@ -42,7 +42,7 @@ final class ReboundingConfigTest {
     void testIsValidAcceptsSupportedAlternativeSelections() {
         assertTrue(isValidWith(v -> {
             v.cellShape = CellShape.SQUARE;
-            v.cellDisplayMode = CellDisplayMode.SHAPE_BORDERED;
+            v.cellDisplayMode = CellDisplayMode.CIRCLE;
             v.neighborhoodMode = NeighborhoodMode.EDGES_ONLY;
         }));
     }
@@ -69,7 +69,7 @@ final class ReboundingConfigTest {
 
     @Test
     void testIsValidRejectsUnsupportedCellDisplayMode() {
-        assertFalse(isValidWith(v -> v.cellDisplayMode = CellDisplayMode.CIRCLE));
+        assertFalse(isValidWith(v -> v.cellDisplayMode = CellDisplayMode.EMOJI));
     }
 
     @Test
