@@ -23,17 +23,17 @@ public final class WatorConstraints {
             GridEdgeBehavior.WRAP_XY,
             GridEdgeBehavior.BLOCK_X_WRAP_Y,
             GridEdgeBehavior.WRAP_X_BLOCK_Y);
-    public static final int GRID_WIDTH_DEFAULT = 200;
+    public static final int GRID_WIDTH_DEFAULT = 150;
     public static final int GRID_WIDTH_MIN = GridSize.MIN_SIZE;
     public static final int GRID_WIDTH_MAX = 1_000;
     public static final int GRID_WIDTH_STEP = GridTopology.MAX_REQUIRED_WIDTH_MULTIPLE;
-    public static final int GRID_HEIGHT_DEFAULT = 100;
+    public static final int GRID_HEIGHT_DEFAULT = 70;
     public static final int GRID_HEIGHT_MIN = GridSize.MIN_SIZE;
     public static final int GRID_HEIGHT_MAX = 1_000;
     public static final int GRID_HEIGHT_STEP = GridTopology.MAX_REQUIRED_HEIGHT_MULTIPLE;
 
     // Layout
-    public static final int CELL_EDGE_LENGTH_DEFAULT = 4;
+    public static final int CELL_EDGE_LENGTH_DEFAULT = 6;
     public static final int CELL_EDGE_LENGTH_MIN = 1;
     public static final int CELL_EDGE_LENGTH_MAX = 50;
     public static final CellDisplayMode CELL_DISPLAY_MODE_DEFAULT = CellDisplayMode.SHAPE;

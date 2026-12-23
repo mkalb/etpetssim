@@ -117,7 +117,7 @@ public final class WatorMainView
                     painter.drawCell(
                             cell.coordinate(),
                             resolveEntityFillColor(descriptor, cell.entity(), stepCount),
-                            backgroundColor,
+                            descriptor.borderColorOrFallback(),
                             strokeLineWidth);
             case CellDisplayMode.CIRCLE -> (descriptor, painter, cell, stepCount) ->
                     painter.drawCellInnerCircle(
@@ -130,7 +130,7 @@ public final class WatorMainView
                     painter.drawCellInnerCircle(
                             cell.coordinate(),
                             resolveEntityFillColor(descriptor, cell.entity(), stepCount),
-                            backgroundColor,
+                            descriptor.borderColorOrFallback(),
                             circleStrokeLineWidth,
                             StrokeType.INSIDE);
             case CellDisplayMode.EMOJI -> {
