@@ -22,6 +22,7 @@ State after #76.
 - Grid: square and hexagon cells with edge neighbors, all four edge behaviors, and walls.
 - Statistics: cell counts (snake heads, living snake heads, walls, food) and the cumulative metrics
   "Total snake deaths" and "Total food eaten".
+- The measured values below come from the former default grid of 80 x 40; since #239, the default is 100 x 40.
 
 ## Ideas
 
@@ -104,7 +105,7 @@ From #195.
   rows rarely get walls. The 6 default walls cover about 2% of the grid and have almost no effect: in a simplified copy
   of the rules (mean of 20 runs with 10,000 steps), 313 snakes die per run with them and 312 without walls.
 - A hint or a clamped value instead of silently placing no walls when they do not fit. At most (width - 2) / 3 walls
-  fit: with the default width of 80, 26 walls are placed, but 27 or more result in no wall at all. The maximum of 100
+  fit: with the default width of 100, 32 walls are placed, but 33 or more result in no wall at all. The maximum of 100
   walls needs a width of 302.
 - Selection of the strategies: today, the 15 strategies are assigned to the initial snakes in turn, so a single snake
   always gets `M`, and with 10 snakes, the last five strategies are missing. Let the user select them, e.g., all, a
@@ -143,6 +144,20 @@ From #195.
   constant. Only when no cell is free is the food lost for the rest of the run. Offer a delay or a rate.
 - Food that appears in groups, so that snakes compete for the same area. A non-uniform distribution at the start belongs
   to `engine-initial-distributions.md`.
+
+### 10. Distinguishable snakes
+
+From the maintainer during #239.
+
+- Give each snake its own color and pattern. Today, all living snakes have the same colors, so snakes next to each other
+  are hard to tell apart.
+- Mark the whole snake when one of its segments is selected. Today, only selecting the head outlines all segments;
+  selecting a segment marks only its cell.
+
+Open points:
+
+- How many colors and patterns stay distinguishable, also in small cells, and from food, walls, and dead snakes?
+- Do the color and the pattern identify the single snake or its strategy?
 
 ## Maybe in the future
 

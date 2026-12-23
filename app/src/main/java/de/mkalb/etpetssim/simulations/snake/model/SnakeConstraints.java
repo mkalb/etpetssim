@@ -26,7 +26,7 @@ public final class SnakeConstraints {
             GridEdgeBehavior.WRAP_XY,
             GridEdgeBehavior.BLOCK_X_WRAP_Y,
             GridEdgeBehavior.WRAP_X_BLOCK_Y);
-    public static final int GRID_WIDTH_DEFAULT = 80;
+    public static final int GRID_WIDTH_DEFAULT = 100;
     public static final int GRID_WIDTH_MIN = GridSize.MIN_SIZE;
     public static final int GRID_WIDTH_MAX = 1_000;
     public static final int GRID_WIDTH_STEP = Math.max(GridTopology.SQUARE_MAX_REQUIRED_WIDTH_MULTIPLE,
