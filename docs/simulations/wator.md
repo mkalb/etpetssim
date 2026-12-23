@@ -60,12 +60,12 @@ You can adjust the grid, the display, the starting populations, and the life cyc
 ### Structure
 
 **Cell shape** and **Grid edge behavior** offer the choices listed under "Category and grid". **Grid width** (8 to
-1,000 cells in steps of 2, default 200) and **Grid height** (8 to 1,000 cells in steps of 2, default 100) set the
+1,000 cells in steps of 2, default 150) and **Grid height** (8 to 1,000 cells in steps of 2, default 70) set the
 size of the grid.
 
 ### Layout
 
-**Cell edge length** (1 to 50 pixels, default 4) sets the size of each cell on the screen. **Cell display** (Shape
+**Cell edge length** (1 to 50 pixels, default 6) sets the size of each cell on the screen. **Cell display** (Shape
 (default), Bordered shape, Inner circle, Bordered inner circle, Emoji) sets how the cells are drawn.
 
 ### Initialization
