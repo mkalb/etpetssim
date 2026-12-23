@@ -57,9 +57,7 @@ public final class SugarMainView
     private static final double SUGAR_EMPTY_BRIGHTNESS_FACTOR = 0.35d;
     private static final double AGENT_MAX_FACTOR_DELTA = 0.6d;
     private static final int AGENT_GROUP_COUNT = 7;
-    private static final Color AGENT_STROKE_COLOR = Color.rgb(220, 220, 220);
-    private static final double NEW_AGENT_STROKE_LINE_WIDTH_FACTOR = 2.0d;
-    private static final Color SELECTED_STROKE_COLOR = Color.rgb(255, 120, 120);
+    private static final Color SELECTED_STROKE_COLOR = Color.WHITE;
     private static final String SUGAR_TOOLBAR_ADD_SUGAR = "sugar.toolbar.addsugar";
     private static final String SUGAR_TOOLBAR_ADD_SUGAR_LEVEL = "sugar.toolbar.addsugar.level";
     private static final String SUGAR_TOOLBAR_ADD_SUGAR_LEVEL_TOOLTIP = "sugar.toolbar.addsugar.level.tooltip";
@@ -134,8 +132,8 @@ public final class SugarMainView
                 renderDescriptorRegistry.requireByDescriptorId(SugarEntity.DESCRIPTOR_ID_AGENT),
                 1, maxColorAgentEnergy, AGENT_GROUP_COUNT, AGENT_MAX_FACTOR_DELTA);
 
-        double strokeLineWidth = computeStrokeLineWidth(cellDimension);
-        double newAgentStrokeLineWidth = strokeLineWidth * NEW_AGENT_STROKE_LINE_WIDTH_FACTOR;
+        double agentStrokeLineWidth = computeCircleStrokeLineWidth(cellDimension);
+        double newAgentStrokeLineWidth = computeStrokeLineWidth(cellDimension);
 
         cellResourceDrawer = (descriptor, painter, cell, _) ->
                 painter.drawCell(
@@ -146,16 +144,17 @@ public final class SugarMainView
 
         if (isInnerCircleVisible(cellDimension)) {
             cellAgentDrawer = (descriptor, painter, cell, stepCount) -> {
-                // Newly spawned agents get a thicker border (not for stepCount == 0, as all agents are new then).
+                // Newly spawned agents get a border of twice the width, which is also drawn in smaller cells
+                // (not for stepCount == 0, as all agents are new then).
                 boolean newAgent = (stepCount > 0)
                         && (cell.entity() instanceof Agent agent)
                         && (agent.stepIndexOfSpawn() == (stepCount - 1));
                 painter.drawCellInnerCircle(
                         cell.coordinate(),
                         resolveAgentFillColor(descriptor, cell.entity()),
-                        AGENT_STROKE_COLOR,
-                        newAgent ? newAgentStrokeLineWidth : strokeLineWidth,
-                        StrokeType.CENTERED);
+                        descriptor.borderColorOrFallback(),
+                        newAgent ? newAgentStrokeLineWidth : agentStrokeLineWidth,
+                        StrokeType.INSIDE);
             };
         } else {
             cellAgentDrawer = (descriptor, painter, cell, _) ->

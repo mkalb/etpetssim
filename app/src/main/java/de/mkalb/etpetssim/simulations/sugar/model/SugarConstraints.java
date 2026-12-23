@@ -38,9 +38,9 @@ public final class SugarConstraints {
     public static final int CELL_EDGE_LENGTH_DEFAULT = 8;
     public static final int CELL_EDGE_LENGTH_MIN = 1;
     public static final int CELL_EDGE_LENGTH_MAX = 50;
-    public static final CellDisplayMode CELL_DISPLAY_MODE_DEFAULT = CellDisplayMode.SHAPE;
+    public static final CellDisplayMode CELL_DISPLAY_MODE_DEFAULT = CellDisplayMode.CIRCLE_BORDERED;
     public static final List<CellDisplayMode> CELL_DISPLAY_MODE_VALUES = List.of(
-            CellDisplayMode.SHAPE);
+            CellDisplayMode.CIRCLE_BORDERED);
 
     // Initialization
     public static final String SEED_DEFAULT = "";
