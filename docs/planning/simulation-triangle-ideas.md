@@ -2,7 +2,7 @@
 
 **Status:** idea (not planned; after the 1.0 release)
 
-**Related issues:** #3 (candidate simulations)
+**Related issues:** none yet; further candidates for new simulations are in `simulation-candidates.md`
 
 Most simulations support triangle cells poorly, and triangle cells are usually their weakest cell shape. This plan
 collects simulation ideas in which triangle cells are the only or the best cell shape. Rule ideas for Conway's Game of
@@ -40,30 +40,32 @@ Ideas "Side view with gravity" and "Maze" need edges that are present or absent.
 
 ## Sandpile model
 
-- Abelian sandpile (Bak-Tang-Wiesenfeld, a candidate in #3) for all three cell shapes; the threshold is the number of
-  edge neighbors (triangle 3, square 4, hexagon 6); default cell shape triangle; neighborhood edges only.
+- Abelian sandpile (Bak-Tang-Wiesenfeld, a candidate in `simulation-candidates.md`) for all three cell shapes; the
+  threshold is the number of edge neighbors (triangle 3, square 4, hexagon 6); default cell shape triangle;
+  neighborhood edges only.
 - Edge behavior `ABSORB_XY`: grains falling over the edge are lost.
 - State per cell is a grain count (an integer), not an enum.
 - Display: colors for 0 to threshold - 1 and a color for toppling cells; statistics: last avalanche size, grains on
   the grid, lost grains.
 - Open start modes: a large pile in the center; single grains at random cells; single grains in the center.
-- Open: run time for large piles (#54, #155), e.g., an option to compute until stable.
+- Open: run time for large piles (`ui-rendering-performance.md`, #155), e.g., an option to compute until stable.
 
 ## Side view with gravity
 
 - The grid is viewed from the side (a deliberate extension of the top view described in `README.md`); `BLOCK_X` is
-  fixed. Related candidates in #3: "Falling Sand Simulation", "Lemmings".
+  fixed. Related candidates in `simulation-candidates.md`: "Falling sand simulation", "Lemmings".
 - Terrain uses the edge model; particles and agents live in a second layer (Sugarscape-style layered model).
 - Triangle edges form straight horizontal lines and two 60-degree diagonals, so floors, ramps, and funnels can be
   built. A grain in an upward triangle falls through its base; a grain in a downward triangle slides down-left or
   down-right across a slanted edge. Sand piles form 60-degree slopes without special rules.
 - Scope in stages: 1. terrain and sand; 2. water; 3. animals.
-- Open: initialization (random, generators, or drawing in the edit mode, #59); top and bottom edge behavior.
+- Open: initialization (random, generators, or drawing in the edit mode, see `ui-edit-mode-ideas.md`); top and bottom
+  edge behavior.
 
 ## Maze
 
 - A maze from cell edges in the top view; agents explore, search paths, and catch each other. Related candidate in
-  #3: "Autonomous Maze Exploration".
+  `simulation-candidates.md`: "Autonomous maze exploration".
 - Supports all three cell shapes and meets the triangle goal only partly: triangle cells have at most 3 passages, so
   every junction is a binary choice.
 - Open: maze generation (e.g., recursive backtracker, Kruskal, Prim, Wilson), possibly as a visible part of the run.

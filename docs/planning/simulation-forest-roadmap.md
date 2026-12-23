@@ -2,7 +2,7 @@
 
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
-**Related issues:** #74 (Forest-fire model review, done), #52 (non-uniform initial distributions)
+**Related issues:** #74 (Forest-fire model review, done)
 
 ## Goal
 
@@ -143,4 +143,4 @@ Not planned; possibly never.
 
 - Share of trees in all cells and size of the last fire: `ui-statistics-ideas.md` (Topics 2 and 11).
 - Smooth color transitions of growing, burning, and burned-down trees: `ui-animated-and-spatial-rendering.md`.
-- Non-uniform initial tree distributions (e.g., patches of forest): #52.
+- Non-uniform initial tree distributions (e.g., patches of forest): `engine-initial-distributions.md`.

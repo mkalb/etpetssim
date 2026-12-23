@@ -2,8 +2,7 @@
 
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
-**Related issues:** #139 (Simulation lab review, done), #153 (skip drawing cells outside the canvas, done), #54
-(rendering performance)
+**Related issues:** #139 (Simulation lab review, done), #153 (skip drawing cells outside the canvas, done)
 
 ## Goal
 
@@ -84,4 +83,5 @@ Not planned; possibly never.
 ## Covered elsewhere
 
 - Further drawing optimizations that #153 left as possible later steps (iterating only over the visible coordinates, a
-  virtual canvas for the visible viewport, cheaper shapes such as `fillRect` for squares): #54 (rendering performance).
+  virtual canvas for the visible viewport, cheaper shapes such as `fillRect` for squares):
+  `ui-rendering-performance.md` (Topics 4 and 5).

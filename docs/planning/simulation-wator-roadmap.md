@@ -3,7 +3,7 @@
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
 **Related issues:** #71 (Wa-Tor review, done), #124 (configuration presets), #155 (performance and stability in the
-running application), #52 (non-uniform initial distributions)
+running application)
 
 ## Goal
 
@@ -120,4 +120,4 @@ Not planned; possibly never.
 - The step time on large grids, mostly spent in `CellNeighborhoods.neighborEdgeBehaviorResults` (measured in #71),
   needs changes to the engine; performance in the running application: #155.
 - Animated movement of the creatures and a torus view for wrapping edges: `ui-animated-and-spatial-rendering.md`.
-- Non-uniform initial distributions (e.g., clusters of fish): #52.
+- Non-uniform initial distributions (e.g., clusters of fish): `engine-initial-distributions.md`.

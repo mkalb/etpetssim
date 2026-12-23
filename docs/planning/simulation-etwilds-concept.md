@@ -2,8 +2,8 @@
 
 **Status:** idea (not planned; after the 1.0 release)
 
-**Related issues:** none yet; related: #3 (candidate simulations), #122 (connected-area display mode), #123 (polygon
-shapes for entities), #196 (agent overview in the observation view)
+**Related issues:** none yet; related: #122 (connected-area display mode), #123 (polygon shapes for entities), #196
+(agent overview in the observation view)
 
 This plan is deliberately vague and will be refined over several months. Nothing in it is final, and nothing is ruled
 out; "Current direction" only records the preferred choices so far.

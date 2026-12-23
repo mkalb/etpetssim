@@ -141,7 +141,8 @@ Open points:
   on random free ground cells, so that the food map changes during the run and exploration pays off. The insects are
   either stationary (dead feed) or move, so that pets hunt them.
 - Terrain compatibility per resource type.
-- Better terrain generation: clustered obstacles and organic patterns instead of uniform random placement.
+- Better terrain generation: clustered obstacles and organic patterns instead of uniform random placement; see
+  `engine-initial-distributions.md`.
 
 Open points:
 
@@ -207,5 +208,6 @@ Not planned; possibly never.
 
 ## Covered elsewhere
 
-- Replay and time travel: statistics history (`ui-statistics-ideas.md`) and edit history (#59).
+- Replay and time travel: statistics history (`ui-statistics-ideas.md`) and edit history (Topic 3 of
+  `ui-edit-mode-ideas.md`).
 - Saving and loading configurations: configuration files (#43, #44); presets: #124.

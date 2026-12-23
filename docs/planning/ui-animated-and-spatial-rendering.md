@@ -2,9 +2,8 @@
 
 **Status:** idea (not planned; after the 1.0 release, possibly never)
 
-**Related issues:** none yet; related: #54 (rendering performance), #121 (seams at cell boundaries), #122
-(connected-area display mode), #123 (polygon shapes for entities), #125 (PNG export), #193 (GIF recording), #218
-(keyboard shortcuts)
+**Related issues:** none yet; related: #121 (seams at cell boundaries), #122 (connected-area display mode), #123
+(polygon shapes for entities), #125 (PNG export), #193 (GIF recording), #218 (keyboard shortcuts)
 
 ## Idea
 
@@ -31,7 +30,8 @@ decided and implemented separately. Most of them are large or uncertain, so rese
 - `DrawCallThrottler` skips intermediate draws when drawing is slow; timed mode draws at most once per step, and batch
   mode draws only selected steps.
 - The views draw on three stacked canvases (`base`, `dynamic`, `overlay`); `drawSimulation(...)` redraws all
-  non-default cells of a step and knows nothing about the previous step (see #54).
+  non-default cells of a step and, except for Langton's ant, does not consider the previous step (see
+  `ui-rendering-performance.md`).
 - ET Pets already maps the trail intensity to a color gradient, so a trail fades step by step, but without a
   transition between the steps.
 - The canvas lies in a pannable `ScrollPane` (`AbstractMainView`). The cell edge length is a layout value of the
@@ -45,7 +45,8 @@ decided and implemented separately. Most of them are large or uncertain, so rese
   (`SimulationTimer`) stays separate (`.claude/rules/simulations.md`, "Threading").
 - Movements across a wrapped edge must be split or shortened, so that an entity does not cross the whole grid.
 - Only useful when the step interval is long enough; fast runs and batch mode skip the animation.
-- Shares the change tracking with the incremental drawing of #54; rotated shapes from #123 could also animate turns.
+- Shares the change tracking with the incremental drawing (Topic 2 of `ui-rendering-performance.md`); rotated
+  shapes from #123 could also animate turns.
 
 ## Topic 2: Smooth State Transitions
 
@@ -87,8 +88,8 @@ decided and implemented separately. Most of them are large or uncertain, so rese
   the config of the run unchanged. It recreates the painters as on start and draws the current step again.
 - Both variants must keep the visible center (`computeVisibleCanvasCenter()`).
 - Limits of variant B: the canvas size is limited (`AbstractMainView.computeCanvasSize(..)`), more strictly with display
-  scaling above 100 percent, so a large grid is cut off when enlarged unless only the visible area is drawn (see #54);
-  with small cells, texts and emojis are not drawn.
+  scaling above 100 percent, so a large grid is cut off when enlarged unless only the visible area is drawn (Topic 4
+  of `ui-rendering-performance.md`); with small cells, texts and emojis are not drawn.
 - Open: where the zoom control is placed; whether the mouse wheel zooms or scrolls; whether the config view shows the
   zoomed cell edge length or keeps the value for the next start; and whether a restart resets the zoom.
 - Smallest and most concrete topic; a candidate for the first separate issue.

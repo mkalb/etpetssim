@@ -3,7 +3,7 @@
 **Status:** idea (not planned; after the 1.0 release, possibly never)
 
 **Related issues:** #214 (JavaFX-free packages, done; prerequisite for both variants); related: #44 (configuration file
-from the command line), #54 (rendering performance)
+from the command line)
 
 ## Idea
 
@@ -31,7 +31,7 @@ Rough next step:
 Possible purposes:
 
 - batch and parameter studies without a window, reproducible with a fixed random seed,
-- benchmarks of the engine and the simulations (see #54),
+- benchmarks of the engine and the simulations (see `ui-rendering-performance.md`),
 - runs on servers or in CI, e.g. as tests of complete simulations.
 
 Possible outputs:

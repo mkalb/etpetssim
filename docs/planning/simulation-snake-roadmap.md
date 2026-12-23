@@ -142,7 +142,7 @@ From #195.
 - Configurable supply: today, eaten food reappears immediately on a random free cell, so the amount of food stays
   constant. Only when no cell is free is the food lost for the rest of the run. Offer a delay or a rate.
 - Food that appears in groups, so that snakes compete for the same area. A non-uniform distribution at the start belongs
-  to #52.
+  to `engine-initial-distributions.md`.
 
 ## Maybe in the future
 

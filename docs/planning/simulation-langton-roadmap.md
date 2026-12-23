@@ -3,8 +3,7 @@
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
 **Related issues:** #73 (Langton's ant review, done), #51 (former research of extension ideas, closed as not planned),
-#123 (polygon shapes for entities), #52 (non-uniform initialization), #124 (configuration presets), #54 (rendering
-performance)
+#123 (polygon shapes for entities), #124 (configuration presets)
 
 ## Goal
 
@@ -100,7 +99,7 @@ From #195.
   (with `RL`, 1,379 cells after 10,000 steps). An ant cannot be placed on a highway, and a removed ant cannot be put
   back on its cell.
 - Set the color of a cell, e.g., to disturb a highway with a single cell. Ground patterns for the initialization belong
-  to #52.
+  to `engine-initial-distributions.md`.
 
 Open points:
 
@@ -128,7 +127,8 @@ Not planned; possibly never.
 
 ## Covered elsewhere
 
-- Initial ground patterns or obstacles: #52 (non-uniform initialization).
+- Initial ground patterns or obstacles: `engine-initial-distributions.md`.
 - Cells per terrain state as an observation value: `ui-statistics-ideas.md` (Topic 4).
 - Configuration presets that set several values: #124.
-- Each step clears and redraws all non-default cells: #54.
+- Drawing performance: `ui-rendering-performance.md`. Consecutive steps draw only the cells of the ants; after
+  skipped draws, all visited cells are drawn again.

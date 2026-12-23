@@ -76,7 +76,8 @@ them.
 - Position and shape of the peaks: today, the peaks are at fixed positions (one quarter, the middle, and three
   quarters of the grid), and all have the same height and width. Another seed changes only the agents, never the
   landscape. With 4 or 5 peaks and otherwise default values, no desert is left, compared with 20% of the cells with 2
-  peaks. Offer random positions and different heights and widths as an option; the distributions belong to #52.
+  peaks. Offer random positions and different heights and widths as an option; the distributions belong to
+  `engine-initial-distributions.md`.
 - Separate height and size of the peaks: today, the capacity falls by exactly 1 per band, so the radius of a hill is
   the maximum capacity times the band width. Raising only the maximum capacity from 4 to 20 gives larger instead of
   steeper hills: the poorest cell then has a capacity of 13, and the desert disappears. Make the radius or the decrease

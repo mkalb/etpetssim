@@ -3,8 +3,7 @@
 **Status:** idea (not planned; after the 1.0 release)
 
 **Related issues:** none yet; related: #58 (former collection of these ideas, closed), #70, #74, and #75 (simulation
-reviews that added candidates, done), #43 and #44 (configuration files), #54 (rendering performance), #59 (edit mode
-ideas)
+reviews that added candidates, done), #43 and #44 (configuration files)
 
 ## Idea
 
@@ -156,7 +155,8 @@ Open points:
 
 - What is counted per simulation, and whether user edit actions count.
 - The memory and time per step on large grids, and whether counting runs only while the heatmap is shown.
-- Whether the detection of changed cells is shared with the incremental drawing of #54.
+- Whether the detection of changed cells is shared with the incremental drawing (Topic 2 of
+  `ui-rendering-performance.md`).
 - The display in the observation view (reduced to its size) or as an overlay on the grid, and the color scale (linear
   or logarithmic).
 
@@ -201,4 +201,4 @@ simulation, and the threshold K.
 ### Topic 13: History and Edit Mode
 
 User edit actions change the grid without a new step; samples may need a sequence number to record such changes in the
-history. Relates to the undo and edit history of #59 (idea 3).
+history. Relates to the undo and edit history in Topic 3 of `ui-edit-mode-ideas.md`.

@@ -59,7 +59,7 @@ Open points:
   evenly over the whole grid, and the share is set in steps of 1%, so a run starts with at least 200 living cells (or
   none). Growth from a small center is interesting for several rules: with "Life Without Death", a random block of
   10 x 10 cells grows for about 520 steps (median), while a grid with 30% living cells stops changing after about 11.
-  Non-uniform distributions in general: #52.
+  Non-uniform distributions in general: `engine-initial-distributions.md`.
 - A true Sierpinski triangle needs directed growth (e.g., a start row at the edge instead of a single cell): add a
   preset or start pattern for it, or leave it out? Check whether the name of the existing preset "Sierpinski" (`/1`)
   still fits: a single living cell dies out after 2 steps with this rule, so it cannot produce a Sierpinski triangle.
