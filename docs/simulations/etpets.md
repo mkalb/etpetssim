@@ -56,14 +56,14 @@ and eggs hatch into new pets.
 - **Water:** an obstacle that pets cannot cross; a dark blue full cell.
 - **Trail:** walkable ground that pets have used recently; a dark brown full cell that becomes brighter as it grows
   stronger and darker as it fades.
-- **Plant:** food with a large supply but little energy per bite that regrows quickly; a green inner circle with a
-  faint border, brighter when it holds more food.
-- **Insect:** food with a small supply but much energy per bite that regrows slowly; a mustard yellow inner circle
-  with a faint border, brighter when it holds more food.
+- **Plant:** food with a large supply but little energy per bite that regrows quickly; a green inner circle,
+  brighter when it holds more food.
+- **Insect:** food with a small supply but much energy per bite that regrows slowly; a mustard yellow inner
+  circle, brighter when it holds more food.
 - **Pet:** the extraterrestrial pet that roams, eats, and lays eggs; a pink inner circle whose hue shows the quality of
   its traits, more violet for weaker and more red for stronger traits (energy capacity, movement cost, and minimum
-  reproduction interval). A dead pet is shown as a very dark purple circle for one step.
-- **Egg:** an egg laid by two pets that hatches into a new pet; a pale pink inner circle with a dark purple border
+  reproduction interval). A dead pet is shown for one step as a very dark purple circle with a border in its own color.
+- **Egg:** an egg laid by two pets that hatches into a new pet; a pale pink inner circle with a purple border
   that becomes darker as hatching approaches.
 
 A pet or egg can stand on ground or a trail and is drawn on top of it; food lies only on ground and is drawn on top of
@@ -91,7 +91,7 @@ size of the grid.
 
 ### Layout
 
-**Cell edge length** (5 to 50 pixels, default 10) sets the size of each cell on the screen.
+**Cell edge length** (10 to 50 pixels, default 12) sets the size of each cell on the screen.
 
 ### Initialization
 

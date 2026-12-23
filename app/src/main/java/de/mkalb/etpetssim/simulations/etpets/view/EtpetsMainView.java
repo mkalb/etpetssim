@@ -216,7 +216,6 @@ public final class EtpetsMainView extends AbstractMainView<
                 PET_EGG_MAX_FACTOR_DELTA);
 
         double strokeLineWidth = computeStrokeLineWidth(cellDimension);
-        double circleStrokeLineWidth = computeCircleStrokeLineWidth(cellDimension);
 
         cellTerrainDrawer = (descriptor, painter, cell, _) ->
                 painter.drawCell(
@@ -229,26 +228,24 @@ public final class EtpetsMainView extends AbstractMainView<
                 painter.drawCellInnerCircle(
                         cell.coordinate(),
                         resolveResourceFillColor(descriptor, cell.entity()),
-                        descriptor.borderColorOrFallback(),
-                        strokeLineWidth,
-                        StrokeType.CENTERED);
+                        null,
+                        NO_STROKE_LINE_WIDTH,
+                        StrokeType.INSIDE);
 
         cellAgentDrawer = (descriptor, painter, cell, _) -> {
             if ((cell.entity() instanceof Pet pet) && pet.isDead()) {
-                Color baseColor = descriptor.colorOrFallback();
-                Color fillColor = FXPaintFactory.adjustBrightness(baseColor, DEAD_PET_BRIGHTNESS_FACTOR);
                 painter.drawCellInnerCircle(
                         cell.coordinate(),
-                        fillColor,
-                        null,
-                        NO_STROKE_LINE_WIDTH,
+                        FXPaintFactory.adjustBrightness(descriptor.colorOrFallback(), DEAD_PET_BRIGHTNESS_FACTOR),
+                        resolveAgentFillColor(descriptor, pet),
+                        strokeLineWidth,
                         StrokeType.INSIDE);
             } else if (cell.entity() instanceof PetEgg) {
                 painter.drawCellInnerCircle(
                         cell.coordinate(),
                         resolveAgentFillColor(descriptor, cell.entity()),
                         descriptor.borderColorOrFallback(),
-                        circleStrokeLineWidth,
+                        strokeLineWidth,
                         StrokeType.INSIDE);
             } else {
                 painter.drawCellInnerCircle(

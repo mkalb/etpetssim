@@ -50,7 +50,7 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "etpets.entity.resource.plant.description",
             null,
             RgbaColor.parseHex("#3A8020"),
-            RgbaColor.parseHex("#3A8020", 0.5d)
+            null
     ),
     INSECT(
             EtpetsEntity.DESCRIPTOR_ID_INSECT,
@@ -58,7 +58,7 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "etpets.entity.resource.insect.description",
             null,
             RgbaColor.parseHex("#B8A000"),
-            RgbaColor.parseHex("#B8A000", 0.5d)
+            null
     ),
     PET(
             EtpetsEntity.DESCRIPTOR_ID_PET,
@@ -74,7 +74,7 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "etpets.entity.agent.petegg.description",
             null,
             RgbaColor.parseHex("#D8B6CC"),
-            RgbaColor.parseHex("#4B3A66")
+            RgbaColor.parseHex("#8A4FBF")
     );
 
     private final GridEntityDescriptorSpec spec;

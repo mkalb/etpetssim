@@ -4,7 +4,6 @@ import de.mkalb.etpetssim.engine.CellShape;
 import de.mkalb.etpetssim.engine.GridCoordinate;
 import de.mkalb.etpetssim.engine.GridEdgeBehavior;
 import de.mkalb.etpetssim.engine.neighborhood.NeighborhoodMode;
-import de.mkalb.etpetssim.simulations.core.shared.CellDisplayMode;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.AgentEntity;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.Insect;
 import de.mkalb.etpetssim.simulations.etpets.model.entity.NoAgent;
@@ -35,7 +34,7 @@ final class EtpetsUserActionTest {
                 EtpetsConstraints.GRID_WIDTH_DEFAULT,
                 EtpetsConstraints.GRID_HEIGHT_DEFAULT,
                 EtpetsConstraints.CELL_EDGE_LENGTH_DEFAULT,
-                CellDisplayMode.SHAPE,
+                EtpetsConstraints.CELL_DISPLAY_MODE_DEFAULT,
                 1L,
                 0.0d,
                 0.0d,
