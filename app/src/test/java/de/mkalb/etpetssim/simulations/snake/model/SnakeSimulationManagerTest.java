@@ -150,10 +150,10 @@ final class SnakeSimulationManagerTest {
                         Collectors.mapping(GridCoordinate::y, Collectors.toCollection(TreeSet::new))));
         int maxWallLength = SnakeConstraints.GRID_HEIGHT_DEFAULT - 4;
 
-        // Six walls on 80 columns have a spacing of 13 columns and are centered on the grid; each wall is one
+        // Six walls on 100 columns have a spacing of 16 columns and are centered on the grid; each wall is one
         // contiguous run of rows that leaves at least four rows free.
         assertAll(
-                () -> assertEquals(Set.of(7, 20, 33, 46, 59, 72), wallRowsByColumn.keySet()),
+                () -> assertEquals(Set.of(10, 26, 42, 58, 74, 90), wallRowsByColumn.keySet()),
                 () -> assertTrue(wallRowsByColumn.values().stream().allMatch(rows ->
                         (rows.size() <= maxWallLength) && (((rows.last() - rows.first()) + 1) == rows.size()))),
                 () -> assertEquals(wallRowsByColumn.values().stream().mapToInt(Set::size).sum(),

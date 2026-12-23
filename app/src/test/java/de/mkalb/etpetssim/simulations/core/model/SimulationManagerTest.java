@@ -575,14 +575,14 @@ final class SimulationManagerTest {
                 () -> assertEquals(50, batch.statistics().foodCells(), "batch: foodCells"),
                 () -> assertEquals(3, batch.statistics().cumulativeSnakeDeathCount(),
                         "batch: cumulativeSnakeDeathCount"),
-                () -> assertEquals(63, batch.statistics().cumulativeFoodEatenCount(),
+                () -> assertEquals(64, batch.statistics().cumulativeFoodEatenCount(),
                         "batch: cumulativeFoodEatenCount"),
                 () -> assertEquals(15, singleStep.statistics().livingSnakeHeadCells(),
                         "singleStep: livingSnakeHeadCells"),
                 () -> assertEquals(50, singleStep.statistics().foodCells(), "singleStep: foodCells"),
                 () -> assertEquals(3, singleStep.statistics().cumulativeSnakeDeathCount(),
                         "singleStep: cumulativeSnakeDeathCount"),
-                () -> assertEquals(63, singleStep.statistics().cumulativeFoodEatenCount(),
+                () -> assertEquals(64, singleStep.statistics().cumulativeFoodEatenCount(),
                         "singleStep: cumulativeFoodEatenCount")
         );
     }

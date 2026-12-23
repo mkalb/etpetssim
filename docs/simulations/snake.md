@@ -65,7 +65,7 @@ You can adjust the grid, the cell size, the starting walls, food, and snakes, an
 ### Structure
 
 **Cell shape** and **Grid edge behavior** offer the choices listed under "Category and grid". **Grid width** (8 to
-1,000 cells in steps of 2, default 80) and **Grid height** (8 to 1,000 cells, default 40) set the size of the grid.
+1,000 cells in steps of 2, default 100) and **Grid height** (8 to 1,000 cells, default 40) set the size of the grid.
 
 ### Layout
 
