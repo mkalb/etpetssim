@@ -33,7 +33,7 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "sugar.entity.agent.description",
             null,
             RgbaColor.parseHex("#1B5ABA"),
-            null
+            RgbaColor.parseHex("#DCDCDC")
     );
 
     private final GridEntityDescriptorSpec spec;
