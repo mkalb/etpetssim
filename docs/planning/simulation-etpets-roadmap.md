@@ -154,6 +154,9 @@ Open points:
 ### 5. Display
 
 - Draw pets more expressively than a circle, also if drawing gets somewhat slower; build on the polygon shapes of #123.
+- Design one polygon shape per entity instead of a single shape for the pets: pet, egg, plant, and insect, and possibly
+  rock and water. Draft them on a preview page first, as in #247. The shapes must keep the color groups of today (e.g.,
+  genome quality of a pet, amount of a resource), so the color of a shape cannot be fixed.
 - The appearance of a pet follows its personality or traits. N2 is the first step; the brightness by energy was
   dropped.
 - Draw rock and water as connected areas (#122).
