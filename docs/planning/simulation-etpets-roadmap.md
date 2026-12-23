@@ -21,9 +21,9 @@ State after #70.
   the fertility age, and the age from which the aging effects start (N3). All other behavior values (e.g., the
   mutation delta and the score weights) are constants in `EtpetsBalance`.
 - Grid: the cell shape is fixed to hexagons with edge neighbors; the edge behavior (`BLOCK_XY`) and the cell display
-  mode (`SHAPE`) are fixed as well (`EtpetsConstraints`). The egg placement relies on the hexagons: an egg needs a
-  common neighbor of both parents, which exists for hexagons (two cells) but not for triangles or squares with edge
-  neighbors.
+  mode (`CIRCLE_BORDERED`) are fixed as well (`EtpetsConstraints`). The egg placement relies on the hexagons: an egg
+  needs a common neighbor of both parents, which exists for hexagons (two cells) but not for triangles or squares with
+  edge neighbors.
 - Perception: a pet only sees two rings around its cell (`CellNeighborhoods.cellsByRadiusRings(..)` in
   `EtpetsAgentLogic`); ring 2 only adds a look-ahead bonus to the cells of ring 1. There is no path planning and no
   line of sight.
@@ -41,7 +41,9 @@ State after #70.
   plant or insect. For a cell without a resource and an agent, `EtpetsCell.entity()` returns the terrain, so that the
   observation view shows "Ground" or "Trail" as its type.
 - Display: pets are circles in `#EC62D2` whose hue shifts with their genome quality (N2); the energy is shown only in
-  the observation view. The minimum cell edge length is 5, the maximum grid size is 200 x 200.
+  the observation view. A dead pet is dark with a border in its own pet color; a gray circle was rejected, because it
+  resembles the rock (#239). The minimum cell edge length is 10 (raised from 5 in #239), the maximum grid size is
+  200 x 200.
 - Editing: terrain and resources can be set, and pets and eggs can be removed (N4); pets and eggs cannot be placed.
 
 ## Done in #70
@@ -168,10 +170,6 @@ Open points:
 
 - Does the energy state need a visual indicator on the grid (e.g., a border or a small bar), or is the observation
   view enough?
-- The dead pet (pet color darkened by the factor 0.2) is hardly visible on the ground; should it get a contrast
-  criterion like the living pets, e.g., a lighter gray or a visible border?
-- Raise the minimum cell edge length (today 5, e.g., to 10)? It must fit the maximum grid size (200 x 200) so that the
-  grid stays visible; at edge length 10, a square grid of 200 x 200 is 2000 x 2000 pixels.
 
 ### 6. Following a pet
 

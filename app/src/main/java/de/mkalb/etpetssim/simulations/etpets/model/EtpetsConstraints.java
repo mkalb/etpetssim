@@ -30,10 +30,10 @@ public final class EtpetsConstraints {
     public static final int GRID_HEIGHT_STEP = GridTopology.HEXAGON_MAX_REQUIRED_HEIGHT_MULTIPLE;
 
     // Layout
-    public static final int CELL_EDGE_LENGTH_DEFAULT = 10;
-    public static final int CELL_EDGE_LENGTH_MIN = 5;
+    public static final int CELL_EDGE_LENGTH_DEFAULT = 12;
+    public static final int CELL_EDGE_LENGTH_MIN = 10;
     public static final int CELL_EDGE_LENGTH_MAX = 50;
-    public static final CellDisplayMode CELL_DISPLAY_MODE_DEFAULT = CellDisplayMode.SHAPE;
+    public static final CellDisplayMode CELL_DISPLAY_MODE_DEFAULT = CellDisplayMode.CIRCLE_BORDERED;
     public static final List<CellDisplayMode> CELL_DISPLAY_MODE_VALUES = List.of(
             CELL_DISPLAY_MODE_DEFAULT);
 
