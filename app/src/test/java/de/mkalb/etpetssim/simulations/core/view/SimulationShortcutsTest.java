@@ -1,5 +1,7 @@
 package de.mkalb.etpetssim.simulations.core.view;
 
+import de.mkalb.etpetssim.core.AppLocalization;
+import de.mkalb.etpetssim.core.AppLogger;
 import de.mkalb.etpetssim.testsupport.FXTestSupport;
 import de.mkalb.etpetssim.ui.FXComponentFactory;
 import de.mkalb.etpetssim.ui.InputIntegerProperty;
@@ -28,6 +30,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -46,6 +49,10 @@ final class SimulationShortcutsTest {
 
     @BeforeAll
     static void setUpBeforeAll() {
+        AppLogger.initializeForTesting();
+        if (!AppLocalization.isInitialized()) {
+            AppLocalization.initialize("en_US", Locale.US);
+        }
         FXTestSupport.ensureStarted();
     }
 

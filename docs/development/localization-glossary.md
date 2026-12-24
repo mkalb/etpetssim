@@ -112,6 +112,7 @@ the English name; a descriptive title is translated (`Außerirdische Haustiere`)
 |-------------------------|-------------------------|-----------|------------------------------------------------------------|
 | `simulation`            | `Simulation`            | general   |                                                            |
 | `configuration`         | `Konfiguration`         | general   | simulation parameters                                      |
+| `section`               | `Bereich`               | general   | collapsible part of a view; announced by screen readers    |
 | `configuration section` | `Konfigurationsbereich` | project   | collapsible part of the configuration                      |
 | `collapse`              | `einklappen`            | general   | a configuration section                                    |
 | `expand`                | `aufklappen`            | general   | a configuration section                                    |
@@ -134,6 +135,7 @@ the English name; a descriptive title is translated (`Außerirdische Haustiere`)
 | `preset rule`           | `voreingestellte Regel` | project   | predefined rule offered by a simulation                    |
 | `rule input`            | `Regeleingabe`          | project   | text field for a rule                                      |
 | `checkbox`              | `Kontrollkästchen`      | general   |                                                            |
+| `spinner`               | `Drehfeld`              | general   | number field with arrow buttons; for screen readers        |
 | `end of the simulation` | `Simulationsende`       | project   |                                                            |
 | `editing tools`         | `Bearbeitungswerkzeuge` | general   | toolbar of a simulation                                    |
 | `export`                | `exportieren`           | general   | save the canvas as a file                                  |

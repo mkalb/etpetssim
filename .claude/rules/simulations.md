@@ -189,6 +189,7 @@ one simulation (see "Entity Design").
 
 - Build scene graphs programmatically; do not use FXML.
 - Use `FXComponentFactory` for standard styled controls; direct instantiation is fine for one-off layouts.
+- Follow `ui.md` ("Accessibility") for the names and role descriptions that screen readers announce.
 - Set the tooltip of a label and its control through `FXComponentFactory` with one shared `Tooltip`
   (`createLabeled*(..)`, or `createLabeledControl(..)` for a custom control). Buttons without a label control get
   their own `Tooltip`, e.g., the edit toolbar buttons in `EditToolBarView` (action buttons with the tooltip key of

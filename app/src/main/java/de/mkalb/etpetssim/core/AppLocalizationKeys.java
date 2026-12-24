@@ -47,11 +47,13 @@ public final class AppLocalizationKeys {
     public static final String ARGS_VERSION = "args.version";
     public static final String CONFIG_INTERVAL_MAX = "config.interval.max";
     public static final String CONFIG_INTERVAL_MIN = "config.interval.min";
+    public static final String CONFIG_SPINNER_ROLE = "config.spinner.role";
     public static final String HEADER_ABOUT_LINK = "header.about.link";
     public static final String HEADER_MANUAL_LINK = "header.manual.link";
     public static final String HEADER_MANUAL_TOOLTIP = "header.manual.tooltip";
     public static final String HEADER_STARTSCREEN_LINK = "header.startscreen.link";
     public static final String HEADER_WIKIPEDIA_LINK = "header.wikipedia.link";
+    public static final String SIMULATION_SECTION_ROLE = "simulation.section.role";
     public static final String START_LANGUAGE_LABEL = "start.language.label";
     public static final String START_LANGUAGE_TOOLTIP = "start.language.tooltip";
     public static final String START_SUBTITLE = "start.subtitle";

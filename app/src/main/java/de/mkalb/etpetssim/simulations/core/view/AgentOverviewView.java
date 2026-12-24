@@ -4,6 +4,7 @@ import de.mkalb.etpetssim.core.AppLocalization;
 import de.mkalb.etpetssim.engine.GridCoordinate;
 import de.mkalb.etpetssim.simulations.core.model.AgentOverviewRow;
 import de.mkalb.etpetssim.simulations.core.viewmodel.ObservationViewModel;
+import de.mkalb.etpetssim.ui.FXComponentFactory;
 import de.mkalb.etpetssim.ui.FXStyleClasses;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -89,8 +90,7 @@ final class AgentOverviewView {
 
         String title = AppLocalization.getText(SimulationLocalizationKeys.OBSERVATION_SECTION_AGENTS);
         table.setAccessibleText(title);
-        titledPane = new TitledPane(title, table);
-        titledPane.getStyleClass().add(FXStyleClasses.OBSERVATION_TITLEDPANE);
+        titledPane = FXComponentFactory.createSectionPane(title, table, FXStyleClasses.OBSERVATION_TITLEDPANE);
         titledPane.setExpanded(false);
         titledPane.expandedProperty().bindBidirectional(viewModel.agentOverviewExpandedProperty());
 
