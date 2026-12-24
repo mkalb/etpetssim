@@ -12,6 +12,7 @@ import de.mkalb.etpetssim.simulations.lab.shared.LabBaseLayer;
 import de.mkalb.etpetssim.simulations.lab.shared.LabCellText;
 import de.mkalb.etpetssim.simulations.lab.shared.LabColorMode;
 import de.mkalb.etpetssim.simulations.lab.shared.LabDistribution;
+import de.mkalb.etpetssim.simulations.lab.shared.LabGridBackground;
 import de.mkalb.etpetssim.simulations.lab.shared.LabGridModelType;
 import de.mkalb.etpetssim.simulations.lab.shared.LabPattern;
 import de.mkalb.etpetssim.ui.InputChoiceProperty;
@@ -35,6 +36,8 @@ import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.COLOR_MODE
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.COLOR_MODE_VALUES;
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.DISTRIBUTION_DEFAULT;
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.DISTRIBUTION_VALUES;
+import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.GRID_BACKGROUND_DEFAULT;
+import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.GRID_BACKGROUND_VALUES;
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.GRID_EDGE_BEHAVIOR_DEFAULT;
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.GRID_EDGE_BEHAVIOR_VALUES;
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.GRID_HEIGHT_DEFAULT;
@@ -104,6 +107,10 @@ public final class LabConfigViewModel extends AbstractConfigViewModel<LabConfig>
     private final InputChoiceProperty<LabCellText> cellText = InputChoiceProperty.ofList(CELL_TEXT_DEFAULT,
             CELL_TEXT_VALUES,
             e -> AppLocalization.getText(e.resourceKey()));
+    private final InputChoiceProperty<LabGridBackground> gridBackground = InputChoiceProperty.ofList(
+            GRID_BACKGROUND_DEFAULT,
+            GRID_BACKGROUND_VALUES,
+            e -> AppLocalization.getText(e.resourceKey()));
 
     // Initialization
     private final InputChoiceProperty<LabDistribution> distribution = InputChoiceProperty.ofList(
@@ -160,6 +167,7 @@ public final class LabConfigViewModel extends AbstractConfigViewModel<LabConfig>
                 colorMode.getValue(),
                 baseLayer.getValue(),
                 cellText.getValue(),
+                gridBackground.getValue(),
                 seedProperty().computeSeedAndUpdateLabel(),
                 distribution.getValue(),
                 highlightedPercent.getValue(),
@@ -184,6 +192,10 @@ public final class LabConfigViewModel extends AbstractConfigViewModel<LabConfig>
 
     public InputChoiceProperty<LabCellText> cellTextProperty() {
         return cellText;
+    }
+
+    public InputChoiceProperty<LabGridBackground> gridBackgroundProperty() {
+        return gridBackground;
     }
 
     public InputChoiceProperty<LabDistribution> distributionProperty() {

@@ -18,8 +18,8 @@ The alias `simulationlab` works as well.
 - Structure: cell shape, edge behavior, grid width and height (8 to 16 384 each, `GridSize.MAX_SIZE`), and grid model
   (see "Grid Models").
 - Layout: cell edge length (1 to 1000), cell display mode (shape or circle, each with or without border; used by the
-  checkerboard), color mode (color or grayscale), base layer (see "Base Layers"), and cell text (a checkbox, checked by
-  default).
+  checkerboard), color mode (color or grayscale), base layer (see "Base Layers"), and cell text and grid background
+  (two checkboxes, both checked by default).
 - Initialization: seed, distribution of the highlighted cells (see "Distributions"), the percentage of highlighted
   cells (0 to 100 %, default 10 %), the pattern (see "Patterns"), and a test interval (1 to 1000, default 60 to 100).
   The test interval has no effect on the lab; it demonstrates the interval input of `ui`, two coupled spinners for a
@@ -90,8 +90,8 @@ the column parity matters, so the copies on the right differ from those on the l
 
 ## Base Layers
 
-The base layer is drawn once at the start, on a black canvas and a grid background (a horizontal gray gradient, white
-in grayscale). It does not depend on the distribution or the model.
+The base layer is drawn once at the start, on a black canvas and, by default, a grid background (a horizontal gray
+gradient, white in grayscale). It does not depend on the distribution or the model.
 
 - Checkerboard: four colors by column and row parity (four grays in grayscale), drawn as shapes or inner circles by
   the cell display mode, with the coordinate in each cell.
@@ -124,6 +124,11 @@ painter test is a visual check that complements `FXGridCanvasPainterTest`.
 The checkbox "Cell text" (`LabCellText`) switches off the coordinates of the checkerboard and the variant numbers of
 the painter test, because text is the largest drawing cost on the FX thread. The variants 25, 26, 34, and 35, which test
 the text methods, and the texts of the dynamic layer and the hover stay.
+
+The checkbox "Grid background" (`LabGridBackground`) switches off the grid background in both color modes and for all
+base layers. Then the black canvas is visible in the gaps at the grid edge (triangle and hexagon cells), between the
+circles of the circle display modes, and in the base layer "None". The dark numbers, strokes, and texts that the
+painter test draws directly on the background are hard or impossible to see on black.
 
 The base layer "None" draws nothing on the canvas and grid background, so that the dynamic layer and the overlay can be
 tested alone and the duration of a start contains no drawing time.

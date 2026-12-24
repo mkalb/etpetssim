@@ -9,6 +9,7 @@ import de.mkalb.etpetssim.simulations.lab.shared.LabBaseLayer;
 import de.mkalb.etpetssim.simulations.lab.shared.LabCellText;
 import de.mkalb.etpetssim.simulations.lab.shared.LabColorMode;
 import de.mkalb.etpetssim.simulations.lab.shared.LabDistribution;
+import de.mkalb.etpetssim.simulations.lab.shared.LabGridBackground;
 import de.mkalb.etpetssim.simulations.lab.shared.LabGridModelType;
 import de.mkalb.etpetssim.simulations.lab.shared.LabPattern;
 
@@ -51,6 +52,8 @@ public final class LabConstraints {
     public static final List<LabBaseLayer> BASE_LAYER_VALUES = List.of(LabBaseLayer.values());
     public static final LabCellText CELL_TEXT_DEFAULT = LabCellText.SHOWN;
     public static final List<LabCellText> CELL_TEXT_VALUES = List.of(LabCellText.values());
+    public static final LabGridBackground GRID_BACKGROUND_DEFAULT = LabGridBackground.SHOWN;
+    public static final List<LabGridBackground> GRID_BACKGROUND_VALUES = List.of(LabGridBackground.values());
 
     // Initialization
     public static final String SEED_DEFAULT = "";

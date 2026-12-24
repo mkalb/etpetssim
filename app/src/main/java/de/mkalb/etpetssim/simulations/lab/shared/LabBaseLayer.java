@@ -17,7 +17,7 @@ public enum LabBaseLayer {
     PAINTER_TEST("labbaselayer.paintertest"),
 
     /**
-     * Nothing; the base layer shows only the canvas and grid background.
+     * Nothing; the base layer shows only the canvas background and, if shown, the grid background.
      */
     NONE("labbaselayer.none");
 

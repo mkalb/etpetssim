@@ -25,6 +25,7 @@ import de.mkalb.etpetssim.simulations.lab.model.entity.LabEntity;
 import de.mkalb.etpetssim.simulations.lab.shared.LabBaseLayer;
 import de.mkalb.etpetssim.simulations.lab.shared.LabCellText;
 import de.mkalb.etpetssim.simulations.lab.shared.LabColorMode;
+import de.mkalb.etpetssim.simulations.lab.shared.LabGridBackground;
 import de.mkalb.etpetssim.simulations.lab.viewmodel.LabNeighborhoodHighlights;
 import de.mkalb.etpetssim.ui.CellDimension;
 import de.mkalb.etpetssim.ui.CellShapeSide;
@@ -50,9 +51,10 @@ import java.util.SortedMap;
 /**
  * Main view of the Simulation lab.
  *
- * <p>The base layer shows the configured {@link LabBaseLayer}, with or without its texts ({@link LabCellText}); the
- * dynamic layer shows the highlighted cells and the neighborhood highlights of the selected cell; the overlay shows
- * the selected cell, the cell under the mouse pointer, and its distance from the selected cell.
+ * <p>The base layer shows the configured {@link LabBaseLayer}, with or without its texts ({@link LabCellText}) and the
+ * grid background ({@link LabGridBackground}); the dynamic layer shows the highlighted cells and the neighborhood
+ * highlights of the selected cell; the overlay shows the selected cell, the cell under the mouse pointer, and its
+ * distance from the selected cell.
  */
 public final class LabMainView
         extends AbstractMainView<
@@ -278,7 +280,10 @@ public final class LabMainView
         Color textColor = colorModeGrayscale ? COORDINATE_TEXT_COLOR_GRAYSCALE : COORDINATE_TEXT_COLOR;
         Font textFont = (config.cellText() == LabCellText.SHOWN) ? cellFont : null;
 
-        drawBaseCanvasBackground(basePainter, colorModeGrayscale);
+        basePainter.fillCanvasBackground(CANVAS_COLOR);
+        if (config.gridBackground() == LabGridBackground.SHOWN) {
+            drawGridBackground(basePainter, colorModeGrayscale);
+        }
 
         switch (config.baseLayer()) {
             case CHECKERBOARD -> drawCheckerboard(basePainter, config, colorModeGrayscale, textColor, textFont);
@@ -320,8 +325,7 @@ public final class LabMainView
                 LAB_TOOLBAR_SWITCH_ENTITY_TOOLTIP));
     }
 
-    private void drawBaseCanvasBackground(FXGridCanvasPainter basePainter, boolean colorModeGrayscale) {
-        basePainter.fillCanvasBackground(CANVAS_COLOR);
+    private void drawGridBackground(FXGridCanvasPainter basePainter, boolean colorModeGrayscale) {
         if (colorModeGrayscale) {
             basePainter.fillGridBackground(GRID_BACKGROUND_COLOR_GRAYSCALE);
         } else {

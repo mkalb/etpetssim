@@ -24,6 +24,7 @@ final class LabUserActionTest {
                 LabConstraints.COLOR_MODE_DEFAULT,
                 LabConstraints.BASE_LAYER_DEFAULT,
                 LabConstraints.CELL_TEXT_DEFAULT,
+                LabConstraints.GRID_BACKGROUND_DEFAULT,
                 1L,
                 LabConstraints.DISTRIBUTION_DEFAULT,
                 0.0d,
