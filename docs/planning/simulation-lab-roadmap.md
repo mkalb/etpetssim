@@ -50,8 +50,8 @@ Not from #139; proposed by the agent during the roadmap update.
 - Configurable radii, and a selection of the highlights that are drawn. Today, the rings 3 and 5 and the neighbor
   coordinates within radius 2 are fixed, and all highlights are always drawn together, so that they partly cover each
   other. The rings 1, 2, and 4 are not drawn, and the hover shows only `> 5` beyond radius 5, while the engine allows
-  radii up to 100 (`CellNeighborhoods.MAX_RADIUS`). On the default grid (16 x 8 with wrapping edges), ring 5 is already
-  incomplete: with square cells and the neighbors at edges and vertices, it has 16 instead of 40 cells.
+  radii up to 100 (`CellNeighborhoods.MAX_RADIUS`). On small grids with wrapping edges, ring 5 is incomplete: on a
+  grid of 16 x 8 square cells with the neighbors at edges and vertices, it has 16 instead of 40 cells.
 - Make the edge behavior results `BLOCKED` and `ABSORBED` visible within the grid, e.g., as an arrow or a marked edge of
   the selected cell. Today, `BLOCKED` is drawn at the coordinate outside the grid, and `ABSORBED` is not drawn. With
   square cells, both are invisible, so that `BLOCK_XY` and `ABSORB_XY` look the same; with triangle and hexagon cells,
@@ -64,9 +64,7 @@ Open points:
 
 ### 4. Painter test
 
-- Add variants that draw an emoji. Today, none of the 34 variants does, and the lab does not offer the cell display mode
-  `EMOJI`, so the size, the centering, and the font of emojis can be checked only in other simulations (e.g., Wa-Tor).
-  This also helps to check the fonts on Linux (#160).
+- Variants that draw an emoji: done in #239. The lab still does not offer the cell display mode `EMOJI`.
 
 ## Maybe in the future
 

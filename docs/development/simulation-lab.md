@@ -95,7 +95,7 @@ in grayscale). It does not depend on the distribution or the model.
 
 - Checkerboard: four colors by column and row parity (four grays in grayscale), drawn as shapes or inner circles by
   the cell display mode, with the coordinate in each cell.
-- Painter test: cell *i* in row-major order shows the drawing variant *i* modulo 34 on a thin gray cell outline, with
+- Painter test: cell *i* in row-major order shows the drawing variant *i* modulo 36 on a thin gray cell outline, with
   the number of the variant below its center, so that the test works for every grid size and cell shape. The color
   mode switches the fill, stroke, and accent colors to grays.
 
@@ -115,13 +115,15 @@ in grayscale). It does not depend on the distribution or the model.
 | 29      | `drawPixelDirect`: pixels on the diagonal of the cell bounds from the top left                          |
 | 30      | `drawPixelRect`: pixels on the diagonal of the cell bounds from the top right                           |
 | 31 – 33 | `drawCell` filled with `createHorizontalGradient`, `createVerticalGradient`, and `createRadialGradient` |
+| 34 – 35 | `drawCenteredTextInCell` with the emojis 🌲 and 🐟 in the emoji font                                     |
 
-The texts and numbers need the cell font, which exists only from a minimum cell size. The painter test is a visual
-check that complements `FXGridCanvasPainterTest`.
+The texts and numbers need the cell font and the emojis the emoji font; both fonts exist only from a minimum cell size,
+so the emojis also show from which edge length the cell display mode `EMOJI` of other simulations draws emojis. The
+painter test is a visual check that complements `FXGridCanvasPainterTest`.
 
 The checkbox "Cell text" (`LabCellText`) switches off the coordinates of the checkerboard and the variant numbers of
-the painter test, because text is the largest drawing cost on the FX thread. The variants 25 and 26, which test the
-text methods, and the texts of the dynamic layer and the hover stay.
+the painter test, because text is the largest drawing cost on the FX thread. The variants 25, 26, 34, and 35, which test
+the text methods, and the texts of the dynamic layer and the hover stay.
 
 The base layer "None" draws nothing on the canvas and grid background, so that the dynamic layer and the overlay can be
 tested alone and the duration of a start contains no drawing time.

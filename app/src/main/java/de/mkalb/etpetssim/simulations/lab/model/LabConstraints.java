@@ -24,11 +24,11 @@ public final class LabConstraints {
     public static final List<CellShape> CELL_SHAPE_VALUES = List.of(CellShape.values());
     public static final GridEdgeBehavior GRID_EDGE_BEHAVIOR_DEFAULT = GridEdgeBehavior.WRAP_XY;
     public static final List<GridEdgeBehavior> GRID_EDGE_BEHAVIOR_VALUES = List.of(GridEdgeBehavior.values());
-    public static final int GRID_WIDTH_DEFAULT = 16;
+    public static final int GRID_WIDTH_DEFAULT = 24;
     public static final int GRID_WIDTH_MIN = GridSize.MIN_SIZE;
     public static final int GRID_WIDTH_MAX = GridSize.MAX_SIZE;
     public static final int GRID_WIDTH_STEP = 1;
-    public static final int GRID_HEIGHT_DEFAULT = 8;
+    public static final int GRID_HEIGHT_DEFAULT = 16;
     public static final int GRID_HEIGHT_MIN = GridSize.MIN_SIZE;
     public static final int GRID_HEIGHT_MAX = GridSize.MAX_SIZE;
     public static final int GRID_HEIGHT_STEP = 1;

@@ -96,6 +96,8 @@ public final class LabMainView
             StrokeType.OUTSIDE, StrokeType.CENTERED);
     private static final String PAINTER_TEST_TEXT = "Aa";
     private static final String PAINTER_TEST_POINT_TEXT = "+";
+    private static final String PAINTER_TEST_TALL_EMOJI = "🌲"; // Evergreen Tree
+    private static final String PAINTER_TEST_WIDE_EMOJI = "🐟"; // Fish
     private static final double PAINTER_TEST_NUMBER_OFFSET_FACTOR = 0.6d;
 
     // Dynamic layer: highlighted cells and neighborhood highlights of the selected cell
@@ -194,10 +196,11 @@ public final class LabMainView
 
     private static void drawPainterTestTextInCell(FXGridCanvasPainter painter,
                                                   GridCoordinate coordinate,
+                                                  String text,
                                                   Color textColor,
                                                   @Nullable Font font) {
         if (font != null) {
-            painter.drawCenteredTextInCell(coordinate, PAINTER_TEST_TEXT, textColor, font);
+            painter.drawCenteredTextInCell(coordinate, text, textColor, font);
         }
     }
 
@@ -411,7 +414,7 @@ public final class LabMainView
      * {@code OUTSIDE}, and {@code CENTERED} without and with fill; a scaled cell; a triangle and a hexagon matching the
      * cell width; the frame segment of every {@link CellShapeSide}; text in the cell and at a point; a polygon, a
      * polyline, and pixels drawn directly and as rectangles within the cell bounds; the horizontal, vertical, and
-     * radial gradients of {@link FXPaintFactory}.
+     * radial gradients of {@link FXPaintFactory}; a tall and a wide emoji in the cell.
      *
      * @param fill   the fill color
      * @param stroke the stroke and text color
@@ -420,6 +423,7 @@ public final class LabMainView
      */
     private List<PainterTestVariant> createPainterTestVariants(Color fill, Color stroke, Color accent) {
         Font font = cellFont;
+        Font emojiFont = cellEmojiFont;
         double width = PAINTER_TEST_LINE_WIDTH;
         List<PainterTestVariant> variants = new ArrayList<>();
         for (StrokeType strokeType : PAINTER_TEST_STROKE_TYPES) {
@@ -440,7 +444,7 @@ public final class LabMainView
         for (CellShapeSide side : CellShapeSide.values()) {
             variants.add((p, c) -> p.drawCellFrameSegment(c, stroke, width, side));
         }
-        variants.add((p, c) -> drawPainterTestTextInCell(p, c, stroke, font));
+        variants.add((p, c) -> drawPainterTestTextInCell(p, c, PAINTER_TEST_TEXT, stroke, font));
         variants.add((p, c) -> drawPainterTestTextAtPoint(p, c, stroke, font));
         variants.add((p, c) -> drawPainterTestPolygon(p, c, fill, stroke));
         variants.add((p, c) -> drawPainterTestPolyline(p, c, stroke));
@@ -452,6 +456,8 @@ public final class LabMainView
                 NO_STROKE_LINE_WIDTH));
         variants.add((p, c) -> p.drawCell(c, FXPaintFactory.createRadialGradient(fill, accent), null,
                 NO_STROKE_LINE_WIDTH));
+        variants.add((p, c) -> drawPainterTestTextInCell(p, c, PAINTER_TEST_TALL_EMOJI, stroke, emojiFont));
+        variants.add((p, c) -> drawPainterTestTextInCell(p, c, PAINTER_TEST_WIDE_EMOJI, stroke, emojiFont));
         return List.copyOf(variants);
     }
 
