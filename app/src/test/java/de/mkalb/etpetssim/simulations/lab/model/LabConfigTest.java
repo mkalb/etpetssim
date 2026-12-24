@@ -8,6 +8,7 @@ import de.mkalb.etpetssim.simulations.lab.shared.LabBaseLayer;
 import de.mkalb.etpetssim.simulations.lab.shared.LabCellText;
 import de.mkalb.etpetssim.simulations.lab.shared.LabColorMode;
 import de.mkalb.etpetssim.simulations.lab.shared.LabDistribution;
+import de.mkalb.etpetssim.simulations.lab.shared.LabGridBackground;
 import de.mkalb.etpetssim.simulations.lab.shared.LabGridModelType;
 import de.mkalb.etpetssim.simulations.lab.shared.LabPattern;
 import org.junit.jupiter.api.Test;
@@ -21,6 +22,7 @@ import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.CELL_SHAPE
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.CELL_TEXT_DEFAULT;
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.COLOR_MODE_DEFAULT;
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.DISTRIBUTION_DEFAULT;
+import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.GRID_BACKGROUND_DEFAULT;
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.GRID_EDGE_BEHAVIOR_DEFAULT;
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.GRID_HEIGHT_DEFAULT;
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.GRID_HEIGHT_MAX;
@@ -65,6 +67,7 @@ final class LabConfigTest {
             v.colorMode = LabColorMode.GRAYSCALE;
             v.baseLayer = LabBaseLayer.PAINTER_TEST;
             v.cellText = LabCellText.HIDDEN;
+            v.gridBackground = LabGridBackground.HIDDEN;
             v.distribution = LabDistribution.PATTERN;
             v.pattern = LabPattern.MIRRORS;
             v.neighborhoodMode = NeighborhoodMode.EDGES_ONLY;
@@ -149,6 +152,7 @@ final class LabConfigTest {
         LabColorMode colorMode = COLOR_MODE_DEFAULT;
         LabBaseLayer baseLayer = BASE_LAYER_DEFAULT;
         LabCellText cellText = CELL_TEXT_DEFAULT;
+        LabGridBackground gridBackground = GRID_BACKGROUND_DEFAULT;
         LabDistribution distribution = DISTRIBUTION_DEFAULT;
         double highlightedPercent = HIGHLIGHTED_PERCENT_DEFAULT;
         LabPattern pattern = PATTERN_DEFAULT;
@@ -158,8 +162,9 @@ final class LabConfigTest {
 
         LabConfig toConfig() {
             return new LabConfig(cellShape, gridEdgeBehavior, gridWidth, gridHeight, gridModelType,
-                    CELL_EDGE_LENGTH_DEFAULT, cellDisplayMode, colorMode, baseLayer, cellText, 1L, distribution,
-                    highlightedPercent, pattern, testIntervalLower, testIntervalUpper, neighborhoodMode);
+                    CELL_EDGE_LENGTH_DEFAULT, cellDisplayMode, colorMode, baseLayer, cellText, gridBackground, 1L,
+                    distribution, highlightedPercent, pattern, testIntervalLower, testIntervalUpper,
+                    neighborhoodMode);
         }
 
     }

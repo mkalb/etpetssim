@@ -8,6 +8,7 @@ import de.mkalb.etpetssim.simulations.lab.shared.LabBaseLayer;
 import de.mkalb.etpetssim.simulations.lab.shared.LabCellText;
 import de.mkalb.etpetssim.simulations.lab.shared.LabColorMode;
 import de.mkalb.etpetssim.simulations.lab.shared.LabDistribution;
+import de.mkalb.etpetssim.simulations.lab.shared.LabGridBackground;
 import de.mkalb.etpetssim.simulations.lab.shared.LabGridModelType;
 import de.mkalb.etpetssim.simulations.lab.shared.LabPattern;
 import de.mkalb.etpetssim.simulations.lab.viewmodel.LabConfigViewModel;
@@ -31,6 +32,7 @@ public final class LabConfigView extends AbstractConfigView<LabConfig, LabConfig
     private static final String LAB_CONFIG_BASE_LAYER_TOOLTIP = "lab.config.baselayer.tooltip";
     private static final String LAB_CONFIG_CELL_TEXT_TOOLTIP = "lab.config.celltext.tooltip";
     private static final String LAB_CONFIG_COLOR_TOOLTIP = "lab.config.color.tooltip";
+    private static final String LAB_CONFIG_GRID_BACKGROUND_TOOLTIP = "lab.config.gridbackground.tooltip";
 
     // Initialization
     private static final String LAB_CONFIG_DISTRIBUTION_TOOLTIP = "lab.config.distribution.tooltip";
@@ -79,7 +81,16 @@ public final class LabConfigView extends AbstractConfigView<LabConfig, LabConfig
                 FXStyleClasses.CONFIG_CHECKBOX
         );
 
-        var layoutPane = createLayoutPane(colorModeControl, baseLayerControl, cellTextControl);
+        var gridBackgroundControl = FXComponentFactory.createLabeledChoiceCheckBox(
+                viewModel.gridBackgroundProperty(),
+                LabGridBackground.SHOWN,
+                LabGridBackground.HIDDEN,
+                AppLocalization.getText(LabGridBackground.labelResourceKey()),
+                AppLocalization.getText(LAB_CONFIG_GRID_BACKGROUND_TOOLTIP),
+                FXStyleClasses.CONFIG_CHECKBOX
+        );
+
+        var layoutPane = createLayoutPane(colorModeControl, baseLayerControl, cellTextControl, gridBackgroundControl);
 
         // Initialization
         var seedControl = createSeedControl();

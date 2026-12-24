@@ -42,6 +42,7 @@ final class LabSimulationManagerTest {
                 LabConstraints.COLOR_MODE_DEFAULT,
                 LabConstraints.BASE_LAYER_DEFAULT,
                 LabConstraints.CELL_TEXT_DEFAULT,
+                LabConstraints.GRID_BACKGROUND_DEFAULT,
                 seed,
                 distribution,
                 HIGHLIGHTED_PERCENT,

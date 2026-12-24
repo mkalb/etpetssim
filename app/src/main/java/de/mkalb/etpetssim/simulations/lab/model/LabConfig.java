@@ -9,6 +9,7 @@ import de.mkalb.etpetssim.simulations.lab.shared.LabBaseLayer;
 import de.mkalb.etpetssim.simulations.lab.shared.LabCellText;
 import de.mkalb.etpetssim.simulations.lab.shared.LabColorMode;
 import de.mkalb.etpetssim.simulations.lab.shared.LabDistribution;
+import de.mkalb.etpetssim.simulations.lab.shared.LabGridBackground;
 import de.mkalb.etpetssim.simulations.lab.shared.LabGridModelType;
 import de.mkalb.etpetssim.simulations.lab.shared.LabPattern;
 
@@ -18,6 +19,7 @@ import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.CELL_SHAPE
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.CELL_TEXT_VALUES;
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.COLOR_MODE_VALUES;
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.DISTRIBUTION_VALUES;
+import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.GRID_BACKGROUND_VALUES;
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.GRID_EDGE_BEHAVIOR_VALUES;
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.GRID_MODEL_TYPE_VALUES;
 import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.HIGHLIGHTED_PERCENT_MAX;
@@ -42,6 +44,7 @@ import static de.mkalb.etpetssim.simulations.lab.model.LabConstraints.TEST_INTER
  * @param colorMode          the color rendering mode
  * @param baseLayer          the content of the base layer, independent of the model
  * @param cellText           the visibility of the texts of the base layer
+ * @param gridBackground     the visibility of the grid background
  * @param seed               the random seed used for initialization
  * @param distribution       the distribution of the highlighted cells at the start
  * @param highlightedPercent the share of highlighted cells as a fraction of all cells, used by the random
@@ -64,6 +67,7 @@ public record LabConfig(
         LabColorMode colorMode,
         LabBaseLayer baseLayer,
         LabCellText cellText,
+        LabGridBackground gridBackground,
         // Initialization
         long seed,
         LabDistribution distribution,
@@ -88,6 +92,7 @@ public record LabConfig(
                 && isAllowedSelection(colorMode, COLOR_MODE_VALUES)
                 && isAllowedSelection(baseLayer, BASE_LAYER_VALUES)
                 && isAllowedSelection(cellText, CELL_TEXT_VALUES)
+                && isAllowedSelection(gridBackground, GRID_BACKGROUND_VALUES)
                 && isAllowedSelection(distribution, DISTRIBUTION_VALUES)
                 && isAllowedSelection(pattern, PATTERN_VALUES)
                 && hasValidRanges();
