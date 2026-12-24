@@ -73,7 +73,7 @@ public final class SnakeMainView
     private static final double DEAD_FILL_BRIGHTNESS_FACTOR = 0.75d;
     private static final double DEAD_BORDER_BRIGHTNESS_FACTOR = 0.55d;
 
-    // In small cells, the head fills the cell, because its circle and border would exceed the cell.
+    // In small cells, the head fills the cell, because a circle with an outside border would be hard to recognize.
     private static final double SNAKE_HEAD_CIRCLE_INNER_RADIUS_MIN = 2.0d;
 
     private static final Color SELECTED_STROKE_COLOR = Color.PINK;
@@ -123,6 +123,7 @@ public final class SnakeMainView
     private static void drawFood(FXGridCanvasPainter painter, CellDimension cellDimension,
                                  GridCoordinate coordinate, EntityRenderDescriptor foodDescriptor) {
         if (isInnerCircleVisible(cellDimension)) {
+            // The full shape width, because the thinner circle width is too faint here
             painter.drawCellInnerCircle(coordinate, foodDescriptor.color(), foodDescriptor.borderColor(),
                     computeStrokeLineWidth(cellDimension), StrokeType.INSIDE);
         } else {

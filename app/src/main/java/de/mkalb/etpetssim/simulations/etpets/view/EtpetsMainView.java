@@ -215,6 +215,7 @@ public final class EtpetsMainView extends AbstractMainView<
                 PET_EGG_GROUP_COUNT,
                 PET_EGG_MAX_FACTOR_DELTA);
 
+        // The full shape width for eggs and dead pets, because the thinner circle width is too faint here
         double strokeLineWidth = computeStrokeLineWidth(cellDimension);
 
         cellTerrainDrawer = (descriptor, painter, cell, _) ->

@@ -84,7 +84,10 @@ final class ConwayConfigTest {
 
     @Test
     void testIsValidRejectsUnsupportedCellDisplayMode() {
-        assertFalse(isValidWith(v -> v.cellDisplayMode = CellDisplayMode.EMOJI));
+        assertAll(
+                () -> assertFalse(isValidWith(v -> v.cellDisplayMode = CellDisplayMode.CIRCLE_BORDERED)),
+                () -> assertFalse(isValidWith(v -> v.cellDisplayMode = CellDisplayMode.EMOJI))
+        );
     }
 
     @Test
