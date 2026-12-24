@@ -258,7 +258,8 @@ sections apply as well.
 - Use the `issues-and-plans` skill when creating, editing, refining, implementing, or reviewing issues or plans.
 - Give each issue exactly one kind label: `bug`, `enhancement`, `refactoring`, or `documentation`.
 - Do not create, rename, or delete labels without confirmation by the maintainer.
-- Update issue bodies or labels, and create follow-up issues, only after confirmation by the maintainer.
+- Update issue bodies or labels, and create follow-up issues, only after confirmation by the maintainer. Checking off
+  fulfilled acceptance criteria and tasks of an issue being implemented needs no separate confirmation.
 
 ### Handling External Contributions
 

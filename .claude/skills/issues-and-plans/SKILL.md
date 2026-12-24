@@ -115,6 +115,9 @@ From then on, the body keeps the agreed requirement, and the implementation note
     - follow-up issues.
 - For an issue with a working plan, the plan holds the details; the notes summarize the result and link the plan.
 - Show the notes to the maintainer; post them, and close the issue, only after confirmation.
+- Check off the acceptance criteria and tasks in the issue body before merging the pull request or, without one, before
+  closing the issue. Check off only what is verified: by a check that you ran, or by the maintainer's confirmed test for
+  visual or manual criteria. Leave the others open and name them to the maintainer before the merge or the closing.
 - When the scope changes so much that the acceptance criteria no longer fit, stop and propose to the maintainer either
   to refine the issue again (update the body and link the comment that explains the change) or to move the new part
   into a follow-up issue.
