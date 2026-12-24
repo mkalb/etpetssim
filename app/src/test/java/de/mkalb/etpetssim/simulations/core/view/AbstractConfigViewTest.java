@@ -1,6 +1,7 @@
 package de.mkalb.etpetssim.simulations.core.view;
 
 import de.mkalb.etpetssim.core.AppLocalization;
+import de.mkalb.etpetssim.core.AppLocalizationKeys;
 import de.mkalb.etpetssim.core.AppResources;
 import de.mkalb.etpetssim.engine.CellShape;
 import de.mkalb.etpetssim.engine.GridEdgeBehavior;
@@ -325,6 +326,8 @@ final class AbstractConfigViewTest {
 
             assertAll(
                     () -> assertEquals(TITLE, pane.getText()),
+                    () -> assertEquals(AppLocalization.getText(AppLocalizationKeys.SIMULATION_SECTION_ROLE),
+                            pane.getAccessibleRoleDescription()),
                     () -> assertEquals(List.of(first.label(), first.controlRegion(), second.label(),
                             second.controlRegion()), paneContent(pane)),
                     () -> assertTrue(pane.isCollapsible()),

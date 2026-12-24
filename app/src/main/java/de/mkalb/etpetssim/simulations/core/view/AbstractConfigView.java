@@ -182,11 +182,10 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
         }
         box.getStyleClass().add(FXStyleClasses.CONFIG_VBOX);
 
-        TitledPane pane = new TitledPane(title, box);
+        TitledPane pane = FXComponentFactory.createSectionPane(title, box, FXStyleClasses.CONFIG_TITLEDPANE);
         pane.setCollapsible(content.length > 0);
         pane.setExpanded(content.length > 0);
         pane.setDisable(content.length == 0);
-        pane.getStyleClass().add(FXStyleClasses.CONFIG_TITLEDPANE);
         return pane;
     }
 

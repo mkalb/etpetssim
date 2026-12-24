@@ -17,6 +17,7 @@ import javafx.scene.control.RadioButton;
 import javafx.scene.control.Slider;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TitledPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.WritableImage;
@@ -102,6 +103,24 @@ final class FXComponentFactoryTest {
             VBox vBox = FXComponentFactory.createVBox(STYLE_CLASS);
 
             assertTrue(vBox.getStyleClass().contains(STYLE_CLASS));
+        });
+    }
+
+    @Test
+    void testCreateSectionPane() {
+        FXTestSupport.runAndWait(() -> {
+            Label content = new Label();
+
+            TitledPane sectionPane = FXComponentFactory.createSectionPane("title", content, STYLE_CLASS);
+
+            assertAll(
+                    () -> assertEquals("title", sectionPane.getText()),
+                    () -> assertSame(content, sectionPane.getContent()),
+                    () -> assertTrue(sectionPane.isExpanded()),
+                    () -> assertEquals(AppLocalization.getText(AppLocalizationKeys.SIMULATION_SECTION_ROLE),
+                            sectionPane.getAccessibleRoleDescription()),
+                    () -> assertTrue(sectionPane.getStyleClass().contains(STYLE_CLASS))
+            );
         });
     }
 
@@ -355,6 +374,8 @@ final class FXComponentFactoryTest {
 
             assertAll(
                     () -> assertTrue(spinner.isEditable()),
+                    () -> assertEquals(AppLocalization.getText(AppLocalizationKeys.CONFIG_SPINNER_ROLE),
+                            spinner.getAccessibleRoleDescription()),
                     () -> assertEquals(15, normalizedPropertyValue),
                     () -> assertEquals("15", normalizedEditorText),
                     () -> assertEquals("15", spinner.getEditor().getText()),

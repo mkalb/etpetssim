@@ -1,6 +1,7 @@
 package de.mkalb.etpetssim.simulations.core.view;
 
 import de.mkalb.etpetssim.core.AppLocalization;
+import de.mkalb.etpetssim.core.AppLocalizationKeys;
 import de.mkalb.etpetssim.engine.executor.StepTimingStatistics;
 import de.mkalb.etpetssim.simulations.core.model.StatisticsChartGroup;
 import de.mkalb.etpetssim.simulations.core.model.StatisticsExtremaMode;
@@ -83,6 +84,17 @@ final class StatisticsHistoryChartViewTest {
         assertEquals(2, charts.size(), "Forest PRIMARY+SECONDARY -> two sub-charts");
         assertEquals(1, charts.getFirst().getData().size(), "PRIMARY: treeCells only");
         assertEquals(1, charts.get(1).getData().size(), "SECONDARY: burningCells only");
+    }
+
+    @Test
+    void testConstructorSetsAccessibleRoleDescription() {
+        var historyProp = new SimpleObjectProperty<>(List.<StatisticsSample>of());
+
+        String roleDescription = FXTestSupport.supplyAndWaitNonNull(() ->
+                new StatisticsHistoryChartView(WatorStatistics.metrics(), historyProp)
+                        .titledPane().getAccessibleRoleDescription());
+
+        assertEquals(AppLocalization.getText(AppLocalizationKeys.SIMULATION_SECTION_ROLE), roleDescription);
     }
 
     @Test

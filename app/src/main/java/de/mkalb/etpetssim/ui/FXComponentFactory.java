@@ -24,6 +24,7 @@ import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
+import javafx.scene.control.TitledPane;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
@@ -75,6 +76,23 @@ public final class FXComponentFactory {
         VBox vbox = new VBox();
         vbox.getStyleClass().add(styleClass);
         return vbox;
+    }
+
+    /**
+     * Creates a titled pane for a collapsible section of a view, with a localized accessible role description, which
+     * requires initialized localization.
+     *
+     * @param title      the title of the section
+     * @param content    the content of the section
+     * @param styleClass the CSS style class to apply to the titled pane
+     * @return the expanded titled pane
+     */
+    public static TitledPane createSectionPane(String title, Node content, String styleClass) {
+        TitledPane titledPane = new TitledPane(title, content);
+        // Without this description, JavaFX reports the control type on Windows as "title pane" in every language
+        titledPane.setAccessibleRoleDescription(AppLocalization.getText(AppLocalizationKeys.SIMULATION_SECTION_ROLE));
+        titledPane.getStyleClass().add(styleClass);
+        return titledPane;
     }
 
     /**
@@ -335,7 +353,8 @@ public final class FXComponentFactory {
      * improved accessibility.
      *
      * <p>The spinner is editable, allowing direct user input, and uses the specified CSS style class.
-     * Input is validated and normalized to ensure only valid values are accepted.
+     * Input is validated and normalized to ensure only valid values are accepted. Its accessible role description is
+     * localized, which requires initialized localization.
      *
      * <p>This method is suitable for spinners with integer values and step-based constraints.
      *
@@ -719,6 +738,8 @@ public final class FXComponentFactory {
             IntUnaryOperator adjuster,
             String styleClass) {
         Spinner<Integer> spinner = new Spinner<>(valueFactory);
+        // Without this description, screen readers on German Windows announce the control type as "Netz" (web)
+        spinner.setAccessibleRoleDescription(AppLocalization.getText(AppLocalizationKeys.CONFIG_SPINNER_ROLE));
         spinner.setEditable(true);
         spinner.getStyleClass().add(styleClass);
 

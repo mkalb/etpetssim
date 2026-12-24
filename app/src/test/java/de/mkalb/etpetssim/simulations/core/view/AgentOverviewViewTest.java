@@ -1,6 +1,7 @@
 package de.mkalb.etpetssim.simulations.core.view;
 
 import de.mkalb.etpetssim.core.AppLocalization;
+import de.mkalb.etpetssim.core.AppLocalizationKeys;
 import de.mkalb.etpetssim.core.AppResources;
 import de.mkalb.etpetssim.engine.GridCoordinate;
 import de.mkalb.etpetssim.engine.model.GridCell;
@@ -142,6 +143,8 @@ final class AgentOverviewViewTest {
                     () -> assertFalse(fixture.view().titledPane().isExpanded()),
                     () -> assertEquals(AppLocalization.getText(SimulationLocalizationKeys.OBSERVATION_SECTION_AGENTS),
                             fixture.view().titledPane().getText()),
+                    () -> assertEquals(AppLocalization.getText(AppLocalizationKeys.SIMULATION_SECTION_ROLE),
+                            fixture.view().titledPane().getAccessibleRoleDescription()),
                     () -> assertEquals(AppLocalization.getText(SimulationLocalizationKeys.OBSERVATION_SECTION_AGENTS),
                             fixture.view().table().getAccessibleText()),
                     () -> assertEquals(List.of("ID", "Status", "Age", "Energy"),

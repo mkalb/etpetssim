@@ -26,6 +26,21 @@ Rules for production code in `de.mkalb.etpetssim.ui`: reusable UI infrastructure
 - Provide or preserve cleanup registration for factory-created listeners and bindings that can outlive the control.
 - `FXPaintFactory` is for reusable paint/color calculations; validate numeric ranges before creating colors or maps.
 
+## Accessibility
+
+These rules also apply to controls that views of `simulations` and the root package create. Read
+`docs/development/accessibility.md` before changing accessible texts or roles; it describes the limits of JavaFX on
+Windows and the check with a screen reader.
+
+- Give every interactive control a localized name: through its visible text, a label with `setLabelFor(...)`, or
+  `setAccessibleText(...)`. A symbol alone is not a name; use the tooltip text for buttons that show only a symbol.
+- Give controls that share a label or a tooltip different names (e.g., "Birth 3", or the label text with "minimum"
+  and "maximum").
+- Create spinners and collapsible sections only through `FXComponentFactory` (`createLabeledInt*Spinner*(..)`,
+  `createSectionPane(..)`), which sets their localized role descriptions; do not call `new Spinner<>(..)` or
+  `new TitledPane(..)` elsewhere.
+- Check accessible texts and role descriptions in the test of the class that sets them.
+
 ## Input Property Records
 
 - `Input*Property` records wrap JavaFX properties plus constraints, valid choices, or display-name providers.

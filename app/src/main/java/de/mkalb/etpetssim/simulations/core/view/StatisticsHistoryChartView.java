@@ -4,6 +4,7 @@ import de.mkalb.etpetssim.core.AppLocalization;
 import de.mkalb.etpetssim.simulations.core.model.StatisticsChartGroup;
 import de.mkalb.etpetssim.simulations.core.model.StatisticsMetric;
 import de.mkalb.etpetssim.simulations.core.model.StatisticsSample;
+import de.mkalb.etpetssim.ui.FXComponentFactory;
 import de.mkalb.etpetssim.ui.FXStyleClasses;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.value.ChangeListener;
@@ -96,10 +97,10 @@ final class StatisticsHistoryChartView {
             chartsBox.getChildren().add(chart);
         }
 
-        titledPane = new TitledPane(
+        titledPane = FXComponentFactory.createSectionPane(
                 AppLocalization.getText(SimulationLocalizationKeys.OBSERVATION_SECTION_CHARTS),
-                chartsBox);
-        titledPane.getStyleClass().add(FXStyleClasses.OBSERVATION_TITLEDPANE);
+                chartsBox,
+                FXStyleClasses.OBSERVATION_TITLEDPANE);
         titledPane.setExpanded(false);
         titledPane.setManaged(false);
         titledPane.setVisible(false);
