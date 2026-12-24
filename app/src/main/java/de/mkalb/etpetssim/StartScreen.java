@@ -72,6 +72,7 @@ final class StartScreen {
         card.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
         card.setMaxHeight(Double.MAX_VALUE);
         card.setAccessibleText(type.title());
+        type.subtitle().ifPresent(card::setAccessibleHelp);
         card.getStyleClass().add(FXStyleClasses.START_CARD_BUTTON);
         card.setOnAction(_ -> simulationSelection.accept(type));
         return card;

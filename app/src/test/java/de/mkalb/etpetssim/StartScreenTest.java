@@ -22,7 +22,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 @Execution(ExecutionMode.SAME_THREAD)
@@ -40,6 +42,14 @@ final class StartScreenTest {
         return assertInstanceOf(VBox.class, assertInstanceOf(ScrollPane.class, region).getContent()).getChildren();
     }
 
+    private static List<Button> cards(Region region) {
+        return groupNodes(region).stream()
+                .filter(TilePane.class::isInstance)
+                .flatMap(node -> ((Pane) node).getChildren().stream())
+                .map(Button.class::cast)
+                .toList();
+    }
+
     @Test
     void testCreateRegion() {
         FXTestSupport.runAndWait(() -> {
@@ -55,16 +65,30 @@ final class StartScreenTest {
                     SimulationType.FOREST_FIRE);
 
             Region region = StartScreen.createRegion(selectedTypes::add);
-            List<Button> cards = groupNodes(region).stream()
-                    .filter(TilePane.class::isInstance)
-                    .flatMap(node -> ((Pane) node).getChildren().stream())
-                    .map(Button.class::cast)
-                    .toList();
-            for (Button card : cards) {
+            for (Button card : cards(region)) {
                 card.fire();
             }
 
             assertEquals(expectedTypes, selectedTypes);
+        });
+    }
+
+    @Test
+    void testCreateRegionSetsAccessibleTextAndHelpOfCards() {
+        FXTestSupport.runAndWait(() -> {
+            List<SimulationType> selectedTypes = new ArrayList<>();
+
+            for (Button card : cards(StartScreen.createRegion(selectedTypes::add))) {
+                card.fire();
+                SimulationType type = selectedTypes.getLast();
+
+                assertAll(
+                        () -> assertEquals(type.title(), card.getAccessibleText()),
+                        () -> assertEquals(type.subtitle().orElseThrow(), card.getAccessibleHelp())
+                );
+            }
+
+            assertFalse(selectedTypes.isEmpty());
         });
     }
 

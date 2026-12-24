@@ -1,6 +1,7 @@
 package de.mkalb.etpetssim.ui;
 
 import de.mkalb.etpetssim.core.AppLocalization;
+import de.mkalb.etpetssim.core.AppLocalizationKeys;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.StringBinding;
 import javafx.beans.property.IntegerProperty;
@@ -374,7 +375,9 @@ public final class FXComponentFactory {
      * property. The spinners limit each other: the lower spinner cannot go above the current upper value, and the
      * upper spinner not below the current lower value; an entered value beyond this limit is set to the limit. The
      * label displays the text of {@link InputIntegerIntervalProperty#asStringBinding(String)} for the given format
-     * string and is connected to the lower spinner. The label and both spinners share the same tooltip.
+     * string and is connected to the lower spinner. The label and both spinners share the same tooltip. The accessible
+     * text of each spinner consists of the label text and the localized word for the minimum or maximum, which
+     * requires initialized localization.
      *
      * <p>The spinners lie side by side in an {@link HBox} with the style class
      * {@link FXStyleClasses#CONFIG_SPINNER_HBOX}, the lower spinner first. Its CSS rule fits both spinners into the
@@ -425,6 +428,8 @@ public final class FXComponentFactory {
 
         Label label = createBoundLabel(inputIntegerIntervalProperty.asStringBinding(labelFormatString), lowerSpinner,
                 tooltip, lowerSpinner, upperSpinner);
+        bindIntervalAccessibleText(lowerSpinner, label, AppLocalizationKeys.CONFIG_INTERVAL_MIN);
+        bindIntervalAccessibleText(upperSpinner, label, AppLocalizationKeys.CONFIG_INTERVAL_MAX);
         return new LabeledControl<>(label, hBox);
     }
 
@@ -565,7 +570,7 @@ public final class FXComponentFactory {
      * @param labelFormatString  the format string for the label (e.g., "Name: %s")
      * @param promptText         the prompt text to display in the text field
      * @param tooltip            the tooltip text for both the label and the text field
-     * @param tooltipClearButton the tooltip text for the clear button
+     * @param tooltipClearButton the tooltip text and accessible text for the clear button
      * @param styleClass         the CSS style class to apply to the text field and container
      * @return a LabeledControl containing the label and the HBox with the text field and clear button
      */
@@ -607,8 +612,8 @@ public final class FXComponentFactory {
      * @param labelFormatString  the format string for the label (e.g., "Name: %s")
      * @param promptText         the prompt text to display in the text field
      * @param tooltip            the tooltip text for both the label and the text field
-     * @param tooltipAdoptButton the tooltip text for the adopt button
-     * @param tooltipClearButton the tooltip text for the clear button
+     * @param tooltipAdoptButton the tooltip text and accessible text for the adopt button
+     * @param tooltipClearButton the tooltip text and accessible text for the clear button
      * @param styleClass         the CSS style class to apply to the text field and container
      * @return a LabeledControl containing the label and the HBox with the text field, adopt button, and clear button
      */
@@ -929,6 +934,11 @@ public final class FXComponentFactory {
         }
     }
 
+    private static void bindIntervalAccessibleText(Spinner<Integer> spinner, Label label, String boundKey) {
+        spinner.accessibleTextProperty().bind(
+                label.textProperty().concat(", " + AppLocalization.getText(boundKey)));
+    }
+
     private static TextField createBoundTextField(StringProperty inputProperty, String promptText, String styleClass) {
         TextField textField = new TextField();
         textField.textProperty().bindBidirectional(inputProperty);
@@ -942,6 +952,7 @@ public final class FXComponentFactory {
         button.setFocusTraversable(false);
         button.setOnAction(action);
         button.setTooltip(new Tooltip(tooltip));
+        button.setAccessibleText(tooltip);
         return button;
     }
 
