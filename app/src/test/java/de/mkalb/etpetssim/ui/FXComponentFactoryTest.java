@@ -1,6 +1,7 @@
 package de.mkalb.etpetssim.ui;
 
 import de.mkalb.etpetssim.core.AppLocalization;
+import de.mkalb.etpetssim.core.AppLocalizationKeys;
 import de.mkalb.etpetssim.core.AppLogger;
 import de.mkalb.etpetssim.testsupport.FXTestSupport;
 import javafx.beans.property.SimpleStringProperty;
@@ -505,6 +506,29 @@ final class FXComponentFactoryTest {
         });
     }
 
+    @Test
+    void testCreateLabeledIntIntervalSpinnersSetsAccessibleTexts() {
+        FXTestSupport.runAndWait(() -> {
+            InputIntegerIntervalProperty property = createIntervalProperty();
+            FXComponentFactory.LabeledControl<HBox> control = FXComponentFactory.createLabeledIntIntervalSpinners(
+                    property,
+                    "Age: %1$d - %2$d",
+                    TOOLTIP,
+                    STYLE_CLASS);
+
+            property.setUpper(20);
+
+            assertAll(
+                    () -> assertEquals("Age: 5 - 20, "
+                                    + AppLocalization.getText(AppLocalizationKeys.CONFIG_INTERVAL_MIN),
+                            intervalSpinner(control, IntervalSide.LOWER).getAccessibleText()),
+                    () -> assertEquals("Age: 5 - 20, "
+                                    + AppLocalization.getText(AppLocalizationKeys.CONFIG_INTERVAL_MAX),
+                            intervalSpinner(control, IntervalSide.UPPER).getAccessibleText())
+            );
+        });
+    }
+
     @ParameterizedTest
     @CsvSource({
             "LOWER, 14, 15, 15",
@@ -866,7 +890,8 @@ final class FXComponentFactoryTest {
                     () -> assertEquals("Label: label", control.label().getText()),
                     () -> assertEquals("prompt", textField.getPromptText()),
                     () -> assertSame(textField, control.label().getLabelFor()),
-                    () -> assertNotNull(clearButton.getTooltip()),
+                    () -> assertEquals("clear", clearButton.getTooltip().getText()),
+                    () -> assertEquals("clear", clearButton.getAccessibleText()),
                     () -> assertTrue(textField.getStyleClass().contains(STYLE_CLASS)),
                     () -> assertTrue(control.controlRegion().getStyleClass().contains(STYLE_CLASS))
             );
@@ -903,6 +928,8 @@ final class FXComponentFactoryTest {
             assertAll(
                     () -> assertEquals("adopted", valueAfterAdopt),
                     () -> assertTrue(disabledAfterEmptyAdoptValue),
+                    () -> assertEquals("adopt", adoptButton.getAccessibleText()),
+                    () -> assertEquals("clear", clearButton.getAccessibleText()),
                     () -> assertEquals("", inputProperty.get()),
                     () -> assertEquals("Label: label", control.label().getText()),
                     () -> assertSame(textField, control.label().getLabelFor())

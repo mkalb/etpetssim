@@ -98,6 +98,8 @@ final class EditToolBarView<CTX extends SimulationUserActionContext> {
 
         Button editButton = new Button(AppLocalization.getText(SimulationLocalizationKeys.SIMULATION_TOOLBAR_EDIT));
         configureEditToolBarButton(editButton, SimulationLocalizationKeys.SIMULATION_TOOLBAR_EDIT_TOOLTIP);
+        // The visible text is only a symbol
+        editButton.setAccessibleText(editButton.getTooltip().getText());
         // The button is hidden while the edit mode is on, but its shortcut also switches the edit mode off
         editButton.setOnAction(_ -> toggleEditMode(editModeProperty, selectedToolId));
         bindVisibility(editButton, editModeProperty.not());

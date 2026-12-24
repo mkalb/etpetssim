@@ -45,6 +45,8 @@ public final class AppLocalizationKeys {
     public static final String ARGS_LOG_LEVEL = "args.loglevel";
     public static final String ARGS_SIMULATION = "args.simulation";
     public static final String ARGS_VERSION = "args.version";
+    public static final String CONFIG_INTERVAL_MAX = "config.interval.max";
+    public static final String CONFIG_INTERVAL_MIN = "config.interval.min";
     public static final String HEADER_ABOUT_LINK = "header.about.link";
     public static final String HEADER_MANUAL_LINK = "header.manual.link";
     public static final String HEADER_MANUAL_TOOLTIP = "header.manual.tooltip";

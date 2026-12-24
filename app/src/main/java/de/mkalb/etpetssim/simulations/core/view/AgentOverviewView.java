@@ -87,8 +87,9 @@ final class AgentOverviewView {
         registerSelectionFilters();
         selectionModel.selectedItemProperty().addListener((_, _, row) -> handleRowSelected(row));
 
-        titledPane = new TitledPane(
-                AppLocalization.getText(SimulationLocalizationKeys.OBSERVATION_SECTION_AGENTS), table);
+        String title = AppLocalization.getText(SimulationLocalizationKeys.OBSERVATION_SECTION_AGENTS);
+        table.setAccessibleText(title);
+        titledPane = new TitledPane(title, table);
         titledPane.getStyleClass().add(FXStyleClasses.OBSERVATION_TITLEDPANE);
         titledPane.setExpanded(false);
         titledPane.expandedProperty().bindBidirectional(viewModel.agentOverviewExpandedProperty());

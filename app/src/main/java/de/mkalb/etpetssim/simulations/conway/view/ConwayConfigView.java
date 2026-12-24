@@ -173,9 +173,11 @@ public final class ConwayConfigView extends AbstractConfigView<ConwayConfig, Con
         gridPane.getStyleClass().add(ConwayStyleClasses.CONWAY_TRANSITIONRULES_GRIDPANE);
 
         gridPane.add(createRulesLabel("", tooltip, HPos.LEFT, ConwayStyleClasses.CONWAY_TRANSITIONRULES_LABEL), 0, 0);
-        gridPane.add(createRulesLabel(AppLocalization.getText(CONWAY_CONFIG_RULES_SURVIVE), tooltip, HPos.LEFT,
+        String surviveText = AppLocalization.getText(CONWAY_CONFIG_RULES_SURVIVE);
+        String birthText = AppLocalization.getText(CONWAY_CONFIG_RULES_BIRTH);
+        gridPane.add(createRulesLabel(surviveText, tooltip, HPos.LEFT,
                 ConwayStyleClasses.CONWAY_TRANSITIONRULES_LABEL), 0, 1);
-        gridPane.add(createRulesLabel(AppLocalization.getText(CONWAY_CONFIG_RULES_BIRTH), tooltip, HPos.LEFT,
+        gridPane.add(createRulesLabel(birthText, tooltip, HPos.LEFT,
                 ConwayStyleClasses.CONWAY_TRANSITIONRULES_LABEL), 0, 2);
 
         // Add digit labels (row 0)
@@ -196,6 +198,7 @@ public final class ConwayConfigView extends AbstractConfigView<ConwayConfig, Con
                     viewModel.maxNeighborCountProperty().lessThan(i)
             );
             surviveCheckBox.setTooltip(tooltip);
+            surviveCheckBox.setAccessibleText(surviveText + " " + i);
             surviveCheckBox.getStyleClass().add(FXStyleClasses.CONFIG_CHECKBOX);
             gridPane.add(surviveCheckBox, 1 + index, 1);
             GridPane.setHalignment(surviveCheckBox, HPos.CENTER);
@@ -215,6 +218,7 @@ public final class ConwayConfigView extends AbstractConfigView<ConwayConfig, Con
                 );
             }
             birthCheckBox.setTooltip(tooltip);
+            birthCheckBox.setAccessibleText(birthText + " " + i);
             birthCheckBox.getStyleClass().add(FXStyleClasses.CONFIG_CHECKBOX);
             gridPane.add(birthCheckBox, 1 + index, 2);
             GridPane.setHalignment(birthCheckBox, HPos.CENTER);

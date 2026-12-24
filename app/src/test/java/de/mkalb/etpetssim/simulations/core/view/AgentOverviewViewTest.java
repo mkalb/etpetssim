@@ -142,6 +142,8 @@ final class AgentOverviewViewTest {
                     () -> assertFalse(fixture.view().titledPane().isExpanded()),
                     () -> assertEquals(AppLocalization.getText(SimulationLocalizationKeys.OBSERVATION_SECTION_AGENTS),
                             fixture.view().titledPane().getText()),
+                    () -> assertEquals(AppLocalization.getText(SimulationLocalizationKeys.OBSERVATION_SECTION_AGENTS),
+                            fixture.view().table().getAccessibleText()),
                     () -> assertEquals(List.of("ID", "Status", "Age", "Energy"),
                             fixture.view().table().getColumns().stream().map(TableColumn::getText).toList())
             );

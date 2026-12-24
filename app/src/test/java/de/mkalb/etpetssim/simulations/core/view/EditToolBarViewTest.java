@@ -180,6 +180,9 @@ final class EditToolBarViewTest {
                             fixture.button(0).getText()),
                     () -> assertTooltip(SimulationLocalizationKeys.SIMULATION_TOOLBAR_EDIT_TOOLTIP,
                             fixture.button(0)),
+                    () -> assertEquals(
+                            AppLocalization.getText(SimulationLocalizationKeys.SIMULATION_TOOLBAR_EDIT_TOOLTIP),
+                            fixture.button(0).getAccessibleText()),
                     () -> assertEquals(AppLocalization.getText(SimulationLocalizationKeys.SIMULATION_TOOLBAR_SELECT),
                             fixture.toggleButton(1).getText()),
                     () -> assertTooltip(SimulationLocalizationKeys.SIMULATION_TOOLBAR_SELECT_TOOLTIP,
