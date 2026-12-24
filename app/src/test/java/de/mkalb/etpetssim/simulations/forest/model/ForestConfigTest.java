@@ -69,6 +69,11 @@ final class ForestConfigTest {
     }
 
     @Test
+    void testIsValidRejectsUnsupportedCellDisplayMode() {
+        assertFalse(isValidWith(v -> v.cellDisplayMode = CellDisplayMode.CIRCLE));
+    }
+
+    @Test
     void testIsValidRejectsTreeDensityOutsideRange() {
         assertAll(
                 () -> assertFalse(isValidWith(v -> v.treeDensity = Math.nextDown(TREE_DENSITY_MIN))),
