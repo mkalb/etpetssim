@@ -108,7 +108,7 @@ Gradle Wrapper compared with `java` from the PATH:
 
 | Aspect             | Gradle Wrapper                                | `java` from the PATH                          |
 |--------------------|-----------------------------------------------|-----------------------------------------------|
-| Java version       | Toolchain of the build (Adoptium 27)          | Version on the PATH, possibly a wrong one     |
+| Java version       | Toolchain of the build (Java 27)              | Version on the PATH, possibly a wrong one     |
 | Compilation        | Automatic, when needed                        | None; compiled classes can be outdated        |
 | JUnit tests        | Configured (modules, headless platform, tags) | Everything has to be set up by hand           |
 | `main()` utilities | No task                                       | Simple                                        |

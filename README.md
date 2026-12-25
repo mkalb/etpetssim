@@ -22,7 +22,7 @@
   <a href="https://github.com/mkalb/etpetssim/actions/workflows/ci.yml"><img src="https://github.com/mkalb/etpetssim/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <a href="https://github.com/mkalb/etpetssim/releases/latest"><img src="https://img.shields.io/github/v/release/mkalb/etpetssim" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/mkalb/etpetssim" alt="License: MIT"></a>
-  <a href="https://adoptium.net/"><img src="https://img.shields.io/badge/Java-27-ED8B00?logo=openjdk&logoColor=white" alt="Java 27"></a>
+  <a href="https://openjdk.org/"><img src="https://img.shields.io/badge/Java-27-ED8B00?logo=openjdk&logoColor=white" alt="Java 27"></a>
   <a href="https://openjfx.io/"><img src="https://img.shields.io/badge/JavaFX-27-5382A1" alt="JavaFX 27"></a>
 </p>
 
@@ -116,7 +116,7 @@ JavaFX artifacts are platform-specific. `app/build.gradle.kts` resolves the Wind
 
 - Windows x64, Linux x64, or macOS on Apple Silicon (experimental)
 - Java 17 to 27 to start the Gradle Wrapper, found via `JAVA_HOME` or on the `PATH`. The build compiles, tests, and
-  runs the application with a Java 27 toolchain (Eclipse Temurin), which Gradle detects among the installed JDKs or
+  runs the application with a Java 27 toolchain from any vendor, which Gradle detects among the installed JDKs or
   downloads automatically (internet access required on first use). On macOS, use only JDKs for aarch64 (Apple Silicon);
   the build fails if an x64 JDK starts Gradle under Rosetta.
 - Git (building the JAR reads the revision and commit date from the Git working tree)
@@ -189,7 +189,9 @@ directory:
 ### Run the Distribution
 
 The distribution ZIP of a release, or one built with `:app:distZip`, can be run without Gradle. It requires a Java 27
-runtime (JRE or JDK), found via `JAVA_HOME` or on the `PATH`. JavaFX is included in `lib`.
+runtime (JRE or JDK) from any vendor, e.g., [Eclipse Temurin](https://adoptium.net/) or
+[Amazon Corretto](https://aws.amazon.com/corretto/), found via `JAVA_HOME` or on the `PATH`. JavaFX is included in
+`lib`.
 
 1. Download the ZIP of your platform from the [latest release](https://github.com/mkalb/etpetssim/releases/latest), or
    use the one built with `:app:distZip`, and extract it.
@@ -266,7 +268,7 @@ This project uses the latest stable versions of all technologies whenever possib
 
 | Technology     | Version            | URL                                                       |
 |----------------|--------------------|-----------------------------------------------------------|
-| Java (OpenJDK) | Eclipse Temurin 27 | [adoptium.net](https://adoptium.net/)                     |
+| Java (OpenJDK) | 27                 | [openjdk.org](https://openjdk.org/)                       |
 | JavaFX         | 27.0.1.1           | [openjfx.io](https://openjfx.io/)                         |
 | Gradle         | 9.9.4              | [gradle.org](https://gradle.org/)                         |
 | IntelliJ IDEA  | 2026.x             | [www.jetbrains.com/idea](https://www.jetbrains.com/idea/) |
