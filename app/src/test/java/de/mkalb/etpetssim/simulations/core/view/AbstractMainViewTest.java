@@ -616,7 +616,8 @@ final class AbstractMainViewTest {
 
     @ParameterizedTest
     @CsvSource({
-            "simulation.toolbar.edit.tooltip, F2",
+            "simulation.toolbar.edit.hide.tooltip, F2",
+            "simulation.toolbar.edit.show.tooltip, F2",
             "control.start.tooltip, F5",
             "control.pause.tooltip, F5",
             "control.resume.tooltip, F5",

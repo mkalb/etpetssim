@@ -76,8 +76,8 @@ public final class SimulationLocalizationKeys {
     public static final String OBSERVATION_STEP = "observation.step";
     public static final String OBSERVATION_VALUE_UNKNOWN = "observation.valueunknown";
     public static final String SIMULATION_GRID_NAME = "simulation.grid.name";
-    public static final String SIMULATION_TOOLBAR_EDIT = "simulation.toolbar.edit";
-    public static final String SIMULATION_TOOLBAR_EDIT_TOOLTIP = "simulation.toolbar.edit.tooltip";
+    public static final String SIMULATION_TOOLBAR_EDIT_HIDE_TOOLTIP = "simulation.toolbar.edit.hide.tooltip";
+    public static final String SIMULATION_TOOLBAR_EDIT_SHOW_TOOLTIP = "simulation.toolbar.edit.show.tooltip";
     public static final String SIMULATION_TOOLBAR_SELECT = "simulation.toolbar.select";
     public static final String SIMULATION_TOOLBAR_SELECT_TOOLTIP = "simulation.toolbar.select.tooltip";
 

@@ -84,6 +84,10 @@ final class EditToolBarViewTest {
                 () -> Optional.of(NoUserActionContext.NO_CONTEXT), available);
     }
 
+    private static List<String> editModeButtonTexts(Button button) {
+        return List.of(button.getText(), button.getTooltip().getText(), button.getAccessibleText());
+    }
+
     private static void assertTooltip(String expectedTooltipKey, ButtonBase button) {
         assertEquals(AppLocalization.getText(expectedTooltipKey), button.getTooltip().getText());
     }
@@ -176,13 +180,7 @@ final class EditToolBarViewTest {
 
             assertAll(
                     () -> assertEquals(5, nodes.size()),
-                    () -> assertEquals(AppLocalization.getText(SimulationLocalizationKeys.SIMULATION_TOOLBAR_EDIT),
-                            fixture.button(0).getText()),
-                    () -> assertTooltip(SimulationLocalizationKeys.SIMULATION_TOOLBAR_EDIT_TOOLTIP,
-                            fixture.button(0)),
-                    () -> assertEquals(
-                            AppLocalization.getText(SimulationLocalizationKeys.SIMULATION_TOOLBAR_EDIT_TOOLTIP),
-                            fixture.button(0).getAccessibleText()),
+                    () -> assertSame(fixture.view().editModeButton(), nodes.getFirst()),
                     () -> assertEquals(AppLocalization.getText(SimulationLocalizationKeys.SIMULATION_TOOLBAR_SELECT),
                             fixture.toggleButton(1).getText()),
                     () -> assertTooltip(SimulationLocalizationKeys.SIMULATION_TOOLBAR_SELECT_TOOLTIP,
@@ -267,9 +265,9 @@ final class EditToolBarViewTest {
             assertAll(
                     () -> assertEquals(List.of(true, false, false, false, false), visibleBeforeEdit),
                     () -> assertTrue(fixture.editMode().get()),
-                    () -> assertEquals(List.of(false, true, true, true, true),
+                    () -> assertEquals(List.of(true, true, true, true, true),
                             nodes.stream().map(Node::isVisible).toList()),
-                    () -> assertEquals(List.of(false, true, true, true, true),
+                    () -> assertEquals(List.of(true, true, true, true, true),
                             nodes.stream().map(Node::isManaged).toList())
             );
         });
@@ -293,9 +291,9 @@ final class EditToolBarViewTest {
             fixture.editMode().set(false);
 
             assertAll(
-                    () -> assertEquals(List.of(false, true, false, false, true), visibleWhenUnavailable),
-                    () -> assertEquals(List.of(false, true, false, false, true), managedWhenUnavailable),
-                    () -> assertEquals(List.of(false, true, true, true, true), visibleWhenAvailable),
+                    () -> assertEquals(List.of(true, true, false, false, true), visibleWhenUnavailable),
+                    () -> assertEquals(List.of(true, true, false, false, true), managedWhenUnavailable),
+                    () -> assertEquals(List.of(true, true, true, true, true), visibleWhenAvailable),
                     () -> assertEquals(List.of(true, false, false, false, false),
                             nodes.stream().map(Node::isVisible).toList())
             );
@@ -416,6 +414,27 @@ final class EditToolBarViewTest {
             assertAll(
                     () -> assertSame(expectedButton, buttonAfterRebuild),
                     () -> assertNull(fixture.view().editModeButton())
+            );
+        });
+    }
+
+    @Test
+    void testCreateEditModeButtonDescribesNextAction() {
+        FXTestSupport.runAndWait(() -> {
+            Fixture fixture = createRebuiltFixture(new Label());
+            Button button = fixture.button(0);
+            String showText = AppLocalization.getText(SimulationLocalizationKeys.SIMULATION_TOOLBAR_EDIT_SHOW_TOOLTIP);
+            String hideText = AppLocalization.getText(SimulationLocalizationKeys.SIMULATION_TOOLBAR_EDIT_HIDE_TOOLTIP);
+
+            List<String> textsBeforeEdit = editModeButtonTexts(button);
+            fixture.editMode().set(true);
+            List<String> textsInEditMode = editModeButtonTexts(button);
+            fixture.editMode().set(false);
+
+            assertAll(
+                    () -> assertEquals(List.of("▸", showText, showText), textsBeforeEdit),
+                    () -> assertEquals(List.of("◂", hideText, hideText), textsInEditMode),
+                    () -> assertEquals(List.of("▸", showText, showText), editModeButtonTexts(button))
             );
         });
     }

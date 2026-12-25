@@ -8,6 +8,7 @@ import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionDescrip
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionScope;
 import de.mkalb.etpetssim.ui.FXStyleClasses;
 import javafx.beans.binding.Bindings;
+import javafx.beans.binding.StringBinding;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyObjectProperty;
@@ -35,6 +36,8 @@ import java.util.function.Function;
 
 final class EditToolBarView<CTX extends SimulationUserActionContext> {
 
+    private static final String BUTTON_TEXT_HIDE = "◂";
+    private static final String BUTTON_TEXT_SHOW = "▸";
     private static final String LOG_COMPONENT = "EditToolBarView";
 
     private final ScrollPane editAffordanceScrollPane;
@@ -96,14 +99,7 @@ final class EditToolBarView<CTX extends SimulationUserActionContext> {
             return;
         }
 
-        Button editButton = new Button(AppLocalization.getText(SimulationLocalizationKeys.SIMULATION_TOOLBAR_EDIT));
-        configureEditToolBarButton(editButton, SimulationLocalizationKeys.SIMULATION_TOOLBAR_EDIT_TOOLTIP);
-        // The visible text is only a symbol
-        editButton.setAccessibleText(editButton.getTooltip().getText());
-        // The button is hidden while the edit mode is on, but its shortcut also switches the edit mode off
-        editButton.setOnAction(_ -> toggleEditMode(editModeProperty, selectedToolId));
-        bindVisibility(editButton, editModeProperty.not());
-
+        Button editButton = createEditModeButton(editModeProperty, selectedToolId);
         editModeButton = editButton;
 
         List<Node> toolbarNodes = new ArrayList<>();
@@ -116,12 +112,31 @@ final class EditToolBarView<CTX extends SimulationUserActionContext> {
     }
 
     /**
-     * Returns the button that switches the edit mode on and, although it is hidden then, also off.
+     * Returns the button that switches the edit mode on and off.
      *
      * @return the button, or {@code null} while there are no editing tools
      */
     @Nullable Button editModeButton() {
         return editModeButton;
+    }
+
+    private Button createEditModeButton(BooleanProperty editModeProperty, ObjectProperty<String> selectedToolId) {
+        StringBinding actionText = Bindings.when(editModeProperty)
+                .then(AppLocalization.getText(SimulationLocalizationKeys.SIMULATION_TOOLBAR_EDIT_HIDE_TOOLTIP))
+                .otherwise(AppLocalization.getText(SimulationLocalizationKeys.SIMULATION_TOOLBAR_EDIT_SHOW_TOOLTIP));
+
+        Tooltip tooltip = new Tooltip();
+        tooltip.textProperty().bind(actionText);
+
+        Button button = new Button();
+        button.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_BUTTON);
+        button.textProperty().bind(Bindings.when(editModeProperty)
+                .then(BUTTON_TEXT_HIDE)
+                .otherwise(BUTTON_TEXT_SHOW));
+        button.accessibleTextProperty().bind(actionText);
+        button.setTooltip(tooltip);
+        button.setOnAction(_ -> toggleEditMode(editModeProperty, selectedToolId));
+        return button;
     }
 
     private void toggleEditMode(BooleanProperty editModeProperty, ObjectProperty<String> selectedToolId) {
