@@ -831,6 +831,15 @@
     -fx-text-fill: -app-accent;
 }
 
+/* Shows the focus border above the adjacent controls */
+.config-text-hbox > .button:focused {
+    -fx-border-color: -app-focus;
+    -fx-border-width: 2;
+    -fx-border-insets: -2;
+    -fx-border-radius: 0 6 6 0;
+    -fx-view-order: -1;
+}
+
 .config-text-hbox > .button:hover {
     -fx-background-color: -app-accent-hover;
     -fx-text-fill: -app-text-on-accent;

@@ -42,8 +42,6 @@ unnecessary or no longer works.
   density of the forest simulation). For other ranges and units, it differs from the value (e.g., "20%" for a tree
   growth of 1.0% in the range from 0% to 5%). The label, which is the name of the slider, contains the correct value
   and unit, but Narrator announces it only when the slider receives the focus, not while the slider is moved.
-- The adopt and clear buttons of text fields are not reachable with Tab. Narrator can reach and activate them (see
-  below); without it, a text field can be cleared with Ctrl+A and Delete, but the adopt button needs the mouse.
 - The simulation grid can be reached with Tab and scrolled with the arrow keys, but selecting and editing single cells
   needs the mouse, and a screen reader announces only the name of the grid, not its cells.
 
@@ -64,7 +62,7 @@ The Narrator key is Caps Lock or Insert:
 | Tab, Shift+Tab                | Next or previous control                                           |
 | Narrator+Right, Narrator+Left | Next or previous element, also elements that Tab does not reach    |
 | Narrator+Tab                  | Repeat the current element                                         |
-| Narrator+Enter                | Activate the current element, e.g., a button without Tab focus     |
+| Narrator+Enter                | Activate the current element                                       |
 | Narrator+V                    | Change the level of detail                                         |
 | Narrator+Alt+X                | Show the spoken text in a window (only in newer Windows versions)  |
 | Ctrl                          | Stop the current announcement; Narrator keeps running              |

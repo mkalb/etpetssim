@@ -9,8 +9,6 @@ import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
-import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
@@ -579,8 +577,12 @@ public final class FXComponentFactory {
      *
      * <p>The text field is bidirectionally bound to the given StringProperty. The label displays the current value
      * using the provided format string and is bound to the given label property. A clear button allows users to quickly
-     * clear the text field and includes its own tooltip. Both the label and the text field share the same tooltip for
-     * improved accessibility. The entire control is wrapped in an HBox for layout.
+     * clear the text field and includes its own tooltip; it is disabled while the text field is empty. Both the label
+     * and the text field share the same tooltip for improved accessibility. The entire control is wrapped in an HBox
+     * for layout.
+     *
+     * <p>The button can be reached with the Tab key. After its action, the text field has the focus, and its caret is
+     * at the end of the text.
      *
      * <p>This method is suitable for string input fields with a clear button and formatted label.
      *
@@ -602,7 +604,7 @@ public final class FXComponentFactory {
             String tooltipClearButton,
             String styleClass) {
         TextField textField = createBoundTextField(inputProperty, promptText, styleClass);
-        Button clearButton = createTextFieldButton(BUTTON_TEXT_CLEAR, tooltipClearButton, _ -> textField.clear());
+        Button clearButton = createClearButton(textField, tooltipClearButton);
 
         HBox hBox = new HBox(textField, clearButton);
         hBox.getStyleClass().add(styleClass);
@@ -619,9 +621,12 @@ public final class FXComponentFactory {
      * <p>The text field is bidirectionally bound to the given StringProperty. The label displays the current value
      * using the provided format string and is bound to the given label property. An adopt button allows users to
      * transfer the value from the read-only adopt value property into the text field; it is disabled when
-     * the adopt value property is empty. A clear button allows users to quickly clear the text field.
-     * Both the label and the text field share the same tooltip for improved accessibility.
-     * The entire control is wrapped in an HBox for layout.
+     * the adopt value property is empty. A clear button allows users to quickly clear the text field; it is disabled
+     * while the text field is empty. Both the label and the text field share the same tooltip for improved
+     * accessibility. The entire control is wrapped in an HBox for layout.
+     *
+     * <p>Both buttons can be reached with the Tab key. After the action of either button, the text field has the focus,
+     * and its caret is at the end of the text.
      *
      * <p>This method is suitable for string input fields with adopt and clear buttons and formatted label.
      *
@@ -647,10 +652,10 @@ public final class FXComponentFactory {
             String tooltipClearButton,
             String styleClass) {
         TextField textField = createBoundTextField(inputProperty, promptText, styleClass);
-        Button adoptButton = createTextFieldButton(BUTTON_TEXT_ADOPT, tooltipAdoptButton,
-                _ -> textField.setText(adoptValueProperty.get()));
+        Button adoptButton = createTextFieldButton(textField, BUTTON_TEXT_ADOPT, tooltipAdoptButton,
+                () -> textField.setText(adoptValueProperty.get()));
         adoptButton.disableProperty().bind(adoptValueProperty.isEmpty());
-        Button clearButton = createTextFieldButton(BUTTON_TEXT_CLEAR, tooltipClearButton, _ -> textField.clear());
+        Button clearButton = createClearButton(textField, tooltipClearButton);
 
         HBox hBox = new HBox(textField, adoptButton, clearButton);
         hBox.getStyleClass().add(styleClass);
@@ -968,13 +973,27 @@ public final class FXComponentFactory {
         return textField;
     }
 
-    private static Button createTextFieldButton(String text, String tooltip, EventHandler<ActionEvent> action) {
+    private static Button createClearButton(TextField textField, String tooltip) {
+        Button button = createTextFieldButton(textField, BUTTON_TEXT_CLEAR, tooltip, textField::clear);
+        button.disableProperty().bind(textField.textProperty().isEmpty());
+        return button;
+    }
+
+    private static Button createTextFieldButton(TextField textField, String text, String tooltip, Runnable action) {
         Button button = new Button(text);
-        button.setFocusTraversable(false);
-        button.setOnAction(action);
+        button.setOnAction(_ -> {
+            action.run();
+            focusAtEnd(textField);
+        });
         button.setTooltip(new Tooltip(tooltip));
         button.setAccessibleText(tooltip);
         return button;
+    }
+
+    private static void focusAtEnd(TextField textField) {
+        textField.requestFocus();
+        // JavaFX selects the whole text when the text field receives the focus
+        textField.end();
     }
 
     /**
