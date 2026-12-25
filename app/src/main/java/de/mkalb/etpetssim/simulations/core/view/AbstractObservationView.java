@@ -47,6 +47,7 @@ public abstract class AbstractObservationView<
         STA extends SimulationStatistics> {
 
     private static final String LABEL_SEPARATOR = ":";
+    private static final String TOOLTIP_KEY_SUFFIX = ".tooltip";
     private static final Consumer<GridCoordinate> NO_OP_AGENT_SELECTION_HANDLER = _ -> {};
 
     protected final ObservationViewModel<ENT, GC, STA> viewModel;
@@ -81,6 +82,22 @@ public abstract class AbstractObservationView<
      */
     protected static String formatAgentId(long id) {
         return AgentOverviewView.formatAgentId(id);
+    }
+
+    /**
+     * Sets one shared tooltip on the name label and the value label if the bundle has a text for the key of the name
+     * with the suffix {@value #TOOLTIP_KEY_SUFFIX}; otherwise, both labels stay unchanged.
+     *
+     * @param nameKey    localization key of the name
+     * @param nameLabel  the label of the name
+     * @param valueLabel the label of the current value
+     */
+    private static void setOptionalTooltip(String nameKey, Label nameLabel, Label valueLabel) {
+        AppLocalization.getOptionalText(nameKey + TOOLTIP_KEY_SUFFIX).ifPresent(text -> {
+            Tooltip sharedTooltip = new Tooltip(text);
+            nameLabel.setTooltip(sharedTooltip);
+            valueLabel.setTooltip(sharedTooltip);
+        });
     }
 
     /**
@@ -269,6 +286,9 @@ public abstract class AbstractObservationView<
      * The section is stored internally; its visibility and the standard label values are managed by
      * {@link #handleSelectedGridCellChanged(GridCellView)}.
      *
+     * <p>If the bundle has a text for a name key with the suffix {@value #TOOLTIP_KEY_SUFFIX}, the name and its value
+     * show it as their tooltip.
+     *
      * @param extraNameKeys    additional localization keys for the extra rows
      * @param extraValueLabels additional labels for the extra rows
      * @return a VBox region containing the extended selected cell section
@@ -300,6 +320,9 @@ public abstract class AbstractObservationView<
      * appears in a tooltip on each extremum value label on hover.
      * {@code updateObservationLabels()} refreshes all values.
      *
+     * <p>If the bundle has a text for the label key of a metric with the suffix {@value #TOOLTIP_KEY_SUFFIX}, the name
+     * and the current value show it as their tooltip.
+     *
      * @param metrics ordered metric descriptors defining the row layout
      * @return a styled {@link VBox} containing the title and the metric grid
      */
@@ -320,10 +343,12 @@ public abstract class AbstractObservationView<
         int minCol = 2;
         int maxCol = hasMin ? 3 : 2;
         if (hasMin) {
-            addExtremumHeader(grid, SimulationLocalizationKeys.OBSERVATION_EXTREMUM_MIN, minCol);
+            addExtremumHeader(grid, SimulationLocalizationKeys.OBSERVATION_EXTREMUM_MIN,
+                    SimulationLocalizationKeys.OBSERVATION_EXTREMUM_MIN_TOOLTIP, minCol);
         }
         if (hasMax) {
-            addExtremumHeader(grid, SimulationLocalizationKeys.OBSERVATION_EXTREMUM_MAX, maxCol);
+            addExtremumHeader(grid, SimulationLocalizationKeys.OBSERVATION_EXTREMUM_MAX,
+                    SimulationLocalizationKeys.OBSERVATION_EXTREMUM_MAX_TOOLTIP, maxCol);
         }
         int rowOffset = (hasMin || hasMax) ? 1 : 0;
 
@@ -345,6 +370,7 @@ public abstract class AbstractObservationView<
             nameLabel.setWrapText(true);
 
             Label currentLabel = createValueLabel();
+            setOptionalTooltip(metric.labelKey(), nameLabel, currentLabel);
 
             grid.add(nameLabel, 0, row);
             grid.add(currentLabel, 1, row);
@@ -531,6 +557,7 @@ public abstract class AbstractObservationView<
             valueLabels[i].getStyleClass().add(FXStyleClasses.OBSERVATION_VALUE_LABEL);
             valueLabels[i].setMaxWidth(Double.MAX_VALUE);
             valueLabels[i].setAlignment(Pos.CENTER_RIGHT);
+            setOptionalTooltip(nameKeys[i], nameLabel, valueLabels[i]);
 
             grid.add(nameLabel, 0, i);
             grid.add(valueLabels[i], 1, i);
@@ -554,8 +581,9 @@ public abstract class AbstractObservationView<
         return section;
     }
 
-    private void addExtremumHeader(GridPane grid, String titleKey, int column) {
+    private void addExtremumHeader(GridPane grid, String titleKey, String tooltipKey, int column) {
         Label header = new Label(AppLocalization.getText(titleKey));
+        header.setTooltip(new Tooltip(AppLocalization.getText(tooltipKey)));
         header.getStyleClass().add(FXStyleClasses.OBSERVATION_EXTREMUM_HEADER_LABEL);
         grid.add(header, column, 0);
         GridPane.setHalignment(header, HPos.RIGHT);

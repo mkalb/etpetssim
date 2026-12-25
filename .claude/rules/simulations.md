@@ -194,8 +194,12 @@ one simulation (see "Entity Design").
   (`createLabeled*(..)`, or `createLabeledControl(..)` for a custom control). Buttons without a label control get
   their own `Tooltip`, e.g., the edit toolbar buttons in `EditToolBarView` (action buttons with the tooltip key of
   their `SimulationUserActionDescriptor`, the edit and select buttons with the fixed keys of
-  `SimulationLocalizationKeys`). Create other `Tooltip` instances directly only for computed texts without a fixed
-  key (e.g., the min and max values in `AbstractObservationView`).
+  `SimulationLocalizationKeys`). Create other `Tooltip` instances directly only for column headers without a control
+  (e.g., "min" and "max" in `AbstractObservationView`) and for computed texts without a fixed key (e.g., the min and
+  max values there).
+- Give a name in the observation view a tooltip through an optional key: the key of the name with the suffix
+  `.tooltip`, which `AbstractObservationView` looks up. Add one only when the name needs an explanation, and add its
+  name key to `AbstractObservationViewTest`, because a missing key is not reported at runtime.
 - Keep `Scene`, `Stage`, and root wiring in entry-point/View classes.
 
 ### Properties and Bindings

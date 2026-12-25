@@ -63,7 +63,9 @@ public final class SimulationLocalizationKeys {
     public static final String OBSERVATION_COORDINATE = "observation.coordinate";
     public static final String OBSERVATION_EXTREMUM_AT_STEP = "observation.extremum.at.step";
     public static final String OBSERVATION_EXTREMUM_MAX = "observation.extremum.max";
+    public static final String OBSERVATION_EXTREMUM_MAX_TOOLTIP = "observation.extremum.max.tooltip";
     public static final String OBSERVATION_EXTREMUM_MIN = "observation.extremum.min";
+    public static final String OBSERVATION_EXTREMUM_MIN_TOOLTIP = "observation.extremum.min.tooltip";
     public static final String OBSERVATION_GRID_TOTAL_CELLS = "observation.grid.totalcells";
     public static final String OBSERVATION_SECTION_AGENTS = "observation.section.agents";
     public static final String OBSERVATION_SECTION_CHARTS = "observation.section.charts";
