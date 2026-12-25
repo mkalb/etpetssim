@@ -202,8 +202,9 @@ public final class EtpetssimApplication extends Application {
         return headerBox;
     }
 
-    private static Hyperlink createHeaderLink(String text, Runnable action) {
+    private static Hyperlink createHeaderLink(String text, String tooltip, Runnable action) {
         Hyperlink link = new Hyperlink(text);
+        link.setTooltip(new Tooltip(tooltip));
         link.getStyleClass().add(FXStyleClasses.HEADER_URL_HYPERLINK);
         link.setOnAction(_ -> action.run());
         return link;
@@ -366,6 +367,7 @@ public final class EtpetssimApplication extends Application {
 
         List<Node> linkNodes = new ArrayList<>();
         linkNodes.add(createHeaderLink(AppLocalization.getText(AppLocalizationKeys.HEADER_STARTSCREEN_LINK),
+                AppLocalization.getText(AppLocalizationKeys.HEADER_STARTSCREEN_TOOLTIP),
                 () -> switchToStartScreen(stage)));
         linkNodes.add(createAboutLink());
         createDocumentLinkRow(simulationType).ifPresent(linkNodes::add);
@@ -582,13 +584,12 @@ public final class EtpetssimApplication extends Application {
     }
 
     private Hyperlink createDocumentLink(String text, String tooltip, String url) {
-        Hyperlink link = createHeaderLink(text, () -> getHostServices().showDocument(url));
-        link.setTooltip(new Tooltip(tooltip));
-        return link;
+        return createHeaderLink(text, tooltip, () -> getHostServices().showDocument(url));
     }
 
     private Hyperlink createAboutLink() {
         return createHeaderLink(AppLocalization.getText(AppLocalizationKeys.HEADER_ABOUT_LINK),
+                AppLocalization.getText(AppLocalizationKeys.HEADER_ABOUT_TOOLTIP),
                 () -> new AboutDialog(appIcons, getHostServices()).show());
     }
 

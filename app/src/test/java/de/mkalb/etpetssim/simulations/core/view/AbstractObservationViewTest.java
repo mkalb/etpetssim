@@ -40,7 +40,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 
+import static de.mkalb.etpetssim.testsupport.LocalizationTestSupport.assertKeysInAllBundles;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -62,6 +64,21 @@ final class AbstractObservationViewTest {
     private static final String LABEL_KEY_ALIVE_CELLS = "conway.observation.cells.alive";
     private static final String LABEL_KEY_DEAD_CELLS = "conway.observation.cells.dead";
     private static final String LABEL_KEY_CHANGED_CELLS = "conway.observation.cells.changed";
+    private static final String NAME_KEY_SNAKE_STRATEGY = "snake.observation.snake.strategy";
+    private static final String TOOLTIP_KEY_SUFFIX = ".tooltip";
+    private static final List<String> NAME_KEYS_WITH_TOOLTIP = List.of(
+            LABEL_KEY_CHANGED_CELLS,
+            "etpets.observation.movementcostmodifier",
+            "etpets.observation.reproductioncooldown",
+            "etpets.observation.reproductionminenergy",
+            "snake.observation.cells.snakehead",
+            "snake.observation.snake.points",
+            NAME_KEY_SNAKE_STRATEGY,
+            "sugar.observation.agentenergyginipercent",
+            "sugar.observation.maxamount",
+            "sugar.observation.metabolismrate",
+            "sugar.observation.visionrange"
+    );
     private static final int CHART_WINDOW_SIZE = 50;
     private static final int GRID_WIDTH = 40;
     private static final int GRID_HEIGHT = 30;
@@ -120,6 +137,13 @@ final class AbstractObservationViewTest {
 
     private static Label cell(VBox section, int column, int row) {
         return assertInstanceOf(Label.class, findCell(section, column, row).orElseThrow());
+    }
+
+    @Test
+    void testOptionalTooltipKeysAndNameKeysExistInAllBundles() {
+        assertKeysInAllBundles(NAME_KEYS_WITH_TOOLTIP.stream()
+                .flatMap(key -> Stream.of(key, key + TOOLTIP_KEY_SUFFIX))
+                .toList());
     }
 
     @Test
@@ -317,6 +341,24 @@ final class AbstractObservationViewTest {
     }
 
     @Test
+    void testCreateExtendedSelectedCellSectionSetsOptionalTooltips() {
+        FXTestSupport.runAndWait(() -> {
+            VBox section = createView().createExtendedSelectedCellSection(
+                    new String[]{NAME_KEY_SNAKE_STRATEGY, SimulationLocalizationKeys.OBSERVATION_STEP},
+                    new Label[]{new Label(), new Label()});
+
+            Tooltip tooltip = cell(section, 0, 2).getTooltip();
+            assertAll(
+                    () -> assertEquals(AppLocalization.getText(NAME_KEY_SNAKE_STRATEGY + TOOLTIP_KEY_SUFFIX),
+                            tooltip.getText()),
+                    () -> assertSame(tooltip, cell(section, 1, 2).getTooltip()),
+                    () -> assertNull(cell(section, 0, 3).getTooltip()),
+                    () -> assertNull(cell(section, 1, 3).getTooltip())
+            );
+        });
+    }
+
+    @Test
     void testCreateExtendedSelectedCellSectionRejectsDifferentLengths() {
         FXTestSupport.runAndWait(() -> {
             TestObservationView view = createView();
@@ -344,6 +386,29 @@ final class AbstractObservationViewTest {
                     () -> assertEquals(unknown(), cell(section, 2, 1).getText()),
                     () -> assertTrue(findCell(section, 2, 3).isEmpty(), "changed cells track no minimum"),
                     () -> assertEquals(unknown(), cell(section, 3, 3).getText())
+            );
+        });
+    }
+
+    @Test
+    void testCreateGenericMetricSectionSetsTooltips() {
+        FXTestSupport.runAndWait(() -> {
+            VBox section = createView().createGenericMetricSection(METRICS);
+
+            Tooltip tooltip = cell(section, 0, 3).getTooltip();
+            assertAll(
+                    () -> assertEquals(
+                            AppLocalization.getText(SimulationLocalizationKeys.OBSERVATION_EXTREMUM_MIN_TOOLTIP),
+                            cell(section, 2, 0).getTooltip().getText()),
+                    () -> assertEquals(
+                            AppLocalization.getText(SimulationLocalizationKeys.OBSERVATION_EXTREMUM_MAX_TOOLTIP),
+                            cell(section, 3, 0).getTooltip().getText()),
+                    () -> assertEquals(AppLocalization.getText(LABEL_KEY_CHANGED_CELLS + TOOLTIP_KEY_SUFFIX),
+                            tooltip.getText()),
+                    () -> assertSame(tooltip, cell(section, 1, 3).getTooltip()),
+                    () -> assertNull(cell(section, 3, 3).getTooltip()),
+                    () -> assertNull(cell(section, 0, 1).getTooltip()),
+                    () -> assertNull(cell(section, 1, 1).getTooltip())
             );
         });
     }
