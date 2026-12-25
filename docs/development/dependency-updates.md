@@ -49,6 +49,10 @@ Gradle first if necessary.
 Java version references:
 
 - `app/build.gradle.kts`: toolchain `JavaLanguageVersion.of(<version>)`.
+- `.github/workflows/ci.yml` and `.github/workflows/release.yml`: `java-version` and the name of the step that sets up
+  the JDK. First check that the configured `distribution` (e.g., `corretto` or `temurin`) offers the new version for
+  Windows x64 and Linux x64.
+- `docs/development/continuous-integration.md`: the JDK in "Jobs".
 - `AGENTS.md`: introduction and "Platform Baseline".
 - `.claude/rules/java.md`: modern Java APIs.
 - `.claude/skills/i18n-consistency/SKILL.md` and `.claude/skills/java-code-inventory/SKILL.md`: requirements of the

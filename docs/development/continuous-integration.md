@@ -38,8 +38,8 @@ Each job runs these steps:
 1. Check out the full history with tags (`fetch-depth: 0`); the version is derived with `git describe` (see
    [Versioning and Releases](versioning-and-releases.md)). The token is not stored in the Git config
    (`persist-credentials: false`), because the build runs no authenticated Git commands.
-2. Set up Eclipse Temurin JDK 27 with `actions/setup-java`. It matches the Gradle toolchain (Java 27, `ADOPTIUM`) and
-   also runs the Gradle Wrapper.
+2. Set up Amazon Corretto JDK 27 with `actions/setup-java`. It matches the Gradle toolchain (Java 27 from any vendor)
+   and also runs the Gradle Wrapper. To use another distribution, change `distribution` in `ci.yml` and `release.yml`.
 3. Set up Gradle with `gradle/actions/setup-gradle`: it validates the checksum of the Gradle Wrapper JAR and caches the
    Gradle User Home.
 4. Run the Gradle Wrapper once with `-Porg.gradle.java.installations.auto-download=false`, so that Gradle uses the JDK
