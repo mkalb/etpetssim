@@ -977,6 +977,9 @@ public abstract class AbstractMainView<
     /**
      * Replaces the base, dynamic, and overlay painters for the given structure and resizes their canvases.
      *
+     * <p>The base and dynamic painters repeat the cells at wrapping edges; the overlay painter does not, so that a
+     * marker appears only on the original cell.
+     *
      * <p>The canvas size is limited depending on the display scaling; if the grid does not fit, the
      * {@link SimulationNotificationType#CANVAS_SIZE_LIMIT} notification is set. Also recreates {@link #cellFont} and
      * {@link #cellEmojiFont}, which are {@code null} when the cells are too small for readable text.
@@ -990,13 +993,13 @@ public abstract class AbstractMainView<
 
         double textureScale = computeTextureScale(highestOutputScale);
         FXGridCanvasPainter basePainter = new FXGridCanvasPainter(baseCanvas, structure, cellEdgeLength,
-                textureScale);
+                textureScale, true);
         Dimension2D canvasSize = computeCanvasSize(basePainter.gridDimension2D(), highestOutputScale);
         baseCanvas.setWidth(canvasSize.getWidth());
         baseCanvas.setHeight(canvasSize.getHeight());
 
         FXGridCanvasPainter dynamicPainter = new FXGridCanvasPainter(dynamicCanvas, structure, cellEdgeLength,
-                textureScale);
+                textureScale, true);
         dynamicCanvas.setWidth(baseCanvas.getWidth());
         dynamicCanvas.setHeight(baseCanvas.getHeight());
 

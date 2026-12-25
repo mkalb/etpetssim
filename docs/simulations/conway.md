@@ -16,6 +16,9 @@ the population settles down or dies out.
 - **Edge behavior:** Wrap X and Y (default), Block X and Y
 - **Neighborhood:** Edges and vertices (fixed)
 
+With triangle and hexagon cells, the grid does not fill the drawing area completely. At wrapping edges, the gaps show
+the adjacent cells of the opposite side; these repeated cells cannot be selected.
+
 ## Rules and mechanics
 
 - At the start, randomly chosen cells are alive according to the share of living cells; all other cells are dead.

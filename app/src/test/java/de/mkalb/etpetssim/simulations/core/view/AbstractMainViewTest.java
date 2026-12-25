@@ -66,6 +66,7 @@ import javafx.geometry.Point2D;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
 import javafx.scene.Scene;
+import javafx.scene.SnapshotParameters;
 import javafx.scene.TraversalDirection;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -211,6 +212,25 @@ final class AbstractMainViewTest {
         return assertInstanceOf(StackPane.class, canvasScrollPane(mainRegion).getContent());
     }
 
+    private static RecordingMainView startWrappingAndAwaitInitialDraw(CellShape shape) throws InterruptedException {
+        return startPausedAndAwaitInitialDraw(configViewModel -> {
+            configViewModel.cellShapeProperty().setValue(shape);
+            configViewModel.gridEdgeBehaviorProperty().setValue(GridEdgeBehavior.WRAP_XY);
+            configViewModel.cellEdgeLengthProperty().setValue(20);
+        });
+    }
+
+    private static boolean hasPaintedPixel(PixelReader pixelReader, int startX, int startY, int endX, int endY) {
+        for (int y = startY; y < endY; y++) {
+            for (int x = startX; x < endX; x++) {
+                if (pixelReader.getColor(x, y).getOpacity() > 0.0d) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static Scene createScene(RecordingMainView view) {
         Region mainRegion = view.buildMainRegion();
         Scene scene = new Scene(mainRegion, 1_200.0d, 900.0d);
@@ -334,6 +354,33 @@ final class AbstractMainViewTest {
         CellDimension cellDimension = GridCanvasGeometry.computeCellDimension(edgeLength, cellShape);
 
         assertEquals(expectedVisible, AbstractMainView.isInnerCircleVisible(cellDimension));
+    }
+
+    @SuppressWarnings("NumericCastThatLosesPrecision")
+    @Test
+    void testDrawSelectionMarkerDoesNotMarkRepeatedCell() throws InterruptedException {
+        RecordingMainView view = startWrappingAndAwaitInitialDraw(CellShape.HEXAGON);
+
+        FXTestSupport.runAndWait(() -> {
+            CanvasPainters painters = view.painters();
+            assertNotNull(painters);
+            SnapshotParameters parameters = new SnapshotParameters();
+            parameters.setFill(Color.TRANSPARENT);
+
+            AbstractMainView.drawSelectionMarker(painters.overlay(), GridCoordinate.ORIGIN, Color.RED);
+
+            WritableImage snapshot = view.overlayCanvas().snapshot(parameters, null);
+            PixelReader pixelReader = snapshot.getPixelReader();
+            int width = (int) snapshot.getWidth();
+            int height = (int) snapshot.getHeight();
+
+            assertAll(
+                    () -> assertTrue(hasPaintedPixel(pixelReader, 0, 0, 50, 50)),
+                    () -> assertFalse(hasPaintedPixel(pixelReader, width - 10, 0, width, height)),
+                    () -> assertFalse(hasPaintedPixel(pixelReader, 0, 50, width, height))
+            );
+            view.shutdownSimulation();
+        });
     }
 
     @ParameterizedTest
@@ -811,6 +858,21 @@ final class AbstractMainViewTest {
     }
 
     @Test
+    void testFindGridCoordinateReturnsEmptyResultForRepeatedCell() throws InterruptedException {
+        RecordingMainView view = startWrappingAndAwaitInitialDraw(CellShape.HEXAGON);
+
+        FXTestSupport.runAndWait(() -> {
+            assertAll(
+                    () -> assertEquals(Optional.of(GridCoordinate.ORIGIN),
+                            view.findGridCoordinate(new Point2D(20.0d, 17.0d))),
+                    () -> assertEquals(Optional.empty(), view.findGridCoordinate(
+                            new Point2D(view.overlayCanvas().getWidth() - 4.0d, 17.0d)))
+            );
+            view.shutdownSimulation();
+        });
+    }
+
+    @Test
     void testComputeBrightnessVariantsMap() {
         FXTestSupport.runAndWait(() -> {
             AbstractMainView<?, ?, ?, ?, ?, ?, ?, ?> view = createMainView();
@@ -919,6 +981,34 @@ final class AbstractMainViewTest {
                     () -> assertEquals(Color.BLUE, pixelReader.getColor(0, 0)),
                     () -> assertEquals(Color.LIME, pixelReader.getColor(5, 5)),
                     () -> assertEquals(Color.BLUE, pixelReader.getColor(lastX, lastY))
+            );
+            view.shutdownSimulation();
+        });
+    }
+
+    @SuppressWarnings("NumericCastThatLosesPrecision")
+    @ParameterizedTest
+    @CsvSource({"TRIANGLE, 4, 30", "HEXAGON, 17, 52"})
+    void testCreateCanvasSnapshotContainsRepeatedCells(CellShape shape, int baseCellY, int dynamicCellY)
+            throws InterruptedException {
+        RecordingMainView view = startWrappingAndAwaitInitialDraw(shape);
+
+        FXTestSupport.runAndWait(() -> {
+            CanvasPainters painters = view.painters();
+            assertNotNull(painters);
+            painters.dynamic().clearCanvasBackground();
+            painters.base().drawCell(GridCoordinate.ORIGIN, Color.BLUE, null, 0.0d);
+            painters.dynamic().drawCell(new GridCoordinate(0, 1), Color.RED, null, 0.0d);
+
+            WritableImage snapshot = view.createCanvasSnapshot();
+            PixelReader pixelReader = snapshot.getPixelReader();
+            int repeatedX = (int) snapshot.getWidth() - 4;
+
+            assertAll(
+                    () -> assertEquals(Color.BLUE, pixelReader.getColor(12, baseCellY)),
+                    () -> assertEquals(Color.BLUE, pixelReader.getColor(repeatedX, baseCellY)),
+                    () -> assertEquals(Color.RED, pixelReader.getColor(12, dynamicCellY)),
+                    () -> assertEquals(Color.RED, pixelReader.getColor(repeatedX, dynamicCellY))
             );
             view.shutdownSimulation();
         });

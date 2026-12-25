@@ -19,6 +19,9 @@ the sugar grows back.
 - **Edge behavior:** Wrap X and Y (default); Block X and Y; Block X, wrap Y; Wrap X, block Y
 - **Neighborhood:** Edges only (fixed)
 
+With hexagon cells, the grid does not fill the drawing area completely. At wrapping edges, the gaps show the adjacent
+cells of the opposite side; these repeated cells cannot be selected.
+
 ## Rules and mechanics
 
 - At the start, sugar hills form around peaks at fixed positions: in the center and at the quarter points of the

@@ -16,6 +16,8 @@ import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import org.jspecify.annotations.Nullable;
 
+import java.util.function.Consumer;
+
 /**
  * Draws grids, cells, shapes, pixels, and text on one JavaFX {@link Canvas}.
  *
@@ -28,6 +30,11 @@ import org.jspecify.annotations.Nullable;
  * Partly visible cells are drawn. The check is not exact: strokes, scale factors, enlarged cells, shapes matching the
  * cell width, outer circles, and texts that reach from a skipped cell into the canvas are missing. The methods that
  * take canvas positions instead of grid coordinates do not skip cells.
+ *
+ * <p>If the painter repeats edge cells, the methods that draw at a grid coordinate also draw a cell at the edge of a
+ * wrapping axis at its repeated coordinates outside the grid
+ * ({@link GridCanvasGeometry#computeRepeatedCoordinates(GridCoordinate, GridStructure)}). The canvas check applies to
+ * each of these coordinates separately, so a repeated cell can be drawn although its original lies outside the canvas.
  */
 public final class FXGridCanvasPainter {
 
@@ -54,9 +61,11 @@ public final class FXGridCanvasPainter {
      * The scale factor for cells filled without seams; {@code 1.0} if the cells keep their exact shape.
      */
     private final double enlargedCellScale;
+    private final boolean edgeCellsRepeated;
 
     /**
-     * Creates a painter for the given canvas and grid structure, whose canvas texture has one pixel per canvas pixel.
+     * Creates a painter for the given canvas and grid structure, whose canvas texture has one pixel per canvas pixel,
+     * and which does not repeat edge cells.
      *
      * @param canvas         the canvas to draw on
      * @param structure      the structure of the grid, defining its cell shape and size
@@ -70,7 +79,8 @@ public final class FXGridCanvasPainter {
     }
 
     /**
-     * Creates a painter for the given canvas and grid structure and the scale of the canvas texture.
+     * Creates a painter for the given canvas and grid structure and the scale of the canvas texture, which does not
+     * repeat edge cells.
      *
      * @param canvas         the canvas to draw on
      * @param structure      the structure of the grid, defining its cell shape and size
@@ -83,6 +93,27 @@ public final class FXGridCanvasPainter {
      *                                  finite or less than {@code 1.0}
      */
     public FXGridCanvasPainter(Canvas canvas, GridStructure structure, double cellEdgeLength, double textureScale) {
+        this(canvas, structure, cellEdgeLength, textureScale, false);
+    }
+
+    /**
+     * Creates a painter for the given canvas and grid structure, the scale of the canvas texture, and the repetition of
+     * edge cells.
+     *
+     * @param canvas            the canvas to draw on
+     * @param structure         the structure of the grid, defining its cell shape and size
+     * @param cellEdgeLength    the length of each edge of the cell in pixels
+     * @param textureScale      the number of texture pixels per canvas pixel in each direction, at least {@code 1.0};
+     *                          JavaFX uses the highest display scaling of all screens, rounded up to a whole number
+     * @param edgeCellsRepeated {@code true} to also draw the cells at the edges of a wrapping axis at their repeated
+     *                          coordinates outside the grid (see the class description)
+     * @throws IllegalArgumentException if {@code cellEdgeLength} is outside the inclusive range
+     *                                  [{@link GridCanvasGeometry#MIN_EDGE_LENGTH},
+     *                                  {@link GridCanvasGeometry#MAX_EDGE_LENGTH}], or if {@code textureScale} is not
+     *                                  finite or less than {@code 1.0}
+     */
+    public FXGridCanvasPainter(Canvas canvas, GridStructure structure, double cellEdgeLength, double textureScale,
+                               boolean edgeCellsRepeated) {
         if (!Double.isFinite(textureScale) || (textureScale < 1.0d)) {
             throw new IllegalArgumentException("textureScale must be finite and at least 1.0, but was: "
                     + textureScale);
@@ -96,6 +127,7 @@ public final class FXGridCanvasPainter {
         // Reusable Text instance for measuring text.
         textHelper = new Text();
         enlargedCellScale = computeEnlargedCellScale(cellDimension, structure.cellShape(), textureScale);
+        this.edgeCellsRepeated = edgeCellsRepeated;
     }
 
     private static double computeEnlargedCellScale(CellDimension cellDimension, CellShape cellShape,
@@ -225,7 +257,7 @@ public final class FXGridCanvasPainter {
 
     /**
      * Draws a cell at the specified grid coordinate using the given fill and stroke colors.
-     * Nothing is drawn for a cell outside the canvas (see the class description).
+     * Positions outside the canvas are skipped (see the class description).
      *
      * <p>Triangle and hexagon cells are enlarged slightly, so that no background shows through between adjacent cells:
      * each edge moves outward by half a pixel of the canvas texture. A cell keeps its exact shape if its inner radius
@@ -245,20 +277,19 @@ public final class FXGridCanvasPainter {
             drawScaledCell(coordinate, fillColor, null, 0.0d, enlargedCellScale);
             return;
         }
-        if (isCellOutsideCanvas(coordinate)) {
-            return;
-        }
         // Optimization hint: Consider using `fillRect` or `PixelWriter.setColor()` for SQUARE cells.
-        double[][] cellPolygon = GridCanvasGeometry.computeCellPolygon(coordinate, cellDimension,
-                structure.cellShape());
-        drawPolygon(cellPolygon[0], cellPolygon[1], fillColor, strokeColor, strokeLineWidth);
+        drawAtVisibleCoordinates(coordinate, visibleCoordinate -> {
+            double[][] cellPolygon = GridCanvasGeometry.computeCellPolygon(visibleCoordinate, cellDimension,
+                    structure.cellShape());
+            drawPolygon(cellPolygon[0], cellPolygon[1], fillColor, strokeColor, strokeLineWidth);
+        });
     }
 
     /**
      * Draws a cell at the specified grid coordinate, scaling its polygon shape from the center
      * by the given scale factor before rendering. The scale factor is applied exactly; use
      * {@link #drawCell(GridCoordinate, Paint, Paint, double)} to fill adjacent cells without visible seams.
-     * Nothing is drawn for a cell outside the canvas (see the class description).
+     * Positions outside the canvas are skipped (see the class description).
      *
      * @param coordinate      the grid coordinate of the cell to draw
      * @param fillColor       the color used to fill the cell, or {@code null} if no fill is desired
@@ -270,20 +301,20 @@ public final class FXGridCanvasPainter {
                                @Nullable Paint fillColor, @Nullable Paint strokeColor,
                                double strokeLineWidth,
                                double scale) {
-        if (isCellOutsideCanvas(coordinate)) {
-            return;
-        }
-        double[][] cellPolygon = GridCanvasGeometry.computeCellPolygon(coordinate, cellDimension,
-                structure.cellShape());
-        Point2D center = GridCanvasGeometry.computeCellCenter(coordinate, cellDimension, structure.cellShape());
-        double[][] scaled = scalePolygonFromCenter(cellPolygon[0], cellPolygon[1], center.getX(), center.getY(), scale);
-        drawPolygon(scaled[0], scaled[1], fillColor, strokeColor, strokeLineWidth);
+        drawAtVisibleCoordinates(coordinate, visibleCoordinate -> {
+            double[][] cellPolygon = GridCanvasGeometry.computeCellPolygon(visibleCoordinate, cellDimension,
+                    structure.cellShape());
+            Point2D center = computeCellCenter(visibleCoordinate);
+            double[][] scaled = scalePolygonFromCenter(cellPolygon[0], cellPolygon[1], center.getX(), center.getY(),
+                    scale);
+            drawPolygon(scaled[0], scaled[1], fillColor, strokeColor, strokeLineWidth);
+        });
     }
 
     /**
      * Draws a partial frame (one or more connected edges) of a cell at the specified grid coordinate.
      * The frame segment is defined by the cell's shape and the given side.
-     * Nothing is drawn for a cell outside the canvas (see the class description).
+     * Positions outside the canvas are skipped (see the class description).
      *
      * @param coordinate      the grid coordinate of the cell whose frame segment is to be drawn
      * @param strokeColor     the color used to draw the frame segment
@@ -294,18 +325,17 @@ public final class FXGridCanvasPainter {
                                      Paint strokeColor,
                                      double strokeLineWidth,
                                      CellShapeSide side) {
-        if (isCellOutsideCanvas(coordinate)) {
-            return;
-        }
-        double[][] polyline = GridCanvasGeometry.computeCellFrameSegmentPolyline(coordinate, cellDimension,
-                structure.cellShape(), side);
-        drawPolyline(polyline[0], polyline[1], strokeColor, strokeLineWidth);
+        drawAtVisibleCoordinates(coordinate, visibleCoordinate -> {
+            double[][] polyline = GridCanvasGeometry.computeCellFrameSegmentPolyline(visibleCoordinate, cellDimension,
+                    structure.cellShape(), side);
+            drawPolyline(polyline[0], polyline[1], strokeColor, strokeLineWidth);
+        });
     }
 
     /**
      * Draws the bounding box of a cell at the specified grid coordinate.
      * The bounding box is defined by the cell's shape and dimensions.
-     * Nothing is drawn for a cell outside the canvas (see the class description).
+     * Positions outside the canvas are skipped (see the class description).
      *
      * @param coordinate      the grid coordinate of the cell whose bounding box is to be drawn
      * @param fillColor       the color used to fill the bounding box, or {@code null} if no fill is desired
@@ -316,17 +346,15 @@ public final class FXGridCanvasPainter {
     public void drawCellBoundingBox(GridCoordinate coordinate,
                                     @Nullable Paint fillColor, @Nullable Paint strokeColor,
                                     double strokeLineWidth, StrokeType strokeType) {
-        if (isCellOutsideCanvas(coordinate)) {
-            return;
-        }
-        Rectangle2D cellBounds = GridCanvasGeometry.computeCellBounds(coordinate, cellDimension, structure.cellShape());
-        drawRectangle(cellBounds, fillColor, strokeColor, strokeLineWidth, strokeType);
+        drawAtVisibleCoordinates(coordinate, visibleCoordinate -> drawRectangle(
+                GridCanvasGeometry.computeCellBounds(visibleCoordinate, cellDimension, structure.cellShape()),
+                fillColor, strokeColor, strokeLineWidth, strokeType));
     }
 
     /**
      * Draws the inner circle of a cell at the specified grid coordinate.
      * The inner circle is defined by the cell's inner radius and center point.
-     * Nothing is drawn for a cell outside the canvas (see the class description).
+     * Positions outside the canvas are skipped (see the class description).
      *
      * @param coordinate      the grid coordinate of the cell whose inner circle is to be drawn
      * @param fillColor       the color used to fill the inner circle, or {@code null} if no fill is desired
@@ -337,17 +365,14 @@ public final class FXGridCanvasPainter {
     public void drawCellInnerCircle(GridCoordinate coordinate,
                                     @Nullable Paint fillColor, @Nullable Paint strokeColor,
                                     double strokeLineWidth, StrokeType strokeType) {
-        if (isCellOutsideCanvas(coordinate)) {
-            return;
-        }
-        Point2D cellCenter = GridCanvasGeometry.computeCellCenter(coordinate, cellDimension, structure.cellShape());
-        drawCircle(cellCenter, cellDimension.innerRadius(), fillColor, strokeColor, strokeLineWidth, strokeType);
+        drawAtVisibleCoordinates(coordinate, visibleCoordinate -> drawCircle(computeCellCenter(visibleCoordinate),
+                cellDimension.innerRadius(), fillColor, strokeColor, strokeLineWidth, strokeType));
     }
 
     /**
      * Draws the outer circle of a cell at the specified grid coordinate.
      * The outer circle is defined by the cell's outer radius and center point.
-     * Nothing is drawn for a cell outside the canvas (see the class description).
+     * Positions outside the canvas are skipped (see the class description).
      *
      * @param coordinate      the grid coordinate of the cell whose outer circle is to be drawn
      * @param fillColor       the color used to fill the outer circle, or {@code null} if no fill is desired
@@ -358,17 +383,14 @@ public final class FXGridCanvasPainter {
     public void drawCellOuterCircle(GridCoordinate coordinate,
                                     @Nullable Paint fillColor, @Nullable Paint strokeColor,
                                     double strokeLineWidth, StrokeType strokeType) {
-        if (isCellOutsideCanvas(coordinate)) {
-            return;
-        }
-        Point2D cellCenter = GridCanvasGeometry.computeCellCenter(coordinate, cellDimension, structure.cellShape());
-        drawCircle(cellCenter, cellDimension.outerRadius(), fillColor, strokeColor, strokeLineWidth, strokeType);
+        drawAtVisibleCoordinates(coordinate, visibleCoordinate -> drawCircle(computeCellCenter(visibleCoordinate),
+                cellDimension.outerRadius(), fillColor, strokeColor, strokeLineWidth, strokeType));
     }
 
     /**
      * Draws a triangle on the canvas at the specified grid coordinate.
      * The triangle is defined by its edge length and is drawn with optional fill and stroke properties.
-     * Nothing is drawn for a cell outside the canvas (see the class description).
+     * Positions outside the canvas are skipped (see the class description).
      *
      * @param coordinate         the grid coordinate where the triangle will be drawn
      * @param triangleEdgeLength the length of each edge of the triangle in pixels
@@ -382,15 +404,15 @@ public final class FXGridCanvasPainter {
     public void drawTriangle(GridCoordinate coordinate, double triangleEdgeLength,
                              @Nullable Paint fillColor, @Nullable Paint strokeColor,
                              double strokeLineWidth) {
-        Point2D cellTopLeft = GridCanvasGeometry.toCanvasPosition(coordinate, cellDimension, structure.cellShape());
-        if (isOutsideCanvas(cellTopLeft)) {
-            return;
-        }
-        CellDimension triangleCellDimension = GridCanvasGeometry.computeCellDimension(triangleEdgeLength,
-                CellShape.TRIANGLE);
-        double[][] trianglePoints = GridCanvasGeometry.computeTrianglePolygon(cellTopLeft, triangleCellDimension,
-                coordinate.isTriangleCellPointingDown());
-        drawPolygon(trianglePoints[0], trianglePoints[1], fillColor, strokeColor, strokeLineWidth);
+        // In a hexagon grid with an odd height, the orientation at a repeated coordinate would differ from the original
+        boolean isPointingDown = coordinate.isTriangleCellPointingDown();
+        drawAtVisibleCoordinates(coordinate, visibleCoordinate -> {
+            CellDimension triangleCellDimension = GridCanvasGeometry.computeCellDimension(triangleEdgeLength,
+                    CellShape.TRIANGLE);
+            double[][] trianglePoints = GridCanvasGeometry.computeTrianglePolygon(toCanvasPosition(visibleCoordinate),
+                    triangleCellDimension, isPointingDown);
+            drawPolygon(trianglePoints[0], trianglePoints[1], fillColor, strokeColor, strokeLineWidth);
+        });
     }
 
     /**
@@ -399,7 +421,7 @@ public final class FXGridCanvasPainter {
      * The triangle is drawn with optional fill and stroke properties.
      * Nothing is drawn if the converted edge length is outside
      * [{@link GridCanvasGeometry#MIN_EDGE_LENGTH}, {@link GridCanvasGeometry#MAX_EDGE_LENGTH}].
-     * Nothing is drawn for a cell outside the canvas (see the class description).
+     * Positions outside the canvas are skipped (see the class description).
      *
      * @param coordinate      the grid coordinate where the triangle will be drawn
      * @param fillColor       the color used to fill the triangle, or {@code null} if no fill is desired
@@ -419,7 +441,7 @@ public final class FXGridCanvasPainter {
     /**
      * Draws a hexagon on the canvas at the specified grid coordinate.
      * The hexagon is defined by its edge length and is drawn with optional fill and stroke properties.
-     * Nothing is drawn for a cell outside the canvas (see the class description).
+     * Positions outside the canvas are skipped (see the class description).
      *
      * @param coordinate        the grid coordinate where the hexagon will be drawn
      * @param hexagonEdgeLength the length of each edge of the hexagon in pixels
@@ -433,14 +455,13 @@ public final class FXGridCanvasPainter {
     public void drawHexagon(GridCoordinate coordinate, double hexagonEdgeLength,
                             @Nullable Paint fillColor, @Nullable Paint strokeColor,
                             double strokeLineWidth) {
-        Point2D cellTopLeft = GridCanvasGeometry.toCanvasPosition(coordinate, cellDimension, structure.cellShape());
-        if (isOutsideCanvas(cellTopLeft)) {
-            return;
-        }
-        CellDimension hexagonCellDimension = GridCanvasGeometry.computeCellDimension(hexagonEdgeLength,
-                CellShape.HEXAGON);
-        double[][] hexagonPoints = GridCanvasGeometry.computeHexagonPolygon(cellTopLeft, hexagonCellDimension);
-        drawPolygon(hexagonPoints[0], hexagonPoints[1], fillColor, strokeColor, strokeLineWidth);
+        drawAtVisibleCoordinates(coordinate, visibleCoordinate -> {
+            CellDimension hexagonCellDimension = GridCanvasGeometry.computeCellDimension(hexagonEdgeLength,
+                    CellShape.HEXAGON);
+            double[][] hexagonPoints = GridCanvasGeometry.computeHexagonPolygon(toCanvasPosition(visibleCoordinate),
+                    hexagonCellDimension);
+            drawPolygon(hexagonPoints[0], hexagonPoints[1], fillColor, strokeColor, strokeLineWidth);
+        });
     }
 
     /**
@@ -449,7 +470,7 @@ public final class FXGridCanvasPainter {
      * The hexagon is drawn with optional fill and stroke properties.
      * Nothing is drawn if the converted edge length is outside
      * [{@link GridCanvasGeometry#MIN_EDGE_LENGTH}, {@link GridCanvasGeometry#MAX_EDGE_LENGTH}].
-     * Nothing is drawn for a cell outside the canvas (see the class description).
+     * Positions outside the canvas are skipped (see the class description).
      *
      * @param coordinate      the grid coordinate where the hexagon will be drawn
      * @param fillColor       the color used to fill the hexagon, or {@code null} if no fill is desired
@@ -591,7 +612,7 @@ public final class FXGridCanvasPainter {
 
     /**
      * Draws text centered within the specified cell.
-     * Nothing is drawn and the text is not measured for a cell outside the canvas (see the class description).
+     * Positions outside the canvas are skipped without measuring the text (see the class description).
      *
      * @param coordinate the grid coordinate of the cell
      * @param text       the text to draw
@@ -599,11 +620,8 @@ public final class FXGridCanvasPainter {
      * @param font       the font used for rendering the text
      */
     public void drawCenteredTextInCell(GridCoordinate coordinate, String text, Paint textColor, Font font) {
-        if (isCellOutsideCanvas(coordinate)) {
-            return;
-        }
-        Point2D center = GridCanvasGeometry.computeCellCenter(coordinate, cellDimension, structure.cellShape());
-        drawCenteredTextAt(center, text, textColor, font);
+        drawAtVisibleCoordinates(coordinate, visibleCoordinate ->
+                drawCenteredTextAt(computeCellCenter(visibleCoordinate), text, textColor, font));
     }
 
     /**
@@ -721,7 +739,8 @@ public final class FXGridCanvasPainter {
      * canvas, {@code false} otherwise
      */
     boolean isCellOutsideCanvas(GridCoordinate coordinate) {
-        return isOutsideCanvas(GridCanvasGeometry.toCanvasPosition(coordinate, cellDimension, structure.cellShape()));
+        Point2D cellTopLeft = toCanvasPosition(coordinate);
+        return (cellTopLeft.getX() >= canvas.getWidth()) || (cellTopLeft.getY() >= canvas.getHeight());
     }
 
     /**
@@ -772,8 +791,34 @@ public final class FXGridCanvasPainter {
         return (x >= 0) && (x < (int) canvas.getWidth()) && (y >= 0) && (y < (int) canvas.getHeight());
     }
 
-    private boolean isOutsideCanvas(Point2D cellTopLeft) {
-        return (cellTopLeft.getX() >= canvas.getWidth()) || (cellTopLeft.getY() >= canvas.getHeight());
+    private Point2D toCanvasPosition(GridCoordinate coordinate) {
+        return GridCanvasGeometry.toCanvasPosition(coordinate, cellDimension, structure.cellShape());
+    }
+
+    private Point2D computeCellCenter(GridCoordinate coordinate) {
+        return GridCanvasGeometry.computeCellCenter(coordinate, cellDimension, structure.cellShape());
+    }
+
+    /**
+     * Calls the drawer for the coordinate of a cell and, if edge cells are repeated, for its repeated coordinates.
+     * Coordinates outside the canvas are skipped separately, because a repeated cell can be visible on a canvas that is
+     * too small to show the original.
+     *
+     * @param coordinate the grid coordinate of the cell
+     * @param drawer     draws the cell at the passed coordinate, which may lie outside the grid
+     */
+    private void drawAtVisibleCoordinates(GridCoordinate coordinate, Consumer<GridCoordinate> drawer) {
+        if (!isCellOutsideCanvas(coordinate)) {
+            drawer.accept(coordinate);
+        }
+        if (edgeCellsRepeated) {
+            for (GridCoordinate repeatedCoordinate
+                    : GridCanvasGeometry.computeRepeatedCoordinates(coordinate, structure)) {
+                if (!isCellOutsideCanvas(repeatedCoordinate)) {
+                    drawer.accept(repeatedCoordinate);
+                }
+            }
+        }
     }
 
 }

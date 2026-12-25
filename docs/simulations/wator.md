@@ -19,6 +19,9 @@ the sharks as the wolves, and has no grass as in the "sheep-wolves-grass" varian
 - **Edge behavior:** Wrap X and Y (default); Block X and Y; Block X, wrap Y; Wrap X, block Y
 - **Neighborhood:** Edges only (default), Edges and vertices
 
+With triangle and hexagon cells, the grid does not fill the drawing area completely. At wrapping edges, the gaps show
+the adjacent cells of the opposite side; these repeated cells cannot be selected.
+
 ## Rules and mechanics
 
 - At the start, the whole grid is water; fish and sharks are placed on random cells in the configured shares. Each

@@ -1,6 +1,7 @@
 package de.mkalb.etpetssim.ui;
 
 import de.mkalb.etpetssim.engine.CellShape;
+import de.mkalb.etpetssim.engine.EdgeBehavior;
 import de.mkalb.etpetssim.engine.GridCoordinate;
 import de.mkalb.etpetssim.engine.GridOffset;
 import de.mkalb.etpetssim.engine.GridSize;
@@ -10,13 +11,14 @@ import javafx.geometry.Point2D;
 import javafx.geometry.Rectangle2D;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
- * Computes cell and grid dimensions, canvas positions, polygons, and frame segments of grid cells, and converts
- * canvas positions to grid coordinates.
+ * Computes cell and grid dimensions, canvas positions, polygons, and frame segments of grid cells as well as the
+ * coordinates of cells repeated across wrapping edges, and converts canvas positions to grid coordinates.
  *
- * <p>All coordinates are canvas pixels; polygons and polylines are returned as a 2D array with the x points at
- * index {@code 0} and the y points at index {@code 1}.
+ * <p>All canvas positions and dimensions are in pixels; polygons and polylines are returned as a 2D array with the
+ * x points at index {@code 0} and the y points at index {@code 1}.
  */
 public final class GridCanvasGeometry {
 
@@ -310,6 +312,30 @@ public final class GridCanvasGeometry {
     }
 
     /**
+     * Computes the coordinates outside the grid at which a cell is repeated, so that the grid visibly continues across
+     * its wrapping edges.
+     *
+     * <p>A cell is repeated only where the cells of the grid leave gaps in the rectangular grid area: {@code TRIANGLE}
+     * cells at the left and right edges, {@code HEXAGON} cells at all edges, and {@code SQUARE} cells nowhere. The
+     * corners belong to both axes and are included only if both axes wrap.
+     *
+     * @param coordinate the grid coordinate of the cell
+     * @param structure  the grid structure defining the cell shape, size, and edge behavior
+     * @return the coordinates outside the grid; empty if the cell is not repeated or lies outside the grid
+     */
+    public static List<GridCoordinate> computeRepeatedCoordinates(GridCoordinate coordinate, GridStructure structure) {
+        int dx = computeRepetitionOffset(coordinate.x(), structure.size().width());
+        int dy = computeRepetitionOffset(coordinate.y(), structure.size().height());
+        if (((dx == 0) && (dy == 0)) || !structure.isCoordinateValid(coordinate)) {
+            return List.of();
+        }
+        return Stream.of(coordinate.offset(dx, 0), coordinate.offset(0, dy), coordinate.offset(dx, dy))
+                .distinct()
+                .filter(candidate -> isRepeatedCoordinate(candidate, structure))
+                .toList();
+    }
+
+    /**
      * Computes the center point of a cell on the canvas based on its coordinate, shape, and dimensions.
      *
      * @param coordinate    the grid coordinate of the cell
@@ -577,6 +603,45 @@ public final class GridCanvasGeometry {
             case BOTTOM -> new double[][]{{xRight, xTopRight, xTopLeft, x}, {yCenter, yBottom, yBottom, yCenter}};
             case LEFT -> new double[][]{{xTopLeft, x, xTopLeft}, {y, yCenter, yBottom}};
             case RIGHT -> new double[][]{{xTopRight, xRight, xTopRight}, {y, yCenter, yBottom}};
+        };
+    }
+
+    /**
+     * Computes the offset from a cell at the edge of an axis to its position beyond the opposite edge.
+     *
+     * @param position the column or row of the cell
+     * @param length   the number of columns or rows of the grid
+     * @return the offset; {@code 0} if the cell does not lie at an edge of the axis
+     */
+    private static int computeRepetitionOffset(int position, int length) {
+        if (position == 0) {
+            return length;
+        }
+        return (position == (length - 1)) ? -length : 0;
+    }
+
+    /**
+     * Checks whether a cell is repeated at a coordinate directly outside the grid.
+     *
+     * @param coordinate the coordinate in the grid or at most one column and row outside it
+     * @param structure  the grid structure defining the cell shape, size, and edge behavior
+     * @return {@code true} if the coordinate lies beyond wrapping edges only and its cell reaches into the grid area
+     */
+    private static boolean isRepeatedCoordinate(GridCoordinate coordinate, GridStructure structure) {
+        boolean above = coordinate.y() < 0;
+        boolean below = coordinate.y() >= structure.size().height();
+        boolean outsideX = (coordinate.x() < 0) || (coordinate.x() >= structure.size().width());
+        boolean outsideY = above || below;
+        if ((!outsideX && !outsideY)
+                || (outsideX && (structure.edgeBehaviorX() != EdgeBehavior.WRAP))
+                || (outsideY && (structure.edgeBehaviorY() != EdgeBehavior.WRAP))) {
+            return false;
+        }
+        return switch (structure.cellShape()) {
+            case TRIANGLE -> !outsideY;
+            case SQUARE -> false;
+            // Only the columns shifted down leave a gap above the grid, and only the other ones leave a gap below it
+            case HEXAGON -> !outsideY || (coordinate.hasHexagonCellYOffset() == above);
         };
     }
 

@@ -15,6 +15,9 @@ grid, you see green forest areas grow back slowly while fire fronts sweep throug
 - **Edge behavior:** Block X and Y (default), Wrap X and Y
 - **Neighborhood:** Edges only (default), Edges and vertices
 
+With triangle and hexagon cells, the grid does not fill the drawing area completely. At wrapping edges, the gaps show
+the adjacent cells of the opposite side; these repeated cells cannot be selected.
+
 ## Rules and mechanics
 
 - At the start, trees are placed on randomly chosen cells according to the tree density; all other cells are empty.

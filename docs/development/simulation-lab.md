@@ -126,9 +126,9 @@ the painter test, because text is the largest drawing cost on the FX thread. The
 the text methods, and the texts of the dynamic layer stay.
 
 The checkbox "Grid background" (`LabGridBackground`) switches off the grid background in both color modes and for all
-base layers. Then the black canvas is visible in the gaps at the grid edge (triangle and hexagon cells), between the
-circles of the circle display modes, and in the base layer "None". The dark numbers, strokes, and texts that the
-painter test draws directly on the background are hard or impossible to see on black.
+base layers. Then the black canvas is visible in the gaps at grid edges without wrapping (triangle and hexagon cells),
+between the circles of the circle display modes, and in the base layer "None". The dark numbers, strokes, and texts that
+the painter test draws directly on the background are hard or impossible to see on black.
 
 The base layer "None" draws nothing on the canvas and grid background, so that the dynamic layer and the overlay can be
 tested alone and the duration of a start contains no drawing time.
@@ -145,6 +145,10 @@ tested alone and the duration of a start contains no drawing time.
 
 The colored border around the canvas comes from `lab.css`, which overrides the shared border of `scene.css`. It shows
 one color gradient per blocked side; a wrapped side has no border.
+
+With triangle and hexagon cells, the base and dynamic layers repeat the cells of the opposite side in the gaps at
+wrapping edges (`GridCanvasGeometry.computeRepeatedCoordinates`). The overlay is not repeated. In the painter test, the
+variants 26 to 30 and the variant numbers are missing in the repeated cells, because they are drawn at canvas positions.
 
 ## Mouse
 

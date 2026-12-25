@@ -11,13 +11,16 @@ import de.mkalb.etpetssim.engine.PlanePoint;
 import javafx.geometry.Dimension2D;
 import javafx.geometry.Point2D;
 import javafx.geometry.Rectangle2D;
+import javafx.scene.shape.Polygon;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -46,6 +49,48 @@ final class GridCanvasGeometryTest {
 
     private static GridStructure createStructure(CellShape shape) {
         return new GridStructure(new GridTopology(shape, GridEdgeBehavior.ABSORB_XY), TEST_GRID_SIZE);
+    }
+
+    private static GridStructure createStructure(CellShape shape, GridEdgeBehavior edgeBehavior, int width,
+                                                 int height) {
+        return new GridStructure(new GridTopology(shape, edgeBehavior), new GridSize(width, height));
+    }
+
+    private static List<GridCoordinate> computeRepeatedCoordinates(int x, int y, GridStructure structure) {
+        return GridCanvasGeometry.computeRepeatedCoordinates(new GridCoordinate(x, y), structure);
+    }
+
+    private static List<GridCoordinate> computeRepeatedCoordinatesOfAllCells(GridStructure structure) {
+        return structure.coordinatesStream()
+                .flatMap(coordinate -> GridCanvasGeometry.computeRepeatedCoordinates(coordinate, structure).stream())
+                .toList();
+    }
+
+    private static boolean isInsideCellPolygon(Point2D point, GridCoordinate coordinate, CellShape shape) {
+        double[][] polygon = GridCanvasGeometry.computeCellPolygon(coordinate, createCellDimension(shape), shape);
+        Polygon node = new Polygon();
+        for (int i = 0; i < polygon[0].length; i++) {
+            node.getPoints().addAll(polygon[0][i], polygon[1][i]);
+        }
+        return node.contains(point);
+    }
+
+    private static List<Point2D> findUncoveredPoints(GridStructure structure) {
+        CellShape shape = structure.cellShape();
+        Dimension2D gridDimension = GridCanvasGeometry.computeGridDimension(structure.size(), EDGE_LENGTH, shape);
+        List<GridCoordinate> repeatedCoordinates = computeRepeatedCoordinatesOfAllCells(structure);
+        List<Point2D> uncoveredPoints = new ArrayList<>();
+        for (double x = 0.37d; x < gridDimension.getWidth(); x += 1.0d) {
+            for (double y = 0.41d; y < gridDimension.getHeight(); y += 1.0d) {
+                Point2D point = new Point2D(x, y);
+                if (GridCanvasGeometry.fromCanvasPosition(point, createCellDimension(shape), gridDimension, structure)
+                        .isIllegal()
+                        && repeatedCoordinates.stream().noneMatch(c -> isInsideCellPolygon(point, c, shape))) {
+                    uncoveredPoints.add(point);
+                }
+            }
+        }
+        return uncoveredPoints;
     }
 
     private static Dimension2D createGridDimension(CellShape shape) {
@@ -325,6 +370,96 @@ final class GridCanvasGeometryTest {
                 () -> assertTrue(fromCanvasPosition(new Point2D(10.0d, (GRID_HEIGHT * HEXAGON_HEIGHT) + 2.0d),
                         CellShape.HEXAGON).isIllegal())
         );
+    }
+
+    @Test
+    void testComputeRepeatedCoordinatesForTriangle() {
+        GridStructure structure = createStructure(CellShape.TRIANGLE, GridEdgeBehavior.WRAP_XY, 8, 10);
+
+        assertAll(
+                () -> assertEquals(List.of(new GridCoordinate(8, 3)), computeRepeatedCoordinates(0, 3, structure)),
+                () -> assertEquals(List.of(new GridCoordinate(-1, 3)), computeRepeatedCoordinates(7, 3, structure)),
+                () -> assertEquals(List.of(new GridCoordinate(8, 0)), computeRepeatedCoordinates(0, 0, structure)),
+                () -> assertEquals(List.of(new GridCoordinate(-1, 9)), computeRepeatedCoordinates(7, 9, structure)),
+                () -> assertEquals(List.of(), computeRepeatedCoordinates(3, 0, structure)),
+                () -> assertEquals(List.of(), computeRepeatedCoordinates(3, 3, structure))
+        );
+    }
+
+    @Test
+    void testComputeRepeatedCoordinatesForSquare() {
+        GridStructure structure = createStructure(CellShape.SQUARE, GridEdgeBehavior.WRAP_XY, 8, 9);
+
+        assertAll(
+                () -> assertEquals(List.of(), computeRepeatedCoordinates(0, 0, structure)),
+                () -> assertEquals(List.of(), computeRepeatedCoordinates(7, 8, structure)),
+                () -> assertEquals(List.of(), computeRepeatedCoordinatesOfAllCells(structure))
+        );
+    }
+
+    @Test
+    void testComputeRepeatedCoordinatesForHexagon() {
+        GridStructure structure = createStructure(CellShape.HEXAGON, GridEdgeBehavior.WRAP_XY, 8, 9);
+
+        assertAll(
+                () -> assertEquals(List.of(new GridCoordinate(8, 3)), computeRepeatedCoordinates(0, 3, structure)),
+                () -> assertEquals(List.of(new GridCoordinate(-1, 3)), computeRepeatedCoordinates(7, 3, structure)),
+                () -> assertEquals(List.of(new GridCoordinate(2, 9)), computeRepeatedCoordinates(2, 0, structure)),
+                () -> assertEquals(List.of(), computeRepeatedCoordinates(3, 0, structure)),
+                () -> assertEquals(List.of(new GridCoordinate(3, -1)), computeRepeatedCoordinates(3, 8, structure)),
+                () -> assertEquals(List.of(), computeRepeatedCoordinates(2, 8, structure)),
+                () -> assertEquals(
+                        List.of(new GridCoordinate(8, 0), new GridCoordinate(0, 9), new GridCoordinate(8, 9)),
+                        computeRepeatedCoordinates(0, 0, structure)),
+                () -> assertEquals(
+                        List.of(new GridCoordinate(-1, 8), new GridCoordinate(7, -1), new GridCoordinate(-1, -1)),
+                        computeRepeatedCoordinates(7, 8, structure)),
+                () -> assertEquals(List.of(new GridCoordinate(-1, 0)), computeRepeatedCoordinates(7, 0, structure)),
+                () -> assertEquals(List.of(new GridCoordinate(8, 8)), computeRepeatedCoordinates(0, 8, structure))
+        );
+    }
+
+    @Test
+    void testComputeRepeatedCoordinatesReturnsEmptyListForCoordinateOutsideGrid() {
+        GridStructure structure = createStructure(CellShape.HEXAGON, GridEdgeBehavior.WRAP_XY, 8, 8);
+
+        assertAll(
+                () -> assertEquals(List.of(), computeRepeatedCoordinates(7, -1, structure)),
+                () -> assertEquals(List.of(), computeRepeatedCoordinates(0, 8, structure)),
+                () -> assertEquals(List.of(),
+                        GridCanvasGeometry.computeRepeatedCoordinates(GridCoordinate.ILLEGAL, structure))
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "TRIANGLE, WRAP_XY, 20",
+            "TRIANGLE, WRAP_X_BLOCK_Y, 20",
+            "TRIANGLE, BLOCK_X_WRAP_Y, 0",
+            "TRIANGLE, BLOCK_XY, 0",
+            "SQUARE, WRAP_XY, 0",
+            "HEXAGON, WRAP_XY, 30",
+            "HEXAGON, WRAP_X_BLOCK_Y, 20",
+            "HEXAGON, BLOCK_X_WRAP_Y, 8",
+            "HEXAGON, BLOCK_XY, 0",
+            "HEXAGON, ABSORB_XY, 0"
+    })
+    void testComputeRepeatedCoordinatesRespectsEdgeBehavior(CellShape shape, GridEdgeBehavior edgeBehavior,
+                                                            int expectedCount) {
+        GridStructure structure = createStructure(shape, edgeBehavior, 8, 10);
+        List<GridCoordinate> repeatedCoordinates = computeRepeatedCoordinatesOfAllCells(structure);
+
+        assertAll(
+                () -> assertEquals(expectedCount, repeatedCoordinates.size()),
+                () -> assertEquals(expectedCount, Set.copyOf(repeatedCoordinates).size()),
+                () -> assertTrue(repeatedCoordinates.stream().noneMatch(structure::isCoordinateValid))
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource(CellShape.class)
+    void testComputeRepeatedCoordinatesLeavesNoGaps(CellShape shape) {
+        assertEquals(List.of(), findUncoveredPoints(createStructure(shape, GridEdgeBehavior.WRAP_XY, 8, 8)));
     }
 
     @Test
