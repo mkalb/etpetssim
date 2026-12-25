@@ -44,6 +44,8 @@ unnecessary or no longer works.
   and unit, but Narrator announces it only when the slider receives the focus, not while the slider is moved.
 - The adopt and clear buttons of text fields are not reachable with Tab. Narrator can reach and activate them (see
   below); without it, a text field can be cleared with Ctrl+A and Delete, but the adopt button needs the mouse.
+- The simulation grid can be reached with Tab and scrolled with the arrow keys, but selecting and editing single cells
+  needs the mouse, and a screen reader announces only the name of the grid, not its cells.
 
 ## Check with Narrator
 

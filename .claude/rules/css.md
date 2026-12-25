@@ -156,7 +156,7 @@ All interactive controls show their states in the same way:
 | State    | General rule                                           | Exceptions                                        |
 |----------|--------------------------------------------------------|---------------------------------------------------|
 | Hover    | `-app-accent-hover` with `-app-text-on-accent`         | see the list below                                |
-| Focused  | border of 2 in `-app-focus`                            | links and menu items, see the list below          |
+| Focused  | border of 2 in `-app-focus`                            | links, menu items, and the grid, see below        |
 | Selected | `-app-accent` with `-app-text-on-accent`               | check boxes and radio buttons keep their mark     |
 | Pressed  | `-app-accent` with `-app-text-on-accent`, only buttons | control buttons: `-app-accent-hover`              |
 | Disabled | translucent as in Modena                               | menu items: text in `-app-text-muted`             |
@@ -169,7 +169,11 @@ All interactive controls show their states in the same way:
 - The arrow buttons of a spinner and of a scroll bar count as buttons. The focus border of a slider is on its thumb,
   that of a titled pane on its title.
 - Use `:focused`, not `:focus-visible`, so that the control that reacts to the space key is also visible after a mouse
-  click. An editable spinner passes the focus to its text field; use `:focus-within` for it.
+  click. An editable spinner passes the focus to its text field; use `:focus-within` for it. The only exception is the
+  scroll pane of the grid (`.simulation-scrollpane`), which uses `:focus-visible`: each click on a cell focuses it, so
+  the border would otherwise be visible all the time while cells are selected and edited. It is accepted that the grid
+  also shows no border when JavaFX moves the focus to it because the focused control was disabled or hidden (e.g.,
+  after F5 or F2 in the edit toolbar).
 - The focus must not move or resize a control. Add a control with a border of 1 to the shared focus rule, which
   combines `-fx-border-width: 2` with `-fx-border-insets: -1`; a part without a border uses `-fx-border-insets: -2`.
   Where the parent clips a border outside the control (e.g., in a tab pane), reduce the padding in the focused state
