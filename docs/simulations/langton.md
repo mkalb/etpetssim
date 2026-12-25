@@ -19,6 +19,9 @@ rule. Complex patterns grow from these simple rules; with the default rule, the 
 Langton's ant is a borderline case: it is often described as a cellular automaton (a Turing machine on a grid), but it
 is listed here with the movement-based models because its ants move across the grid.
 
+With triangle and hexagon cells, the grid does not fill the drawing area completely. At wrapping edges, the gaps show
+the adjacent cells of the opposite side; these repeated cells cannot be selected.
+
 ## Rules and mechanics
 
 - The run starts with a single ant in the middle of the grid, facing north, on a black cell; all other cells are

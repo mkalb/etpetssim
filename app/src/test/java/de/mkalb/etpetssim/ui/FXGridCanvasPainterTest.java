@@ -57,6 +57,16 @@ final class FXGridCanvasPainterTest {
         return new FXGridCanvasPainter(canvas, createStructure(), EDGE_LENGTH);
     }
 
+    private static FXGridCanvasPainter createHexagonPainter(GridEdgeBehavior edgeBehavior, int height,
+                                                            boolean edgeCellsRepeated) {
+        GridStructure structure = new GridStructure(new GridTopology(CellShape.HEXAGON, edgeBehavior),
+                new GridSize(GridSize.MIN_SIZE, height));
+        Dimension2D gridDimension = GridCanvasGeometry.computeGridDimension(structure.size(), EDGE_LENGTH,
+                CellShape.HEXAGON);
+        return new FXGridCanvasPainter(new Canvas(gridDimension.getWidth(), gridDimension.getHeight()), structure,
+                EDGE_LENGTH, 1.0d, edgeCellsRepeated);
+    }
+
     private static PixelReader createSnapshotReader(Canvas canvas) {
         SnapshotParameters parameters = new SnapshotParameters();
         parameters.setFill(Color.TRANSPARENT);
@@ -424,6 +434,55 @@ final class FXGridCanvasPainterTest {
         });
     }
 
+    @Test
+    void testDrawCellRepeatsCornerCellInAllCorners() {
+        FXTestSupport.runAndWait(() -> {
+            FXGridCanvasPainter painter = createHexagonPainter(GridEdgeBehavior.WRAP_XY, GridSize.MIN_SIZE, true);
+            Canvas canvas = painter.canvas();
+            int right = Math.toIntExact(Math.round(canvas.getWidth())) - 2;
+            int bottom = Math.toIntExact(Math.round(canvas.getHeight())) - 2;
+
+            painter.drawCell(GridCoordinate.ORIGIN, Color.RED, null, 0.0d);
+
+            assertAll(
+                    () -> assertEquals(Color.RED, snapshotColorAt(canvas, 10, 8)),
+                    () -> assertEquals(Color.RED, snapshotColorAt(canvas, right, 8)),
+                    () -> assertEquals(Color.RED, snapshotColorAt(canvas, 10, bottom)),
+                    () -> assertEquals(Color.RED, snapshotColorAt(canvas, right, bottom)),
+                    () -> assertFalse(isPaintedAt(canvas, 1, bottom - 10))
+            );
+        });
+    }
+
+    @ParameterizedTest
+    @CsvSource({"WRAP_XY, false", "ABSORB_XY, true"})
+    void testDrawCellDoesNotRepeatEdgeCell(GridEdgeBehavior edgeBehavior, boolean edgeCellsRepeated) {
+        FXTestSupport.runAndWait(() -> {
+            FXGridCanvasPainter painter = createHexagonPainter(edgeBehavior, GridSize.MIN_SIZE, edgeCellsRepeated);
+            Canvas canvas = painter.canvas();
+
+            painter.drawCell(GridCoordinate.ORIGIN, Color.RED, null, 0.0d);
+
+            assertAll(
+                    () -> assertTrue(isPaintedAt(canvas, 10, 8)),
+                    () -> assertFalse(isPaintedAt(canvas, Math.toIntExact(Math.round(canvas.getWidth())) - 2, 8))
+            );
+        });
+    }
+
+    @Test
+    void testDrawCellRepeatsCellWhoseOriginalIsOutsideCanvas() {
+        FXTestSupport.runAndWait(() -> {
+            FXGridCanvasPainter painter = createHexagonPainter(GridEdgeBehavior.WRAP_XY, GridSize.MIN_SIZE, true);
+            Canvas canvas = painter.canvas();
+            canvas.setWidth(50.0d);
+
+            painter.drawCell(new GridCoordinate(GridSize.MIN_SIZE - 1, 2), Color.RED, null, 0.0d);
+
+            assertEquals(Color.RED, snapshotColorAt(canvas, 1, 51));
+        });
+    }
+
     @SuppressWarnings("TestMethodWithoutAssertion")
     @Test
     void testDrawScaledCell() {
@@ -496,6 +555,24 @@ final class FXGridCanvasPainterTest {
             painter.drawTriangle(GridCoordinate.ORIGIN, EDGE_LENGTH, Color.RED, null, 0.0d);
 
             assertTrue(snapshotColorAt(canvas, 5, 5).getOpacity() > 0.0d);
+        });
+    }
+
+    @Test
+    void testDrawTriangleKeepsOrientationOfRepeatedCell() {
+        FXTestSupport.runAndWait(() -> {
+            FXGridCanvasPainter painter = createHexagonPainter(GridEdgeBehavior.WRAP_XY, GridSize.MIN_SIZE + 1, true);
+            Canvas canvas = painter.canvas();
+            int bottomRowY = Math.toIntExact(Math.round(
+                    painter.gridStructure().size().height() * painter.cellDimension().rowHeight()));
+
+            painter.drawTriangle(GridCoordinate.ORIGIN, 20.0d, Color.RED, null, 0.0d);
+
+            // A triangle pointing down is widest at its top edge
+            assertAll(
+                    () -> assertTrue(isPaintedAt(canvas, 3, 1)),
+                    () -> assertTrue(isPaintedAt(canvas, 3, bottomRowY + 1))
+            );
         });
     }
 
@@ -864,6 +941,60 @@ final class FXGridCanvasPainterTest {
 
             assertTrue(painter.toString().contains("FXGridCanvasPainter"));
         });
+    }
+
+    @ParameterizedTest
+    @EnumSource(CellDrawing.class)
+    void testDrawAtVisibleCoordinatesRepeatsCellOnlyIfEnabled(CellDrawing drawing) {
+        FXTestSupport.runAndWait(() -> {
+            FXGridCanvasPainter repeatingPainter = createHexagonPainter(GridEdgeBehavior.WRAP_XY, GridSize.MIN_SIZE,
+                    true);
+            FXGridCanvasPainter plainPainter = createHexagonPainter(GridEdgeBehavior.WRAP_XY, GridSize.MIN_SIZE,
+                    false);
+            int repeatedX = Math.toIntExact(Math.round(repeatingPainter.canvas().getWidth())) - 5;
+
+            drawing.draw(repeatingPainter, GridCoordinate.ORIGIN);
+            drawing.draw(plainPainter, GridCoordinate.ORIGIN);
+
+            assertAll(
+                    () -> assertTrue(isPaintedNear(repeatingPainter.canvas(), 5, 8)),
+                    () -> assertTrue(isPaintedNear(repeatingPainter.canvas(), repeatedX, 8)),
+                    () -> assertTrue(isPaintedNear(plainPainter.canvas(), 5, 8)),
+                    () -> assertFalse(isPaintedNear(plainPainter.canvas(), repeatedX, 8))
+            );
+        });
+    }
+
+    private enum CellDrawing {
+
+        CELL,
+        SCALED_CELL,
+        FRAME_SEGMENT,
+        BOUNDING_BOX,
+        INNER_CIRCLE,
+        OUTER_CIRCLE,
+        TRIANGLE,
+        HEXAGON,
+        CENTERED_TEXT;
+
+        private void draw(FXGridCanvasPainter painter, GridCoordinate coordinate) {
+            switch (this) {
+                case CELL -> painter.drawCell(coordinate, Color.RED, null, 0.0d);
+                case SCALED_CELL -> painter.drawScaledCell(coordinate, Color.RED, null, 0.0d, 0.9d);
+                case FRAME_SEGMENT -> painter.drawCellFrameSegment(coordinate, Color.RED, 2.0d, CellShapeSide.LEFT);
+                case BOUNDING_BOX ->
+                        painter.drawCellBoundingBox(coordinate, Color.RED, null, 0.0d, StrokeType.CENTERED);
+                case INNER_CIRCLE ->
+                        painter.drawCellInnerCircle(coordinate, Color.RED, null, 0.0d, StrokeType.CENTERED);
+                case OUTER_CIRCLE ->
+                        painter.drawCellOuterCircle(coordinate, Color.RED, null, 0.0d, StrokeType.CENTERED);
+                case TRIANGLE -> painter.drawTriangle(coordinate, EDGE_LENGTH, Color.RED, null, 0.0d);
+                case HEXAGON -> painter.drawHexagon(coordinate, EDGE_LENGTH, Color.RED, null, 0.0d);
+                case CENTERED_TEXT ->
+                        painter.drawCenteredTextInCell(coordinate, "MMMM", Color.RED, Font.font("System", 12.0d));
+            }
+        }
+
     }
 
 }

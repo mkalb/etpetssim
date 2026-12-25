@@ -15,6 +15,9 @@ green snake bodies led by dark cyan heads winding between gray walls and yellow 
 - **Edge behavior:** Wrap X, block Y (default); Block X and Y; Wrap X and Y; Block X, wrap Y
 - **Neighborhood:** Edges only (fixed)
 
+With hexagon cells, the grid does not fill the drawing area completely. At wrapping edges, the gaps show the adjacent
+cells of the opposite side; these repeated cells cannot be selected.
+
 ## Rules and mechanics
 
 - At the start, vertical walls are spread evenly across the grid width, each starting at a random row with a random
