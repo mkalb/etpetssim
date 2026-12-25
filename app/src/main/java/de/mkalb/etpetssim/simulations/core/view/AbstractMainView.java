@@ -1103,6 +1103,9 @@ public abstract class AbstractMainView<
         canvasScrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         canvasScrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         canvasScrollPane.setPannable(true);
+        // Unlike other controls, a scroll pane is not reachable with Tab by default; the arrow keys scroll it
+        canvasScrollPane.setFocusTraversable(true);
+        canvasScrollPane.setAccessibleText(AppLocalization.getText(SimulationLocalizationKeys.SIMULATION_GRID_NAME));
 
         VBox vBox = new VBox();
         vBox.getChildren().add(notificationLabel);

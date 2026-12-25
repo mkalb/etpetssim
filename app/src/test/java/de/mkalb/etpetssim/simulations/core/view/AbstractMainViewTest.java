@@ -64,7 +64,9 @@ import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
 import javafx.geometry.Point2D;
 import javafx.geometry.Rectangle2D;
+import javafx.scene.Node;
 import javafx.scene.Scene;
+import javafx.scene.TraversalDirection;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -80,6 +82,7 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.Border;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -111,6 +114,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -424,6 +428,82 @@ final class AbstractMainViewTest {
             var secondRegion = view.buildMainRegion();
 
             assertSame(firstRegion, secondRegion);
+        });
+    }
+
+    @Test
+    void testBuildMainRegionMakesGridAccessible() {
+        FXTestSupport.runAndWait(() -> {
+            RecordingMainView view = createRecordingMainView();
+            ScrollPane canvasScrollPane = canvasScrollPane(view.buildMainRegion());
+
+            assertAll(
+                    () -> assertTrue(canvasScrollPane.isFocusTraversable()),
+                    () -> assertEquals(AppLocalization.getText(SimulationLocalizationKeys.SIMULATION_GRID_NAME),
+                            canvasScrollPane.getAccessibleText())
+            );
+            view.shutdownSimulation();
+        });
+    }
+
+    @Test
+    void testBuildMainRegionScrollsFocusedGridWithArrowKeys() {
+        RecordingMainView view = FXTestSupport.supplyAndWaitNonNull(AbstractMainViewTest::createRecordingMainView);
+        runWithStage(view, stage -> {
+            stage.setWidth(800.0d);
+            stage.setHeight(500.0d);
+            stage.show();
+            stage.requestFocus();
+            Region mainRegion = view.buildMainRegion();
+            mainRegion.applyCss();
+            mainRegion.layout();
+            ScrollPane canvasScrollPane = canvasScrollPane(mainRegion);
+            canvasScrollPane.requestFocus();
+
+            pressAndRelease(canvasScrollPane, KeyCode.RIGHT);
+            pressAndRelease(canvasScrollPane, KeyCode.DOWN);
+            double hValueAfterForward = canvasScrollPane.getHvalue();
+            double vValueAfterForward = canvasScrollPane.getVvalue();
+            pressAndRelease(canvasScrollPane, KeyCode.LEFT);
+            pressAndRelease(canvasScrollPane, KeyCode.UP);
+
+            assertAll(
+                    () -> assertTrue(canvasScrollPane.isFocused()),
+                    () -> assertTrue(hValueAfterForward > 0.0d),
+                    () -> assertTrue(vValueAfterForward > 0.0d),
+                    () -> assertEquals(0.0d, canvasScrollPane.getHvalue(), 1.0e-9),
+                    () -> assertEquals(0.0d, canvasScrollPane.getVvalue(), 1.0e-9)
+            );
+        });
+    }
+
+    @Test
+    void testBuildMainRegionShowsFocusBorderOfGridOnlyForKeyboardFocus() {
+        RecordingMainView view = FXTestSupport.supplyAndWaitNonNull(AbstractMainViewTest::createRecordingMainView);
+        runWithFocusedStage(view, () -> {
+            Region mainRegion = view.buildMainRegion();
+            Scene scene = mainRegion.getScene();
+            scene.getStylesheets().add(AppResources.getCssUrl("scene.css").orElseThrow());
+            ScrollPane canvasScrollPane = canvasScrollPane(mainRegion);
+
+            canvasScrollPane.requestFocus();
+            canvasScrollPane.requestFocusTraversal(TraversalDirection.NEXT);
+            scene.getFocusOwner().requestFocusTraversal(TraversalDirection.PREVIOUS);
+            mainRegion.applyCss();
+            Node focusOwnerAfterTab = scene.getFocusOwner();
+            Border borderAfterTab = canvasScrollPane.getBorder();
+            fireMouseEvent(view, MouseEvent.MOUSE_PRESSED, new Point2D(10.0d, 10.0d));
+            mainRegion.applyCss();
+            Border borderAfterClick = canvasScrollPane.getBorder();
+
+            assertAll(
+                    () -> assertSame(canvasScrollPane, focusOwnerAfterTab),
+                    () -> assertNotEquals(Color.TRANSPARENT, borderAfterTab.getStrokes().getFirst().getTopStroke()),
+                    () -> assertSame(canvasScrollPane, scene.getFocusOwner()),
+                    () -> assertEquals(Color.TRANSPARENT, borderAfterClick.getStrokes().getFirst().getTopStroke()),
+                    () -> assertEquals(new Insets(2.0d), borderAfterTab.getInsets()),
+                    () -> assertEquals(borderAfterTab.getInsets(), borderAfterClick.getInsets())
+            );
         });
     }
 

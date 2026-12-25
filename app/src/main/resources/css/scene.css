@@ -13,7 +13,7 @@
     -app-warning: #ffd27f;
     -app-accent: #00eaff;
     -app-accent-hover: #00bfff;
-    -app-accent-muted: #347ca3;
+    -app-accent-muted: #3d8fbb;
     -app-accent-dark: #005c73;
     -app-focus: #00ff99;
     -app-line: #46607a;
@@ -928,10 +928,18 @@
     -fx-font-size: 12;
 }
 
+/* The permanent transparent border reserves the space of the focus border, so that the focus does not move the grid */
 .simulation-scrollpane {
     -fx-background: -app-surface;
     -fx-padding: 0;
     -fx-background-color: -app-surface;
+    -fx-border-color: transparent;
+    -fx-border-width: 2;
+}
+
+/* Not :focused, because each click on a cell also focuses the scroll pane */
+.simulation-scrollpane:focus-visible {
+    -fx-border-color: -app-focus;
 }
 
 /* Dark band outside, lighter line directly at the grid; the insets of the line are the width of the band */
