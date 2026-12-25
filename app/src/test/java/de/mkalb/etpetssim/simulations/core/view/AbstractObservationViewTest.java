@@ -198,6 +198,12 @@ final class AbstractObservationViewTest {
     }
 
     @Test
+    void testFormatCellTooltip() {
+        FXTestSupport.runAndWait(() -> assertEquals(Optional.empty(),
+                createView().formatCellTooltip(new GridCell<>(SELECTED_COORDINATE, ConwayEntity.ALIVE))));
+    }
+
+    @Test
     void testCreateObservationScrollPane() {
         FXTestSupport.runAndWait(() -> {
             Region first = new Region();

@@ -49,7 +49,7 @@ Not from #139; proposed by the agent during the roadmap update.
 
 - Configurable radii, and a selection of the highlights that are drawn. Today, the rings 3 and 5 and the neighbor
   coordinates within radius 2 are fixed, and all highlights are always drawn together, so that they partly cover each
-  other. The rings 1, 2, and 4 are not drawn, and the hover shows only `> 5` beyond radius 5, while the engine allows
+  other. The rings 1, 2, and 4 are not drawn, and the tooltip shows only `> 5` beyond radius 5, while the engine allows
   radii up to 100 (`CellNeighborhoods.MAX_RADIUS`). On small grids with wrapping edges, ring 5 is incomplete: on a
   grid of 16 x 8 square cells with the neighbors at edges and vertices, it has 16 instead of 40 cells.
 - Make the edge behavior results `BLOCKED` and `ABSORBED` visible within the grid, e.g., as an arrow or a marked edge of
@@ -59,8 +59,8 @@ Not from #139; proposed by the agent during the roadmap update.
 
 Open points:
 
-- Which maximum radius is useful? While a cell is selected, the hover computes all rings again for each mouse movement;
-  radius 100 means up to 40,401 square cells. A larger radius needs a low limit or stored rings.
+- Which maximum radius is useful? While a cell is selected, the tooltip computes all rings again for each cell that the
+  mouse pointer reaches; radius 100 means up to 40,401 square cells. A larger radius needs a low limit or stored rings.
 
 ### 4. Painter test
 

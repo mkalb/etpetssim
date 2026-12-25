@@ -14,6 +14,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.Region;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
@@ -70,8 +71,7 @@ public final class SugarObservationView extends AbstractObservationView<SugarEnt
         if (gridCell != null) {
             if (gridCell.agentEntity() instanceof Agent agent) {
                 setFormattedIntegerValue(currentEnergyLabel, agent.currentEnergy());
-                viewModel.getStatistics().ifPresent(
-                        statistics -> setFormattedIntegerValue(ageLabel, agent.ageAtStepCount(statistics.stepCount())));
+                ageLabel.setText(formatAge(agent));
                 // With permadeath, agents have no maximum age, so it stays unknown.
                 if (currentConfig.get().deathMode() == SugarDeathMode.REPLACEMENT) {
                     setFormattedIntegerValue(maxAgeLabel, agent.maxAge());
@@ -84,6 +84,18 @@ public final class SugarObservationView extends AbstractObservationView<SugarEnt
                 setFormattedIntegerValue(maxAmountLabel, sugar.maxAmount());
             }
         }
+    }
+
+    @Override
+    protected Optional<String> formatCellTooltip(SugarCell gridCell) {
+        if (!(gridCell.agentEntity() instanceof Agent agent)) {
+            return Optional.empty();
+        }
+        return formatCellTooltipText(gridCell,
+                formatCellTooltipLine(SUGAR_OBSERVATION_CURRENT_ENERGY, formatInteger(agent.currentEnergy())),
+                formatCellTooltipLine(SUGAR_OBSERVATION_AGE, formatAge(agent)),
+                formatCellTooltipLine(SUGAR_OBSERVATION_VISION_RANGE, formatInteger(agent.visionRange())),
+                formatCellTooltipLine(SUGAR_OBSERVATION_METABOLISM_RATE, formatInteger(agent.metabolismRate())));
     }
 
     @Override
@@ -119,6 +131,12 @@ public final class SugarObservationView extends AbstractObservationView<SugarEnt
                 createChartSection(),
                 selectedCellSection
         );
+    }
+
+    private String formatAge(Agent agent) {
+        return viewModel.getStatistics()
+                .map(statistics -> formatInteger(agent.ageAtStepCount(statistics.stepCount())))
+                .orElseGet(AbstractObservationView::unknownValue);
     }
 
 }

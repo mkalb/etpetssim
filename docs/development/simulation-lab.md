@@ -123,7 +123,7 @@ painter test is a visual check that complements `FXGridCanvasPainterTest`.
 
 The checkbox "Cell text" (`LabCellText`) switches off the coordinates of the checkerboard and the variant numbers of
 the painter test, because text is the largest drawing cost on the FX thread. The variants 25, 26, 34, and 35, which test
-the text methods, and the texts of the dynamic layer and the hover stay.
+the text methods, and the texts of the dynamic layer stay.
 
 The checkbox "Grid background" (`LabGridBackground`) switches off the grid background in both color modes and for all
 base layers. Then the black canvas is visible in the gaps at the grid edge (triangle and hexagon cells), between the
@@ -151,14 +151,18 @@ one color gradient per blocked side; a wrapped side has no border.
 On hover, after the start and except during batch runs:
 
 - red outline: the estimated cell (`GridCanvasGeometry.estimateGridCoordinate`),
-- dark slate blue bounding box and white inner circle with the name of the entity in red: the exact cell
-  (`GridCanvasGeometry.fromCanvasPosition`), the circle only from an edge length of 6,
-- green dot: the mouse position,
-- while a cell is selected, a label above the pointer: the ring distance from the selected cell and the coordinate
-  difference (for example, `Ring: 2, dx/dy: [+1, -1]`). The ring distance comes from the radius rings of
-  `LabNeighborhoodHighlights` (`findRingRadius`) and follows the neighborhood mode and edge behavior; beyond the
-  largest ring (radius 5), it shows `> 5`. The coordinate difference is `GridCoordinate.offsetTo` and is no distance;
-  `GridOffset.manhattanLength()` and `euclideanLength()` are not shown, because they are meaningful only for squares.
+- dark slate blue bounding box: the exact cell (`GridCanvasGeometry.fromCanvasPosition`),
+- green dot: the mouse position.
+
+While the simulation is paused, canceled, or finished and the edit mode is inactive, the tooltip shared by all
+simulations (`CellTooltip`) shows for each cell:
+
+- the name of the entity,
+- while a cell is selected, the ring distance from the selected cell and the coordinate difference (for example,
+  `Ring: 2, dx/dy: [+1, -1]`). The ring distance comes from the radius rings of `LabNeighborhoodHighlights`
+  (`findRingRadius`) and follows the neighborhood mode and edge behavior; beyond the largest ring (radius 5), it shows
+  `> 5`. The coordinate difference is `GridCoordinate.offsetTo` and is no distance; `GridOffset.manhattanLength()` and
+  `euclideanLength()` are not shown, because they are meaningful only for squares.
 
 A click selects a cell as in the other simulations, while the simulation is paused, canceled, or finished. The
 observation panel shows the cell, and the canvas shows the neighborhood of the cell for the configured neighborhood

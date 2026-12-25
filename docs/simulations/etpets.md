@@ -69,6 +69,9 @@ and eggs hatch into new pets.
 A pet or egg can stand on ground or a trail and is drawn on top of it; food lies only on ground and is drawn on top of
 it. Pets and eggs never share a cell with food.
 
+While the simulation is paused or has ended, a tooltip shows a few important values of the pet, egg, plant, or insect
+under the mouse pointer. It is hidden in the edit mode.
+
 ## Interactive editing
 
 - **Set terrain:** places the terrain selected under **Terrain** (Ground, Rock, Water) on the selected cell, but only

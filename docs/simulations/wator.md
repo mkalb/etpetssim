@@ -47,6 +47,9 @@ the sharks as the wolves, and has no grass as in the "sheep-wolves-grass" varian
 Depending on the **Cell display** setting, fish and sharks fill their whole cell, appear as an inner circle, each
 optionally with a dark blue border, or are shown as their emoji.
 
+While the simulation is paused or has ended, a tooltip shows a few important values of the fish or shark under the mouse
+pointer. It is hidden in the edit mode.
+
 ## Interactive editing
 
 - **Add fish:** adds a newborn fish to the selected cell; only on water cells.
