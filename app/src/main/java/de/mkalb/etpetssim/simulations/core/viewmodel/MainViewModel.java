@@ -449,6 +449,20 @@ public final class MainViewModel<
     }
 
     /**
+     * Finds the cell at a coordinate without selecting it.
+     *
+     * @param coordinate coordinate within the grid
+     * @return the cell, or an empty result if the simulation state does not allow a selection
+     */
+    public Optional<GC> findSelectableGridCell(GridCoordinate coordinate) {
+        var manager = simulationManager;
+        if ((manager == null) || !isSelectionState(getSimulationState())) {
+            return Optional.empty();
+        }
+        return Optional.of(selectedGridCellProvider.apply(manager.currentGridModel(), coordinate));
+    }
+
+    /**
      * Applies the configured user action to the current simulation state.
      *
      * <p>The action is only applied when a simulation manager is active and the simulation is currently paused.

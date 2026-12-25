@@ -49,16 +49,20 @@ import de.mkalb.etpetssim.ui.FXPaintFactory;
 import de.mkalb.etpetssim.ui.FXStyleClasses;
 import de.mkalb.etpetssim.ui.GridCanvasGeometry;
 import de.mkalb.etpetssim.ui.InputChoiceProperty;
+import javafx.animation.Animation;
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
+import javafx.event.ActionEvent;
 import javafx.event.Event;
 import javafx.event.EventTarget;
 import javafx.event.EventType;
 import javafx.geometry.Dimension2D;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
+import javafx.geometry.Point2D;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -74,6 +78,8 @@ import javafx.scene.image.PixelReader;
 import javafx.scene.image.WritableImage;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -81,6 +87,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+import javafx.stage.Stage;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -88,10 +95,13 @@ import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -141,7 +151,7 @@ final class AbstractMainViewTest {
         var observationViewModel = new ObservationViewModel<ConwayEntity, GridCell<ConwayEntity>, ConwayStatistics>();
         var viewModel = new MainViewModel<>(simulationState, configViewModel, controlViewModel, observationViewModel,
                 ConwaySimulationManager::new, ReadableGridModel::getGridCell, new ConwayUserAction());
-        return new RecordingMainView(viewModel, configViewModel, controlViewModel,
+        return new RecordingMainView(viewModel, simulationState, configViewModel, controlViewModel,
                 new ConwayObservationView(observationViewModel, entityDescriptorRegistry), entityDescriptorRegistry);
     }
 
@@ -189,10 +199,12 @@ final class AbstractMainViewTest {
         return assertInstanceOf(Button.class, buttonBox.getChildren().get(2));
     }
 
+    private static ScrollPane canvasScrollPane(Region mainRegion) {
+        return assertInstanceOf(ScrollPane.class, simulationRegion(mainRegion).getChildren().get(2));
+    }
+
     private static StackPane canvasStackPane(Region mainRegion) {
-        ScrollPane canvasScrollPane = assertInstanceOf(ScrollPane.class,
-                simulationRegion(mainRegion).getChildren().get(2));
-        return assertInstanceOf(StackPane.class, canvasScrollPane.getContent());
+        return assertInstanceOf(StackPane.class, canvasScrollPane(mainRegion).getContent());
     }
 
     private static Scene createScene(RecordingMainView view) {
@@ -201,6 +213,65 @@ final class AbstractMainViewTest {
         mainRegion.applyCss();
         mainRegion.layout();
         return scene;
+    }
+
+    private static void runWithStage(RecordingMainView view, Consumer<Stage> test) {
+        FXTestSupport.runAndWait(() -> {
+            Stage stage = new Stage();
+            stage.setScene(createScene(view));
+            try {
+                test.accept(stage);
+            } finally {
+                view.shutdownSimulation();
+                stage.close();
+            }
+        });
+    }
+
+    private static void runWithFocusedStage(RecordingMainView view, Runnable test) {
+        runWithStage(view, stage -> {
+            stage.show();
+            stage.requestFocus();
+            test.run();
+        });
+    }
+
+    private static void fireMouseEvent(RecordingMainView view, EventType<MouseEvent> eventType, Point2D canvasPoint) {
+        Point2D scenePoint = view.overlayCanvas().localToScene(canvasPoint);
+        Point2D screenPoint = view.overlayCanvas().localToScreen(canvasPoint);
+        boolean pressed = eventType.equals(MouseEvent.MOUSE_PRESSED);
+        Event.fireEvent(view.overlayCanvas(), new MouseEvent(eventType, scenePoint.getX(), scenePoint.getY(),
+                screenPoint.getX(), screenPoint.getY(), pressed ? MouseButton.PRIMARY : MouseButton.NONE,
+                pressed ? 1 : 0, false, false, false, false, pressed, false, false, false, false, true, null));
+    }
+
+    private static Point2D cellCenter(RecordingMainView view, GridCoordinate coordinate) {
+        CanvasPainters painters = view.painters();
+        assertNotNull(painters);
+        FXGridCanvasPainter painter = painters.overlay();
+        return GridCanvasGeometry.computeCellCenter(coordinate, painter.cellDimension(),
+                painter.gridStructure().cellShape());
+    }
+
+    private static void moveMouseToCell(RecordingMainView view, GridCoordinate coordinate) {
+        fireMouseEvent(view, MouseEvent.MOUSE_MOVED, cellCenter(view, coordinate));
+    }
+
+    private static boolean isTooltipPending(RecordingMainView view) {
+        return view.cellTooltip().showDelay().getStatus() == Animation.Status.RUNNING;
+    }
+
+    private static boolean isTooltipShowing(RecordingMainView view) {
+        return view.cellTooltip().tooltip().isShowing();
+    }
+
+    private static void showTooltip(RecordingMainView view) {
+        moveMouseToCell(view, SELECTED_COORDINATE);
+        assertTrue(isTooltipPending(view));
+        PauseTransition showDelay = view.cellTooltip().showDelay();
+        showDelay.stop();
+        showDelay.getOnFinished().handle(new ActionEvent());
+        assertTrue(isTooltipShowing(view));
     }
 
     private static void pressAndRelease(EventTarget target, KeyCode keyCode) {
@@ -1112,6 +1183,117 @@ final class AbstractMainViewTest {
         });
     }
 
+    @ParameterizedTest
+    @EnumSource(SimulationState.class)
+    void testHandleMouseMovedShowsTooltipOnlyInSelectionStates(SimulationState state) throws InterruptedException {
+        RecordingMainView view = startPausedAndAwaitInitialDraw();
+
+        runWithFocusedStage(view, () -> {
+            view.simulationState().set(state);
+
+            moveMouseToCell(view, SELECTED_COORDINATE);
+
+            boolean expected = EnumSet.of(SimulationState.PAUSED, SimulationState.CANCELED, SimulationState.FINISHED)
+                    .contains(state);
+            assertEquals(expected, isTooltipPending(view));
+        });
+    }
+
+    @Test
+    void testHandleMouseMovedShowsNoTooltipInEditMode() throws InterruptedException {
+        RecordingMainView view = startPausedAndAwaitInitialDraw();
+
+        runWithFocusedStage(view, () -> {
+            view.viewModel.editModeActiveProperty().set(true);
+            moveMouseToCell(view, SELECTED_COORDINATE);
+            boolean pendingInEditMode = isTooltipPending(view);
+            view.viewModel.editModeActiveProperty().set(false);
+            moveMouseToCell(view, SELECTED_COORDINATE);
+
+            assertAll(
+                    () -> assertFalse(pendingInEditMode),
+                    () -> assertTrue(isTooltipPending(view))
+            );
+        });
+    }
+
+    @Test
+    void testHandleMouseMovedShowsNoTooltipWithoutWindowFocus() throws InterruptedException {
+        RecordingMainView view = startPausedAndAwaitInitialDraw();
+
+        runWithStage(view, _ -> {
+            moveMouseToCell(view, SELECTED_COORDINATE);
+
+            assertFalse(isTooltipPending(view));
+        });
+    }
+
+    @Test
+    void testHandleMouseMovedFormatsTooltipOncePerCell() throws InterruptedException {
+        RecordingMainView view = startPausedAndAwaitInitialDraw();
+
+        runWithFocusedStage(view, () -> {
+            Point2D center = cellCenter(view, SELECTED_COORDINATE);
+
+            fireMouseEvent(view, MouseEvent.MOUSE_MOVED, center);
+            fireMouseEvent(view, MouseEvent.MOUSE_MOVED, center.add(1.0d, 0.0d));
+            fireMouseEvent(view, MouseEvent.MOUSE_MOVED, center.add(0.0d, 1.0d));
+            moveMouseToCell(view, MOVED_COORDINATE);
+
+            assertEquals(List.of(SELECTED_COORDINATE, MOVED_COORDINATE), view.tooltipCoordinates());
+        });
+    }
+
+    @ParameterizedTest
+    @EnumSource(TooltipHideTrigger.class)
+    void testRegisterCellTooltipHidesTooltip(TooltipHideTrigger trigger) throws InterruptedException {
+        RecordingMainView view = startPausedAndAwaitInitialDraw();
+
+        runWithFocusedStage(view, () -> {
+            showTooltip(view);
+
+            trigger.action.accept(view);
+
+            assertAll(
+                    () -> assertFalse(isTooltipShowing(view)),
+                    () -> assertFalse(isTooltipPending(view))
+            );
+        });
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = TooltipHideTrigger.class, names = {"POINTER_LEAVES_GRID", "POINTER_LEAVES_CANVAS",
+            "SCROLLED_HORIZONTALLY", "SCROLLED_VERTICALLY", "CANVAS_MOVED", "EDIT_MODE_ACTIVATED"})
+    void testRegisterCellTooltipIgnoresTriggerAfterShutdown(TooltipHideTrigger trigger) throws InterruptedException {
+        RecordingMainView view = startPausedAndAwaitInitialDraw();
+
+        runWithFocusedStage(view, () -> {
+            view.shutdownSimulation();
+            PauseTransition showDelay = view.cellTooltip().showDelay();
+            showDelay.playFromStart();
+
+            trigger.action.accept(view);
+
+            boolean pending = isTooltipPending(view);
+            showDelay.stop();
+            assertTrue(pending);
+        });
+    }
+
+    @Test
+    void testRegisterCellTooltipShowsTooltipAgainAfterNextMovement() throws InterruptedException {
+        RecordingMainView view = startPausedAndAwaitInitialDraw();
+
+        runWithFocusedStage(view, () -> {
+            showTooltip(view);
+
+            TooltipHideTrigger.MOUSE_PRESSED.action.accept(view);
+            showTooltip(view);
+
+            assertEquals(List.of(SELECTED_COORDINATE, SELECTED_COORDINATE), view.tooltipCoordinates());
+        });
+    }
+
     @Test
     void testRegisterNotificationListener() {
         FXTestSupport.runAndWait(() -> {
@@ -1138,6 +1320,33 @@ final class AbstractMainViewTest {
         });
     }
 
+    private enum TooltipHideTrigger {
+        POINTER_LEAVES_GRID(view -> fireMouseEvent(view, MouseEvent.MOUSE_MOVED, new Point2D(-5.0d, -5.0d))),
+        POINTER_LEAVES_CANVAS(view -> fireMouseEvent(view, MouseEvent.MOUSE_EXITED, new Point2D(-5.0d, -5.0d))),
+        MOUSE_PRESSED(view -> fireMouseEvent(view, MouseEvent.MOUSE_PRESSED, cellCenter(view, SELECTED_COORDINATE))),
+        SCROLLED_HORIZONTALLY(view -> canvasScrollPane(view.buildMainRegion()).setHvalue(0.5d)),
+        SCROLLED_VERTICALLY(view -> canvasScrollPane(view.buildMainRegion()).setVvalue(0.5d)),
+        CANVAS_MOVED(view -> canvasScrollPane(view.buildMainRegion()).setTranslateY(10.0d)),
+
+        STATE_CHANGED(view -> view.controlViewModel().requestCancelButton()),
+        RESET(view -> {
+            view.controlViewModel().requestCancelButton();
+            showTooltip(view);
+            view.controlViewModel().requestActionButton();
+        }),
+        EDIT_MODE_ACTIVATED(view -> view.viewModel.editModeActiveProperty().set(true)),
+        USER_ACTION_APPLIED(view -> assertInstanceOf(Button.class,
+                editToolBarBox(view.buildMainRegion()).getChildren().get(2)).fire()),
+        SHUT_DOWN(RecordingMainView::shutdownSimulation);
+
+        private final Consumer<RecordingMainView> action;
+
+        TooltipHideTrigger(Consumer<RecordingMainView> action) {
+            this.action = action;
+        }
+
+    }
+
     private record DrawCall(int stepCount, int lastDrawnStepCount) {
     }
 
@@ -1151,6 +1360,7 @@ final class AbstractMainViewTest {
             ConwayUserActionContext,
             ConwayObservationView> {
 
+        private final ObjectProperty<SimulationState> simulationState;
         private final ConwayConfigViewModel configViewModel;
         private final ControlViewModel controlViewModel;
         private final List<ConwayConfig> initializedConfigs = new ArrayList<>();
@@ -1158,20 +1368,27 @@ final class AbstractMainViewTest {
         private final List<DrawCall> drawCalls = new ArrayList<>();
         private final List<GridCoordinate> selectedCoordinates = new ArrayList<>();
         private final List<GridCoordinate> clearedCoordinates = new ArrayList<>();
+        private final List<GridCoordinate> tooltipCoordinates = new ArrayList<>();
         private volatile CountDownLatch drawLatch = new CountDownLatch(0);
         private long drawDurationMillis;
 
         RecordingMainView(MainViewModel<ConwayEntity, GridCell<ConwayEntity>, WritableGridModel<ConwayEntity>,
                                   ConwayConfig, ConwayStatistics, ConwaySimulationManager,
                                   ConwayUserActionContext> viewModel,
+                          ObjectProperty<SimulationState> simulationState,
                           ConwayConfigViewModel configViewModel,
                           ControlViewModel controlViewModel,
                           ConwayObservationView observationView,
                           GridEntityDescriptorRegistry entityDescriptorRegistry) {
             super(viewModel, new ConwayConfigView(configViewModel), new ControlView(controlViewModel), observationView,
                     entityDescriptorRegistry);
+            this.simulationState = simulationState;
             this.configViewModel = configViewModel;
             this.controlViewModel = controlViewModel;
+        }
+
+        ObjectProperty<SimulationState> simulationState() {
+            return simulationState;
         }
 
         ConwayConfigViewModel configViewModel() {
@@ -1210,6 +1427,17 @@ final class AbstractMainViewTest {
 
         List<GridCoordinate> clearedCoordinates() {
             return clearedCoordinates;
+        }
+
+        List<GridCoordinate> tooltipCoordinates() {
+            return tooltipCoordinates;
+        }
+
+        @NonNull
+        @Override
+        protected Optional<String> formatCellTooltip(@NonNull GridCell<ConwayEntity> gridCell) {
+            tooltipCoordinates.add(gridCell.coordinate());
+            return Optional.of(gridCell.coordinate().toDisplayString());
         }
 
         @NonNull

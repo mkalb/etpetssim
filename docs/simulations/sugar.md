@@ -60,6 +60,9 @@ the sugar grows back.
 
 An agent can stand on a sugar cell or on bare terrain; it is drawn on top of the sugar.
 
+While the simulation is paused or has ended, a tooltip shows a few important values of the agent under the mouse
+pointer. It is hidden in the edit mode.
+
 ## Interactive editing
 
 - **Remove sugar:** removes the sugar from the selected cell and turns it into bare terrain; nothing happens on a

@@ -12,6 +12,7 @@ import de.mkalb.etpetssim.engine.neighborhood.RadiusRingCell;
 import de.mkalb.etpetssim.simulations.core.shared.CellDisplayMode;
 import de.mkalb.etpetssim.simulations.core.shared.NoUserActionContext;
 import de.mkalb.etpetssim.simulations.core.view.AbstractMainView;
+import de.mkalb.etpetssim.simulations.core.view.AbstractObservationView;
 import de.mkalb.etpetssim.simulations.core.view.CanvasPainters;
 import de.mkalb.etpetssim.simulations.core.view.ControlView;
 import de.mkalb.etpetssim.simulations.core.viewmodel.MainViewModel;
@@ -53,8 +54,8 @@ import java.util.SortedMap;
  *
  * <p>The base layer shows the configured {@link LabBaseLayer}, with or without its texts ({@link LabCellText}) and the
  * grid background ({@link LabGridBackground}); the dynamic layer shows the highlighted cells and the neighborhood
- * highlights of the selected cell; the overlay shows the selected cell, the cell under the mouse pointer, and its
- * distance from the selected cell.
+ * highlights of the selected cell; the overlay shows the selected cell and the cell under the mouse pointer. The
+ * tooltip names the entity of that cell and its distance from the selected cell.
  */
 public final class LabMainView
         extends AbstractMainView<
@@ -128,19 +129,13 @@ public final class LabMainView
     private static final Color HOVER_ESTIMATED_CELL_COLOR = Color.RED;
     private static final double HOVER_ESTIMATED_CELL_LINE_WIDTH = 1.0d;
     private static final Color HOVER_CELL_COLOR = Color.DARKSLATEBLUE;
-    private static final Color HOVER_CELL_FILL_COLOR = Color.WHITE;
     private static final double HOVER_CELL_LINE_WIDTH = 2.0d;
-    private static final double HOVER_CELL_MIN_EDGE_LENGTH = 6.0d;
-    private static final Color HOVER_TEXT_COLOR = Color.RED;
     private static final Color HOVER_POINTER_COLOR = Color.DARKGREEN;
     private static final double HOVER_POINTER_RADIUS = 2.0d;
+
+    // Tooltip
     private static final String LAB_HOVER_DISTANCE = "lab.hover.distance";
     private static final String HOVER_RING_BEYOND_MAX_PREFIX = "> ";
-    private static final Color HOVER_DISTANCE_TEXT_COLOR = Color.WHITE;
-    private static final Color HOVER_DISTANCE_BACKGROUND_COLOR = FXPaintFactory.adjustColorAlpha(Color.BLACK, 0.7);
-    private static final double HOVER_DISTANCE_FONT_SIZE = 12.0d;
-    private static final double HOVER_DISTANCE_PADDING = 6.0d;
-    private static final double HOVER_DISTANCE_OFFSET_Y = 16.0d;
 
     public LabMainView(MainViewModel<LabEntity, GridCell<LabEntity>, WritableGridModel<LabEntity>,
                                LabConfig, LabStatistics, LabSimulationManager, NoUserActionContext> viewModel,
@@ -305,6 +300,16 @@ public final class LabMainView
         if ((currentPainters != null) && viewModel.hasSimulationManager()) {
             drawDynamicLayer(currentPainters.dynamic(), viewModel.getCurrentGridModel(), newGridCell);
         }
+    }
+
+    @Override
+    protected Optional<String> formatCellTooltip(GridCell<LabEntity> gridCell) {
+        GridCell<LabEntity> selectedGridCell = viewModel.selectedGridCellProperty().get();
+        String distanceLine = (selectedGridCell == null) ? ""
+                : (AbstractObservationView.CELL_TOOLTIP_LINE_SEPARATOR
+                + formatDistance(selectedGridCell.coordinate(), gridCell.coordinate()));
+        return renderDescriptorRegistry.findByDescriptorId(gridCell.descriptorId())
+                .map(descriptor -> descriptor.entityDescriptor().name() + distanceLine);
     }
 
     @Override
@@ -611,7 +616,6 @@ public final class LabMainView
         drawSelectedCellMarker(overlayPainter, viewModel.selectedGridCellProperty().get());
         overlayPainter.drawCircle(mousePoint, HOVER_POINTER_RADIUS, HOVER_POINTER_COLOR, null, NO_STROKE_LINE_WIDTH,
                 StrokeType.CENTERED);
-        drawHoverDistance(mousePoint, overlayPainter);
     }
 
     private void drawEstimatedHoverCoordinate(Point2D mousePoint, FXGridCanvasPainter overlayPainter) {
@@ -627,68 +631,28 @@ public final class LabMainView
     }
 
     private void drawPreciseHoverCoordinate(Point2D mousePoint, FXGridCanvasPainter overlayPainter) {
-        GridCoordinate coordinate = GridCanvasGeometry.fromCanvasPosition(
-                mousePoint,
-                overlayPainter.cellDimension(),
-                overlayPainter.gridDimension2D(),
-                overlayPainter.gridStructure());
-        if (coordinate.isIllegal() || !overlayPainter.isInsideGrid(coordinate)) {
-            return;
-        }
-
-        overlayPainter.drawCellBoundingBox(coordinate, null, HOVER_CELL_COLOR, HOVER_CELL_LINE_WIDTH,
-                StrokeType.OUTSIDE);
-        if (overlayPainter.cellDimension().edgeLength() >= HOVER_CELL_MIN_EDGE_LENGTH) {
-            overlayPainter.drawCellInnerCircle(coordinate, HOVER_CELL_FILL_COLOR, HOVER_CELL_COLOR,
-                    HOVER_CELL_LINE_WIDTH, StrokeType.INSIDE);
-            drawHoverDescriptor(coordinate, overlayPainter);
-        }
+        findGridCoordinate(mousePoint).ifPresent(coordinate -> overlayPainter.drawCellBoundingBox(coordinate, null,
+                HOVER_CELL_COLOR, HOVER_CELL_LINE_WIDTH, StrokeType.OUTSIDE));
     }
 
     /**
-     * Draws the ring distance and the coordinate difference from the selected cell to the cell under the mouse
-     * pointer, above the pointer; nothing is drawn without a selected cell or outside the grid.
+     * Formats the ring distance and the coordinate difference from the selected cell to another cell.
      *
-     * @param mousePoint     the position of the mouse pointer on the canvas
-     * @param overlayPainter the painter of the overlay
+     * @param selectedCoordinate the coordinate of the selected cell
+     * @param coordinate         the coordinate of the other cell
+     * @return the localized text
      */
-    private void drawHoverDistance(Point2D mousePoint, FXGridCanvasPainter overlayPainter) {
-        GridCell<LabEntity> selectedGridCell = viewModel.selectedGridCellProperty().get();
-        if (selectedGridCell == null) {
-            return;
-        }
-        GridCoordinate hoverCoordinate = GridCanvasGeometry.fromCanvasPosition(
-                mousePoint,
-                overlayPainter.cellDimension(),
-                overlayPainter.gridDimension2D(),
-                overlayPainter.gridStructure());
-        if (hoverCoordinate.isIllegal() || !overlayPainter.isInsideGrid(hoverCoordinate)) {
-            return;
-        }
-
+    private String formatDistance(GridCoordinate selectedCoordinate, GridCoordinate coordinate) {
         OptionalInt ringRadius = LabNeighborhoodHighlights.from(
-                        selectedGridCell.coordinate(),
+                        selectedCoordinate,
                         viewModel.getCurrentConfig().neighborhoodMode(),
-                        overlayPainter.gridStructure(),
+                        viewModel.getStructure(),
                         viewModel.getCurrentGridModel())
-                .findRingRadius(hoverCoordinate);
+                .findRingRadius(coordinate);
         String ringText = ringRadius.isPresent() ? String.valueOf(ringRadius.getAsInt())
                 : (HOVER_RING_BEYOND_MAX_PREFIX + LabNeighborhoodHighlights.RING_MAX_RADIUS);
-        String text = AppLocalization.getFormattedText(LAB_HOVER_DISTANCE, ringText,
-                selectedGridCell.coordinate().offsetTo(hoverCoordinate).toDisplayString());
-        overlayPainter.drawCenteredTextWithBackgroundAt(mousePoint.subtract(0.0d, HOVER_DISTANCE_OFFSET_Y), text,
-                HOVER_DISTANCE_TEXT_COLOR, Font.font(HOVER_DISTANCE_FONT_SIZE), HOVER_DISTANCE_BACKGROUND_COLOR,
-                HOVER_DISTANCE_PADDING);
-    }
-
-    private void drawHoverDescriptor(GridCoordinate coordinate, FXGridCanvasPainter overlayPainter) {
-        if (cellFont == null) {
-            return;
-        }
-        LabEntity entity = viewModel.getCurrentGridModel().getEntity(coordinate);
-        renderDescriptorRegistry.findByDescriptorId(entity.descriptorId())
-                .ifPresent(descriptor -> overlayPainter.drawCenteredTextInCell(
-                        coordinate, descriptor.entityDescriptor().name(), HOVER_TEXT_COLOR, cellFont));
+        return AppLocalization.getFormattedText(LAB_HOVER_DISTANCE, ringText,
+                selectedCoordinate.offsetTo(coordinate).toDisplayString());
     }
 
     @FunctionalInterface

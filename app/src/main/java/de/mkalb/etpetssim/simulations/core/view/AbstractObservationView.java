@@ -30,9 +30,12 @@ import org.jspecify.annotations.Nullable;
 
 import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Base class for simulation observation views.
@@ -45,6 +48,9 @@ public abstract class AbstractObservationView<
         ENT extends GridEntity,
         GC extends GridCellView<ENT>,
         STA extends SimulationStatistics> {
+
+    @SuppressWarnings("HardcodedLineSeparator")
+    public static final String CELL_TOOLTIP_LINE_SEPARATOR = "\n";
 
     private static final String LABEL_SEPARATOR = ":";
     private static final String TOOLTIP_KEY_SUFFIX = ".tooltip";
@@ -82,6 +88,21 @@ public abstract class AbstractObservationView<
      */
     protected static String formatAgentId(long id) {
         return AgentOverviewView.formatAgentId(id);
+    }
+
+    /**
+     * Formats a line of a cell tooltip with a named value.
+     *
+     * @param nameKey localization key of the name, which the observation view also uses
+     * @param value   the display text of the value
+     * @return the line, e.g., {@code Age: 12}
+     */
+    protected static String formatCellTooltipLine(String nameKey, String value) {
+        return AppLocalization.getText(nameKey) + LABEL_SEPARATOR + " " + value;
+    }
+
+    protected static String unknownValue() {
+        return AppLocalization.getText(SimulationLocalizationKeys.OBSERVATION_VALUE_UNKNOWN);
     }
 
     /**
@@ -136,6 +157,20 @@ public abstract class AbstractObservationView<
             agentOverviewView = null;
         }
         agentSelectionHandler = NO_OP_AGENT_SELECTION_HANDLER;
+    }
+
+    /**
+     * Formats the text of the tooltip that the main view shows for the cell under the mouse pointer.
+     *
+     * <p>Called when the pointer reaches another cell while a cell can be selected. The default implementation returns
+     * no text. Override to show a few important values of the cell with
+     * {@link #formatCellTooltipText(GridCellView, String...)}.
+     *
+     * @param gridCell the cell under the mouse pointer
+     * @return the text, or an empty result for no tooltip
+     */
+    protected Optional<String> formatCellTooltip(GC gridCell) {
+        return Optional.empty();
     }
 
     /**
@@ -202,13 +237,36 @@ public abstract class AbstractObservationView<
     }
 
     /**
+     * Formats the text of a cell tooltip with the name of the entity in the first line.
+     *
+     * @param gridCell   the cell whose entity is named
+     * @param valueLines the lines below the name, created with {@link #formatCellTooltipLine(String, String)}
+     * @return the text, or an empty result if the entity has no descriptor
+     */
+    protected final Optional<String> formatCellTooltipText(GC gridCell, String... valueLines) {
+        return entityDescriptorRegistry.findByDescriptorId(gridCell.descriptorId())
+                .map(descriptor -> Stream.concat(Stream.of(descriptor.name()), Arrays.stream(valueLines))
+                        .collect(Collectors.joining(CELL_TOOLTIP_LINE_SEPARATOR)));
+    }
+
+    /**
+     * Formats an integer value for the locale of the application.
+     *
+     * @param value the numeric value
+     * @return the display text, e.g., {@code 1,234}
+     */
+    protected final String formatInteger(Number value) {
+        return integerFormat().format(value);
+    }
+
+    /**
      * Sets the text of {@code valueLabel} to the locale-formatted integer representation of {@code value}.
      *
      * @param valueLabel the label whose text is updated
      * @param value      the numeric value to format and display
      */
     protected final void setFormattedIntegerValue(Label valueLabel, Number value) {
-        valueLabel.setText(integerFormat().format(value));
+        valueLabel.setText(formatInteger(value));
     }
 
     /**
@@ -218,7 +276,7 @@ public abstract class AbstractObservationView<
      * @param valueLabels one or more labels to reset
      */
     protected final void setUnknownValues(Label... valueLabels) {
-        String unknown = AppLocalization.getText(SimulationLocalizationKeys.OBSERVATION_VALUE_UNKNOWN);
+        String unknown = unknownValue();
         for (Label valueLabel : valueLabels) {
             valueLabel.setText(unknown);
         }
@@ -486,7 +544,7 @@ public abstract class AbstractObservationView<
         }
         Optional<STA> statistics = viewModel.getStatistics();
         StatisticsExtrema extrema = viewModel.getStatisticsExtrema();
-        String unknown = AppLocalization.getText(SimulationLocalizationKeys.OBSERVATION_VALUE_UNKNOWN);
+        String unknown = unknownValue();
         String atStep = AppLocalization.getText(SimulationLocalizationKeys.OBSERVATION_EXTREMUM_AT_STEP);
         for (int i = 0; i < genericMetrics.size(); i++) {
             StatisticsMetric<STA> metric = genericMetrics.get(i);
@@ -517,7 +575,7 @@ public abstract class AbstractObservationView<
         Label label = extremumLabel.label();
         if (extremum != null) {
             setFormattedIntegerValue(label, extremum.intValue());
-            extremumLabel.tooltip().setText(atStep + " " + integerFormat().format(extremum.stepCount()));
+            extremumLabel.tooltip().setText(atStep + " " + formatInteger(extremum.stepCount()));
             label.setTooltip(extremumLabel.tooltip());
         } else {
             label.setText(unknown);

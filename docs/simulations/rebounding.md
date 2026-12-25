@@ -44,6 +44,9 @@ number of rebounders shrinks over time.
 **Cell display** changes only the rebounders: with **Shape**, they fill their cells, and with **Inner circle**, they are
 drawn as circles. At a cell edge length of 1, they always fill their cells.
 
+While the simulation is paused or has ended, a tooltip shows the direction of the rebounder under the mouse pointer. It
+is hidden in the edit mode.
+
 ## Interactive editing
 
 - **Add wall:** places a wall on the selected cell, but only on a free ground cell.

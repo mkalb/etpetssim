@@ -19,6 +19,7 @@ import javafx.scene.layout.Region;
 import org.jspecify.annotations.Nullable;
 
 import java.text.NumberFormat;
+import java.util.Optional;
 
 /**
  * Observation view of Extraterrestrial pets.
@@ -85,6 +86,21 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
         };
     }
 
+    private static String formatLastAction(Pet pet) {
+        // The last action of a dead pet is from the step before
+        if (pet.isDead()) {
+            return AppLocalization.getText(ETPETS_OBSERVATION_LAST_ACTION_DIED);
+        }
+        Pet.PetLastAction lastAction = pet.lastAction();
+        return (lastAction != null) ? AppLocalization.getText(lastActionKey(lastAction.type())) : unknownValue();
+    }
+
+    private static String formatParents(@Nullable Long parentAId, @Nullable Long parentBId) {
+        return ((parentAId != null) && (parentBId != null))
+                ? (formatAgentId(parentAId) + PARENT_ID_SEPARATOR + formatAgentId(parentBId))
+                : unknownValue();
+    }
+
     @Override
     protected void handleSelectedGridCellChanged(@Nullable EtpetsCell gridCell) {
         super.handleSelectedGridCellChanged(gridCell);
@@ -110,10 +126,28 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
                 }
             }
             if (gridCell.resourceEntity() instanceof ResourceBase resource) {
-                foodLabel.setText(foodFormat.format(resource.currentAmount()));
+                foodLabel.setText(formatFood(resource));
                 maxFoodLabel.setText(foodFormat.format(resource.maxAmount()));
             }
         }
+    }
+
+    @Override
+    protected Optional<String> formatCellTooltip(EtpetsCell gridCell) {
+        return switch (gridCell.entity()) {
+            case Pet pet -> formatCellTooltipText(gridCell,
+                    formatCellTooltipLine(ETPETS_OBSERVATION_PET_ID, formatAgentId(pet.id())),
+                    formatCellTooltipLine(ETPETS_OBSERVATION_AGE, formatAge(pet)),
+                    formatCellTooltipLine(ETPETS_OBSERVATION_CURRENT_ENERGY, formatCurrentEnergy(pet)),
+                    formatCellTooltipLine(ETPETS_OBSERVATION_LAST_ACTION, formatLastAction(pet)));
+            case PetEgg egg -> formatCellTooltipText(gridCell,
+                    formatCellTooltipLine(ETPETS_OBSERVATION_PET_ID, formatAgentId(egg.id())),
+                    formatCellTooltipLine(ETPETS_OBSERVATION_PARENTS,
+                            formatParents(egg.parentAId(), egg.parentBId())));
+            case ResourceBase resource -> formatCellTooltipText(gridCell,
+                    formatCellTooltipLine(ETPETS_OBSERVATION_FOOD, formatFood(resource)));
+            default -> Optional.empty();
+        };
     }
 
     @Override
@@ -162,20 +196,10 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
 
     private void updatePetLabels(Pet pet) {
         updateIdLabels(pet.id(), pet.parentAId(), pet.parentBId());
-        viewModel.getStatistics().ifPresent(
-                statistics -> setFormattedIntegerValue(ageLabel, pet.ageAtStepCount(statistics.stepCount())));
+        ageLabel.setText(formatAge(pet));
         updateTraitLabels(pet.traits());
-
-        // A dead pet is shown for one step; its energy is meaningless and its last action is from the step before.
-        if (pet.isDead()) {
-            lastActionLabel.setText(AppLocalization.getText(ETPETS_OBSERVATION_LAST_ACTION_DIED));
-            return;
-        }
-        setFormattedIntegerValue(currentEnergyLabel, pet.currentEnergy());
-        Pet.PetLastAction lastAction = pet.lastAction();
-        if (lastAction != null) {
-            lastActionLabel.setText(AppLocalization.getText(lastActionKey(lastAction.type())));
-        }
+        currentEnergyLabel.setText(formatCurrentEnergy(pet));
+        lastActionLabel.setText(formatLastAction(pet));
     }
 
     private void updatePetEggLabels(PetEgg egg) {
@@ -188,9 +212,7 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
                                 @Nullable Long parentAId,
                                 @Nullable Long parentBId) {
         petIdLabel.setText(formatAgentId(id));
-        if ((parentAId != null) && (parentBId != null)) {
-            parentsLabel.setText(formatAgentId(parentAId) + PARENT_ID_SEPARATOR + formatAgentId(parentBId));
-        }
+        parentsLabel.setText(formatParents(parentAId, parentBId));
     }
 
     private void updateTraitLabels(PetTraits traits) {
@@ -198,6 +220,21 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
         movementCostModifierLabel.setText(movementCostModifierFormat.format(traits.movementCostModifier()));
         setFormattedIntegerValue(reproductionMinEnergyLabel, traits.reproductionMinEnergy());
         setFormattedIntegerValue(reproductionCooldownLabel, traits.reproductionCooldown());
+    }
+
+    private String formatAge(Pet pet) {
+        return viewModel.getStatistics()
+                .map(statistics -> formatInteger(pet.ageAtStepCount(statistics.stepCount())))
+                .orElseGet(AbstractObservationView::unknownValue);
+    }
+
+    private String formatCurrentEnergy(Pet pet) {
+        // A dead pet is shown for one step; its energy is meaningless
+        return pet.isDead() ? unknownValue() : formatInteger(pet.currentEnergy());
+    }
+
+    private String formatFood(ResourceBase resource) {
+        return foodFormat.format(resource.currentAmount());
     }
 
 }

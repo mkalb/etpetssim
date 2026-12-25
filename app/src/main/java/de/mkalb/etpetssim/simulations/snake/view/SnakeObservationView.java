@@ -69,6 +69,18 @@ public final class SnakeObservationView
     }
 
     @Override
+    protected Optional<String> formatCellTooltip(GridCell<SnakeEntity> gridCell) {
+        if (!(gridCell.entity() instanceof SnakeHead snakeHead)) {
+            return Optional.empty();
+        }
+        return formatCellTooltipText(gridCell,
+                formatCellTooltipLine(SNAKE_OBSERVATION_SNAKE_ID, formatAgentId(snakeHead.id())),
+                formatCellTooltipLine(SNAKE_OBSERVATION_SNAKE_STRATEGY, snakeHead.strategy().displayName()),
+                formatCellTooltipLine(SNAKE_OBSERVATION_SNAKE_SEGMENT_COUNT, formatInteger(snakeHead.segmentCount())),
+                formatCellTooltipLine(SNAKE_OBSERVATION_SNAKE_POINTS, formatInteger(snakeHead.points())));
+    }
+
+    @Override
     public Region buildObservationRegion() {
         Region statusSection = createStatusSection();
         Region gridSection = createGridSection();

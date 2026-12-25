@@ -11,6 +11,8 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.Region;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Optional;
+
 /**
  * Observation view of the Rebound arena.
  */
@@ -37,6 +39,15 @@ public final class ReboundingObservationView
         if ((gridCell != null) && (gridCell.entity() instanceof Rebounder rebounder)) {
             directionLabel.setText(rebounder.direction().arrow());
         }
+    }
+
+    @Override
+    protected Optional<String> formatCellTooltip(GridCell<ReboundingEntity> gridCell) {
+        if (!(gridCell.entity() instanceof Rebounder rebounder)) {
+            return Optional.empty();
+        }
+        return formatCellTooltipText(gridCell,
+                formatCellTooltipLine(REBOUNDING_OBSERVATION_DIRECTION, rebounder.direction().arrow()));
     }
 
     @Override

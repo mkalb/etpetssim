@@ -47,6 +47,9 @@ green snake bodies led by dark cyan heads winding between gray walls and yellow 
 - **Head:** the moving front of a snake; a dark cyan inner circle with a darker cyan border. A dead snake's head turns
   dull dark red until the snake is removed.
 
+While the simulation is paused or has ended, a tooltip shows a few important values of the snake whose head is under the
+mouse pointer. It is hidden in the edit mode.
+
 ## Interactive editing
 
 - **Add wall:** places a wall on the selected cell; only on ground cells.

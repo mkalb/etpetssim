@@ -85,8 +85,8 @@ Open points:
 Show the effect of a tool before it is applied, e.g., the cells of a Conway pattern around the mouse pointer and
 whether the pattern fits into the grid.
 
-Effort: medium; the preview is drawn on the overlay canvas. #246 plans a shared method that converts the mouse position
-to a cell, which the preview can use.
+Effort: medium; the preview is drawn on the overlay canvas and can use `AbstractMainView.findGridCoordinate(..)`, which
+converts the mouse position to a cell.
 
 Open points: which tools have a preview, and how it differs visually from the selection marker.
 

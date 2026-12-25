@@ -29,11 +29,13 @@ import de.mkalb.etpetssim.ui.FXStyleClasses;
 import de.mkalb.etpetssim.ui.GridCanvasGeometry;
 import de.mkalb.etpetssim.ui.ImageExport;
 import de.mkalb.etpetssim.ui.InputChoiceProperty;
+import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
+import javafx.event.EventHandler;
 import javafx.geometry.Dimension2D;
 import javafx.geometry.Orientation;
 import javafx.geometry.Point2D;
@@ -50,6 +52,7 @@ import javafx.scene.control.SplitPane;
 import javafx.scene.image.WritableImage;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -59,12 +62,15 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.StrokeType;
 import javafx.scene.text.Font;
 import javafx.stage.Screen;
+import javafx.stage.Window;
+import javafx.util.Subscription;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
@@ -157,11 +163,13 @@ public abstract class AbstractMainView<
     private final BooleanProperty canvasDrawn = new SimpleBooleanProperty();
     private final CanvasImageExporter imageExporter = new CanvasImageExporter();
     private final SimulationShortcuts shortcuts;
+    private final CellTooltip cellTooltip;
     protected @Nullable Font cellFont;
     protected @Nullable Font cellEmojiFont;
     private @Nullable CanvasPainters canvasPainters;
     private @Nullable ChangeListener<SimulationNotificationType> notificationListener;
     private @Nullable ChangeListener<@Nullable GC> selectedGridCellListener;
+    private Subscription cellTooltipSubscription = Subscription.EMPTY;
     private @Nullable Region mainRegion;
     /**
      * The cell whose marker the overlay shows. It lags behind the selected cell while draws are skipped.
@@ -189,6 +197,8 @@ public abstract class AbstractMainView<
         dynamicCanvas = new Canvas(INITIAL_CANVAS_WIDTH, INITIAL_CANVAS_HEIGHT);
         overlayCanvas = new Canvas(INITIAL_CANVAS_WIDTH, INITIAL_CANVAS_HEIGHT);
         highestOutputScale = computeHighestOutputScale();
+        cellTooltip = new CellTooltip(overlayCanvas,
+                coordinate -> viewModel.findSelectableGridCell(coordinate).flatMap(this::formatCellTooltip));
 
         // The group is not resizable, so its bounds are exactly the canvases; the overlay stays on top of it
         canvasLayerGroup = new Group(baseCanvas, dynamicCanvas);
@@ -388,6 +398,7 @@ public abstract class AbstractMainView<
         registerViewModelListeners();
         registerNotificationListener();
         registerOverlayPrimaryClickHandler();
+        registerCellTooltip();
         controlView.registerExportImageHandler(this::handleExportImage,
                 canvasDrawn.and(imageExporter.writingProperty().not()));
         shortcuts.register(mainRegionPane);
@@ -399,6 +410,9 @@ public abstract class AbstractMainView<
     @Override
     public SimulationShutdownHandle shutdownSimulation() {
         shortcuts.unregister();
+        cellTooltipSubscription.unsubscribe();
+        cellTooltipSubscription = Subscription.EMPTY;
+        cellTooltip.hide();
         if (selectedGridCellListener != null) {
             viewModel.selectedGridCellProperty().removeListener(selectedGridCellListener);
             selectedGridCellListener = null;
@@ -550,6 +564,24 @@ public abstract class AbstractMainView<
     }
 
     /**
+     * Finds the cell at a position on the canvas.
+     *
+     * @param canvasPoint the position on the canvas, e.g., of the mouse pointer
+     * @return the coordinate of the cell, or an empty result outside the grid and while there are no painters
+     */
+    protected final Optional<GridCoordinate> findGridCoordinate(Point2D canvasPoint) {
+        CanvasPainters currentPainters = painters();
+        if (currentPainters == null) {
+            return Optional.empty();
+        }
+        FXGridCanvasPainter painter = currentPainters.overlay();
+        GridCoordinate coordinate = GridCanvasGeometry.fromCanvasPosition(canvasPoint, painter.cellDimension(),
+                painter.gridDimension2D(), painter.gridStructure());
+        return (!coordinate.isIllegal() && painter.isInsideGrid(coordinate))
+                ? Optional.of(coordinate) : Optional.empty();
+    }
+
+    /**
      * Returns the painters of the canvas layers.
      *
      * @return the current painters, or {@code null} before the simulation is initialized in the view and after the
@@ -607,6 +639,20 @@ public abstract class AbstractMainView<
     }
 
     /**
+     * Formats the text of the tooltip for the cell under the mouse pointer.
+     *
+     * <p>Called when the pointer reaches another cell while a cell can be selected and the edit mode is inactive. The
+     * default implementation uses the text of the observation view; a simulation usually overrides
+     * {@link AbstractObservationView#formatCellTooltip(GridCellView)} instead of this method.
+     *
+     * @param gridCell the cell under the mouse pointer
+     * @return the text, or an empty result for no tooltip
+     */
+    protected Optional<String> formatCellTooltip(GC gridCell) {
+        return observationView.formatCellTooltip(gridCell);
+    }
+
+    /**
      * Updates the marker of the selected cell on the overlay.
      *
      * <p>Called when the selected cell changes and, while a selected agent is followed, after each draw; then both
@@ -638,6 +684,10 @@ public abstract class AbstractMainView<
 
     final boolean hasNotificationListener() {
         return notificationListener != null;
+    }
+
+    final CellTooltip cellTooltip() {
+        return cellTooltip;
     }
 
     final void updateCanvasBorder(GridStructure structure) {
@@ -788,6 +838,7 @@ public abstract class AbstractMainView<
     }
 
     private void redrawAfterUserAction() {
+        cellTooltip.hide();
         observationView.updateObservationLabels();
         CanvasPainters currentPainters = painters();
         if (currentPainters == null) {
@@ -825,6 +876,7 @@ public abstract class AbstractMainView<
 
     private void handleSimulationReset() {
         AppLogger.infof("%s: Resetting simulation view", LOG_COMPONENT);
+        cellTooltip.hide();
         clearCanvasLayers();
         controlView.setStepCount(0);
         observationView.initializeObservationLabels();
@@ -1063,20 +1115,53 @@ public abstract class AbstractMainView<
 
     private void registerOverlayPrimaryClickHandler() {
         overlayCanvas.setOnMouseReleased(event -> {
-            CanvasPainters currentPainters = painters();
-            if ((currentPainters != null)
-                    && (event.getButton() == MouseButton.PRIMARY)
+            if ((event.getButton() == MouseButton.PRIMARY)
                     && event.isStillSincePress()
                     && (event.getClickCount() == 1)) {
-                FXGridCanvasPainter painter = currentPainters.overlay();
-                Point2D mousePoint = new Point2D(event.getX(), event.getY());
-                GridCoordinate mouseCoordinate = GridCanvasGeometry.fromCanvasPosition(mousePoint,
-                        painter.cellDimension(), painter.gridDimension2D(), painter.gridStructure());
-                if (!mouseCoordinate.isIllegal() && painter.isInsideGrid(mouseCoordinate)) {
-                    handleMouseClickedCoordinate(mouseCoordinate);
-                }
+                findGridCoordinate(new Point2D(event.getX(), event.getY()))
+                        .ifPresent(this::handleMouseClickedCoordinate);
             }
         });
+    }
+
+    /**
+     * Connects the cell tooltip to the mouse and to all changes that hide it.
+     */
+    private void registerCellTooltip() {
+        ObservableValue<Boolean> windowFocused = overlayCanvas.sceneProperty()
+                .flatMap(Scene::windowProperty)
+                .flatMap(Window::focusedProperty)
+                .orElse(false);
+        // Handlers added in addition to the setOnMouse... handlers of a simulation
+        EventHandler<MouseEvent> movedHandler = event -> handleMouseMoved(event, windowFocused.getValue());
+        EventHandler<MouseEvent> hideHandler = _ -> cellTooltip.hide();
+        overlayCanvas.addEventHandler(MouseEvent.MOUSE_MOVED, movedHandler);
+        overlayCanvas.addEventHandler(MouseEvent.MOUSE_EXITED, hideHandler);
+        overlayCanvas.addEventHandler(MouseEvent.MOUSE_PRESSED, hideHandler);
+
+        cellTooltipSubscription = Subscription.combine(
+                canvasScrollPane.hvalueProperty().subscribe((_, _) -> cellTooltip.hide()),
+                canvasScrollPane.vvalueProperty().subscribe((_, _) -> cellTooltip.hide()),
+                // Moves without scrolling, e.g., when the config panes are toggled, cause no mouse event
+                overlayCanvas.localToSceneTransformProperty().subscribe((_, _) -> cellTooltip.hide()),
+                viewModel.simulationStateProperty().subscribe((_, _) -> cellTooltip.hide()),
+                viewModel.editModeActiveProperty().subscribe((_, _) -> cellTooltip.hide()),
+                // Hiding removes the focus listener of the popup, which JavaFX would still call with null in the
+                // current notification
+                windowFocused.subscribe((_, _) -> Platform.runLater(cellTooltip::hide)),
+                () -> overlayCanvas.removeEventHandler(MouseEvent.MOUSE_MOVED, movedHandler),
+                () -> overlayCanvas.removeEventHandler(MouseEvent.MOUSE_EXITED, hideHandler),
+                () -> overlayCanvas.removeEventHandler(MouseEvent.MOUSE_PRESSED, hideHandler));
+    }
+
+    private void handleMouseMoved(MouseEvent event, boolean windowFocused) {
+        if (!windowFocused || viewModel.editModeActiveProperty().get()) {
+            return;
+        }
+        findGridCoordinate(new Point2D(event.getX(), event.getY())).ifPresentOrElse(
+                coordinate -> cellTooltip.handlePointerMoved(coordinate,
+                        new Point2D(event.getScreenX(), event.getScreenY())),
+                cellTooltip::hide);
     }
 
     private void registerNotificationListener() {

@@ -6,7 +6,9 @@ import de.mkalb.etpetssim.simulations.core.view.AbstractObservationView;
 import de.mkalb.etpetssim.simulations.core.viewmodel.ObservationViewModel;
 import de.mkalb.etpetssim.simulations.wator.model.WatorStatistics;
 import de.mkalb.etpetssim.simulations.wator.model.entity.CreatureBase;
+import de.mkalb.etpetssim.simulations.wator.model.entity.Fish;
 import de.mkalb.etpetssim.simulations.wator.model.entity.Shark;
+import de.mkalb.etpetssim.simulations.wator.model.entity.TerrainConstant;
 import de.mkalb.etpetssim.simulations.wator.model.entity.WatorEntity;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Region;
@@ -42,15 +44,28 @@ public final class WatorObservationView
         setUnknownValues(ageLabel, energyLabel, offspringLabel);
 
         if (gridCell != null) {
-            Optional<WatorStatistics> statistics = viewModel.getStatistics();
-            if (statistics.isPresent() && (gridCell.entity() instanceof CreatureBase creature)) {
-                setFormattedIntegerValue(ageLabel, creature.ageAtStepCount(statistics.get().stepCount()));
+            if (gridCell.entity() instanceof CreatureBase creature) {
+                ageLabel.setText(formatAge(creature));
                 setFormattedIntegerValue(offspringLabel, creature.reproductionCount());
                 if (creature instanceof Shark shark) {
                     setFormattedIntegerValue(energyLabel, shark.currentEnergy());
                 }
             }
         }
+    }
+
+    @Override
+    protected Optional<String> formatCellTooltip(GridCell<WatorEntity> gridCell) {
+        return switch (gridCell.entity()) {
+            case Shark shark -> formatCellTooltipText(gridCell,
+                    formatCellTooltipLine(WATOR_OBSERVATION_AGE, formatAge(shark)),
+                    formatCellTooltipLine(WATOR_OBSERVATION_ENERGY, formatInteger(shark.currentEnergy())),
+                    formatCellTooltipLine(WATOR_OBSERVATION_OFFSPRING, formatInteger(shark.reproductionCount())));
+            case Fish fish -> formatCellTooltipText(gridCell,
+                    formatCellTooltipLine(WATOR_OBSERVATION_AGE, formatAge(fish)),
+                    formatCellTooltipLine(WATOR_OBSERVATION_OFFSPRING, formatInteger(fish.reproductionCount())));
+            case TerrainConstant _ -> Optional.empty();
+        };
     }
 
     @Override
@@ -78,6 +93,12 @@ public final class WatorObservationView
                 createChartSection(),
                 selectedCellSection
         );
+    }
+
+    private String formatAge(CreatureBase creature) {
+        return viewModel.getStatistics()
+                .map(statistics -> formatInteger(creature.ageAtStepCount(statistics.stepCount())))
+                .orElseGet(AbstractObservationView::unknownValue);
     }
 
 }

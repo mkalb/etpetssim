@@ -40,6 +40,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -108,7 +109,8 @@ final class MainViewModelTest {
                             return createAgentRows(model, stepCount);
                         },
                         lifecycleExecutor),
-                configViewModel, controlViewModel, observationViewModel, userAction, agentRowReadsOnFxThread);
+                simulationState, configViewModel, controlViewModel, observationViewModel, userAction,
+                agentRowReadsOnFxThread);
     }
 
     private static List<AgentOverviewRow> createAgentRows(WritableGridModel<ConwayEntity> model, int stepCount) {
@@ -563,6 +565,57 @@ final class MainViewModelTest {
                     () -> assertNull(fixture.mainViewModel().selectedGridCellProperty().get()),
                     () -> assertNull(fixture.observationViewModel().getSelectedAgentId())
             );
+            fixture.mainViewModel().shutdownSimulation();
+        });
+    }
+
+    @ParameterizedTest
+    @EnumSource(SimulationState.class)
+    void testFindSelectableGridCell(SimulationState state) throws InterruptedException {
+        Fixture fixture = createPausedFixture();
+
+        FXTestSupport.runAndWait(() -> {
+            var mainViewModel = fixture.mainViewModel();
+            var expectedCell = mainViewModel.getCurrentGridModel().getGridCell(SELECTED_COORDINATE);
+            fixture.simulationState().set(state);
+
+            var foundCell = mainViewModel.findSelectableGridCell(SELECTED_COORDINATE);
+
+            boolean selectable = EnumSet.of(SimulationState.PAUSED, SimulationState.CANCELED,
+                    SimulationState.FINISHED).contains(state);
+            assertAll(
+                    () -> assertEquals(selectable ? Optional.of(expectedCell) : Optional.empty(), foundCell),
+                    () -> assertNull(mainViewModel.selectedGridCellProperty().get()),
+                    () -> assertNull(fixture.observationViewModel().getSelectedAgentId())
+            );
+            mainViewModel.shutdownSimulation();
+        });
+    }
+
+    @Test
+    void testFindSelectableGridCellKeepsSelection() throws InterruptedException {
+        Fixture fixture = createPausedFixture();
+
+        FXTestSupport.runAndWait(() -> {
+            var mainViewModel = fixture.mainViewModel();
+            mainViewModel.updateClickedCoordinate(SELECTED_COORDINATE);
+            var selectedCell = mainViewModel.selectedGridCellProperty().get();
+
+            mainViewModel.findSelectableGridCell(new GridCoordinate(3, 4));
+
+            assertSame(selectedCell, mainViewModel.selectedGridCellProperty().get());
+            mainViewModel.shutdownSimulation();
+        });
+    }
+
+    @Test
+    void testFindSelectableGridCellReturnsEmptyWithoutSimulationManager() {
+        Fixture fixture = FXTestSupport.supplyAndWaitNonNull(MainViewModelTest::createFixture);
+
+        FXTestSupport.runAndWait(() -> {
+            fixture.simulationState().set(SimulationState.PAUSED);
+
+            assertEquals(Optional.empty(), fixture.mainViewModel().findSelectableGridCell(SELECTED_COORDINATE));
             fixture.mainViewModel().shutdownSimulation();
         });
     }
@@ -1554,6 +1607,7 @@ final class MainViewModelTest {
                     AbstractSimulationManager<ConwayEntity, WritableGridModel<ConwayEntity>, ConwayConfig,
                             ConwayStatistics>,
                     ConwayUserActionContext> mainViewModel,
+            ObjectProperty<SimulationState> simulationState,
             ConwayConfigViewModel configViewModel,
             ControlViewModel controlViewModel,
             ObservationViewModel<ConwayEntity, GridCell<ConwayEntity>, ConwayStatistics> observationViewModel,
