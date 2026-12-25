@@ -3,13 +3,20 @@ package de.mkalb.etpetssim.ui;
 import de.mkalb.etpetssim.core.AppLocalization;
 import de.mkalb.etpetssim.core.AppLocalizationKeys;
 import de.mkalb.etpetssim.core.AppLogger;
+import de.mkalb.etpetssim.core.AppResources;
 import de.mkalb.etpetssim.testsupport.FXTestSupport;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
+import javafx.event.Event;
+import javafx.event.EventType;
+import javafx.geometry.Bounds;
+import javafx.geometry.Insets;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Control;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
@@ -21,18 +28,24 @@ import javafx.scene.control.TitledPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.image.WritableImage;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.Border;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -74,6 +87,89 @@ final class FXComponentFactoryTest {
             case UPPER -> 1;
         };
         return (Spinner<?>) control.controlRegion().getChildren().get(index);
+    }
+
+    private static HBox createTextBox(StringProperty inputProperty) {
+        return FXComponentFactory.createLabeledStringTextBox(inputProperty, new SimpleStringProperty("label"),
+                "Label: %s", "prompt", TOOLTIP, "clear", FXStyleClasses.CONFIG_TEXT_HBOX).controlRegion();
+    }
+
+    private static HBox createTextBoxWithAdopt(StringProperty inputProperty, StringProperty adoptValueProperty) {
+        return FXComponentFactory.createLabeledStringTextBoxWithAdopt(inputProperty, new SimpleStringProperty("label"),
+                adoptValueProperty, "Label: %s", "prompt", TOOLTIP, "adopt", "clear",
+                FXStyleClasses.CONFIG_TEXT_HBOX).controlRegion();
+    }
+
+    private static void runWithFocusedStage(HBox textBox, Consumer<Scene> test) {
+        Stage stage = new Stage();
+        Scene scene = new Scene(new VBox(textBox, new Button("next")), 400.0d, 200.0d);
+        scene.getStylesheets().add(AppResources.getCssUrl("scene.css").orElseThrow());
+        stage.setScene(scene);
+        try {
+            stage.show();
+            stage.requestFocus();
+            test.accept(scene);
+        } finally {
+            stage.close();
+        }
+    }
+
+    private static void pressAndRelease(Button button, KeyCode keyCode) {
+        button.requestFocus();
+        for (EventType<KeyEvent> eventType : List.of(KeyEvent.KEY_PRESSED, KeyEvent.KEY_RELEASED)) {
+            Event.fireEvent(button, new KeyEvent(eventType, "", "", keyCode, false, false, false, false));
+        }
+    }
+
+    private static void pressTab(Scene scene, boolean shiftDown) {
+        Event.fireEvent(scene.getFocusOwner(),
+                new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.TAB, shiftDown, false, false, false));
+    }
+
+    private static void assertFocusTraversal(Scene scene, List<Control> controls) {
+        controls.getFirst().requestFocus();
+        for (Control control : controls.subList(1, controls.size())) {
+            pressTab(scene, false);
+            assertSame(control, scene.getFocusOwner());
+        }
+        for (Control control : controls.reversed().subList(1, controls.size())) {
+            pressTab(scene, true);
+            assertSame(control, scene.getFocusOwner());
+        }
+    }
+
+    private static void assertFocusedAtEnd(TextField textField, String expectedText) {
+        assertAll(
+                () -> assertEquals(expectedText, textField.getText()),
+                () -> assertTrue(textField.isFocused()),
+                () -> assertEquals(expectedText.length(), textField.getCaretPosition()),
+                () -> assertEquals("", textField.getSelectedText())
+        );
+    }
+
+    private static void assertFocusBorderKeepsLayout(Scene scene, HBox textBox, Button button) {
+        textBox.getChildren().getFirst().requestFocus();
+        scene.getRoot().applyCss();
+        scene.getRoot().layout();
+        List<Bounds> boundsBefore = layoutBoundsInParent(textBox);
+
+        button.requestFocus();
+        scene.getRoot().applyCss();
+        scene.getRoot().layout();
+        Border border = button.getBorder();
+
+        assertAll(
+                () -> assertNotNull(border),
+                () -> assertEquals(new Insets(-2.0d), border.getStrokes().getFirst().getInsets()),
+                () -> assertEquals(-1.0d, button.getViewOrder(), 0.0d),
+                () -> assertEquals(boundsBefore, layoutBoundsInParent(textBox))
+        );
+    }
+
+    private static List<Bounds> layoutBoundsInParent(HBox textBox) {
+        return textBox.getChildren().stream()
+                .map(node -> node.localToParent(node.getLayoutBounds()))
+                .toList();
     }
 
     @Test
@@ -920,6 +1016,72 @@ final class FXComponentFactoryTest {
     }
 
     @Test
+    void testCreateLabeledStringTextBoxDisablesClearButtonWhileEmpty() {
+        FXTestSupport.runAndWait(() -> {
+            StringProperty inputProperty = new SimpleStringProperty("");
+            Button clearButton = (Button) createTextBox(inputProperty).getChildren().get(1);
+
+            boolean disabledInitially = clearButton.isDisabled();
+            inputProperty.set("text");
+            boolean disabledWithText = clearButton.isDisabled();
+            clearButton.fire();
+
+            assertAll(
+                    () -> assertTrue(disabledInitially),
+                    () -> assertFalse(disabledWithText),
+                    () -> assertTrue(clearButton.isDisabled())
+            );
+        });
+    }
+
+    @SuppressWarnings("TestMethodWithoutAssertion")
+    @Test
+    void testCreateLabeledStringTextBoxSupportsFocusTraversal() {
+        FXTestSupport.runAndWait(() -> {
+            StringProperty inputProperty = new SimpleStringProperty("text");
+            HBox textBox = createTextBox(inputProperty);
+            TextField textField = (TextField) textBox.getChildren().getFirst();
+            Button clearButton = (Button) textBox.getChildren().get(1);
+
+            runWithFocusedStage(textBox, scene -> {
+                Button nextButton = (Button) scene.getRoot().getChildrenUnmodifiable().get(1);
+
+                assertFocusTraversal(scene, List.of(textField, clearButton, nextButton));
+                inputProperty.set("");
+                assertFocusTraversal(scene, List.of(textField, nextButton));
+            });
+        });
+    }
+
+    @SuppressWarnings("TestMethodWithoutAssertion")
+    @Test
+    void testCreateLabeledStringTextBoxShowsFocusBorder() {
+        FXTestSupport.runAndWait(() -> {
+            HBox textBox = createTextBox(new SimpleStringProperty("text"));
+            Button clearButton = (Button) textBox.getChildren().get(1);
+
+            runWithFocusedStage(textBox, scene -> assertFocusBorderKeepsLayout(scene, textBox, clearButton));
+        });
+    }
+
+    @SuppressWarnings("TestMethodWithoutAssertion")
+    @ParameterizedTest
+    @EnumSource(value = KeyCode.class, names = {"SPACE", "ENTER"})
+    void testCreateLabeledStringTextBoxFocusesTextFieldAfterAction(KeyCode keyCode) {
+        FXTestSupport.runAndWait(() -> {
+            HBox textBox = createTextBox(new SimpleStringProperty("text"));
+            TextField textField = (TextField) textBox.getChildren().getFirst();
+            Button clearButton = (Button) textBox.getChildren().get(1);
+
+            runWithFocusedStage(textBox, _ -> {
+                pressAndRelease(clearButton, keyCode);
+
+                assertFocusedAtEnd(textField, "");
+            });
+        });
+    }
+
+    @Test
     void testCreateLabeledStringTextBoxWithAdopt() {
         FXTestSupport.runAndWait(() -> {
             StringProperty inputProperty = new SimpleStringProperty("initial");
@@ -955,6 +1117,86 @@ final class FXComponentFactoryTest {
                     () -> assertEquals("Label: label", control.label().getText()),
                     () -> assertSame(textField, control.label().getLabelFor())
             );
+        });
+    }
+
+    @Test
+    void testCreateLabeledStringTextBoxWithAdoptDisablesClearButtonWhileEmpty() {
+        FXTestSupport.runAndWait(() -> {
+            HBox textBox = createTextBoxWithAdopt(new SimpleStringProperty(""), new SimpleStringProperty("adopted"));
+            Button adoptButton = (Button) textBox.getChildren().get(1);
+            Button clearButton = (Button) textBox.getChildren().get(2);
+
+            boolean disabledInitially = clearButton.isDisabled();
+            adoptButton.fire();
+            boolean disabledAfterAdopt = clearButton.isDisabled();
+            clearButton.fire();
+
+            assertAll(
+                    () -> assertTrue(disabledInitially),
+                    () -> assertFalse(disabledAfterAdopt),
+                    () -> assertTrue(clearButton.isDisabled())
+            );
+        });
+    }
+
+    @SuppressWarnings("TestMethodWithoutAssertion")
+    @Test
+    void testCreateLabeledStringTextBoxWithAdoptSupportsFocusTraversal() {
+        FXTestSupport.runAndWait(() -> {
+            StringProperty inputProperty = new SimpleStringProperty("text");
+            StringProperty adoptValueProperty = new SimpleStringProperty("adopted");
+            HBox textBox = createTextBoxWithAdopt(inputProperty, adoptValueProperty);
+            TextField textField = (TextField) textBox.getChildren().getFirst();
+            Button adoptButton = (Button) textBox.getChildren().get(1);
+            Button clearButton = (Button) textBox.getChildren().get(2);
+
+            runWithFocusedStage(textBox, scene -> {
+                Button nextButton = (Button) scene.getRoot().getChildrenUnmodifiable().get(1);
+
+                assertFocusTraversal(scene, List.of(textField, adoptButton, clearButton, nextButton));
+                inputProperty.set("");
+                assertFocusTraversal(scene, List.of(textField, adoptButton, nextButton));
+                adoptValueProperty.set("");
+                assertFocusTraversal(scene, List.of(textField, nextButton));
+            });
+        });
+    }
+
+    @SuppressWarnings("TestMethodWithoutAssertion")
+    @Test
+    void testCreateLabeledStringTextBoxWithAdoptShowsFocusBorder() {
+        FXTestSupport.runAndWait(() -> {
+            HBox textBox = createTextBoxWithAdopt(new SimpleStringProperty("text"),
+                    new SimpleStringProperty("adopted"));
+            Button adoptButton = (Button) textBox.getChildren().get(1);
+            Button clearButton = (Button) textBox.getChildren().get(2);
+
+            runWithFocusedStage(textBox, scene -> {
+                assertFocusBorderKeepsLayout(scene, textBox, adoptButton);
+                assertFocusBorderKeepsLayout(scene, textBox, clearButton);
+            });
+        });
+    }
+
+    @SuppressWarnings("TestMethodWithoutAssertion")
+    @ParameterizedTest
+    @EnumSource(value = KeyCode.class, names = {"SPACE", "ENTER"})
+    void testCreateLabeledStringTextBoxWithAdoptFocusesTextFieldAfterAction(KeyCode keyCode) {
+        FXTestSupport.runAndWait(() -> {
+            HBox textBox = createTextBoxWithAdopt(new SimpleStringProperty("text"),
+                    new SimpleStringProperty("adopted"));
+            TextField textField = (TextField) textBox.getChildren().getFirst();
+            Button adoptButton = (Button) textBox.getChildren().get(1);
+            Button clearButton = (Button) textBox.getChildren().get(2);
+
+            runWithFocusedStage(textBox, _ -> {
+                pressAndRelease(adoptButton, keyCode);
+                assertFocusedAtEnd(textField, "adopted");
+
+                pressAndRelease(clearButton, keyCode);
+                assertFocusedAtEnd(textField, "");
+            });
         });
     }
 
