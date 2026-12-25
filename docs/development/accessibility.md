@@ -31,14 +31,17 @@ unnecessary or no longer works.
   `setLabelFor(...)` counts.
 - **Editable spinners:** the editor passes the accessibility focus on to the spinner. Set the accessible text on the
   spinner, not on its editor.
-- **Sliders:** JavaFX reports only a number with its minimum and maximum, without a unit or a text, and Narrator
-  announces the number as a percentage.
+- **Sliders:** JavaFX reports only a number with its minimum and maximum, without a unit or a text. Narrator announces
+  the position of the number between the minimum and the maximum as a percentage, not the number itself (e.g., 0.5 in
+  the range from 0 to 5 as "10%"). Scaling all three numbers, e.g., by 100 for percentage sliders, therefore changes
+  nothing.
 
 ## Known Limitations
 
-- Sliders with another unit are announced with "percent" (e.g., 40 pixels as "40 percent"). The label, which is the
-  name of the slider, contains the correct value and unit.
-- Percentage sliders use values from 0 to 1 internally, so Narrator announces wrong percentages for them.
+- The percentage that Narrator announces for a slider matches its value only for a range from 0% to 100% (e.g., the tree
+  density of the forest simulation). For other ranges and units, it differs from the value (e.g., "20%" for a tree
+  growth of 1.0% in the range from 0% to 5%). The label, which is the name of the slider, contains the correct value
+  and unit, but Narrator announces it only when the slider receives the focus, not while the slider is moved.
 - The adopt and clear buttons of text fields are not reachable with Tab. Narrator can reach and activate them (see
   below); without it, a text field can be cleared with Ctrl+A and Delete, but the adopt button needs the mouse.
 
