@@ -20,6 +20,7 @@ import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.List;
 import java.util.Locale;
@@ -65,19 +66,18 @@ final class EtpetssimApplicationTest {
         AppLogger.initializeForTesting();
     }
 
-    @Test
-    void testResolveManualUrl() {
-        String url = EtpetssimApplication.resolveManualUrl(SimulationType.WATOR).orElseThrow();
+    @ParameterizedTest
+    @CsvSource({
+            "WATOR, wator.md",
+            "SIMULATION_LAB, lab.md"
+    })
+    void testResolveManualUrl(SimulationType simulationType, String docFileName) {
+        String url = EtpetssimApplication.resolveManualUrl(simulationType).orElseThrow();
 
         assertAll(
                 () -> assertTrue(url.startsWith(AppRepository.REPOSITORY_URL + "/blob/"), url),
-                () -> assertTrue(url.endsWith("/docs/simulations/wator.md"), url)
+                () -> assertTrue(url.endsWith("/docs/simulations/" + docFileName), url)
         );
-    }
-
-    @Test
-    void testResolveManualUrlReturnsEmptyForSimulationLab() {
-        assertTrue(EtpetssimApplication.resolveManualUrl(SimulationType.SIMULATION_LAB).isEmpty());
     }
 
     @ParameterizedTest
@@ -289,16 +289,11 @@ final class EtpetssimApplicationTest {
         );
     }
 
-    @Test
-    void testCreateDocumentLinkRowOmitsMissingWikipediaLink() {
+    @ParameterizedTest
+    @EnumSource(names = {"ET_PETS", "SIMULATION_LAB"})
+    void testCreateDocumentLinkRowOmitsMissingWikipediaLink(SimulationType simulationType) {
         assertEquals(List.of(AppLocalization.getText(AppLocalizationKeys.HEADER_MANUAL_LINK)),
-                createDocumentLinks(SimulationType.ET_PETS).stream().map(Hyperlink::getText).toList());
-    }
-
-    @Test
-    void testCreateDocumentLinkRowReturnsEmptyForSimulationLab() {
-        assertTrue(FXTestSupport.supplyAndWait(
-                () -> new EtpetssimApplication().createDocumentLinkRow(SimulationType.SIMULATION_LAB)).isEmpty());
+                createDocumentLinks(simulationType).stream().map(Hyperlink::getText).toList());
     }
 
     private enum TerminationAwaitOutcome {

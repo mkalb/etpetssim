@@ -8,7 +8,7 @@
   template intentionally omits them.
   Conditionally included sections (delete the whole section if not applicable):
     - "Interactive editing" — only if the MainView declares run-time edit tools.
-    - "Screenshot"          — only if screenshot_<package>_01.png exists.
+    - "Screenshot"          — only if a screenshot_<package>_<NN>.png exists.
     - "References"          — only if simulation.<name>.url is set.
   Conditionally included paragraphs:
     - Category note         — only for a borderline category case (see SKILL.md).
@@ -135,13 +135,14 @@ settings.>
 ## Screenshot
 
 <!--
-  Verify that assets/screenshots/screenshot_<package>_01.png exists relative to
-  the repository root (always the _01 variant). Use the ../../assets/... path
-  below from docs/simulations/. If the file does not exist, delete this entire
-  section including its heading.
+  Include every existing assets/screenshots/screenshot_<package>_<NN>.png
+  (relative to the repository root), sorted by number. Use the ../../assets/...
+  path below from docs/simulations/. For several screenshots, name the section
+  "Screenshots" and number the alt texts: "<Display title> screenshot 1", ...
+  If there is no screenshot, delete this entire section including its heading.
 -->
 
-![<Display title> screenshot](../../assets/screenshots/screenshot_<package>_01.png)
+![<Display title> screenshot](../../assets/screenshots/screenshot_<package>_<NN>.png)
 
 ## References
 

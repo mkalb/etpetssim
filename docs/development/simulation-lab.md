@@ -13,22 +13,19 @@ instead of `.\gradlew.bat`):
 
 The alias `simulationlab` works as well.
 
+The manual [`lab.md`](../simulations/lab.md) describes the operation: the configuration with its values, the visible
+effect of the choices, the mouse, and the meaning of the highlights. This document contains only the technical details.
+
 ## Configuration
 
-- Structure: cell shape, edge behavior, grid width and height (8 to 16 384 each, `GridSize.MAX_SIZE`), and grid model
-  (see "Grid Models").
-- Layout: cell edge length (1 to 1000), cell display mode (shape or circle, each with or without border; used by the
-  checkerboard), color mode (color or grayscale), base layer (see "Base Layers"), and cell text and grid background
-  (two checkboxes, both checked by default).
-- Initialization: seed, distribution of the highlighted cells (see "Distributions"), the percentage of highlighted
-  cells (0 to 100 %, default 10 %), the pattern (see "Patterns"), and a test interval (1 to 1000, default 60 to 100).
-  The test interval has no effect on the lab; it demonstrates the interval input of `ui`, two coupled spinners for a
-  lower and an upper value that limit each other, so that the lower value cannot exceed the upper value.
-- Rules: neighborhood mode.
-
-As in the other simulations, the config controls are disabled while the simulation cannot start. The percentage is
-disabled while the distribution is not random, the pattern while the distribution is not "Pattern". The neighborhood
-mode is disabled while hexagon cells are selected, as in all simulations that offer it (`AbstractConfigView`).
+- The bounds of the grid size are `GridSize.MIN_SIZE` and `GridSize.MAX_SIZE`; `LabConstraints` defines all other
+  limits and defaults. `LabConfigViewModel` rejects a grid size that `GridStructure.isValid` does not allow for the
+  cell shape and edge behavior.
+- The test interval demonstrates the interval input of `ui` (`InputIntegerIntervalProperty` with
+  `FXComponentFactory.createLabeledIntIntervalSpinners`).
+- `AbstractConfigView.bindDisabledWhileUnused` disables the percentage and the pattern by the distribution
+  (`LabDistribution.usesHighlightedPercent` and `usesPattern`), and the neighborhood mode while hexagon cells are
+  selected, as in all simulations that offer it.
 
 ## Grid Models
 
@@ -43,19 +40,19 @@ default.
 
 ## Distributions
 
-The distribution decides which cells are highlighted at the start (`LabEntity.HIGHLIGHTED` on `NORMAL`):
+Each distribution sets `LabEntity.HIGHLIGHTED` on `NORMAL` with one method of `GridInitializers`:
 
-| Distribution           | `GridInitializers` method | Amount                                         |
-|------------------------|---------------------------|------------------------------------------------|
-| Random, exact share    | `fillWithPercent`         | exactly the percentage of all cells, rounded   |
-| Random per cell        | `fillWithProbability`     | each cell independently, with the percentage   |
-| Random cells (shuffle) | `placeAtRandomCells`      | exactly the percentage of all cells, rounded   |
-| Grid edge              | `placeBorder`             | the outermost rows and columns                 |
-| Pattern                | `placePattern`            | the selected pattern at the center of the grid |
+| Distribution           | `GridInitializers` method |
+|------------------------|---------------------------|
+| Random, exact share    | `fillWithPercent`         |
+| Random per cell        | `fillWithProbability`     |
+| Random cells (shuffle) | `placeAtRandomCells`      |
+| Grid edge              | `placeBorder`             |
+| Pattern                | `placePattern`            |
 
-The same seed gives the same cells. "Random, exact share" and "Random cells (shuffle)" place the same number of cells
-with different algorithms: `fillWithPercent` decides cell by cell, `placeAtRandomCells` (as in Wa-Tor, Snake, and
-Rebounding) collects all normal cells in a list, shuffles it, and highlights its first cells.
+`fillWithPercent` and `placeAtRandomCells` place the same number of cells, the rounded percentage of all cells, with
+different algorithms: `fillWithPercent` decides cell by cell, `placeAtRandomCells` (as in Wa-Tor, Snake, and Rebounding)
+collects all normal cells in a list, shuffles it, and highlights its first cells.
 
 `placeBorder` and `placePattern` have no cancellation check; the lab uses them deliberately without one
 (`// Rule deviation (simulations.md)` in `LabSimulationManager`), so that it shows their behavior on large grids
@@ -82,22 +79,20 @@ grid; `minSide` is the smaller of grid width and height.
 
 The anchor places a pattern at the center of the grid, rounded down to an even column and row, so that the pattern
 keeps the parity it is designed for (see the Javadoc of `GridInitializers.placePattern`); cells outside the grid are
-skipped. Offsets, rotations, and mirrors work on coordinates, so the shapes look distorted on triangle and hexagon
-grids; the lab shows this and does not correct it. The pattern "Parity" shows the effect of the parity: on squares,
-all four copies look the same. On triangles, the orientation of a cell depends on the parity of column plus row, so the
-copies top right and bottom left differ, while the copy bottom right looks like the one top left. On hexagons, only
-the column parity matters, so the copies on the right differ from those on the left.
+skipped. Offsets, rotations, and mirrors work on coordinates, which distorts the shapes on triangle and hexagon grids;
+the lab shows this and does not correct it. The pattern "Parity" shows the effect of the parity: on squares, all four
+copies look the same. On triangles, the orientation of a cell depends on the parity of column plus row, so the copies
+top right and bottom left differ, while the copy bottom right looks like the one top left. On hexagons, only the column
+parity matters, so the copies on the right differ from those on the left.
 
 ## Base Layers
 
-The base layer is drawn once at the start, on a black canvas and, by default, a grid background (a horizontal gray
-gradient, white in grayscale). It does not depend on the distribution or the model.
+`LabMainView.initializeSimulation` draws the canvas background, the grid background (`fillGridBackground`), and the base
+layer (`LabBaseLayer`) once at the start, independent of the model. The checkerboard uses `drawCell` or
+`drawCellInnerCircle`, depending on the cell display mode.
 
-- Checkerboard: four colors by column and row parity (four grays in grayscale), drawn as shapes or inner circles by
-  the cell display mode, with the coordinate in each cell.
-- Painter test: cell *i* in row-major order shows the drawing variant *i* modulo 36 on a thin gray cell outline, with
-  the number of the variant below its center, so that the test works for every grid size and cell shape. The color
-  mode switches the fill, stroke, and accent colors to grays.
+In the painter test, cell *i* in row-major order shows the drawing variant *i* modulo 36 on a thin gray cell outline, so
+that the test works for every grid size and cell shape:
 
 | Number  | Variant                                                                                                 |
 |---------|---------------------------------------------------------------------------------------------------------|
@@ -121,70 +116,51 @@ The texts and numbers need the cell font and the emojis the emoji font; both fon
 so the emojis also show from which edge length the cell display mode `EMOJI` of other simulations draws emojis. The
 painter test is a visual check that complements `FXGridCanvasPainterTest`.
 
-The checkbox "Cell text" (`LabCellText`) switches off the coordinates of the checkerboard and the variant numbers of
-the painter test, because text is the largest drawing cost on the FX thread. The variants 25, 26, 34, and 35, which test
-the text methods, and the texts of the dynamic layer stay.
+The checkbox "Cell text" (`LabCellText`) exists because text is the largest drawing cost on the FX thread. The variants
+25, 26, 34, and 35, which test the text methods, and the texts of the dynamic layer stay without it.
 
-The checkbox "Grid background" (`LabGridBackground`) switches off the grid background in both color modes and for all
-base layers. Then the black canvas is visible in the gaps at grid edges without wrapping (triangle and hexagon cells),
-between the circles of the circle display modes, and in the base layer "None". The dark numbers, strokes, and texts that
-the painter test draws directly on the background are hard or impossible to see on black.
+The checkbox "Grid background" (`LabGridBackground`) applies to both color modes and all base layers.
 
-The base layer "None" draws nothing on the canvas and grid background, so that the dynamic layer and the overlay can be
-tested alone and the duration of a start contains no drawing time.
+With the base layer "None", the dynamic layer and the overlay can be tested alone, and the duration of a start contains
+no drawing time.
 
 ## Simulation
 
-- Start creates the grid. The dynamic layer fills the highlighted cells in translucent red.
-- Steps leave all cells unchanged. The termination condition is always fulfilled, so the simulation pauses after each
-  step while the termination check of the control panel is active.
-- The step duration starts at its minimum.
+- The dynamic layer shows the highlighted cells and the neighborhood highlights, the overlay the selected cell and the
+  hover drawings.
+- `LabStepLogic` copies the highlighted cells unchanged, and `LabTerminationCondition` is always fulfilled.
+- `ControlViewModel.createWithMinStepDuration` sets the initial step duration.
 - The observation panel shows the number of highlighted and normal cells with their extrema and a chart of the
-  highlighted cells.
-- In edit mode, the action "Switch cell" switches the selected cell between normal and highlighted.
+  highlighted cells (`LabStatistics`).
+- `LabUserAction` implements the edit action "Switch cell".
 
-The colored border around the canvas comes from `lab.css`, which overrides the shared border of `scene.css`. It shows
-one color gradient per blocked side; a wrapped side has no border.
+The colored border around the canvas comes from `lab.css`, which overrides the shared border of `scene.css` with one
+color gradient per side.
 
-With triangle and hexagon cells, the base and dynamic layers repeat the cells of the opposite side in the gaps at
-wrapping edges (`GridCanvasGeometry.computeRepeatedCoordinates`). The overlay is not repeated. In the painter test, the
-variants 26 to 30 and the variant numbers are missing in the repeated cells, because they are drawn at canvas positions.
+The base and dynamic layers repeat the cells of the opposite side in the gaps at wrapping edges
+(`GridCanvasGeometry.computeRepeatedCoordinates`); the overlay is not repeated. In the painter test, the variants 26 to
+30 and the variant numbers are missing in the repeated cells, because they are drawn at canvas positions.
 
 ## Mouse
 
-On hover, after the start and except during batch runs:
+The hover drawings compare two methods of `GridCanvasGeometry`: the red outline shows the result of
+`estimateGridCoordinate`, the dark slate blue bounding box the result of `fromCanvasPosition`.
 
-- red outline: the estimated cell (`GridCanvasGeometry.estimateGridCoordinate`),
-- dark slate blue bounding box: the exact cell (`GridCanvasGeometry.fromCanvasPosition`),
-- green dot: the mouse position.
+The tooltip is the one shared by all simulations (`CellTooltip`). Its ring distance comes from the radius rings of
+`LabNeighborhoodHighlights` (`findRingRadius`) up to `RING_MAX_RADIUS`. The coordinate difference is
+`GridCoordinate.offsetTo`; `GridOffset.manhattanLength()` and `euclideanLength()` are not shown, because they are
+meaningful only for squares.
 
-While the simulation is paused, canceled, or finished and the edit mode is inactive, the tooltip shared by all
-simulations (`CellTooltip`) shows for each cell:
+`LabNeighborhoodHighlights` also provides the data of the highlights of a selected cell:
 
-- the name of the entity,
-- while a cell is selected, the ring distance from the selected cell and the coordinate difference (for example,
-  `Ring: 2, dx/dy: [+1, -1]`). The ring distance comes from the radius rings of `LabNeighborhoodHighlights`
-  (`findRingRadius`) and follows the neighborhood mode and edge behavior; beyond the largest ring (radius 5), it shows
-  `> 5`. The coordinate difference is `GridCoordinate.offsetTo` and is no distance; `GridOffset.manhattanLength()` and
-  `euclideanLength()` are not shown, because they are meaningful only for squares.
-
-A click selects a cell as in the other simulations, while the simulation is paused, canceled, or finished. The
-observation panel shows the cell, and the canvas shows the neighborhood of the cell for the configured neighborhood
-mode and edge behavior. A second click on the same cell keeps the selection; the control buttons clear it.
-
-| Highlight                  | Meaning                                                                                                                  |
-|----------------------------|--------------------------------------------------------------------------------------------------------------------------|
-| Rosy brown outer circle    | Selected cell                                                                                                            |
-| Gold / tomato inner circle | Cells of the radius ring 5 / 3; the stroke width grows with the number of cells of the previous ring that reach the cell |
-| Orange outline             | Valid neighbor coordinates within radius 2, without edge behavior                                                        |
-| Yellow fill                | Direct neighbor connected by an edge (`CellNeighborWithEdgeBehavior.isEdgeConnection()`)                                 |
-| Smaller goldenrod fill     | Direct neighbor connected by a vertex (`isVertexConnection()`); with wrapping on small grids, a cell may show both       |
-| Arrows                     | The directions of the direct neighbors from the selected cell                                                            |
-| Dark orange outline        | Edge behavior result `VALID`                                                                                             |
-| Dark red outline           | Edge behavior result `WRAPPED`                                                                                           |
-| Dark red fill              | Edge behavior result `BLOCKED`                                                                                           |
-
-`ABSORBED` results are not drawn.
+| Highlight                       | Source                                                                                           |
+|---------------------------------|--------------------------------------------------------------------------------------------------|
+| Gold / tomato inner circle      | `CellNeighborhoods.cellsByRadiusRings`; stroke width by `RadiusRingCell.reachedFromPreviousRing` |
+| Orange outline                  | `CellNeighborhoods.neighborCoordinatesWithinRadius`, without edge behavior                       |
+| Yellow / smaller goldenrod fill | `CellNeighborWithEdgeBehavior.isEdgeConnection` / `isVertexConnection`                           |
+| Arrows                          | `CellNeighborWithEdgeBehavior.direction`                                                         |
+| Dark orange / dark red outline  | `EdgeBehaviorResult` with the action `VALID` / `WRAPPED`                                         |
+| Dark red fill                   | `EdgeBehaviorResult` with the action `BLOCKED`; `ABSORBED` is not drawn                          |
 
 ## Large Grids
 
@@ -223,9 +199,3 @@ corresponding lab feature.
   `drawPolygon`, `drawPolyline`, `drawPixelDirect`, `drawPixelRect`, and `drawCircle`
 - `FXPaintFactory.createHorizontalGradient`, `createVerticalGradient`, and `createRadialGradient`
 - `FXComponentFactory.createHBox` and `createLabeledIntIntervalSpinners`
-
-## Screenshots
-
-![Simulation lab - Hexagon](../../assets/screenshots/screenshot_lab_01.png)
-![Simulation lab - Triangle](../../assets/screenshots/screenshot_lab_02.png)
-![Simulation lab - Square](../../assets/screenshots/screenshot_lab_03.png)

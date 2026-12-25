@@ -106,11 +106,10 @@ final class SimulationTypeTest {
     }
 
     @Test
-    void testDocFileNameIsEmptyOnlyForSimulationLab() {
-        assertEquals(List.of(SimulationType.SIMULATION_LAB),
-                Arrays.stream(SimulationType.values())
-                        .filter(simulationType -> simulationType.docFileName().isEmpty())
-                        .toList());
+    void testDocFileNameIsPresentForAllTypes() {
+        for (SimulationType simulationType : SimulationType.values()) {
+            assertTrue(simulationType.docFileName().isPresent(), simulationType.name());
+        }
     }
 
     @Test

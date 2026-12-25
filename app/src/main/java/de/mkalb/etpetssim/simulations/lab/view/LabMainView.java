@@ -526,8 +526,7 @@ public final class LabMainView
 
     /**
      * Draws a direct neighbor of the selected cell by its connection type: a neighbor connected by an edge is filled
-     * completely, a neighbor connected by a vertex in a smaller, darker shape; a neighbor that is connected in both
-     * ways (possible with wrapping on small grids) shows both.
+     * completely, a neighbor connected by a vertex in a smaller, darker shape.
      *
      * @param neighborCoordinate the coordinate of the neighbor within the grid
      * @param neighborCells      the neighbor relations of the selected cell to this coordinate
