@@ -1,6 +1,6 @@
 ---
 name: per-simulation-docs
-description: 'Generate or refresh the user-facing Markdown page for one named simulation in docs/simulations from its Java implementation and en_US localization bundle. By default it updates an existing page in place; the optional second argument "regenerate" rewrites the page from scratch without reading the existing simulation docs. Invoke explicitly to document a specific simulation, such as Wa-Tor, Conway, Forest-fire, Langton, Sugarscape, Snake, Extraterrestrial pets, or Rebounding.'
+description: 'Generate or refresh the user-facing Markdown page for one named simulation in docs/simulations from its Java implementation and en_US localization bundle. By default it updates an existing page in place; the optional second argument "regenerate" rewrites the page from scratch without reading the existing simulation docs. Invoke explicitly to document a specific simulation, such as Wa-Tor, Conway, Forest-fire, Langton, Sugarscape, Snake, Extraterrestrial pets, Rebounding, or the Simulation lab.'
 argument-hint: "<simulation-name> [regenerate]"
 disable-model-invocation: true
 context: fork
@@ -72,8 +72,19 @@ Always use this short package name, never a CLI alias or hyphenated variant
 (e.g. `etpets`, not `et-pets`). Do not infer the package name from the enum
 constant name or display title.
 
-Exclusion: `SIMULATION_LAB` (`lab`, a development showcase) is **not**
-documentable. If asked for it, say so and stop.
+### Development tools
+
+A `SimulationType` constant without a category (`null`) is a development tool,
+and its document is maintained by hand. These rules take precedence over all
+other rules of this skill:
+
+- Only the update mode is allowed. Stop and say so, without changing or deleting
+  a file, if `regenerate` is requested or the document does not exist.
+- Omit the **Category** line, and skip the check of the `README.md` simulation
+  table.
+- Keep additional sections, descriptions of UI markers, longer explanations of
+  controls, and a list of fewer than five rule bullets. Check their facts
+  against the code that implements them, in any layer.
 
 ## 2. Gather the facts
 
@@ -210,10 +221,9 @@ many files in one shell command.
   blockquote in the `## Category and grid` section of the knowledge file; a
   list item there is not a category note. Omit the paragraph when the
   knowledge file contains no such blockquote.
-- **Screenshot:** look for the file `assets/screenshots/screenshot_<package>_01.png`
-  (always the `_01` variant, e.g. `screenshot_wator_01.png`). If it does not
-  exist, omit the Screenshot section rather than linking a missing file. Do not
-  pick a different number.
+- **Screenshots:** list all files `assets/screenshots/screenshot_<package>_<NN>.png`
+  (e.g. `screenshot_wator_01.png`) and include every one of them, sorted by
+  number. If there is none, omit the Screenshot section.
 
 Translate everything into **plain, user-facing language**. Do not expose class
 names, MVVM layers, or implementation details in the document.
@@ -401,8 +411,11 @@ prose**:
   describe UI markers that are not entities, such as the selected-cell marker.
   Do not use hex color codes, descriptor IDs, localization keys, or Java type
   names.
-- Use the screenshot path relative to `docs/simulations/`, i.e.
-  `../../assets/screenshots/screenshot_<package>_01.png`.
+- Use the screenshot paths relative to `docs/simulations/`, i.e.
+  `../../assets/screenshots/screenshot_<package>_<NN>.png`. The alt text of a
+  single screenshot is `<Display title> screenshot`. For several screenshots,
+  name the section "Screenshots", number the alt texts from 1 in their order
+  (e.g. `Simulation lab screenshot 2`), and separate the images by blank lines.
 
 ## 5. Validate
 
@@ -428,7 +441,8 @@ Before reporting completion, validate the finished document:
   `.description` values,
 - conditional sections and paragraphs (category note, display paragraph,
   layer paragraph) match
-  the current sources, and every local image link points to an existing file,
+  the current sources, every local image link points to an existing file, and
+  every screenshot of the simulation is included in the order of the numbers,
 - every entry of the knowledge file, if it exists, was checked against the
   current sources: current entries are used, with fixed wording taken over
   verbatim, and every outdated or unusable entry is collected for the report,
@@ -462,6 +476,6 @@ After validation, report completion:
   link.
 - Report a missing or incorrect doc file name in `SimulationType`; the header
   link to the manual uses it, and `SimulationTypeTest` fails without it.
-- If a screenshot was missing, note that the Screenshot section was omitted.
+- If there was no screenshot, note that the Screenshot section was omitted.
 - If the `simulation.<name>.url` value was empty, omit the **References**
   section entirely (do not leave an empty heading) and note this in your reply.

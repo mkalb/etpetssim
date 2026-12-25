@@ -7,14 +7,16 @@
 ## Goal
 
 The Simulation lab is a development tool and a visual test bench for the engine and the drawing toolkit of `ui`; it is
-hidden from the start screen. Details are in `docs/development/simulation-lab.md`.
+hidden from the start screen. `docs/simulations/lab.md` describes its operation, `docs/development/simulation-lab.md`
+the technical details.
 
 It is also the tool for performance measurements of the engine and the drawing on large grids, as in #139 and #153.
 
 ## Current state
 
-State after #139 and #153. `docs/development/simulation-lab.md` describes the configuration, the grid models, the
-distributions, the patterns, the base layers, the mouse, the large grids, and the methods used only by the lab.
+State after #139 and #153. `docs/simulations/lab.md` describes the configuration, the base layers, the mouse, and the
+highlights; `docs/development/simulation-lab.md` describes the implementation, the grid models, the large grids, and the
+methods used only by the lab.
 
 - #139 handled all improvements of its review itself and created no follow-up issues except #153.
 - `MainViewModel` logs the duration of the simulation manager construction (`managerDurationMillis`) for all

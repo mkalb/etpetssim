@@ -138,7 +138,7 @@ public enum SimulationType {
             "simulation.lab.title",
             "simulation.lab.subtitle",
             "simulation.lab.url",
-            "",
+            "lab.md",
             "lab.css",
             List.of("simulationlab", "lab")
     );
