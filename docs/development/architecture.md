@@ -91,5 +91,5 @@ Two packages have a special role:
 
 - `simulations.core`: shared simulation infrastructure, organized in the same sub-packages `model`, `shared`,
   `viewmodel`, and `view`; a second table in "Allowed Dependencies" lists their dependencies.
-- `lab`: development showcase with the regular structure, hidden from the start screen
+- `lab`: development tool with the regular structure, hidden from the start screen
   ([`simulation-lab.md`](simulation-lab.md)).

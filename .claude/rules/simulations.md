@@ -22,7 +22,7 @@ simulation-specific part; `engine.model` is the generic grid model (`GridModel` 
 
 Special case:
 
-- `lab`: development showcase with the regular structure, hidden from the start screen; its steps change no cells
+- `lab`: development tool with the regular structure, hidden from the start screen; its steps change no cells
   (`docs/development/simulation-lab.md`)
 
 ## Package Isolation

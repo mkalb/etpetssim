@@ -14,9 +14,9 @@ It is also the tool for performance measurements of the engine and the drawing o
 
 ## Current state
 
-State after #139 and #153. `docs/simulations/lab.md` describes the configuration, the base layers, the mouse, and the
-highlights; `docs/development/simulation-lab.md` describes the implementation, the grid models, the large grids, and the
-methods used only by the lab.
+`docs/simulations/lab.md` describes the configuration, the base layers, the mouse, and the highlights;
+`docs/development/simulation-lab.md` describes the implementation, the grid models, the large grids, and the methods
+used only by the lab.
 
 - #139 handled all improvements of its review itself and created no follow-up issues except #153.
 - `MainViewModel` logs the duration of the simulation manager construction (`managerDurationMillis`) for all

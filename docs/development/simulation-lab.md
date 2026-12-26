@@ -33,10 +33,10 @@ The grid model selection (`LabGridModelType`) chooses the `WritableGridModel` im
 compared for every distribution and grid size; the highlighted cells are the same for the same seed. "Sparse" is the
 default.
 
-| Grid model | Class             | Storage                             | Used by                                                 |
-|------------|-------------------|-------------------------------------|---------------------------------------------------------|
-| Sparse     | `SparseGridModel` | `HashMap` of the non-`NORMAL` cells | Conway, Extraterrestrial pets, Rebounding, Snake, Sugar |
-| Array      | `ArrayGridModel`  | one entity reference per cell       | Forest, Wa-Tor, Langton's terrain                       |
+| Grid model | Class             | Storage                             | Used by                                                                 |
+|------------|-------------------|-------------------------------------|-------------------------------------------------------------------------|
+| Sparse     | `SparseGridModel` | `HashMap` of the non-`NORMAL` cells | Conway, Extraterrestrial pets, Rebounding, Snake, Sugar, Langton's ants |
+| Array      | `ArrayGridModel`  | one entity reference per cell       | Forest, Wa-Tor, Langton's terrain                                       |
 
 ## Distributions
 
@@ -182,8 +182,8 @@ before a simulation meets them. Expected limits are findings, not bugs:
 
 ## Methods Used Only by the Lab
 
-In main code, these methods are used only by the lab. They are not dead code; remove them only together with the
-corresponding lab feature.
+Outside their own class, main code uses these methods only in the lab. They are not dead code; when the corresponding
+lab feature is removed, remove only those that their own class does not use either.
 
 - `GridStructure.coordinatesStream`
 - `GridCoordinate.offsetTo`
@@ -198,4 +198,3 @@ corresponding lab feature.
   `drawTriangleMatchingCellWidth`, `drawHexagonMatchingCellWidth`, `drawCellFrameSegment`, `drawCenteredTextAt`,
   `drawPolygon`, `drawPolyline`, `drawPixelDirect`, `drawPixelRect`, and `drawCircle`
 - `FXPaintFactory.createHorizontalGradient`, `createVerticalGradient`, and `createRadialGradient`
-- `FXComponentFactory.createHBox` and `createLabeledIntIntervalSpinners`

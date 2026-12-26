@@ -19,7 +19,8 @@ change of the cell shape, the user has to adjust the edge length to get a simila
 - `cellEdgeLength` is a `double` in the `*Config` records, in `GridCanvasGeometry`, and in `FXGridCanvasPainter`. Only
   the slider rounds it to whole numbers (`InputDoubleIntRangeProperty.adjustValue(..)`).
 - `GridCanvasGeometry` accepts edge lengths from 1 to 1024.
-- The slider ranges from 1 to 50 in most simulations, from 10 to 50 in ET Pets, and from 1 to 1000 in the Simulation lab.
+- The slider ranges from 1 to 50 in most simulations, from 10 to 50 in ET Pets, and from 1 to 1000 in the Simulation
+  lab.
 
 ## Comparison
 
