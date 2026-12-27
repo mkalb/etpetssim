@@ -28,7 +28,12 @@ public enum CellDisplayMode {
     /**
      * Draws a single emoji character in the cell.
      */
-    EMOJI("celldisplaymode.emoji");
+    EMOJI("celldisplaymode.emoji"),
+
+    /**
+     * Draws a symbol of filled polygons in the cell.
+     */
+    SYMBOL("celldisplaymode.symbol");
 
     private final String resourceKey;
 
@@ -62,7 +67,7 @@ public enum CellDisplayMode {
     public boolean hasBorder() {
         return switch (this) {
             case SHAPE_BORDERED, CIRCLE_BORDERED -> true;
-            case SHAPE, CIRCLE, EMOJI -> false;
+            case SHAPE, CIRCLE, EMOJI, SYMBOL -> false;
         };
     }
 

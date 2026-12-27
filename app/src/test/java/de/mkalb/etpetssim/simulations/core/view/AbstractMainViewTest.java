@@ -910,6 +910,29 @@ final class AbstractMainViewTest {
         });
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "TRIANGLE, 18.0, SYMBOL",
+            "TRIANGLE, 17.0, CIRCLE",
+            "TRIANGLE, 3.0, SHAPE",
+            "SQUARE, 10.0, SYMBOL",
+            "SQUARE, 9.0, CIRCLE",
+            "SQUARE, 2.0, CIRCLE",
+            "SQUARE, 1.0, SHAPE",
+            "HEXAGON, 6.0, SYMBOL",
+            "HEXAGON, 5.0, CIRCLE",
+            "HEXAGON, 1.0, SHAPE"
+    })
+    void testResolveCellDisplayModeForSymbol(CellShape cellShape, double edgeLength, CellDisplayMode expectedMode) {
+        CellDimension cellDimension = GridCanvasGeometry.computeCellDimension(edgeLength, cellShape);
+        FXTestSupport.runAndWait(() -> {
+            AbstractMainView<?, ?, ?, ?, ?, ?, ?, ?> view = createMainView();
+
+            assertEquals(expectedMode, view.resolveCellDisplayMode(CellDisplayMode.SYMBOL, cellDimension));
+            view.shutdownSimulation();
+        });
+    }
+
     @Test
     void testResolveCellDisplayModeKeepsEmojiWithEmojiFont() {
         CellDimension cellDimension = GridCanvasGeometry.computeCellDimension(1.0d, CellShape.SQUARE);

@@ -34,12 +34,14 @@ the adjacent cells of the opposite side; these repeated cells cannot be selected
 ## Entities
 
 - **Empty:** ground without a tree, where a new tree can grow; shown as the very dark brown background of the grid.
-- **Tree:** a living tree that can catch fire; shown in sea green, or as the 🌲 emoji in the **Emoji** display mode.
+- **Tree:** a living tree that can catch fire; shown in sea green, as the 🌲 emoji in the **Emoji** display mode, or
+  with a sea green crown and a brown trunk in the **Symbol** display mode.
 - **Burning tree:** a tree on fire that sets its neighboring trees on fire and is gone after one step; shown in gold,
-  with an orange-red border in the bordered display modes, or as the 🔥 emoji in the **Emoji** display mode.
+  with an orange-red border in the bordered display modes, as the 🔥 emoji in the **Emoji** display mode, or as a
+  charred tree in gold and orange-red flames in the **Symbol** display mode.
 
 Depending on the **Cell display** setting, trees and burning trees fill the whole cell shape, with or without a border,
-or are drawn as an inner circle with a border or as an emoji.
+or are drawn as an inner circle with a border, as an emoji, or as a symbol.
 
 ## Interactive editing
 
@@ -60,7 +62,7 @@ of the grid.
 ### Layout
 
 **Cell edge length** (1 to 50 pixels, default 6) sets the size of each cell on the screen. **Cell display**
-(Bordered inner circle (default), Shape, Bordered shape, Emoji) sets how the cells are drawn.
+(Bordered inner circle (default), Shape, Bordered shape, Emoji, Symbol) sets how the cells are drawn.
 
 ### Initialization
 

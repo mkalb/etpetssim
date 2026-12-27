@@ -122,6 +122,11 @@ public abstract class AbstractMainView<
     private static final double MIN_CELL_FONT_SIZE = 7.0d;
     private static final double MIN_EMOJI_FONT_SIZE = 5.0d;
     private static final double MIN_CIRCLE_INNER_RADIUS = 1.0d;
+    /**
+     * The minimum inner radius of a cell in pixels for a symbol; in smaller cells, the symbol would be hard to
+     * recognize.
+     */
+    private static final double MIN_SYMBOL_INNER_RADIUS = 5.0d;
     private static final double MIN_CIRCLE_STROKE_LINE_WIDTH = 0.5d;
     private static final double INITIAL_OBSERVATION_WIDTH = 460.0d;
     private static final Color SKIP_OVERLAY_TEXT_COLOR = FXPaintFactory.adjustColorAlpha(FXPaintFactory.BORDER_COLOR,
@@ -617,8 +622,9 @@ public abstract class AbstractMainView<
      * Resolves the cell display mode that keeps the entities visible at the current cell size.
      *
      * <p>{@link CellDisplayMode#EMOJI} falls back to {@link CellDisplayMode#CIRCLE} when {@link #cellEmojiFont} is
-     * {@code null}. The circle modes fall back to the matching shape modes when the inner circle of a cell is too small
-     * to be visible. Must be called after the painters are created, e.g., in {@code initializeSimulation(..)}.
+     * {@code null}, and {@link CellDisplayMode#SYMBOL} when a cell is too small for a recognizable symbol. The circle
+     * modes fall back to the matching shape modes when the inner circle of a cell is too small to be visible. Must be
+     * called after the painters are created, e.g., in {@code initializeSimulation(..)}.
      *
      * @param cellDisplayMode the cell display mode of the config
      * @param cellDimension   the dimension of the cells
@@ -626,15 +632,19 @@ public abstract class AbstractMainView<
      */
     protected final CellDisplayMode resolveCellDisplayMode(CellDisplayMode cellDisplayMode,
                                                            CellDimension cellDimension) {
-        CellDisplayMode mode = ((cellDisplayMode == CellDisplayMode.EMOJI) && (cellEmojiFont == null))
-                ? CellDisplayMode.CIRCLE : cellDisplayMode;
+        CellDisplayMode mode = switch (cellDisplayMode) {
+            case EMOJI -> (cellEmojiFont == null) ? CellDisplayMode.CIRCLE : cellDisplayMode;
+            case SYMBOL -> (cellDimension.innerRadius() < MIN_SYMBOL_INNER_RADIUS)
+                    ? CellDisplayMode.CIRCLE : cellDisplayMode;
+            case SHAPE, SHAPE_BORDERED, CIRCLE, CIRCLE_BORDERED -> cellDisplayMode;
+        };
         if (isInnerCircleVisible(cellDimension)) {
             return mode;
         }
         return switch (mode) {
             case CIRCLE -> CellDisplayMode.SHAPE;
             case CIRCLE_BORDERED -> CellDisplayMode.SHAPE_BORDERED;
-            case SHAPE, SHAPE_BORDERED, EMOJI -> mode;
+            case SHAPE, SHAPE_BORDERED, EMOJI, SYMBOL -> mode;
         };
     }
 

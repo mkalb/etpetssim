@@ -104,7 +104,10 @@ final class LabConfigTest {
 
     @Test
     void testIsValidRejectsUnsupportedCellDisplayMode() {
-        assertFalse(isValidWith(v -> v.cellDisplayMode = CellDisplayMode.EMOJI));
+        assertAll(
+                () -> assertFalse(isValidWith(v -> v.cellDisplayMode = CellDisplayMode.EMOJI)),
+                () -> assertFalse(isValidWith(v -> v.cellDisplayMode = CellDisplayMode.SYMBOL))
+        );
     }
 
     @Test

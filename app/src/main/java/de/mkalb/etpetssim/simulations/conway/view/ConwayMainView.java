@@ -109,7 +109,7 @@ public final class ConwayMainView
                             null,
                             NO_STROKE_LINE_WIDTH,
                             StrokeType.INSIDE);
-            case CIRCLE_BORDERED, EMOJI -> throw new IllegalArgumentException(
+            case CIRCLE_BORDERED, EMOJI, SYMBOL -> throw new IllegalArgumentException(
                     "cellDisplayMode must be SHAPE, SHAPE_BORDERED, or CIRCLE, but was: "
                             + config.cellDisplayMode());
         };

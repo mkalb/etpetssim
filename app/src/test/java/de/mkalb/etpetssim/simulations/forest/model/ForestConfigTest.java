@@ -52,6 +52,11 @@ final class ForestConfigTest {
     }
 
     @Test
+    void testIsValidAcceptsSymbolCellDisplayMode() {
+        assertTrue(isValidWith(v -> v.cellDisplayMode = CellDisplayMode.SYMBOL));
+    }
+
+    @Test
     void testIsValidAcceptsBoundaryValues() {
         assertAll(
                 () -> assertTrue(isValidWith(v -> v.treeDensity = TREE_DENSITY_MIN)),

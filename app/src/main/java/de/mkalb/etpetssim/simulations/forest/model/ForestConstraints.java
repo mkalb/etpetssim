@@ -39,7 +39,8 @@ public final class ForestConstraints {
             CellDisplayMode.SHAPE,
             CellDisplayMode.SHAPE_BORDERED,
             CellDisplayMode.CIRCLE_BORDERED,
-            CellDisplayMode.EMOJI);
+            CellDisplayMode.EMOJI,
+            CellDisplayMode.SYMBOL);
 
     // Initialization
     public static final String SEED_DEFAULT = "";

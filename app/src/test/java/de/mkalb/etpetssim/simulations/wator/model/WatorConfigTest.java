@@ -130,6 +130,11 @@ final class WatorConfigTest {
     }
 
     @Test
+    void testIsValidRejectsUnsupportedCellDisplayMode() {
+        assertFalse(isValidWith(v -> v.cellDisplayMode = CellDisplayMode.SYMBOL));
+    }
+
+    @Test
     void testIsValidRejectsFishPercentOutsideRange() {
         assertAll(
                 () -> assertFalse(isValidWith(v -> v.fishPercent = Math.nextDown(FISH_PERCENT_MIN))),

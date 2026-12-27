@@ -26,6 +26,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -75,6 +77,16 @@ final class FXGridCanvasPainterTest {
 
     private static Color snapshotColorAt(Canvas canvas, int x, int y) {
         return createSnapshotReader(canvas).getColor(x, y);
+    }
+
+    private static Color snapshotColorInCell(FXGridCanvasPainter painter, GridCoordinate coordinate,
+                                             double normalizedX, double normalizedY) {
+        Point2D center = GridCanvasGeometry.computeCellCenter(coordinate, painter.cellDimension(),
+                painter.gridStructure().cellShape());
+        double innerRadius = painter.cellDimension().innerRadius();
+        return snapshotColorAt(painter.canvas(),
+                Math.toIntExact(Math.round(center.getX() + (normalizedX * innerRadius))),
+                Math.toIntExact(Math.round(center.getY() + (normalizedY * innerRadius))));
     }
 
     private static boolean isPaintedAt(Canvas canvas, int x, int y) {
@@ -650,6 +662,32 @@ final class FXGridCanvasPainterTest {
         });
     }
 
+    @ParameterizedTest
+    @CsvSource({"TRIANGLE, 40, 1", "TRIANGLE, 40, 2", "SQUARE, 30, 1", "HEXAGON, 20, 1", "HEXAGON, 20, 2"})
+    void testDrawPolygonShapeInCell(CellShape cellShape, double edgeLength, int x) {
+        FXTestSupport.runAndWait(() -> {
+            Canvas canvas = new Canvas(CANVAS_SIZE, CANVAS_SIZE);
+            FXGridCanvasPainter painter = new FXGridCanvasPainter(canvas, createStructure(cellShape), edgeLength);
+            GridCoordinate coordinate = new GridCoordinate(x, 1);
+            PolygonShape shape = new PolygonShape(List.of(
+                    PolygonShape.Part.of(Color.RED, -0.8d, -0.8d, 0.8d, -0.8d, 0.8d, 0.4d, -0.8d, 0.4d),
+                    PolygonShape.Part.of(Color.BLUE, -0.4d, -0.4d, 0.4d, -0.4d, 0.4d, 0.4d, -0.4d, 0.4d)));
+
+            painter.drawPolygonShapeInCell(coordinate, shape);
+
+            assertAll(
+                    () -> assertEquals(Color.BLUE, snapshotColorInCell(painter, coordinate, 0.0d, 0.0d)),
+                    () -> assertEquals(Color.RED, snapshotColorInCell(painter, coordinate, 0.0d, -0.6d)),
+                    () -> assertEquals(Color.RED, snapshotColorInCell(painter, coordinate, -0.6d, 0.0d)),
+                    () -> assertEquals(Color.RED, snapshotColorInCell(painter, coordinate, 0.6d, 0.0d)),
+                    () -> assertEquals(Color.TRANSPARENT, snapshotColorInCell(painter, coordinate, -1.0d, 0.0d)),
+                    () -> assertEquals(Color.TRANSPARENT, snapshotColorInCell(painter, coordinate, 1.0d, 0.0d)),
+                    () -> assertEquals(Color.TRANSPARENT, snapshotColorInCell(painter, coordinate, 0.0d, -1.0d)),
+                    () -> assertEquals(Color.TRANSPARENT, snapshotColorInCell(painter, coordinate, 0.0d, 0.6d))
+            );
+        });
+    }
+
     @SuppressWarnings("TestMethodWithoutAssertion")
     @Test
     void testDrawRectangle() {
@@ -975,6 +1013,7 @@ final class FXGridCanvasPainterTest {
         OUTER_CIRCLE,
         TRIANGLE,
         HEXAGON,
+        POLYGON_SHAPE,
         CENTERED_TEXT;
 
         private void draw(FXGridCanvasPainter painter, GridCoordinate coordinate) {
@@ -990,6 +1029,8 @@ final class FXGridCanvasPainterTest {
                         painter.drawCellOuterCircle(coordinate, Color.RED, null, 0.0d, StrokeType.CENTERED);
                 case TRIANGLE -> painter.drawTriangle(coordinate, EDGE_LENGTH, Color.RED, null, 0.0d);
                 case HEXAGON -> painter.drawHexagon(coordinate, EDGE_LENGTH, Color.RED, null, 0.0d);
+                case POLYGON_SHAPE -> painter.drawPolygonShapeInCell(coordinate, new PolygonShape(List.of(
+                        PolygonShape.Part.of(Color.RED, -1.0d, -1.0d, 1.0d, -1.0d, 1.0d, 1.0d, -1.0d, 1.0d))));
                 case CENTERED_TEXT ->
                         painter.drawCenteredTextInCell(coordinate, "MMMM", Color.RED, Font.font("System", 12.0d));
             }

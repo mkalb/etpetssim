@@ -71,7 +71,8 @@ final class ReboundingConfigTest {
     void testIsValidRejectsUnsupportedCellDisplayMode() {
         assertAll(
                 () -> assertFalse(isValidWith(v -> v.cellDisplayMode = CellDisplayMode.SHAPE_BORDERED)),
-                () -> assertFalse(isValidWith(v -> v.cellDisplayMode = CellDisplayMode.EMOJI))
+                () -> assertFalse(isValidWith(v -> v.cellDisplayMode = CellDisplayMode.EMOJI)),
+                () -> assertFalse(isValidWith(v -> v.cellDisplayMode = CellDisplayMode.SYMBOL))
         );
     }
 
