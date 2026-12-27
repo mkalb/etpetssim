@@ -9,5 +9,6 @@
 *.bat           text eol=crlf
 
 # Binary files should be left untouched
+*.ico           binary
 *.jar           binary
 *.png           binary

@@ -1,8 +1,8 @@
 # Development Setup
 
 IntelliJ IDEA is the recommended IDE and the maintainer's development environment. VS Code, Claude Code, and GitHub
-Copilot are used as well. This guide describes the prerequisites that apply to every environment and the setup of each
-tool.
+Copilot are used as well. This guide describes the prerequisites that apply to every environment, the setup of each
+tool, and the creation of the application icon files.
 
 ## Common Prerequisites
 
@@ -161,3 +161,29 @@ The repository also provides the configuration for GitHub Copilot in IntelliJ ID
 - `.github/copilot-instructions.md`: points to `AGENTS.md`, which Copilot in IntelliJ IDEA does not load by itself.
 - `.github/instructions`: reference files for IntelliJ IDEA that point to the rules in `.claude/rules`.
 - `.claude/skills`: Copilot reads the same agent skills as Claude Code.
+
+## Application Icon
+
+The SVG files in `assets/icon` are the sources of the application icon. After changing one, recreate the files derived
+from it:
+
+| Size                  | SVG source        | PNG                                                      |
+|-----------------------|-------------------|----------------------------------------------------------|
+| 16 px                 | `etpetssim16.svg` | `etpetssim16.png` in `app/src/main/resources/images`     |
+| 20, 24, 32, 40, 48 px | `etpetssim32.svg` | `etpetssim<size>.png` in `app/src/main/resources/images` |
+| 64, 128 px            | `etpetssim.svg`   | `etpetssim<size>.png` in `app/src/main/resources/images` |
+| 256 px                | `etpetssim.svg`   | `etpetssim256.png` in `assets/icon`; not used by the app |
+
+`assets/icon/etpetssim.ico` is the icon for Windows launchers and contains the PNGs of 16, 24, 32, 48, and 256 px.
+
+1. Export the PNGs with the command line of [Inkscape](https://inkscape.org) as 8-bit RGBA, which Windows expects in ICO
+   files. Inkscape copies the metadata of the SVG file (e.g., title and author) into the PNG. For example:
+
+   ```text
+   inkscape assets/icon/etpetssim.svg --export-type=png --export-area-page --export-width=256 --export-height=256 --export-png-color-mode=RGBA_8 --export-filename=etpetssim256.png
+   ```
+
+2. Pack the five PNGs unchanged into the ICO file: the ICO header, one directory entry per image, and the PNG data.
+
+The PowerShell scripts for these steps are rarely needed and therefore not committed; they are in a
+[comment on issue #271](https://github.com/mkalb/etpetssim/issues/271#issuecomment-8129225043).
