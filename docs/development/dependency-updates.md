@@ -52,7 +52,6 @@ Java version references:
 - `.github/workflows/ci.yml` and `.github/workflows/release.yml`: `java-version` and the name of the step that sets up
   the JDK. First check that the configured `distribution` (e.g., `corretto` or `temurin`) offers the new version for
   Windows x64 and Linux x64.
-- `.github/release-notes-header.md`: the Java runtime that the application requires.
 - `docs/development/continuous-integration.md`: the JDK in "Jobs".
 - `AGENTS.md`: introduction and "Platform Baseline".
 - `.claude/rules/java.md`: modern Java APIs.
@@ -60,6 +59,8 @@ Java version references:
   single-file source programs. A new JDK may deprecate APIs these programs use; `app:skillTest` covers them.
 - `README.md`: badge, Prerequisites (toolchain and upper bound of the range for running Gradle), the runtime of the
   distribution ZIP, and the technology table.
+- `THIRD-PARTY-LICENSES`: version of the Java runtime and the link to its source code; after a change of the JDK
+  distribution in the workflows, also its vendor and project home page.
 - `docs/development/development-setup.md`: "Common Prerequisites" (Java for the Gradle Wrapper), "Manual Setup" of
   IntelliJ IDEA (Project SDK, Gradle), and "Claude Code" (Java for the skill scripts).
 - Local settings, which Git ignores, so that `git grep` does not find them: `.claude/settings.local.json` and
@@ -77,9 +78,10 @@ JavaFX version references:
 - `README.md`: badge and technology table.
 - `THIRD-PARTY-LICENSES`: version and the `<version>-ga` links to the source code and to `jpeg_fx.md`.
 
-The distribution ZIP ships the JavaFX JARs together with the license texts in `licenses`. For a new major version
-(e.g., 28), compare these texts and the notes on JavaFX in `THIRD-PARTY-LICENSES` (bundled native libraries) with the
-legal files of the new JavaFX release. Update and hotfix releases (e.g., 27.0.1 or 27.0.1.1) need no comparison.
+The app image and the distribution ZIP ship JavaFX together with the license texts in `licenses`. For a new major
+version (e.g., 28), compare these texts and the notes on JavaFX in `THIRD-PARTY-LICENSES` (bundled native libraries)
+with the legal files of the new JavaFX release. Update and hotfix releases (e.g., 27.0.1 or 27.0.1.1) need no
+comparison.
 
 ## Libraries and Plugins
 

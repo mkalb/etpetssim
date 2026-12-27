@@ -3,7 +3,7 @@
 This directory holds one optional knowledge file per simulation, `<package>.md`, named after the simulation package
 as in `docs/simulations` (e.g., `langton.md`). The `per-simulation-docs` skill reads it, in update and regenerate mode,
 as an additional source for `docs/simulations/<package>.md`. Unlike `docs/simulations`, this directory is not copied
-into the distribution ZIP.
+into the distribution or app image ZIPs.
 
 A knowledge file holds only what the code and the resource bundles do not contain, for example how the literature
 classifies the reference model, or background on it. Do not repeat facts that can be read from the code.

@@ -1,4 +1,5 @@
 import java.io.ByteArrayOutputStream
+import org.gradle.work.DisableCachingByDefault
 
 plugins {
     java
@@ -165,37 +166,46 @@ val rootDocumentFiles = files(
     rootProject.file("THIRD-PARTY-LICENSES")
 )
 
+// Files that the distribution ZIP and the app image ZIP ship in addition to the application.
+val additionalDistributionFiles: CopySpec = copySpec {
+    from(rootDocumentFiles)
+    // The simulation docs are a manual in the distribution only (not in the JAR).
+    from(rootProject.file("docs/simulations")) {
+        into("docs/simulations")
+    }
+    // Images referenced by relative links in README.md and docs/simulations/*.md.
+    from(rootProject.file("assets")) {
+        into("assets")
+    }
+    // License texts of the shipped third-party components (not in the JAR).
+    from(rootProject.file("licenses")) {
+        into("licenses")
+    }
+}
+
 distributions {
     main {
         distributionBaseName.set(baseName)
         contents {
-            from(rootDocumentFiles)
-            // The simulation docs are a manual in the distribution only (not in the JAR).
-            from(rootProject.file("docs/simulations")) {
-                into("docs/simulations")
-            }
-            // Images referenced by relative links in README.md and docs/simulations/*.md.
-            from(rootProject.file("assets")) {
-                into("assets")
-            }
-            // License texts of the shipped third-party components (not in the JAR).
-            from(rootProject.file("licenses")) {
-                into("licenses")
-            }
+            with(additionalDistributionFiles)
         }
     }
 }
 
+// Platform suffix of the ZIP names.
+val distributionPlatform: String = when (javafxPlatform) {
+    "win" -> "windows-x64"
+    "linux" -> "linux-x64"
+    "mac-aarch64" -> "macos-aarch64"
+    else -> throw GradleException("No distribution ZIP suffix for the JavaFX platform '$javafxPlatform'.")
+}
+
 // The distribution ZIP contains the JavaFX artifacts of the build platform, so it is built per platform, named with a
-// platform suffix, and contains only the start script of its platform. The macOS ZIP is not a supported distribution.
+// platform suffix, and contains only the start script of its platform. It requires an installed Java runtime, unlike
+// the app image ZIP. The macOS ZIP is not a supported distribution.
 tasks.distZip {
     val isWindows = javafxPlatform == "win"
-    archiveClassifier = when (javafxPlatform) {
-        "win" -> "windows-x64"
-        "linux" -> "linux-x64"
-        "mac-aarch64" -> "macos-aarch64"
-        else -> throw GradleException("No distribution ZIP suffix for the JavaFX platform '$javafxPlatform'.")
-    }
+    archiveClassifier = "$distributionPlatform-no-runtime"
     val otherStartScriptName = if (isWindows) baseName else "$baseName.bat"
     exclude { it.name == otherStartScriptName }
 }
@@ -290,10 +300,133 @@ val projectVersion: Provider<String> = gitOutput(
         "(shallow clones may lack tags). See docs/development/versioning-and-releases.md."
 ).map { deriveVersion(it) }
 
-// The version is applied to the archive tasks (jar, distZip, distTar) instead of project.version, because Gradle reads
-// project.version for every dependency resolution. This way only the archive tasks require Git.
+// The version is applied to the archive tasks (jar, distZip, distTar, appImageZip) instead of project.version, because
+// Gradle reads project.version for every dependency resolution. This way only these tasks and appImage require Git.
 tasks.withType<AbstractArchiveTask>().configureEach {
     archiveVersion = projectVersion
+}
+
+// Creates a self-contained app image (Java runtime and native launcher) with jpackage of the given JDK. jpackage can
+// only build for the platform it runs on.
+@DisableCachingByDefault(because = "The app image is large and rarely built")
+abstract class AppImageTask : DefaultTask() {
+    @get:Nested
+    abstract val javaLauncher: Property<JavaLauncher>
+
+    // The image contains the runtime of the JDK, but Gradle tracks only the major version of the launcher as input.
+    @get:Input
+    val javaRuntime: Provider<String>
+        get() = javaLauncher.map { "${it.metadata.vendor} ${it.metadata.javaRuntimeVersion}" }
+
+    @get:Classpath
+    abstract val modulePath: ConfigurableFileCollection
+
+    @get:Input
+    abstract val mainModule: Property<String>
+
+    @get:Input
+    abstract val mainClass: Property<String>
+
+    @get:Input
+    abstract val javaOptions: ListProperty<String>
+
+    @get:Input
+    abstract val imageName: Property<String>
+
+    // MAJOR.MINOR.PATCH; jpackage on Windows rejects a pre-release suffix.
+    @get:Input
+    abstract val imageVersion: Property<String>
+
+    @get:Input
+    abstract val vendor: Property<String>
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val icon: RegularFileProperty
+
+    // Name of an additional launcher that shows the output in a terminal; only for Windows.
+    @get:Input
+    @get:Optional
+    abstract val consoleLauncherName: Property<String>
+
+    // Contains the image in a subdirectory with the image name.
+    @get:OutputDirectory
+    abstract val destinationDirectory: DirectoryProperty
+
+    @get:Inject
+    abstract val execOperations: ExecOperations
+
+    @get:Inject
+    abstract val fileSystemOperations: FileSystemOperations
+
+    @TaskAction
+    fun createImage() {
+        // jpackage fails if the image already exists.
+        fileSystemOperations.delete { delete(destinationDirectory) }
+
+        val jpackage = javaLauncher.get().metadata.installationPath.file("bin/jpackage").asFile.path
+        val arguments = mutableListOf(
+            "--type", "app-image",
+            "--name", imageName.get(),
+            "--app-version", imageVersion.get(),
+            "--vendor", vendor.get(),
+            "--icon", icon.get().asFile.path,
+            "--dest", destinationDirectory.get().asFile.path,
+            "--module-path", modulePath.asPath,
+            "--module", "${mainModule.get()}/${mainClass.get()}",
+            // Locale data for number formats in German; reduced by --include-locales to the languages of the locales in
+            // AppLocalization.CountryLocale.
+            "--add-modules", "jdk.localedata",
+            // Replaces the default options of jpackage, so these are repeated before --include-locales.
+            "--jlink-options",
+            "--strip-native-commands --strip-debug --no-man-pages --no-header-files --include-locales=en,de"
+        )
+        javaOptions.get().forEach { arguments += listOf("--java-options", it) }
+        if (consoleLauncherName.isPresent) {
+            val launcherProperties = temporaryDir.resolve("console-launcher.properties")
+            launcherProperties.writeText("win-console=true\n")
+            arguments += listOf("--add-launcher", "${consoleLauncherName.get()}=${launcherProperties.path}")
+        }
+        execOperations.exec { commandLine(listOf(jpackage) + arguments) }
+    }
+}
+
+// No app image for macOS, which is not a supported distribution platform.
+if (javafxPlatform != "mac-aarch64") {
+    val isWindows = javafxPlatform == "win"
+
+    val appImage = tasks.register<AppImageTask>("appImage") {
+        description = "Creates a self-contained app image with a Java runtime for the build platform."
+        group = "distribution"
+
+        javaLauncher = javaToolchains.launcherFor(java.toolchain)
+        modulePath.from(tasks.jar, configurations.runtimeClasspath)
+        mainModule = application.mainModule
+        mainClass = application.mainClass
+        javaOptions = application.applicationDefaultJvmArgs.toList()
+        imageName = baseName
+        imageVersion = projectVersion.map { it.substringBefore('-') }
+        vendor = "Mathias Kalb"
+        icon = rootProject.layout.projectDirectory.file(
+            if (isWindows) "assets/icon/etpetssim.ico" else "assets/icon/etpetssim256.png"
+        )
+        if (isWindows) {
+            consoleLauncherName = "$baseName-console"
+        }
+        destinationDirectory = layout.buildDirectory.dir("jpackage")
+    }
+
+    tasks.register<Zip>("appImageZip") {
+        description = "Packs the self-contained app image and the additional files into a ZIP."
+        group = "distribution"
+
+        archiveClassifier = distributionPlatform
+        // Keeps the executable permissions of the launcher and the Java runtime on Linux.
+        useFileSystemPermissions()
+        into(archiveFileName.map { it.removeSuffix(".zip") })
+        from(appImage.map { it.destinationDirectory.dir(it.imageName) })
+        with(additionalDistributionFiles)
+    }
 }
 
 tasks.jar {

@@ -139,14 +139,21 @@ PowerShell on Windows; on Linux and macOS, use `./gradlew` instead of `.\gradlew
 # Run the tests for the repository skills in .claude/skills
 .\gradlew.bat :app:skillTest
 
-# Build the distribution ZIP for the platform the build runs on
+# Build the ZIP with the self-contained app image (includes a Java runtime), as shipped in a release
+.\gradlew.bat :app:appImageZip
+
+# Build the distribution ZIP without a Java runtime
 .\gradlew.bat :app:distZip
 ```
 
-The distribution ZIP contains the JavaFX artifacts of the build platform, so it is built on Windows x64 for Windows
-and on Linux x64 for Linux. Its name ends with the platform, e.g.,
-`app/build/distributions/ExtraterrestrialPetsSimulation-<version>-windows-x64.zip` or `...-linux-x64.zip`. On macOS,
-the build creates a ZIP ending in `-macos-aarch64.zip`, which is not a supported distribution.
+Both ZIPs are created in `app/build/distributions` for the platform the build runs on, so they are built on Windows x64
+for Windows and on Linux x64 for Linux. Their names contain the platform:
+
+- App image: `ExtraterrestrialPetsSimulation-<version>-windows-x64.zip` or `...-linux-x64.zip`. It contains the runtime
+  of the JDK that the build uses. It is not available on macOS.
+- Distribution without a Java runtime: `ExtraterrestrialPetsSimulation-<version>-windows-x64-no-runtime.zip` or
+  `...-linux-x64-no-runtime.zip`. On macOS, the build creates a ZIP ending in `-macos-aarch64-no-runtime.zip`, which is
+  not a supported distribution.
 
 Supported application arguments:
 
@@ -173,7 +180,7 @@ Argument values may contain spaces (e.g., file paths). Quote such an argument so
 argument; inside the Gradle `--args` string, use single quotes:
 
 ```powershell
-.\bin\ExtraterrestrialPetsSimulation.bat "--key=value with spaces"
+.\ExtraterrestrialPetsSimulation-console.exe "--key=value with spaces"
 .\gradlew.bat :app:run --args="--locale=en '--key=value with spaces'"
 ```
 
@@ -188,20 +195,20 @@ directory:
 
 ### Run the Distribution
 
-The distribution ZIP of a release, or one built with `:app:distZip`, can be run without Gradle. It requires a Java 27
-runtime (JRE or JDK) from any vendor, e.g., [Eclipse Temurin](https://adoptium.net/) or
-[Amazon Corretto](https://aws.amazon.com/corretto/), found via `JAVA_HOME` or on the `PATH`. JavaFX is included in
-`lib`.
+The ZIP of a release, or one built with `:app:appImageZip`, contains a self-contained app image: the application with
+JavaFX, a Java runtime, and a native launcher. It requires neither Gradle nor an installed Java runtime.
 
 1. Download the ZIP of your platform from the [latest release](https://github.com/mkalb/etpetssim/releases/latest), or
-   use the one built with `:app:distZip`, and extract it.
-2. Open a terminal in the extracted directory (the one that contains `bin` and `lib`).
-3. Start the application from there, optionally with the arguments listed above.
+   use the one built with `:app:appImageZip`, and extract it completely.
+2. Start the application from the extracted directory, optionally with the arguments listed above.
 
-Windows x64 (`ExtraterrestrialPetsSimulation-<version>-windows-x64.zip`, PowerShell):
+Windows x64 (`ExtraterrestrialPetsSimulation-<version>-windows-x64.zip`): double-click
+`ExtraterrestrialPetsSimulation.exe`. It accepts all arguments, but shows no output in a terminal. Use
+`ExtraterrestrialPetsSimulation-console.exe` to see the output (e.g., of `--help`, `--version`, or `--log-console`) in
+PowerShell:
 
 ```powershell
-.\bin\ExtraterrestrialPetsSimulation.bat --locale=en --log-console
+.\ExtraterrestrialPetsSimulation-console.exe --locale=en --log-console
 ```
 
 Linux x64 (`ExtraterrestrialPetsSimulation-<version>-linux-x64.zip`):
@@ -210,8 +217,13 @@ Linux x64 (`ExtraterrestrialPetsSimulation-<version>-linux-x64.zip`):
 ./bin/ExtraterrestrialPetsSimulation --locale=en --log-console
 ```
 
-On Linux, JavaFX also needs a graphical desktop session and the GTK 3 system libraries. A desktop installation usually
-provides them; on a minimal Ubuntu 26.04 (e.g., in WSL 2), install them with:
+A ZIP ending in `-no-runtime.zip`, built with `:app:distZip`, requires a Java 27 runtime (JRE or JDK) from any vendor,
+e.g., [Eclipse Temurin](https://adoptium.net/) or [Amazon Corretto](https://aws.amazon.com/corretto/), found via
+`JAVA_HOME` or on the `PATH`. Start it with `bin\ExtraterrestrialPetsSimulation.bat` on Windows or
+`bin/ExtraterrestrialPetsSimulation` on Linux.
+
+On Linux, both ZIPs need a graphical desktop session and the GTK 3 system libraries, which JavaFX uses. A desktop
+installation usually provides them; on a minimal Ubuntu 26.04 (e.g., in WSL 2), install the libraries with:
 
 ```shell
 sudo apt install libgtk-3-0t64 libxtst6 libxxf86vm1 libgl1
@@ -279,7 +291,8 @@ This project is licensed under the [MIT License](LICENSE).
 
 This project uses several third-party libraries and tools, each with its own license.
 For the project's third-party list, see the [THIRD-PARTY-LICENSES](THIRD-PARTY-LICENSES) file.
-The license texts of the third-party components shipped in the distribution ZIP are in the [licenses](licenses) folder.
+The license texts of the third-party components shipped in the ZIPs are in the [licenses](licenses) folder. In
+the app image, the `legal` folder of the Java runtime also contains the notices of the components of the runtime.
 
 Both license files are also available in the application's About dialog.
 

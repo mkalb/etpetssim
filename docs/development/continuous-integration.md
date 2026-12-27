@@ -40,6 +40,8 @@ Each job runs these steps:
    (`persist-credentials: false`), because the build runs no authenticated Git commands.
 2. Set up Amazon Corretto JDK 27 with `actions/setup-java`. It matches the Gradle toolchain (Java 27 from any vendor)
    and also runs the Gradle Wrapper. To use another distribution, change `distribution` in `ci.yml` and `release.yml`.
+   The app images of a release contain the runtime of this JDK, so also update the notes on the Java runtime in
+   `THIRD-PARTY-LICENSES` and the vendor in [Versioning and Releases](versioning-and-releases.md).
 3. Set up Gradle with `gradle/actions/setup-gradle`: it validates the checksum of the Gradle Wrapper JAR and caches the
    Gradle User Home.
 4. Run the Gradle Wrapper once with `-Porg.gradle.java.installations.auto-download=false`, so that Gradle uses the JDK
@@ -50,20 +52,29 @@ Each job runs these steps:
    | `windows-latest` | `app:test`, `app:skillTest`, `app:distZip`                |
    | `ubuntu-latest`  | `app:test`, `app:skillTest`, `app:javadoc`, `app:distZip` |
 
-   The distribution ZIP contains the JavaFX artifacts of the build platform, so each job builds the ZIP of its
-   platform. Javadoc is platform-independent and runs once, on Linux. The JavaFX tests run on the headless Glass
-   platform (`-Dglass.platform=headless`, `-Dprism.order=sw`), without a virtual display.
+   A manually started run also builds the app image with `app:appImageZip`, so that a run before a release finds
+   packaging errors before the tag is pushed. Runs for pull requests and pushes do not build it; `app:distZip` is their
+   packaging check.
+
+   Both ZIPs contain artifacts of the build platform, so each job builds the ZIPs of its platform. Javadoc is
+   platform-independent and runs once, on Linux. The JavaFX tests run on the headless Glass platform
+   (`-Dglass.platform=headless`, `-Dprism.order=sw`), without a virtual display.
 
    The Windows job runs Gradle with `--no-daemon`. A daemon that keeps running after the build holds lock files in
    the Gradle User Home, which `setup-gradle` cannot read on Windows when it saves the cache. On Linux, the daemon
    does not block saving the cache.
-5. Print the name of the ZIP in `app/build/distributions` and fail unless it ends with the platform suffix of the job
-   (`-windows-x64.zip` or `-linux-x64.zip`, set as `platform` in the matrix), or if its version contains `-dirty`,
-   which means that the build modified tracked files.
-6. Only if the job fails: upload the test reports as an artifact (see "Test Reports").
+5. Print the names of the ZIPs in `app/build/distributions` and fail unless there is exactly the distribution ZIP
+   ending in `-<platform>-no-runtime.zip` and, in a manually started run, the app image ZIP ending in
+   `-<platform>.zip`; `<platform>` is `windows-x64` or `linux-x64` (set in the matrix). Also fail if a version contains
+   `-dirty`, which means that the build modified tracked files.
+6. Only in a manually started run: extract the app image ZIP, start its launcher with `--version` (on Windows, the
+   console launcher), and fail unless it prints the version of the ZIP name. This checks the launcher, the Java
+   runtime, and the executable permissions on Linux, but not whether JavaFX opens a window.
+7. Only in a manually started run: upload the app image ZIP as an artifact (see "App Images").
+8. Only if the job fails: upload the test reports as an artifact (see "Test Reports").
 
-The workflow token has only the permission `contents: read`. The distribution ZIP is not uploaded; release ZIPs are
-built from the tagged commit.
+The workflow token has only the permission `contents: read`. The uploaded app images are only for testing; release
+ZIPs are built from the tagged commit.
 
 ## Starting a Run and Reading the Result
 
@@ -83,6 +94,14 @@ gh run view <run-id> --log-failed
 ```
 
 The summary of each job also lists the Gradle builds and their outcome.
+
+## App Images
+
+A manually started run uploads the app image ZIP of each platform as the artifact `app-image-<platform>` (e.g.,
+`app-image-linux-x64`), kept for 7 days, so that the app images can be tested before a tag is pushed. Unlike locally
+built app images, they contain the same Java runtime as a release (Amazon Corretto). Download an artifact from the run
+page in the web UI or with `gh run download <run-id> --name app-image-<platform>`. The web UI wraps the app image ZIP in
+another ZIP. The repository is public, so any signed-in GitHub user can download the artifacts.
 
 ## Test Reports
 

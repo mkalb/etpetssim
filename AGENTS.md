@@ -18,7 +18,7 @@ Other locations:
 
 - `app/src/main/resources`: `css`, `i18n` (`messages_en_US`, `messages_de_DE`), and `images`.
 - `app/src/test/java`: JUnit tests and test support.
-- `docs/simulations`: user-facing simulation docs; copied into the distribution ZIP.
+- `docs/simulations`: user-facing simulation docs; copied into the distribution and app image ZIPs.
 - `docs/development`: lasting developer documentation (e.g., versioning and releases, cross-cutting architecture).
 - `docs/development/simulation-docs`: optional knowledge files per simulation that the `per-simulation-docs` skill
   reads as an additional source for `docs/simulations`; its `README.md` describes the format.
@@ -27,7 +27,7 @@ Other locations:
 - `docs/generated`: optional local folder for generated files, currently `JavaTypeInventory.csv` and
   `JavaMethodInventory.csv` of the `java-code-inventory` skill. It is ignored by Git and may be missing or outdated; do
   not rely on its files unless they were just generated, and do not commit them.
-- `assets`: screenshots and SVG icons.
+- `assets`: screenshots and the application icon (SVG sources, and the ICO and PNG files for the app image).
 - `.editorconfig`, `.run`, and the shared files in `.idea`: IntelliJ settings, described in
   `docs/development/development-setup.md`. Read them as needed, but do not change them.
 - `.vscode/tasks.json`: committed VS Code tasks that mirror the run configurations in `.run`; the rest of `.vscode`
@@ -85,6 +85,8 @@ the rule file, the test, and the overview together.
       selected tests.
     - `app:javadoc` after changing Javadoc in main sources; it fails on any warning except missing comments and tags.
     - `app:build` for tests and distribution; `clean app:distZip` for a clean distribution ZIP.
+    - `app:appImageZip` for the self-contained app image of a release; `app:build` does not include it. Run it after
+      changes to the packaging.
     - `app:run` only when running the JavaFX application is necessary; start it with
       `--args="--log-file --log-dir=../.exchange/logs"` (plus other application arguments as needed) and read the log
       in `.exchange/logs/`. The path starts with `..`, because `app:run` runs in the directory `app`. If another

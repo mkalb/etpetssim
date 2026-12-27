@@ -1,15 +1,32 @@
 Runtime libraries (shipped in the distribution)
 
-Library  | License                          | Version  | License text
----------|----------------------------------|----------|----------------------------------------------
-JavaFX   | GPL v2 with Classpath Exception  | 27.0.1.1 | licenses/GPL-2.0-with-classpath-exception.txt
-         |                                  |          | https://openjdk.org/legal/gplv2+ce.html
+Library       | License                          | Version  | License text
+--------------|----------------------------------|----------|----------------------------------------------
+JavaFX        | GPL v2 with Classpath Exception  | 27.0.1.1 | licenses/GPL-2.0-with-classpath-exception.txt
+              |                                  |          | https://openjdk.org/legal/gplv2+ce.html
+Java runtime  | GPL v2 with Classpath Exception  | 27       | licenses/GPL-2.0-with-classpath-exception.txt
+(app image)   |                                  |          | https://openjdk.org/legal/gplv2+ce.html
 
-The license texts of the shipped components are in the licenses folder of the
-distribution ZIP.
+The licenses folder of the ZIP contains the license texts of these components.
+
+Notes on the Java runtime:
+- Only the app image contains a Java runtime. The distribution ZIP, whose name
+  ends with -no-runtime.zip, does not.
+- The app images of the releases contain Amazon Corretto, which is based on
+  OpenJDK. A locally built app image contains the runtime of the JDK used by the
+  build, which may be from another vendor.
+- The runtime is reduced to the required modules with jlink. The legal folder of
+  the runtime (Windows: runtime/legal, Linux: lib/runtime/legal) contains its
+  license and the notices of its third-party components.
+- The Windows Java runtime also bundles the Microsoft runtime libraries named in
+  the notes on JavaFX, under the same terms. Its legal folder does not list them.
+- Source code: https://github.com/corretto/corretto-27
+- Project home page: https://aws.amazon.com/corretto/
 
 Notes on JavaFX:
-- The JavaFX JARs are shipped unmodified. They contain no license files.
+- The distribution ZIP contains the unmodified JavaFX JARs. In the app image,
+  jpackage links the JavaFX modules into the Java runtime. The JARs contain no
+  license files, so the legal folder of the runtime does not cover JavaFX.
 - The Windows JavaFX JARs bundle the Microsoft Visual C++ and Universal C Runtime
   libraries (msvcp140*.dll, vcruntime140*.dll, ucrtbase.dll, api-ms-win-*.dll),
   which are redistributed under Microsoft's redistribution terms.
