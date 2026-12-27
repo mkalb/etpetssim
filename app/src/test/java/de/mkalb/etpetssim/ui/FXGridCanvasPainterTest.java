@@ -1037,6 +1037,43 @@ final class FXGridCanvasPainterTest {
         });
     }
 
+    @Test
+    void testCountMaskShapeAndFlushLeavesNoTraces() {
+        FXTestSupport.runAndWait(() -> {
+            int positionCount = 300;
+            int columns = 30;
+            Canvas canvas = new Canvas(320, 320);
+            FXGridCanvasPainter painter = createPainter(canvas);
+
+            for (int i = 0; i < positionCount; i++) {
+                int column = i % columns;
+                int row = i / columns;
+                double x = 10.0d + (column * 10.0d);
+                double y = 10.0d + (row * 10.0d);
+                double[] xPoints = {x, x + 8.0d, x + 8.0d, x};
+                double borderY = y + 100.0d;
+                double lineY = y + 200.0d;
+                painter.drawPolygon(xPoints, new double[]{y, y, y + 8.0d, y + 8.0d}, Color.RED, null, 0.0d);
+                painter.drawPolygon(xPoints, new double[]{borderY, borderY, borderY + 8.0d, borderY + 8.0d},
+                        null, Color.BLUE, 2.0d);
+                painter.drawPolyline(new double[]{x, x + 8.0d}, new double[]{lineY, lineY}, Color.GREEN, 2.0d);
+            }
+
+            PixelReader pixelReader = createSnapshotReader(canvas);
+            assertEquals(Color.TRANSPARENT, pixelReader.getColor(0, 0));
+            for (int i = 0; i < positionCount; i++) {
+                int x = 14 + ((i % columns) * 10);
+                int y = 10 + ((i / columns) * 10);
+                assertAll("position " + i,
+                        () -> assertEquals(Color.RED, pixelReader.getColor(x, y + 4)),
+                        () -> assertEquals(Color.BLUE, pixelReader.getColor(x, y + 100)),
+                        () -> assertEquals(Color.TRANSPARENT, pixelReader.getColor(x, y + 104)),
+                        () -> assertEquals(Color.GREEN, pixelReader.getColor(x, y + 200))
+                );
+            }
+        });
+    }
+
     @ParameterizedTest
     @EnumSource(CellDrawing.class)
     void testDrawAtVisibleCoordinatesRepeatsCellOnlyIfEnabled(CellDrawing drawing) {
