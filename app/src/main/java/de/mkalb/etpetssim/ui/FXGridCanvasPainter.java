@@ -52,6 +52,25 @@ public final class FXGridCanvasPainter {
     private static final double CELL_ENLARGEMENT = 0.5d;
     private static final double DEFAULT_TEXTURE_SCALE = 1.0d;
 
+    /**
+     * The maximum number of shapes with a mask (filled polygons, polygon borders, and polylines) that are drawn between
+     * two invisible rectangles. The rectangles work around a bug in the hardware rendering of JavaFX, checked with
+     * JavaFX 27.0.1.1, that draws single shapes with a wrong form, so that small holes appear between cells.
+     *
+     * <p>JavaFX stores the anti-aliasing mask of each of these shapes in a shared buffer and adds a quad that refers to
+     * the position of the mask. When the vertex buffer is full, JavaFX draws the stored quads and starts again at the
+     * beginning of the mask buffer. The quad that triggers this is added only afterwards and keeps its old mask
+     * position, which later shapes can overwrite before the quad is drawn. The vertex buffer holds 4096 quads, or 256
+     * with {@code -Dprism.supershader=false}; the interval is below both, so that shapes with a mask never fill the
+     * buffer.
+     *
+     * <p>The measurements and the programs that check the bug with hardware rendering are in
+     * https://github.com/mkalb/etpetssim/issues/234 and its sub-issues. The workaround can be removed when JavaFX has
+     * fixed the bug and the check through this painter, described in a sub-issue, shows no wrong pixels without the
+     * workaround. The tests use software rendering, which does not have the bug.
+     */
+    private static final int MASK_FLUSH_INTERVAL = 200;
+
     private final Canvas canvas;
     private final GridStructure structure;
 
@@ -64,6 +83,11 @@ public final class FXGridCanvasPainter {
      */
     private final double enlargedCellScale;
     private final boolean edgeCellsRepeated;
+
+    /**
+     * The number of shapes with a mask drawn since the last invisible rectangle (see {@link #MASK_FLUSH_INTERVAL}).
+     */
+    private int maskShapeCount;
 
     /**
      * Creates a painter for the given canvas and grid structure, whose canvas texture has one pixel per canvas pixel,
@@ -582,10 +606,12 @@ public final class FXGridCanvasPainter {
                             double strokeLineWidth) {
         if ((xPoints.length > 0) && (xPoints.length == yPoints.length)) {
             if (fillColor != null) {
+                countMaskShapeAndFlush();
                 graphicsContext2D.setFill(fillColor);
                 graphicsContext2D.fillPolygon(xPoints, yPoints, xPoints.length);
             }
             if (hasStroke(strokeColor, strokeLineWidth)) {
+                countMaskShapeAndFlush();
                 graphicsContext2D.setStroke(strokeColor);
                 graphicsContext2D.setLineWidth(strokeLineWidth);
                 graphicsContext2D.strokePolygon(xPoints, yPoints, xPoints.length);
@@ -608,6 +634,7 @@ public final class FXGridCanvasPainter {
                              double strokeLineWidth) {
         if ((xPoints.length > 0) && (xPoints.length == yPoints.length)) {
             if (strokeLineWidth > 0) {
+                countMaskShapeAndFlush();
                 graphicsContext2D.setStroke(strokeColor);
                 graphicsContext2D.setLineWidth(strokeLineWidth);
                 graphicsContext2D.strokePolyline(xPoints, yPoints, xPoints.length);
@@ -834,6 +861,28 @@ public final class FXGridCanvasPainter {
 
     private Point2D computeCellCenter(GridCoordinate coordinate) {
         return GridCanvasGeometry.computeCellCenter(coordinate, cellDimension, structure.cellShape());
+    }
+
+    /**
+     * Draws an invisible rectangle if {@link #MASK_FLUSH_INTERVAL} shapes with a mask have been drawn since the last
+     * one, and counts the shape that follows. Must be called directly before every shape that uses a mask, because an
+     * uncounted shape could fill the vertex buffer of JavaFX, and before the fill of the shape is set, because it
+     * changes the fill of the graphics context.
+     *
+     * <p>The transparent rectangle changes no pixel, but it uses another shader than the shapes with a mask, and JavaFX
+     * draws the stored quads before it changes the shader. This happens before the mask of the next shape is stored, so
+     * every quad is drawn while its mask is still valid.
+     *
+     * <p>One counter per painter is enough, because JavaFX also draws the stored quads when the canvas changes, so the
+     * shapes of several canvases do not add up.
+     */
+    private void countMaskShapeAndFlush() {
+        if (maskShapeCount >= MASK_FLUSH_INTERVAL) {
+            maskShapeCount = 0;
+            graphicsContext2D.setFill(Color.TRANSPARENT);
+            graphicsContext2D.fillRect(0, 0, 1, 1);
+        }
+        maskShapeCount++;
     }
 
     private void drawPolygonShapePart(Point2D center, PolygonShape.Part part, double sin, double cos) {
