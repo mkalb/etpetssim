@@ -92,6 +92,7 @@ the English name; a descriptive title is translated (`Außerirdische Haustiere`)
 | `shape`                | `Form`                | general          | cell display                                  |
 | `bordered`             | `mit Rand`            | general          | cell display                                  |
 | `emoji`                | `Emoji`               | general          | cell display; English term                    |
+| `symbol`               | `Symbol`              | general          | cell display; drawn by the application        |
 | `neighborhood`         | `Nachbarschaft`       | [CA-de]          |                                               |
 | `neighbor`             | `Nachbar`             | [GoL-de]         | neighboring cell: `Nachbarzelle`              |
 | `neighborhood mode`    | `Nachbarschaftsmodus` | project          | on squares: von Neumann or Moore neighborhood |

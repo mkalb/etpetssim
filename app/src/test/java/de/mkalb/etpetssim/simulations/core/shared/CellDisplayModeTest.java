@@ -28,6 +28,7 @@ final class CellDisplayModeTest {
         assertFalse(CellDisplayMode.CIRCLE.hasBorder());
         assertTrue(CellDisplayMode.CIRCLE_BORDERED.hasBorder());
         assertFalse(CellDisplayMode.EMOJI.hasBorder());
+        assertFalse(CellDisplayMode.SYMBOL.hasBorder());
     }
 
 }

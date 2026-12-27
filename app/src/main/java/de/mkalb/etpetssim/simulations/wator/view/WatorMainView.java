@@ -142,6 +142,9 @@ public final class WatorMainView
                                 resolveEntityFillColor(descriptor, cell.entity(), stepCount),
                                 emojiFont);
             }
+            case CellDisplayMode.SYMBOL -> throw new IllegalArgumentException(
+                    "cellDisplayMode must be SHAPE, SHAPE_BORDERED, CIRCLE, CIRCLE_BORDERED, or EMOJI, but was: "
+                            + config.cellDisplayMode());
         };
     }
 

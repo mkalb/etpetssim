@@ -16,6 +16,7 @@ import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -28,8 +29,8 @@ import java.util.function.Consumer;
  * the canvas size instead of the grid size. The grid starts at the canvas origin, so a cell is outside the canvas if
  * the top-left corner of its bounds lies at or beyond the right or bottom edge of the canvas at the time of the call.
  * Partly visible cells are drawn. The check is not exact: strokes, scale factors, enlarged cells, shapes matching the
- * cell width, outer circles, and texts that reach from a skipped cell into the canvas are missing. The methods that
- * take canvas positions instead of grid coordinates do not skip cells.
+ * cell width, outer circles, polygon shapes, and texts that reach from a skipped cell into the canvas are missing. The
+ * methods that take canvas positions instead of grid coordinates do not skip cells.
  *
  * <p>If the painter repeats edge cells, the methods that draw at a grid coordinate also draw a cell at the edge of a
  * wrapping axis at its repeated coordinates outside the grid
@@ -488,6 +489,23 @@ public final class FXGridCanvasPainter {
     }
 
     /**
+     * Draws a polygon shape upright into the cell at the specified grid coordinate.
+     * The shape is scaled to the inner radius of the cell and moved to its center; its parts are filled in their order.
+     * Positions outside the canvas are skipped (see the class description).
+     *
+     * @param coordinate the grid coordinate of the cell
+     * @param shape      the shape to draw
+     */
+    public void drawPolygonShapeInCell(GridCoordinate coordinate, PolygonShape shape) {
+        drawAtVisibleCoordinates(coordinate, visibleCoordinate -> {
+            Point2D center = computeCellCenter(visibleCoordinate);
+            for (PolygonShape.Part part : shape.parts()) {
+                drawPolygonShapePart(center, part);
+            }
+        });
+    }
+
+    /**
      * Draws a rectangle on the canvas with optional fill and stroke properties.
      * The stroke can be adjusted to be inside, outside, or centered relative to the rectangle's outline.
      * An inside stroke at least as wide as the shorter side of the rectangle is not drawn.
@@ -797,6 +815,18 @@ public final class FXGridCanvasPainter {
 
     private Point2D computeCellCenter(GridCoordinate coordinate) {
         return GridCanvasGeometry.computeCellCenter(coordinate, cellDimension, structure.cellShape());
+    }
+
+    private void drawPolygonShapePart(Point2D center, PolygonShape.Part part) {
+        List<Point2D> points = part.points();
+        double[] xPoints = new double[points.size()];
+        double[] yPoints = new double[points.size()];
+        for (int i = 0; i < xPoints.length; i++) {
+            Point2D point = points.get(i);
+            xPoints[i] = center.getX() + (point.getX() * cellDimension.innerRadius());
+            yPoints[i] = center.getY() + (point.getY() * cellDimension.innerRadius());
+        }
+        drawPolygon(xPoints, yPoints, part.fillColor(), null, 0.0d);
     }
 
     /**

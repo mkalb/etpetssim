@@ -116,7 +116,7 @@ public final class ReboundingMainView
                             NO_STROKE_LINE_WIDTH);
                 }
             };
-            case SHAPE_BORDERED, CIRCLE_BORDERED, EMOJI -> throw new IllegalArgumentException(
+            case SHAPE_BORDERED, CIRCLE_BORDERED, EMOJI, SYMBOL -> throw new IllegalArgumentException(
                     "cellDisplayMode must be SHAPE or CIRCLE, but was: " + config.cellDisplayMode());
         };
     }

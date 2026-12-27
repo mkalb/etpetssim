@@ -112,7 +112,8 @@ public final class LangtonMainView
                             descriptor.color(),
                             backgroundColor,
                             strokeLineWidth);
-            case CellDisplayMode.CIRCLE, CellDisplayMode.CIRCLE_BORDERED, CellDisplayMode.EMOJI ->
+            case CellDisplayMode.CIRCLE, CellDisplayMode.CIRCLE_BORDERED, CellDisplayMode.EMOJI,
+                 CellDisplayMode.SYMBOL ->
                     throw new IllegalArgumentException("cellDisplayMode must be SHAPE or SHAPE_BORDERED, but was: "
                             + config.cellDisplayMode());
         };
