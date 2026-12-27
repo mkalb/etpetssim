@@ -25,7 +25,7 @@ Only a version without `-SNAPSHOT` and `-dirty` is a release version.
 
 The build fails with an error if Git is unavailable, no matching tag is reachable (shallow clones may lack tags: fetch
 with `git fetch --tags`), or the latest matching tag is not valid SemVer. Only tasks that need the version
-(e.g., `jar`, `distZip`) require Git.
+(e.g., `jar`, `distZip`, `appImageZip`) require Git.
 
 ## Pull Requests
 
@@ -43,26 +43,30 @@ The repository settings (Settings, General, "Pull Requests") keep the history of
 ## Creating a Release
 
 Pushing a tag starts the GitHub Actions workflow `.github/workflows/release.yml`, which builds the release on Windows
-x64 and Linux x64 and creates a draft GitHub release with both distribution ZIPs; the maintainer checks the draft and
-publishes it. Each ZIP contains the JavaFX artifacts of its build platform, so each platform is built in its own job.
-The commands use PowerShell on Windows.
+x64 and Linux x64 and creates a draft GitHub release with the app image ZIPs of both platforms; the maintainer checks
+the draft and publishes it. An app image contains the application, a Java runtime, and a native launcher. `jpackage` can
+only create it for the platform it runs on, so each platform is built in its own job. The commands use PowerShell on
+Windows.
 
 1. Merge all changes into `main` and check out an up-to-date `main` with a clean working tree; with several
    worktrees, create the release in the main worktree (see "Worktrees" in `AGENTS.md`).
 2. Push `main` as described in the `git-workflow` skill: the CI run and the release workflow use `main` on GitHub.
 3. Start a CI run on `main` (`gh workflow run ci.yml --ref main`) and wait until both jobs pass (see
-   [Continuous Integration](continuous-integration.md)). The release workflow does not run `app:javadoc`.
+   [Continuous Integration](continuous-integration.md)). A manually started run also builds the app images, so it finds
+   packaging errors before the tag is pushed, and uploads them as artifacts for testing. The release workflow does not
+   run `app:javadoc`.
 4. Run `git fetch` and check that `git rev-parse HEAD origin/main` prints the same commit twice and that the CI run
    tested it (`gh run view <run-id> --json headSha,conclusion`), because `main` may have advanced during the CI run
    (e.g., from another worktree). If not, stop; the maintainer decides how to proceed, usually by updating `main` and
    repeating from step 3. Otherwise, create the annotated tag on this commit: `git tag -a v0.1.0 -m "Release 0.1.0"`.
-5. Optional: run `.\gradlew.bat app:test` and check that `.\gradlew.bat app:distZip` produces
+5. Optional: run `.\gradlew.bat app:test` and check that `.\gradlew.bat app:appImageZip` produces
    `ExtraterrestrialPetsSimulation-0.1.0-windows-x64.zip`.
 6. Publish the tag: `git push origin v0.1.0`.
 7. Wait for the workflow run (`gh run list --workflow release.yml`). It fails without creating a release if the tagged
-   commit is not on `main`, a test fails, or a ZIP name does not match the tag and the platform. If it fails for a
-   transient reason (e.g., a network error or a flaky test), rerun it with `gh run rerun <run-id>`, after deleting a
-   draft release it may have created; if the tagged code is faulty, fix it and create a new tag with a higher version.
+   commit is not on `main`, a test fails, a ZIP name does not match the tag and the platform, or an app image does not
+   start. If it fails for a transient reason (e.g., a network error or a flaky test), rerun it with
+   `gh run rerun <run-id>`, after deleting a draft release it may have created; if the tagged code is faulty, fix it
+   and create a new tag with a higher version.
 8. Open the draft release from the link in the summary of the workflow run, or from the tab "Releases" in the GitHub
    web UI, and check the notes, the ZIP names, and the version in the About dialog of the application from each ZIP.
    Add the highlights as a list under the heading `## Highlights` at the top of the notes, before the fixed note, and
@@ -76,12 +80,15 @@ after 30 minutes, and cancels the other platform if one fails:
 2. Set up the JDK and Gradle as in the CI workflow, but without the Gradle cache (`cache-disabled: true`), so that the
    release is built and tested from the tagged commit only; no task result is taken from a build cache of earlier
    runs. The workflow downloads all dependencies on every run.
-3. Run `app:test`, `app:skillTest`, and `app:distZip`.
+3. Run `app:test`, `app:skillTest`, and `app:appImageZip`. The app image contains the runtime of the JDK from step 2
+   (Amazon Corretto). The distribution ZIP of `app:distZip`, which contains no Java runtime, is not a release asset.
 4. Fail unless `app/build/distributions` contains exactly one ZIP named
    `ExtraterrestrialPetsSimulation-<version>-<platform>.zip`, where `<version>` is the tag without `v` and
    `<platform>` is `windows-x64` or `linux-x64`. This also rejects `-SNAPSHOT` and `-dirty` versions.
-5. Upload the ZIP as the workflow artifact `distribution-<platform>`, kept for 7 days.
-6. Only if the job fails: upload the test reports as the artifact `test-reports-<os>`, kept for 7 days (see "Test
+5. Extract the ZIP, start its launcher with `--version`, and fail unless it prints the version of the ZIP name, as in
+   the CI workflow.
+6. Upload the ZIP as the workflow artifact `distribution-<platform>`, kept for 7 days.
+7. Only if the job fails: upload the test reports as the artifact `test-reports-<os>`, kept for 7 days (see "Test
    Reports" in [Continuous Integration](continuous-integration.md#test-reports)).
 
 When both build jobs have passed, the job `release` runs on `ubuntu-latest` and stops after 10 minutes. It checks out
@@ -96,9 +103,9 @@ before the workflow existed (`v0.1.0`, `v0.2.0`) have no release.
 
 The release notes consist of two parts:
 
-- The fixed note `.github/release-notes-header.md`: supported platforms and their ZIPs, Java runtime and the GTK 3
-  libraries on Linux, the SmartScreen warning, the SHA-256 digest of the ZIPs, and a link to the README at the tag.
-  The workflow replaces the placeholder `{tag}` with the tag.
+- The fixed note `.github/release-notes-header.md`: supported platforms and their ZIPs, the included Java runtime and
+  the GTK 3 libraries on Linux, the SmartScreen warning, the SHA-256 digest of the ZIPs, and a link to the README at
+  the tag. The workflow replaces the placeholder `{tag}` with the tag.
 - The notes generated by GitHub, configured in `.github/release.yml`: they list the merged pull requests since the
   previous tag, grouped by their kind label (`enhancement`, `bug`, `refactoring`, `documentation`, and other changes),
   and the "Full Changelog" compare link. They exclude pull requests with the label `dependencies` and by Dependabot.

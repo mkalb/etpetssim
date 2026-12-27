@@ -172,7 +172,7 @@ from it:
 | 16 px                 | `etpetssim16.svg` | `etpetssim16.png` in `app/src/main/resources/images`     |
 | 20, 24, 32, 40, 48 px | `etpetssim32.svg` | `etpetssim<size>.png` in `app/src/main/resources/images` |
 | 64, 128 px            | `etpetssim.svg`   | `etpetssim<size>.png` in `app/src/main/resources/images` |
-| 256 px                | `etpetssim.svg`   | `etpetssim256.png` in `assets/icon`; not used by the app |
+| 256 px                | `etpetssim.svg`   | `etpetssim256.png` in `assets/icon`; Linux launcher icon |
 
 `assets/icon/etpetssim.ico` is the icon for Windows launchers and contains the PNGs of 16, 24, 32, 48, and 256 px.
 

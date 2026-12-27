@@ -62,12 +62,14 @@ jobs:
 
       # The property is quoted, because PowerShell may split unquoted native arguments at a dot. Without a daemon,
       # Gradle releases its lock files when the build ends; Windows cannot read locked files when the cache is saved.
+      # Only a manual run builds the app image, usually before a release.
       - name: Build and test (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: >-
           .\gradlew.bat --no-daemon "-Porg.gradle.java.installations.auto-download=false"
           app:test app:skillTest app:distZip
+          ${{ github.event_name == 'workflow_dispatch' && 'app:appImageZip' || '' }}
 
       - name: Build and test (Linux)
         if: runner.os == 'Linux'
@@ -75,27 +77,69 @@ jobs:
         run: >-
           ./gradlew -Porg.gradle.java.installations.auto-download=false
           app:test app:skillTest app:javadoc app:distZip
+          ${{ github.event_name == 'workflow_dispatch' && 'app:appImageZip' || '' }}
 
-      - name: Check distribution version
+      - name: Check distribution names
         shell: pwsh
         env:
           PLATFORM: ${{ matrix.platform }}
         run: |
-          $zips = @(Get-ChildItem -Path app/build/distributions -Filter *.zip)
-          if ($zips.Count -ne 1) {
-            Write-Output "::error::Expected exactly one ZIP in app/build/distributions, found $($zips.Count)."
+          $suffixes = @("-$env:PLATFORM-no-runtime.zip")
+          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
+            $suffixes += "-$env:PLATFORM.zip"
+          }
+          $names = @(Get-ChildItem -Path app/build/distributions -Filter *.zip | ForEach-Object Name)
+          Write-Output "Distributions: $($names -join ', ')"
+          if ($names.Count -ne $suffixes.Count) {
+            Write-Output "::error::Expected $($suffixes.Count) ZIP(s), found $($names.Count)."
             exit 1
           }
-          $name = $zips[0].Name
-          Write-Output "Distribution: $name"
-          if (-not $name.EndsWith("-$env:PLATFORM.zip", [StringComparison]::Ordinal)) {
-            Write-Output "::error::The name of '$name' does not end with '-$env:PLATFORM.zip'."
+          foreach ($suffix in $suffixes) {
+            if (-not ($names | Where-Object { $_.EndsWith($suffix, [StringComparison]::Ordinal) })) {
+              Write-Output "::error::No ZIP name ends with '$suffix'."
+              exit 1
+            }
+          }
+          if ($names -like '*-dirty*') {
+            Write-Output "::error::A version contains '-dirty': the build modified tracked files."
             exit 1
           }
-          if ($name -like '*-dirty*') {
-            Write-Output "::error::The version of '$name' contains '-dirty': the build modified tracked files."
+
+      # Starts the launcher from the extracted ZIP; '--version' exits before JavaFX starts, so no display is needed.
+      # Expand-Archive does not restore the executable permissions on Linux, so unzip is used there.
+      - name: Check app image
+        if: github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          $zip = @(Get-ChildItem -Path app/build/distributions -Filter "*-$env:PLATFORM.zip")[0]
+          $version = $zip.BaseName.Replace('ExtraterrestrialPetsSimulation-', '').Replace("-$env:PLATFORM", '')
+          $directory = Join-Path $env:RUNNER_TEMP app-image
+          if ($IsWindows) {
+            Expand-Archive -LiteralPath $zip.FullName -DestinationPath $directory
+            $launcher = 'ExtraterrestrialPetsSimulation-console.exe'
+          } else {
+            unzip -q $zip.FullName -d $directory
+            $launcher = 'bin/ExtraterrestrialPetsSimulation'
+          }
+          $output = (& (Join-Path $directory $zip.BaseName $launcher) --version) -join ' '
+          Write-Output "Output: $output"
+          $expected = "Extraterrestrial Pets Simulation $version ("
+          if ($LASTEXITCODE -ne 0 -or -not $output.StartsWith($expected, [StringComparison]::Ordinal)) {
+            Write-Output "::error::The app image does not print '$expected...' (exit code $LASTEXITCODE)."
             exit 1
           }
+
+      # The pattern does not match the distribution ZIP, which ends with '-no-runtime.zip'.
+      - name: Upload app image
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-image-${{ matrix.platform }}
+          path: app/build/distributions/*-${{ matrix.platform }}.zip
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Upload test reports
         if: failure()
