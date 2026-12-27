@@ -29,8 +29,8 @@ with `git fetch --tags`), or the latest matching tag is not valid SemVer. Only t
 
 ## Pull Requests
 
-Changes reach `main` by a direct push or through a pull request ("Commits and Branches" and "Feature Branches" in
-`AGENTS.md`). Only merged pull requests appear in the generated release notes (see "Creating a Release"), so
+Changes reach `main` by a direct push or through a pull request ("Commits and Branches" in `AGENTS.md` and the
+`git-workflow` skill). Only merged pull requests appear in the generated release notes (see "Creating a Release"), so
 user-visible changes of an issue go through a pull request.
 
 The repository settings (Settings, General, "Pull Requests") keep the history of `main` linear:
@@ -49,8 +49,7 @@ The commands use PowerShell on Windows.
 
 1. Merge all changes into `main` and check out an up-to-date `main` with a clean working tree; with several
    worktrees, create the release in the main worktree (see "Worktrees" in `AGENTS.md`).
-2. Push `main` as described in "Commits and Branches" in `AGENTS.md`: the CI run and the release workflow use `main` on
-   GitHub.
+2. Push `main` as described in the `git-workflow` skill: the CI run and the release workflow use `main` on GitHub.
 3. Start a CI run on `main` (`gh workflow run ci.yml --ref main`) and wait until both jobs pass (see
    [Continuous Integration](continuous-integration.md)). The release workflow does not run `app:javadoc`.
 4. Run `git fetch` and check that `git rev-parse HEAD origin/main` prints the same commit twice and that the CI run
