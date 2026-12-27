@@ -6,12 +6,12 @@ Windows has been checked; the behavior of screen readers on Linux and macOS is u
 
 ## What a Screen Reader Announces
 
-| Part  | JavaFX source                                                             | Example (en_US)      |
-|-------|---------------------------------------------------------------------------|----------------------|
-| Name  | `accessibleText`, otherwise the text or the label set with `setLabelFor`  | `Birth 3`            |
-| Role  | `accessibleRoleDescription`, otherwise a name from JavaFX or Windows      | `section`, `spinner` |
-| Value | the value of the control                                                  | `40`                 |
-| Help  | `accessibleHelp`, otherwise the tooltip                                   | subtitle of a card   |
+| Part  | JavaFX source                                                            | Example (en_US)      |
+|-------|--------------------------------------------------------------------------|----------------------|
+| Name  | `accessibleText`, otherwise the text or the label set with `setLabelFor` | `Birth 3`            |
+| Role  | `accessibleRoleDescription`, otherwise a name from JavaFX or Windows     | `section`, `spinner` |
+| Value | the value of the control                                                 | `40`                 |
+| Help  | `accessibleHelp`, otherwise the tooltip                                  | subtitle of a card   |
 
 A button that shows only a symbol uses its tooltip text as name, so the same text is also its help and may be
 announced twice. This is accepted.
@@ -57,12 +57,12 @@ Narrator, preferably in German, because wrong role names stand out there.
 
 The Narrator key is Caps Lock or Insert:
 
-| Keys                          | Effect                                                             |
-|-------------------------------|--------------------------------------------------------------------|
-| Tab, Shift+Tab                | Next or previous control                                           |
-| Narrator+Right, Narrator+Left | Next or previous element, also elements that Tab does not reach    |
-| Narrator+Tab                  | Repeat the current element                                         |
-| Narrator+Enter                | Activate the current element                                       |
-| Narrator+V                    | Change the level of detail                                         |
-| Narrator+Alt+X                | Show the spoken text in a window (only in newer Windows versions)  |
-| Ctrl                          | Stop the current announcement; Narrator keeps running              |
+| Keys                          | Effect                                                            |
+|-------------------------------|-------------------------------------------------------------------|
+| Tab, Shift+Tab                | Next or previous control                                          |
+| Narrator+Right, Narrator+Left | Next or previous element, also elements that Tab does not reach   |
+| Narrator+Tab                  | Repeat the current element                                        |
+| Narrator+Enter                | Activate the current element                                      |
+| Narrator+V                    | Change the level of detail                                        |
+| Narrator+Alt+X                | Show the spoken text in a window (only in newer Windows versions) |
+| Ctrl                          | Stop the current announcement; Narrator keeps running             |

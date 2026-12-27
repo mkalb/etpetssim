@@ -65,11 +65,10 @@ the English name; a descriptive title is translated (`Außerirdische Haustiere`)
 
 ## Simulation Categories
 
-| en_US                             | de_DE                                    | Source             | Notes                 |
-|-----------------------------------|------------------------------------------|--------------------|-----------------------|
-| `agent- and movement-based model` | `agenten- und bewegungsbasiertes Modell` | project            | start screen category |
-| `agent-based model`               | `agentenbasiertes Modell`                | [ABM-en], [ABM-de] |                       |
-| `cellular automaton`              | `zellulärer Automat`                     | [CA-en], [CA-de]   | start screen category |
+| en_US                             | de_DE                                    | Source           | Notes                 |
+|-----------------------------------|------------------------------------------|------------------|-----------------------|
+| `agent- and movement-based model` | `agenten- und bewegungsbasiertes Modell` | project          | start screen category |
+| `cellular automaton`              | `zellulärer Automat`                     | [CA-en], [CA-de] | start screen category |
 
 ## Grid and Cells
 
@@ -339,7 +338,6 @@ LifeWiki names.
 ## Sources
 
 - [ABM-de] German Wikipedia, "Agentenbasierte Modellierung"
-- [ABM-en] English Wikipedia, "Agent-based model"
 - [Ant-de] German Wikipedia, "Ameise (Turingmaschine)"
 - [Ant-en] English Wikipedia, "Langton's ant"
 - [CA-de] German Wikipedia, "Zellulärer Automat"
@@ -360,7 +358,6 @@ LifeWiki names.
 - [WaTor-en] English Wikipedia, "Wa-Tor"
 
 [ABM-de]: https://de.wikipedia.org/wiki/Agentenbasierte_Modellierung
-[ABM-en]: https://en.wikipedia.org/wiki/Agent-based_model
 [Ant-de]: https://de.wikipedia.org/wiki/Ameise_(Turingmaschine)
 [Ant-en]: https://en.wikipedia.org/wiki/Langton%27s_ant
 [CA-de]: https://de.wikipedia.org/wiki/Zellul%C3%A4rer_Automat

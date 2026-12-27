@@ -1,7 +1,8 @@
 # Development Setup
 
-IntelliJ IDEA is the recommended IDE and the maintainer's development environment. VS Code and Claude Code are used as
-well. This guide describes the prerequisites that apply to every environment and the setup of each tool.
+IntelliJ IDEA is the recommended IDE and the maintainer's development environment. VS Code, Claude Code, and GitHub
+Copilot are used as well. This guide describes the prerequisites that apply to every environment and the setup of each
+tool.
 
 ## Common Prerequisites
 
@@ -45,14 +46,14 @@ lies outside `.idea` and is not ignored.
 
 ### Run Configurations
 
-| Name                    | Action                                                                           |
-|-------------------------|----------------------------------------------------------------------------------|
-| `gradle_run_en`         | `app:run` with English UI; INFO log on the console and in `.exchange/logs/`      |
-| `gradle_run_de`         | `app:run` with German UI; INFO log on the console and in `.exchange/logs/`       |
-| `gradle_run_de_lab`     | Like `gradle_run_de`, but starts the [Simulation lab](simulation-lab.md)         |
-| `gradle_test`           | `app:test`                                                                       |
-| `I18nConsistencyCheck`  | Runs the report of the `i18n-consistency` skill script in a terminal             |
-| `JavaCodeInventory`     | Generates the CSV files in `docs/generated` (ignored by Git) in a terminal       |
+| Name                   | Action                                                                      |
+|------------------------|-----------------------------------------------------------------------------|
+| `gradle_run_en`        | `app:run` with English UI; INFO log on the console and in `.exchange/logs/` |
+| `gradle_run_de`        | `app:run` with German UI; INFO log on the console and in `.exchange/logs/`  |
+| `gradle_run_de_lab`    | Like `gradle_run_de`, but starts the [Simulation lab](simulation-lab.md)    |
+| `gradle_test`          | `app:test`                                                                  |
+| `I18nConsistencyCheck` | Runs the report of the `i18n-consistency` skill script in a terminal        |
+| `JavaCodeInventory`    | Generates the CSV files in `docs/generated` (ignored by Git) in a terminal  |
 
 The `gradle_run_*` configurations overwrite the log file in `.exchange/logs/` (ignored by Git) on each start, so that
 agents can read the log of the last development run.
@@ -92,9 +93,9 @@ These settings are not committed and must be set once per working copy, in addit
 ## VS Code
 
 `.vscode/tasks.json` is committed and provides the commands of the [run configurations](#run-configurations) in `.run`
-as tasks. `.gitignore` ignores the rest of the `.vscode` directory, so the workspace settings stay local. The
-recommended settings for `.vscode/settings.json` apply the encoding, line endings, final newline, and trailing
-whitespace of `.editorconfig`:
+as tasks. The additional task `gradle_run_args` prompts for the application arguments and runs `app:run` with them.
+`.gitignore` ignores the rest of the `.vscode` directory, so the workspace settings stay local. The recommended settings
+for `.vscode/settings.json` apply the encoding, line endings, final newline, and trailing whitespace of `.editorconfig`:
 
 ```json
 {
@@ -120,14 +121,14 @@ The repository provides the configuration for Claude Code:
 - `.claude/settings.local.json`: personal settings; ignored by `.gitignore`.
 
 With the Bash sandbox of Claude Code enabled (`/sandbox`), Gradle cannot use `~/.gradle` or download Gradle,
-dependencies, and the Java toolchain, and `gh` cannot read its login. `git push` cannot reach GitHub, and with `gh` as
-the Git credential helper, it cannot read the login either. Exclude these commands from the sandbox in the personal
-settings (`~/.claude/settings.json` or `.claude/settings.local.json`):
+dependencies, and the Java toolchain, and `gh` cannot read its login. `git fetch` and `git push` cannot reach GitHub,
+and with `gh` as the Git credential helper, they cannot read the login either. Exclude these commands from the sandbox
+in the personal settings (`~/.claude/settings.json` or `.claude/settings.local.json`):
 
 ```json
 {
   "sandbox": {
-    "excludedCommands": ["./gradlew *", "gh *", "git push *"]
+    "excludedCommands": ["./gradlew *", "gh *", "git fetch *", "git push *"]
   }
 }
 ```
@@ -152,3 +153,11 @@ It provides two skills:
   [Dependency Updates](dependency-updates.md#gradle)). It needs a POSIX shell; on Windows, Claude Code runs it in Git
   Bash (Bash tool).
 - `gradle-skills:gradle-best-practices`: audits the build against the official Gradle best practices.
+
+## GitHub Copilot
+
+The repository also provides the configuration for GitHub Copilot in IntelliJ IDEA and VS Code:
+
+- `.github/copilot-instructions.md`: points to `AGENTS.md`, which Copilot in IntelliJ IDEA does not load by itself.
+- `.github/instructions`: reference files for IntelliJ IDEA that point to the rules in `.claude/rules`.
+- `.claude/skills`: Copilot reads the same agent skills as Claude Code.

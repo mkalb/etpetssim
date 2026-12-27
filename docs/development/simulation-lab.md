@@ -189,10 +189,10 @@ lab feature is removed, remove only those that their own class does not use eith
 - `GridCoordinate.offsetTo`
 - `CellNeighborWithEdgeBehavior.isEdgeConnection` and `isVertexConnection`
 - `CellNeighborhoods.neighborCoordinatesWithinRadius`
-- `GridInitializers.fillWithProbability` and `placeBorder`
+- `GridInitializers.fillWithProbability`, `placeBorder`, and `placePattern`
 - `GridPatterns.empty`, `of` with an entity and offsets, `combine`, `horizontalLine`, `verticalLine`, and
   `rectangleOutline`
-- `GridPattern.shift`, `rotate90`, `rotate180`, `rotate270`, `flipX`, and `flipY`
+- `GridPattern.width`, `height`, `shift`, `rotate90`, `rotate180`, `rotate270`, `flipX`, and `flipY`
 - `GridCanvasGeometry.estimateGridCoordinate`
 - `FXGridCanvasPainter`: `fillGridBackground`, `drawCellBoundingBox`, `drawScaledCell`,
   `drawTriangleMatchingCellWidth`, `drawHexagonMatchingCellWidth`, `drawCellFrameSegment`, `drawCenteredTextAt`,

@@ -1,4 +1,4 @@
-# Simulation knowledge files
+# Simulation Knowledge Files
 
 This directory holds one optional knowledge file per simulation, `<package>.md`, named after the simulation package
 as in `docs/simulations` (e.g., `langton.md`). The `per-simulation-docs` skill reads it, in update and regenerate mode,

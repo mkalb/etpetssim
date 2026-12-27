@@ -6,7 +6,7 @@ Creating a release is part of the maintainer workflow (see "Maintainer Workflow"
 ## Tags
 
 - Format: `vMAJOR.MINOR.PATCH` with an optional pre-release suffix, following [SemVer](https://semver.org/)
-  (e.g. `v0.1.0`, `v1.0.0-rc.1`).
+  (e.g., `v0.1.0`, `v1.0.0-rc.1`).
 - Tags are annotated and created on the latest commit in `main`.
 - `v1.0.0` is reserved for the first official 1.0 release.
 
@@ -25,7 +25,7 @@ Only a version without `-SNAPSHOT` and `-dirty` is a release version.
 
 The build fails with an error if Git is unavailable, no matching tag is reachable (shallow clones may lack tags: fetch
 with `git fetch --tags`), or the latest matching tag is not valid SemVer. Only tasks that need the version
-(e.g. `jar`, `distZip`) require Git.
+(e.g., `jar`, `distZip`) require Git.
 
 ## Pull Requests
 

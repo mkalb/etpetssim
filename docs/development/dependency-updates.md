@@ -52,6 +52,7 @@ Java version references:
 - `.github/workflows/ci.yml` and `.github/workflows/release.yml`: `java-version` and the name of the step that sets up
   the JDK. First check that the configured `distribution` (e.g., `corretto` or `temurin`) offers the new version for
   Windows x64 and Linux x64.
+- `.github/release-notes-header.md`: the Java runtime that the application requires.
 - `docs/development/continuous-integration.md`: the JDK in "Jobs".
 - `AGENTS.md`: introduction and "Platform Baseline".
 - `.claude/rules/java.md`: modern Java APIs.
@@ -59,13 +60,20 @@ Java version references:
   single-file source programs. A new JDK may deprecate APIs these programs use; `app:skillTest` covers them.
 - `README.md`: badge, Prerequisites (toolchain and upper bound of the range for running Gradle), the runtime of the
   distribution ZIP, and the technology table.
-- `docs/development/development-setup.md`: "Common Prerequisites" (Java for the Gradle Wrapper) and "Manual Setup" of
-  IntelliJ IDEA (Project SDK, Gradle).
+- `docs/development/development-setup.md`: "Common Prerequisites" (Java for the Gradle Wrapper), "Manual Setup" of
+  IntelliJ IDEA (Project SDK, Gradle), and "Claude Code" (Java for the skill scripts).
+- Local settings, which Git ignores, so that `git grep` does not find them: `.claude/settings.local.json` and
+  `.vscode/settings.json` may contain the path of a JDK (e.g., in `JAVA_HOME` or `java.jdt.ls.java.home`). Check them in
+  every worktree, also after an update of the JDK within the same major version.
 
 JavaFX version references:
 
 - `gradle/libs.versions.toml`: `javafx`.
 - `AGENTS.md`: introduction and "Platform Baseline".
+- `.claude/rules/css.md` and `app/src/main/resources/css/scene.css`: major version in the link to the JavaFX CSS
+  Reference Guide.
+- `docs/development/accessibility.md`: the version of the JavaFX sources in "JavaFX on Windows". Change it only after
+  checking the findings there against the new sources.
 - `README.md`: badge and technology table.
 - `THIRD-PARTY-LICENSES`: version and the `<version>-ga` links to the source code and to `jpeg_fx.md`.
 
