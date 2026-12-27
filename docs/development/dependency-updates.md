@@ -95,7 +95,8 @@ submitted dependencies.
 
 - `github-actions`: a pull request updates the commit SHA and the version comment of an action in
   `.github/workflows`. Check the diff and the release notes of the action, and merge the pull request when both of its
-  CI checks pass.
+  CI checks pass. To update an action manually, see "Updating the Actions" in
+  [Continuous Integration](continuous-integration.md#updating-the-actions).
 - `gradle`: a pull request reports a new version of Gradle, a plugin, or a library. Do not merge it as is: apply the
   update by the rules above and close the pull request, as for security updates.
 
