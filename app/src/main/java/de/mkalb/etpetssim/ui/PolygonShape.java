@@ -10,7 +10,8 @@ import java.util.List;
  * Immutable shape of filled polygons that is drawn into a cell of any cell shape and size.
  *
  * <p>The points are normalized: the origin is the center of the cell, {@code 1.0} is its inner radius, and y points
- * down. Points may lie outside the inner circle.
+ * down. Points may lie outside the inner circle. If a shape is drawn rotated to a direction, its normalized points
+ * describe the shape facing north.
  *
  * @param parts the parts in drawing order; later parts cover earlier ones
  */

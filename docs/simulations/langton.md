@@ -39,10 +39,10 @@ the adjacent cells of the opposite side; these repeated cells cannot be selected
 
 ## Entities
 
-- **Ant:** an ant that walks across the grid, turns on each cell it enters, and recolors it; drawn as a red inner
-  circle. In larger cells (from an edge length of 28 pixels for triangle, 16 for square, and 10 for hexagon cells), the
-  circle also has a black border and a black arrow that points in the ant's current direction; in very small cells, the
-  ant fills the whole cell.
+- **Ant:** an ant that walks across the grid, turns on each cell it enters, and recolors it; drawn as a black ant with
+  red eyes on a red cell, facing its current direction. In smaller cells (below an edge length of 28 pixels for
+  triangle, 16 for square, and 10 for hexagon cells), the ant is a red inner circle that does not show its direction;
+  in very small cells, it fills the whole cell with red.
 - **Unvisited terrain:** a cell that no ant has entered yet; drawn as the white background of the grid.
 - **Terrain 0** to **Terrain 15:** visited cells, numbered by their position in the turn rule; only as many colors
   appear as the rule has turns. With **Shape**, they fill the whole cell; with **Bordered shape**, the cell also has a
@@ -73,7 +73,7 @@ size of the grid.
 ### Layout
 
 **Cell edge length** (1 to 50 pixels, default 4) sets the size of each cell on the screen. **Cell display** (Shape
-(default), Bordered shape) sets how the cells are drawn.
+(default), Bordered shape) sets how the visited cells are drawn; it does not change the ants.
 
 ### Rules
 

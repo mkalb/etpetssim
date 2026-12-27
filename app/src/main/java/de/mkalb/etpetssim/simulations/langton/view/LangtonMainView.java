@@ -27,6 +27,7 @@ import de.mkalb.etpetssim.simulations.langton.shared.LangtonUserActionContext;
 import de.mkalb.etpetssim.simulations.langton.viewmodel.LangtonEditToolBarViewModel;
 import de.mkalb.etpetssim.ui.CellDimension;
 import de.mkalb.etpetssim.ui.FXGridCanvasPainter;
+import de.mkalb.etpetssim.ui.PolygonShape;
 import javafx.beans.property.ObjectProperty;
 import javafx.scene.Node;
 import javafx.scene.paint.Color;
@@ -62,12 +63,13 @@ public final class LangtonMainView
 
     private static final Color SELECTED_STROKE_COLOR = Color.RED;
     /**
-     * The minimum inner radius of a cell in pixels for the direction arrow of an ant; in smaller cells, the arrow would
-     * be hard to read.
+     * The minimum inner radius of a cell in pixels for the shape of an ant; in smaller cells, the shape would be hard
+     * to recognize.
      */
-    private static final double MIN_ARROW_INNER_RADIUS = 8.0d;
+    private static final double MIN_ANT_SHAPE_INNER_RADIUS = 8.0d;
 
     private final LangtonEditToolBarViewModel editToolBarViewModel;
+    private final PolygonShape antShape;
     private @Nullable CellDrawer<TerrainConstant> cellTerrainDrawer;
     private @Nullable CellDrawer<AntEntity> cellAntDrawer;
     private @Nullable LangtonConfig currentConfig;
@@ -85,6 +87,63 @@ public final class LangtonMainView
                 observationView,
                 entityDescriptorRegistry);
         this.editToolBarViewModel = editToolBarViewModel;
+        EntityRenderDescriptor antDescriptor = renderDescriptorRegistry
+                .requireByDescriptorId(LangtonEntity.DESCRIPTOR_ID_ANT);
+        antShape = createAntShape(antDescriptor.borderColorOrFallback(), antDescriptor.colorOrFallback());
+    }
+
+    private static PolygonShape createAntShape(Color bodyColor, Color eyeColor) {
+        return new PolygonShape(List.of(
+                // Front leg, right
+                PolygonShape.Part.of(bodyColor,
+                        0.11d, -0.05d, 0.46d, -0.22d, 0.64d, -0.6d, 0.56d, -0.64d, 0.38d, -0.3d,
+                        0.05d, -0.15d),
+                // Front leg, left
+                PolygonShape.Part.of(bodyColor,
+                        -0.05d, -0.15d, -0.38d, -0.3d, -0.56d, -0.64d, -0.64d, -0.6d, -0.46d, -0.22d,
+                        -0.11d, -0.05d),
+                // Middle leg, right
+                PolygonShape.Part.of(bodyColor,
+                        0.1d, 0.06d, 0.49d, 0.02d, 0.82d, 0.23d, 0.86d, 0.17d, 0.51d, -0.08d,
+                        0.1d, -0.06d),
+                // Middle leg, left
+                PolygonShape.Part.of(bodyColor,
+                        -0.1d, -0.06d, -0.51d, -0.08d, -0.86d, 0.17d, -0.82d, 0.23d, -0.49d, 0.02d,
+                        -0.1d, 0.06d),
+                // Hind leg, right
+                PolygonShape.Part.of(bodyColor,
+                        0.06d, 0.13d, 0.4d, 0.27d, 0.56d, 0.71d, 0.64d, 0.69d, 0.48d, 0.21d,
+                        0.1d, 0.03d),
+                // Hind leg, left
+                PolygonShape.Part.of(bodyColor,
+                        -0.1d, 0.03d, -0.48d, 0.21d, -0.64d, 0.69d, -0.56d, 0.71d, -0.4d, 0.27d,
+                        -0.06d, 0.13d),
+                // Antenna, right
+                PolygonShape.Part.of(bodyColor,
+                        0.11d, -0.54d, 0.2d, -0.75d, 0.37d, -0.83d, 0.35d, -0.89d, 0.14d, -0.81d,
+                        0.03d, -0.58d),
+                // Antenna, left
+                PolygonShape.Part.of(bodyColor,
+                        -0.03d, -0.58d, -0.14d, -0.81d, -0.35d, -0.89d, -0.37d, -0.83d, -0.2d, -0.75d,
+                        -0.11d, -0.54d),
+                // Abdomen
+                PolygonShape.Part.of(bodyColor,
+                        0.0d, 0.16d, 0.15d, 0.22d, 0.28d, 0.42d, 0.27d, 0.64d, 0.15d, 0.86d,
+                        0.0d, 0.94d, -0.15d, 0.86d, -0.27d, 0.64d, -0.28d, 0.42d, -0.15d, 0.22d),
+                // Thorax
+                PolygonShape.Part.of(bodyColor,
+                        0.0d, -0.24d, 0.11d, -0.18d, 0.16d, -0.03d, 0.1d, 0.14d, 0.0d, 0.22d,
+                        -0.1d, 0.14d, -0.16d, -0.03d, -0.11d, -0.18d),
+                // Head
+                PolygonShape.Part.of(bodyColor,
+                        0.0d, -0.66d, 0.09d, -0.66d, 0.2d, -0.56d, 0.24d, -0.4d, 0.14d, -0.24d,
+                        0.0d, -0.2d, -0.14d, -0.24d, -0.24d, -0.4d, -0.2d, -0.56d, -0.09d, -0.66d),
+                // Eye, right
+                PolygonShape.Part.of(eyeColor,
+                        0.13d, -0.52d, 0.18d, -0.47d, 0.13d, -0.41d, 0.08d, -0.47d),
+                // Eye, left
+                PolygonShape.Part.of(eyeColor,
+                        -0.08d, -0.47d, -0.13d, -0.41d, -0.18d, -0.47d, -0.13d, -0.52d)));
     }
 
     @Override
@@ -201,14 +260,10 @@ public final class LangtonMainView
                          FXGridCanvasPainter painter,
                          GridCell<AntEntity> cell,
                          CellDimension cellDimension) {
-        if ((cellEmojiFont != null)
-                && (cellDimension.innerRadius() >= MIN_ARROW_INNER_RADIUS)
-                && (descriptor.borderColor() != null)
+        if ((cellDimension.innerRadius() >= MIN_ANT_SHAPE_INNER_RADIUS)
                 && (cell.entity() instanceof Ant ant)) {
-            painter.drawCellInnerCircle(cell.coordinate(), descriptor.color(), descriptor.borderColor(),
-                    computeCircleStrokeLineWidth(cellDimension), StrokeType.INSIDE);
-            painter.drawCenteredTextInCell(cell.coordinate(), ant.direction().arrow(), descriptor.borderColor(),
-                    cellEmojiFont);
+            painter.drawCell(cell.coordinate(), descriptor.color(), null, NO_STROKE_LINE_WIDTH);
+            painter.drawPolygonShapeInCell(cell.coordinate(), antShape, ant.direction());
         } else if (cellDimension.innerRadius() > 2.0d) {
             painter.drawCellInnerCircle(cell.coordinate(), descriptor.color(), null, NO_STROKE_LINE_WIDTH,
                     StrokeType.INSIDE);

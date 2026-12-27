@@ -3,7 +3,7 @@
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
 **Related issues:** #73 (Langton's ant review, done), #51 (former research of extension ideas, closed as not planned),
-#123 (polygon shapes for entities), #124 (configuration presets)
+#123 (polygon shapes for entities), #266 (ant shape), #124 (configuration presets)
 
 ## Goal
 
@@ -26,8 +26,9 @@ State after #73.
   mode. The ants move in row order; an ant that moves onto a cell occupied by another ant is removed.
 - Edge behavior: `WRAP_XY` and `ABSORB_XY`.
 - Termination: the run ends when no ant is left or all cells are visited.
-- The ant is drawn as a red circle with a direction arrow (`CompassDirection.arrow()` in `LangtonMainView`), shown
-  only for an inner radius of at least 8 px (#239).
+- The ant is drawn as a polygon shape on a red cell that faces its direction (#266), but only for an inner radius of at
+  least 8 px; in smaller cells, it is a red circle without a direction, and up to an inner radius of 2 px, also with
+  the default edge length of 4 px, it fills the whole cell.
 - A step only processes the ants; its duration does not depend on the grid size (measured in #73).
 
 ## Ideas
@@ -87,9 +88,7 @@ Open points:
 
 From #51 and #73.
 
-- Replace the direction arrow with an ant symbol rotated to the ant's direction: a custom graphic or the Unicode emoji
-  U+1F41C. Consider all three cell shapes, the different base orientation of the emoji across fonts, and readability at
-  small cell sizes. Polygon shapes for entities are planned in #123.
+- An ant symbol rotated to the ant's direction instead of the direction arrow: #266.
 
 ### 5. Edit mode
 

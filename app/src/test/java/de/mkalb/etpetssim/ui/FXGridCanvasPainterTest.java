@@ -6,6 +6,7 @@ import de.mkalb.etpetssim.engine.GridEdgeBehavior;
 import de.mkalb.etpetssim.engine.GridSize;
 import de.mkalb.etpetssim.engine.GridStructure;
 import de.mkalb.etpetssim.engine.GridTopology;
+import de.mkalb.etpetssim.engine.neighborhood.CompassDirection;
 import de.mkalb.etpetssim.testsupport.FXTestSupport;
 import javafx.geometry.Dimension2D;
 import javafx.geometry.Point2D;
@@ -684,6 +685,61 @@ final class FXGridCanvasPainterTest {
                     () -> assertEquals(Color.TRANSPARENT, snapshotColorInCell(painter, coordinate, 1.0d, 0.0d)),
                     () -> assertEquals(Color.TRANSPARENT, snapshotColorInCell(painter, coordinate, 0.0d, -1.0d)),
                     () -> assertEquals(Color.TRANSPARENT, snapshotColorInCell(painter, coordinate, 0.0d, 0.6d))
+            );
+        });
+    }
+
+    @SuppressWarnings("SuspiciousNameCombination")
+    @ParameterizedTest
+    @CsvSource({
+            "TRIANGLE, 40, N, 0.0, -0.6",
+            "TRIANGLE, 40, SE, 0.52, 0.3",
+            "TRIANGLE, 40, SW, -0.52, 0.3",
+            "SQUARE, 30, N, 0.0, -0.6",
+            "SQUARE, 30, NE, 0.42, -0.42",
+            "SQUARE, 30, E, 0.6, 0.0",
+            "SQUARE, 30, S, 0.0, 0.6",
+            "SQUARE, 30, W, -0.6, 0.0",
+            "HEXAGON, 20, NE, 0.52, -0.3",
+            "HEXAGON, 20, S, 0.0, 0.6",
+            "HEXAGON, 20, NW, -0.52, -0.3"
+    })
+    void testDrawPolygonShapeInCellWithDirection(CellShape cellShape, double edgeLength, CompassDirection direction,
+                                                 double frontX, double frontY) {
+        FXTestSupport.runAndWait(() -> {
+            Canvas canvas = new Canvas(CANVAS_SIZE, CANVAS_SIZE);
+            FXGridCanvasPainter painter = new FXGridCanvasPainter(canvas, createStructure(cellShape), edgeLength);
+            GridCoordinate coordinate = new GridCoordinate(1, 1);
+            PolygonShape shape = new PolygonShape(List.of(
+                    PolygonShape.Part.of(Color.RED, -0.3d, -0.9d, 0.3d, -0.9d, 0.3d, -0.3d, -0.3d, -0.3d)));
+
+            painter.drawPolygonShapeInCell(coordinate, shape, direction);
+
+            assertAll(
+                    () -> assertEquals(Color.RED, snapshotColorInCell(painter, coordinate, frontX, frontY)),
+                    () -> assertEquals(Color.TRANSPARENT, snapshotColorInCell(painter, coordinate, -frontX, -frontY)),
+                    () -> assertEquals(Color.TRANSPARENT, snapshotColorInCell(painter, coordinate, -frontY, frontX)),
+                    () -> assertEquals(Color.TRANSPARENT, snapshotColorInCell(painter, coordinate, frontY, -frontX))
+            );
+        });
+    }
+
+    @Test
+    void testDrawPolygonShapeInCellWithDirectionRotatesRepeatedCell() {
+        FXTestSupport.runAndWait(() -> {
+            FXGridCanvasPainter painter = createHexagonPainter(GridEdgeBehavior.WRAP_XY, GridSize.MIN_SIZE, true);
+            GridCoordinate repeatedCoordinate = new GridCoordinate(GridSize.MIN_SIZE, 0);
+            PolygonShape shape = new PolygonShape(List.of(
+                    PolygonShape.Part.of(Color.RED, -0.3d, -0.9d, 0.3d, -0.9d, 0.3d, -0.3d, -0.3d, -0.3d)));
+
+            painter.drawPolygonShapeInCell(GridCoordinate.ORIGIN, shape, CompassDirection.NW);
+
+            // Only the left third of the repeated cell lies on the canvas
+            assertAll(
+                    () -> assertEquals(Color.RED,
+                            snapshotColorInCell(painter, GridCoordinate.ORIGIN, -0.69d, -0.4d)),
+                    () -> assertEquals(Color.RED,
+                            snapshotColorInCell(painter, repeatedCoordinate, -0.69d, -0.4d))
             );
         });
     }

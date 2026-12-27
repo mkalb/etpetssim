@@ -5,6 +5,8 @@ import de.mkalb.etpetssim.engine.GridEdgeBehavior;
 import de.mkalb.etpetssim.engine.neighborhood.NeighborhoodMode;
 import de.mkalb.etpetssim.simulations.core.shared.CellDisplayMode;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.function.Consumer;
 
@@ -42,7 +44,6 @@ final class ReboundingConfigTest {
     void testIsValidAcceptsSupportedAlternativeSelections() {
         assertTrue(isValidWith(v -> {
             v.cellShape = CellShape.SQUARE;
-            v.cellDisplayMode = CellDisplayMode.CIRCLE;
             v.neighborhoodMode = NeighborhoodMode.EDGES_ONLY;
         }));
     }
@@ -67,13 +68,10 @@ final class ReboundingConfigTest {
         assertFalse(isValidWith(v -> v.gridEdgeBehavior = GridEdgeBehavior.WRAP_XY));
     }
 
-    @Test
-    void testIsValidRejectsUnsupportedCellDisplayMode() {
-        assertAll(
-                () -> assertFalse(isValidWith(v -> v.cellDisplayMode = CellDisplayMode.SHAPE_BORDERED)),
-                () -> assertFalse(isValidWith(v -> v.cellDisplayMode = CellDisplayMode.EMOJI)),
-                () -> assertFalse(isValidWith(v -> v.cellDisplayMode = CellDisplayMode.SYMBOL))
-        );
+    @ParameterizedTest
+    @EnumSource(value = CellDisplayMode.class, names = "CIRCLE", mode = EnumSource.Mode.EXCLUDE)
+    void testIsValidRejectsUnsupportedCellDisplayMode(CellDisplayMode cellDisplayMode) {
+        assertFalse(isValidWith(v -> v.cellDisplayMode = cellDisplayMode));
     }
 
     @Test

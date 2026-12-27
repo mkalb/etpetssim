@@ -6,6 +6,7 @@ import de.mkalb.etpetssim.engine.GridCoordinate;
 import de.mkalb.etpetssim.engine.GridOffset;
 import de.mkalb.etpetssim.engine.GridSize;
 import de.mkalb.etpetssim.engine.GridStructure;
+import de.mkalb.etpetssim.engine.neighborhood.CompassDirection;
 import javafx.geometry.Dimension2D;
 import javafx.geometry.Point2D;
 import javafx.geometry.Rectangle2D;
@@ -14,8 +15,8 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Computes cell and grid dimensions, canvas positions, polygons, and frame segments of grid cells as well as the
- * coordinates of cells repeated across wrapping edges, and converts canvas positions to grid coordinates.
+ * Computes cell and grid dimensions, canvas positions, polygons, frame segments, and rotation angles of grid cells as
+ * well as the coordinates of cells repeated across wrapping edges, and converts canvas positions to grid coordinates.
  *
  * <p>All canvas positions and dimensions are in pixels; polygons and polylines are returned as a 2D array with the
  * x points at index {@code 0} and the y points at index {@code 1}.
@@ -354,6 +355,59 @@ public final class GridCanvasGeometry {
             case SQUARE, HEXAGON -> cellDimension.halfHeight();
         };
         return new Point2D(topLeft.getX() + xOffset, topLeft.getY() + yOffset);
+    }
+
+    /**
+     * Computes the clockwise angle from north by which a shape in a cell is rotated to face a direction.
+     *
+     * <p>In {@code SQUARE} cells, the 16 directions are evenly spaced. In {@code HEXAGON} cells, the angles of N, NE,
+     * SE, S, SW, and NW are multiples of 60 degrees, so that the shape faces an edge of the cell. {@code TRIANGLE}
+     * cells use the same angles; depending on the orientation of the triangle, the shape faces an edge or a vertex. In
+     * both, the other directions lie halfway between their neighbors.
+     *
+     * @param direction the direction to face
+     * @param cellShape the shape of the cell
+     * @return the angle in degrees, from {@code 0.0} (inclusive) to {@code 360.0} (exclusive)
+     */
+    public static double computeRotationAngle(CompassDirection direction, CellShape cellShape) {
+        return switch (cellShape) {
+            case TRIANGLE, HEXAGON -> switch (direction) {
+                case N -> 0.0d;
+                case NNE -> 30.0d;
+                case NE -> 60.0d;
+                case ENE -> 75.0d;
+                case E -> 90.0d;
+                case ESE -> 105.0d;
+                case SE -> 120.0d;
+                case SSE -> 150.0d;
+                case S -> 180.0d;
+                case SSW -> 210.0d;
+                case SW -> 240.0d;
+                case WSW -> 255.0d;
+                case W -> 270.0d;
+                case WNW -> 285.0d;
+                case NW -> 300.0d;
+                case NNW -> 330.0d;
+            };
+            case SQUARE -> switch (direction) {
+                case N -> 0.0d;
+                case NNE -> 22.5d;
+                case NE -> 45.0d;
+                case ENE -> 67.5d;
+                case E -> 90.0d;
+                case ESE -> 112.5d;
+                case SE -> 135.0d;
+                case SSE -> 157.5d;
+                case S -> 180.0d;
+                case SSW -> 202.5d;
+                case SW -> 225.0d;
+                case WSW -> 247.5d;
+                case W -> 270.0d;
+                case WNW -> 292.5d;
+                case NW -> 315.0d;
+                case NNW -> 337.5d;
+            };
+        };
     }
 
     /**

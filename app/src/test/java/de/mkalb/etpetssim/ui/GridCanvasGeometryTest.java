@@ -8,6 +8,7 @@ import de.mkalb.etpetssim.engine.GridSize;
 import de.mkalb.etpetssim.engine.GridStructure;
 import de.mkalb.etpetssim.engine.GridTopology;
 import de.mkalb.etpetssim.engine.PlanePoint;
+import de.mkalb.etpetssim.engine.neighborhood.CompassDirection;
 import javafx.geometry.Dimension2D;
 import javafx.geometry.Point2D;
 import javafx.geometry.Rectangle2D;
@@ -505,6 +506,36 @@ final class GridCanvasGeometryTest {
         }
 
         assertAll(checks);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "N, 0.0, 0.0",
+            "NNE, 22.5, 30.0",
+            "NE, 45.0, 60.0",
+            "ENE, 67.5, 75.0",
+            "E, 90.0, 90.0",
+            "ESE, 112.5, 105.0",
+            "SE, 135.0, 120.0",
+            "SSE, 157.5, 150.0",
+            "S, 180.0, 180.0",
+            "SSW, 202.5, 210.0",
+            "SW, 225.0, 240.0",
+            "WSW, 247.5, 255.0",
+            "W, 270.0, 270.0",
+            "WNW, 292.5, 285.0",
+            "NW, 315.0, 300.0",
+            "NNW, 337.5, 330.0"
+    })
+    void testComputeRotationAngle(CompassDirection direction, double squareAngle, double otherAngle) {
+        assertAll(
+                () -> assertEquals(squareAngle,
+                        GridCanvasGeometry.computeRotationAngle(direction, CellShape.SQUARE), DELTA),
+                () -> assertEquals(otherAngle,
+                        GridCanvasGeometry.computeRotationAngle(direction, CellShape.TRIANGLE), DELTA),
+                () -> assertEquals(otherAngle,
+                        GridCanvasGeometry.computeRotationAngle(direction, CellShape.HEXAGON), DELTA)
+        );
     }
 
     @Test
