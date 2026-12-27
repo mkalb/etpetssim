@@ -185,29 +185,61 @@ sections apply as well.
 
 ### Commits and Branches
 
-- Do not commit, create branches, or run destructive git commands unless explicitly asked; "Feature Branches" defines
-  when an agent creates a feature branch without being asked and what each confirmation there covers.
-- When asked to commit outside a feature branch, commit on the current branch (usually `main`); do not create a
-  branch first. This overrides any default to branch first.
-- Changes reach `main` in one of two ways:
-    - **Directly on `main`:** small changes, changes without an issue, and maintenance (e.g., typos, documentation,
-      agent configuration, build).
+- Do not commit, create branches, or run destructive git commands unless explicitly asked; "Worktrees" and "Feature
+  Branches" define when an agent creates a branch without being asked and what each confirmation there covers.
+- When asked to commit outside a feature branch, commit on the current branch (e.g., `main`); do not create a branch
+  first, except on a detached HEAD (see "Worktrees"). This overrides any default to branch first.
+- `origin/main` is the reference for all comparisons and the only place where changes come together; the local `main`
+  may be outdated. Changes reach it in one of two ways:
+    - **Direct push:** small changes, changes without an issue, and maintenance (e.g., typos, documentation, agent
+      configuration, build), committed on `main` or on a short-lived branch `direct/<slug>` (see "Worktrees").
     - **Feature branch:** issues with user-visible changes or changes expected to span several commits, and other
-      work on request; see "Feature Branches".
+      work on request; see "Feature Branches". Every branch other than `main` and `direct/<slug>` is a feature branch.
 - End the subject of each commit for an issue with `(#<number>)`.
-- Push `main` only on explicit request by the maintainer, which a release request also covers (see "Releases").
-  Before the push, run `git fetch` and collect the issues named in the subjects of `git log origin/main..main`; if
-  the push fails, stop and report it. After the push, propose the implementation notes for each finished one and close
-  it once the maintainer confirms (see the `issues-and-plans` skill).
+- Push to `main` only on explicit request by the maintainer, which a release request also covers (see "Releases"), or
+  after the maintainer has confirmed the direct push of a feature branch. A feature branch reaches `main` only through
+  "Finish" in "Feature Branches", even if the maintainer just asks to push. Proceed as follows, and if a step fails,
+  stop and report it:
+    1. Run `git fetch`. If `git log --oneline HEAD..origin/main` lists commits, run `git rebase origin/main` and then
+       the relevant checks again. If uncommitted changes prevent the rebase, ask the maintainer how to proceed; abort
+       a conflicting rebase with `git rebase --abort`.
+    2. List the commits to be pushed in the chat (`git log --oneline origin/main..HEAD`) and collect the issues named
+       in their subjects.
+    3. Push the current HEAD with `git push origin HEAD:main`, which also works in a worktree without `main`; never
+       force it.
+    4. Propose the implementation notes for each finished issue and close it once the maintainer confirms (see the
+       `issues-and-plans` skill).
+
+### Worktrees
+
+The maintainer may use several worktrees of the repository in parallel, each with its own agent session. Git allows a
+branch, including `main`, to be checked out in only one of them.
+
+- Work only in the worktree of the session. Do not change files, branches, or commits that belong to another worktree
+  (`git worktree list` shows them), and do not use `git stash`, because all worktrees share its stack.
+- **Idle state:** without work in progress, the main worktree (the first entry of `git worktree list`) is on `main`,
+  and every other worktree is on a detached HEAD at `origin/main`; only the main worktree checks out `main`. To enter
+  or update the idle state, run `git fetch`, and then `git switch main` and `git merge --ff-only origin/main` in the
+  main worktree, or `git switch --detach origin/main` in any other. If the merge fails because `main` has unpushed
+  commits, stop and propose `git rebase origin/main` on `main`. Before leaving a detached HEAD, check that
+  `git log --oneline HEAD --not --branches --remotes` lists no commits; otherwise, keep them on a new branch
+  `direct/<slug>` and tell the maintainer. Update an idle worktree with a clean working tree before starting work in
+  it, including analyses.
+- **Changes on a detached HEAD:** before the first commit, create a short-lived branch with a descriptive kebab-case
+  slug (`git switch -c direct/<slug>`) without being asked, so that no commit gets lost. After the direct push, return
+  to the idle state and delete the branch with `git branch -d direct/<slug>`; the request to push covers both.
+- Uncommitted changes and ignored files (e.g., `.exchange/review.md`) exist only in their own worktree, so an agent
+  that reviews uncommitted changes has to run in the same worktree.
 
 ### Feature Branches
 
 - **Start:** When asked to implement an issue with user-visible changes or changes expected to span several commits,
   create a local feature branch `<number>-<slug>` (see the `issues-and-plans` skill) without being asked; if unsure,
-  ask. Otherwise, create a feature branch only on request. Run `git fetch` first and create the branch from a local
-  `main` that matches `origin/main` or is ahead of it; if it is behind or has diverged, ask first. If it is ahead and
-  the branch will end in a pull request (user-visible changes), propose pushing `main` first. A branch without an
-  issue gets a name agreed with the maintainer; deleting a branch needs confirmation.
+  ask. Otherwise, create a feature branch only on request. Run `git fetch` first. If the local `main` has unpushed
+  commits (`git log --oneline origin/main..main`), propose pushing them first when working in the main worktree; in
+  any other worktree, only tell the maintainer about them. Create the branch with
+  `git switch --no-track -c <branch> origin/main`. A branch without an issue gets a name agreed with the maintainer;
+  deleting a feature branch needs confirmation.
 - **Work:** Do not commit before the maintainer has tested or checked the change and agreed to the commit; if the
   agreement is not explicit, ask. Until then, the changed files stay uncommitted for the maintainer's work in the IDE
   (e.g., reformatting and inspections). After self-polish, stage the files of the change with `git add` as a baseline,
@@ -218,32 +250,40 @@ sections apply as well.
   unrelated changes and mention them. For work that spans several commits, do this for each completed step. Do not push
   the branch. Keep the commits few and meaningful, because a pull request sums up the change in its title; usually do
   not split the pending changes within one file into several commits (e.g., by partial staging).
-- **Finish:** On a feature branch, the agent's own changes are those since `git merge-base main HEAD`, including
-  uncommitted changes and new files from `git status`; self-polish reads them, and a reviewer gets this scope
-  explicitly. After self-polish, the agreed reviews, and the last commit (see "Work"), run `git fetch` and compare
-  `main` with `origin/main` (`git rev-list --left-right --count main...origin/main` prints the commits ahead and
-  behind): if `main` is only behind, fast-forward it with `git fetch . origin/main:main`; if it has diverged, stop and
-  ask. Then read the branch's commits (`git log --oneline main..HEAD`): if later commits only fix or polish earlier
-  commits of the branch (e.g., review fixes, `@SuppressWarnings`, wording, or test corrections), propose combining
-  them into one commit, or a few meaningful ones, in the same proposal as the way into `main`; the confirmation covers
-  `git reset --soft $(git merge-base main HEAD)` and a new commit whose message describes the whole change. Choose
-  the way into `main` from the changes and the issue, propose it to the maintainer, and wait for confirmation; if
-  unsure which way applies, ask:
+- **Finish:** On a feature branch, the agent's own changes are those since `git merge-base origin/main HEAD`,
+  including uncommitted changes and new files from `git status`; self-polish reads them, and a reviewer gets this
+  scope explicitly. After self-polish, the agreed reviews, and the last commit (see "Work"), run `git fetch` and read
+  the branch's commits (`git log --oneline origin/main..HEAD`): if later commits only fix or polish earlier commits of
+  the branch (e.g., review fixes, `@SuppressWarnings`, wording, or test corrections), propose combining them into one
+  commit, or a few meaningful ones, in the same proposal as the way into `main`; the confirmation covers
+  `git reset --soft $(git merge-base origin/main HEAD)` and a new commit whose message describes the whole change.
+  Choose the way into `main` from the changes and the issue, propose it to the maintainer, and wait for confirmation;
+  if unsure which way applies, ask. In both ways, the confirmation covers the rebase onto `origin/main` with its checks
+  (step 1 of the push to `main` in "Commits and Branches") and the cleanup; if a step fails, stop and report it.
     - **Pull request:** always for user-visible changes, so that the pull request appears in the generated release
-      notes; optionally for other changes (e.g., for the CI checks). If local `main` is ahead of `origin/main`, ask
-      the maintainer to push `main` before proposing the pull request. Propose its title (the user-visible change,
-      not the review or implementation task), the kind label of its issue, and its description with the implementation
-      notes; the assignee is the current user (`--assignee "@me"`). The confirmation covers rebasing the branch onto
-      `main`, pushing the branch, opening the pull request, and merging it once the CI checks pass; if the rebase, a
-      push, a check, or the merge fails, stop and report it, and abort a conflicting rebase with `git rebase --abort`.
-      Merge with `gh pr merge <number> --rebase --delete-branch`, which keeps the commits on a linear history and also
-      deletes the local branch; combine commits locally beforehand (see above) instead of squash-merging, unless the
-      maintainer asks for a squash merge. Then update the local `main` with `git pull --ff-only --prune`, which also
-      removes the stale remote-tracking reference of the branch; if that fails, stop and report it.
-    - **Local merge:** for changes without user-visible effect. The confirmation covers `git rebase main` on the
-      branch, `git merge --ff-only <branch>` on `main`, and deleting the branch with `git branch -d <branch>`; if the
-      rebase or the merge fails, stop and report it, and abort a conflicting rebase with `git rebase --abort`. `main`
-      is pushed as described in "Commits and Branches".
+      notes; optionally for other changes (e.g., for the CI checks). Propose its title (the user-visible change, not
+      the review or implementation task), the kind label of its issue, and its description with the implementation
+      notes; the assignee is the current user (`--assignee "@me"`). The confirmation also covers pushing the branch
+      (`git push -u origin <branch>`), opening the pull request, and merging it once the CI checks pass. Merge with
+      `gh pr merge <number> --rebase`, which keeps the commits on a linear history; combine commits locally beforehand
+      (see above) instead of squash-merging, unless the maintainer asks for a squash merge. Do not use
+      `--delete-branch`, because it checks out `main` locally; GitHub deletes the remote branch automatically.
+    - **Open pull request:** CI does not run again when only `main` advances. Therefore, run `git fetch` directly before
+      the merge and list the files changed on `main` since the branch was based on it
+      (`git diff --name-only HEAD...origin/main`). If they are only Markdown files, or none, merge. Otherwise, rebase as
+      in step 1, update the branch with `git push --force-with-lease`, wait for the new CI run, and repeat this check;
+      the confirmation of the pull request covers this. If the rebase or the merge reports a conflict, stop and report
+      it. Commit fixes for the pull request as described in "Work"; the agreement to such a commit, or a request to
+      push, then covers pushing it to the branch of the pull request.
+    - **Direct push:** for changes without user-visible effect. The confirmation also covers the push to `main`
+      as described in "Commits and Branches".
+    - **Cleanup:** return to the idle state (see "Worktrees") and delete the local branch with `git branch -d <branch>`.
+      After a pull request, only then delete its remote-tracking reference with `git branch -d -r origin/<branch>`:
+      the rebase merge gives the commits new hashes, so `git branch -d` needs this reference. Do not use
+      `git fetch --prune`, because it also removes references that other worktrees still need. If `git branch -d`
+      refuses because the reference is already gone (e.g., pruned by an IDE), check that the pull request is merged and
+      that its `headRefOid` (`gh pr view <number> --json state,headRefOid`) equals `git rev-parse <branch>`, and ask the
+      maintainer before using `git branch -D <branch>`.
 
 ### Releases
 

@@ -93,8 +93,8 @@ current user (`gh api user --jq .login`):
 
 Then set its status to `In progress` unless it already is `In progress` or `In review`:
 `gh api -X PATCH 'repos/{owner}/{repo}/issues/<number>' -f status='In progress'`. After the maintainer has confirmed
-the pull request or the local merge of the issue, set its status to `In review` in the same way
-(`-f status='In review'`) before opening the pull request or merging the branch. Skip both when the repository has no
+the pull request or the direct push of the issue, set its status to `In review` in the same way
+(`-f status='In review'`) before opening the pull request or pushing to `main`. Skip both when the repository has no
 issue statuses (`gh api 'repos/{owner}/{repo}/planning-statuses'` returns 404). Closing the issue sets its status
 automatically.
 
@@ -105,8 +105,8 @@ From then on, the body keeps the agreed requirement, and the implementation note
 - Write the implementation notes where the work is reviewed:
     - **With a pull request:** in its description, which starts with `Closes #<number>`. The issue gets no extra
       comment, because GitHub links the pull request and closes the issue on merge.
-    - **Without a pull request** (commits on `main`, or a feature branch merged locally): as one comment on the issue
-      when the work is done and pushed to `main`; then close the issue as completed.
+    - **Without a pull request** (direct push to `main`): as one comment on the issue when the work is done and
+      pushed; then close the issue as completed.
 - Implementation notes contain, omitting empty parts:
     - the commits (not for a pull request, which lists them),
     - a short summary of what was implemented,

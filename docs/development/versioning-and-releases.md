@@ -29,9 +29,9 @@ with `git fetch --tags`), or the latest matching tag is not valid SemVer. Only t
 
 ## Pull Requests
 
-Changes reach `main` directly, through a pull request, or by a local merge of a feature branch ("Commits and Branches"
-and "Feature Branches" in `AGENTS.md`). Only merged pull requests appear in the generated release notes (see
-"Creating a Release"), so user-visible changes of an issue go through a pull request.
+Changes reach `main` by a direct push or through a pull request ("Commits and Branches" and "Feature Branches" in
+`AGENTS.md`). Only merged pull requests appear in the generated release notes (see "Creating a Release"), so
+user-visible changes of an issue go through a pull request.
 
 The repository settings (Settings, General, "Pull Requests") keep the history of `main` linear:
 
@@ -47,11 +47,16 @@ x64 and Linux x64 and creates a draft GitHub release with both distribution ZIPs
 publishes it. Each ZIP contains the JavaFX artifacts of its build platform, so each platform is built in its own job.
 The commands use PowerShell on Windows.
 
-1. Merge all changes into `main` and check out `main` with a clean working tree.
-2. Push `main` (`git push origin main`): the CI run and the release workflow use `main` on GitHub.
+1. Merge all changes into `main` and check out an up-to-date `main` with a clean working tree; with several
+   worktrees, create the release in the main worktree (see "Worktrees" in `AGENTS.md`).
+2. Push `main` as described in "Commits and Branches" in `AGENTS.md`: the CI run and the release workflow use `main` on
+   GitHub.
 3. Start a CI run on `main` (`gh workflow run ci.yml --ref main`) and wait until both jobs pass (see
    [Continuous Integration](continuous-integration.md)). The release workflow does not run `app:javadoc`.
-4. Create the annotated tag on the current `main` commit: `git tag -a v0.1.0 -m "Release 0.1.0"`.
+4. Run `git fetch` and check that `git rev-parse HEAD origin/main` prints the same commit twice and that the CI run
+   tested it (`gh run view <run-id> --json headSha,conclusion`), because `main` may have advanced during the CI run
+   (e.g., from another worktree). If not, stop; the maintainer decides how to proceed, usually by updating `main` and
+   repeating from step 3. Otherwise, create the annotated tag on this commit: `git tag -a v0.1.0 -m "Release 0.1.0"`.
 5. Optional: run `.\gradlew.bat app:test` and check that `.\gradlew.bat app:distZip` produces
    `ExtraterrestrialPetsSimulation-0.1.0-windows-x64.zip`.
 6. Publish the tag: `git push origin v0.1.0`.

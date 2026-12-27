@@ -14,12 +14,12 @@ subagent or `/code-review` in Claude Code) use the other tiers in "Review Tiers"
 ## Write a review to the file
 
 - Determine the scope from the request. Every scope includes new, changed, and deleted files:
-    - **Uncommitted changes** (default on `main`): staged and unstaged changes (`git diff HEAD`) and untracked files
-      (`git status --untracked-files=all`), which no diff shows; read them completely. Review only the staged
-      (`git diff --cached`) or only the unstaged changes (`git diff` and untracked files) when asked to.
+    - **Uncommitted changes** (default on `main` or a detached HEAD): staged and unstaged changes (`git diff HEAD`)
+      and untracked files (`git status --untracked-files=all`), which no diff shows; read them completely. Review only
+      the staged (`git diff --cached`) or only the unstaged changes (`git diff` and untracked files) when asked to.
     - **Feature branch** (default on any other branch): all commits of the branch and its uncommitted changes, i.e.,
-      `git diff <base>` with the commit that `git merge-base main HEAD` prints, and untracked files. List the commits
-      with `git log --oneline main..HEAD`.
+      `git diff <base>` with the commit that `git merge-base origin/main HEAD` prints, and untracked files. List the
+      commits with `git log --oneline origin/main..HEAD`.
     - **Commits or files:** a commit (`git show <commit>`), a range (`git diff <from>..<to>`), or specific files.
 - Before reviewing, identify every rule in `.claude/rules` whose `paths` match files in the review scope. Read each
   applicable rule file completely, even if a reference or a summary is already in context. If a tool truncates a
