@@ -3,6 +3,7 @@ package de.mkalb.etpetssim.ui;
 import de.mkalb.etpetssim.engine.CellShape;
 import de.mkalb.etpetssim.engine.GridCoordinate;
 import de.mkalb.etpetssim.engine.GridStructure;
+import de.mkalb.etpetssim.engine.neighborhood.CompassDirection;
 import javafx.geometry.Dimension2D;
 import javafx.geometry.Point2D;
 import javafx.geometry.Rectangle2D;
@@ -497,10 +498,28 @@ public final class FXGridCanvasPainter {
      * @param shape      the shape to draw
      */
     public void drawPolygonShapeInCell(GridCoordinate coordinate, PolygonShape shape) {
+        drawPolygonShapeInCell(coordinate, shape, CompassDirection.N);
+    }
+
+    /**
+     * Draws a polygon shape into the cell at the specified grid coordinate, rotated to the given direction.
+     * The shape faces north in its normalized form. It is rotated around its origin by the angle of the direction for
+     * the cell shape ({@link GridCanvasGeometry#computeRotationAngle(CompassDirection, CellShape)}), scaled to the
+     * inner radius of the cell, and moved to its center; its parts are filled in their order.
+     * Positions outside the canvas are skipped (see the class description).
+     *
+     * @param coordinate the grid coordinate of the cell
+     * @param shape      the shape to draw
+     * @param direction  the direction the drawn shape faces
+     */
+    public void drawPolygonShapeInCell(GridCoordinate coordinate, PolygonShape shape, CompassDirection direction) {
+        double angle = Math.toRadians(GridCanvasGeometry.computeRotationAngle(direction, structure.cellShape()));
+        double sin = Math.sin(angle);
+        double cos = Math.cos(angle);
         drawAtVisibleCoordinates(coordinate, visibleCoordinate -> {
             Point2D center = computeCellCenter(visibleCoordinate);
             for (PolygonShape.Part part : shape.parts()) {
-                drawPolygonShapePart(center, part);
+                drawPolygonShapePart(center, part, sin, cos);
             }
         });
     }
@@ -817,14 +836,17 @@ public final class FXGridCanvasPainter {
         return GridCanvasGeometry.computeCellCenter(coordinate, cellDimension, structure.cellShape());
     }
 
-    private void drawPolygonShapePart(Point2D center, PolygonShape.Part part) {
+    private void drawPolygonShapePart(Point2D center, PolygonShape.Part part, double sin, double cos) {
         List<Point2D> points = part.points();
         double[] xPoints = new double[points.size()];
         double[] yPoints = new double[points.size()];
         for (int i = 0; i < xPoints.length; i++) {
             Point2D point = points.get(i);
-            xPoints[i] = center.getX() + (point.getX() * cellDimension.innerRadius());
-            yPoints[i] = center.getY() + (point.getY() * cellDimension.innerRadius());
+            // The rotation is clockwise, because the y-axis points down
+            double rotatedX = (point.getX() * cos) - (point.getY() * sin);
+            double rotatedY = (point.getX() * sin) + (point.getY() * cos);
+            xPoints[i] = center.getX() + (rotatedX * cellDimension.innerRadius());
+            yPoints[i] = center.getY() + (rotatedY * cellDimension.innerRadius());
         }
         drawPolygon(xPoints, yPoints, part.fillColor(), null, 0.0d);
     }

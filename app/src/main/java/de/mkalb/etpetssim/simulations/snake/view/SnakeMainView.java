@@ -4,6 +4,7 @@ import de.mkalb.etpetssim.engine.GridCoordinate;
 import de.mkalb.etpetssim.engine.model.GridCell;
 import de.mkalb.etpetssim.engine.model.WritableGridModel;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorRegistry;
+import de.mkalb.etpetssim.engine.neighborhood.CompassDirection;
 import de.mkalb.etpetssim.simulations.core.view.AbstractMainView;
 import de.mkalb.etpetssim.simulations.core.view.CanvasPainters;
 import de.mkalb.etpetssim.simulations.core.view.ControlView;
@@ -20,6 +21,7 @@ import de.mkalb.etpetssim.simulations.snake.shared.SnakeUserActionContext;
 import de.mkalb.etpetssim.simulations.snake.viewmodel.SnakeEditToolBarViewModel;
 import de.mkalb.etpetssim.ui.CellDimension;
 import de.mkalb.etpetssim.ui.FXGridCanvasPainter;
+import de.mkalb.etpetssim.ui.PolygonShape;
 import javafx.beans.property.ObjectProperty;
 import javafx.scene.Node;
 import javafx.scene.paint.Color;
@@ -75,12 +77,19 @@ public final class SnakeMainView
 
     // In small cells, the head fills the cell, because a circle with an outside border would be hard to recognize.
     private static final double SNAKE_HEAD_CIRCLE_INNER_RADIUS_MIN = 2.0d;
+    /**
+     * The minimum inner radius of a cell in pixels for the shape of a snake head; in smaller cells, the shape would be
+     * hard to recognize.
+     */
+    private static final double SNAKE_HEAD_SHAPE_INNER_RADIUS_MIN = 5.0d;
 
     private static final Color SELECTED_STROKE_COLOR = Color.PINK;
 
     private final SnakeEditToolBarViewModel editToolBarViewModel;
     private final SnakeColors aliveColors;
     private final SnakeColors deadColors;
+    private final PolygonShape aliveHeadShape;
+    private final PolygonShape deadHeadShape;
 
     public SnakeMainView(MainViewModel<SnakeEntity, GridCell<SnakeEntity>, WritableGridModel<SnakeEntity>,
                                  SnakeConfig, SnakeStatistics, SnakeSimulationManager,
@@ -106,6 +115,33 @@ public final class SnakeMainView
                 Objects.requireNonNull(segmentDescriptor.color()),
                 Objects.requireNonNull(segmentDescriptor.borderColor()));
         deadColors = toDeadColors(aliveColors);
+
+        Color groundColor = renderDescriptorRegistry
+                .requireByDescriptorId(SnakeEntity.DESCRIPTOR_ID_GROUND)
+                .colorOrFallback();
+        aliveHeadShape = createHeadShape(aliveColors.head(), groundColor);
+        deadHeadShape = createHeadShape(deadColors.head(), groundColor);
+    }
+
+    private static PolygonShape createHeadShape(Color bodyColor, Color eyeColor) {
+        return new PolygonShape(List.of(
+                // Head
+                PolygonShape.Part.of(bodyColor,
+                        0.0d, -0.92d, 0.32d, -0.86d, 0.6d, -0.62d, 0.75d, -0.24d, 0.75d, 0.3d,
+                        0.56d, 1.0d, -0.56d, 1.0d, -0.75d, 0.3d, -0.75d, -0.24d, -0.6d, -0.62d,
+                        -0.32d, -0.86d),
+                // Eye, right
+                PolygonShape.Part.of(eyeColor,
+                        0.4d, -0.51d, 0.57d, -0.34d, 0.4d, -0.17d, 0.23d, -0.34d),
+                // Eye, left
+                PolygonShape.Part.of(eyeColor,
+                        -0.23d, -0.34d, -0.4d, -0.17d, -0.57d, -0.34d, -0.4d, -0.51d),
+                // Nostril, right
+                PolygonShape.Part.of(eyeColor,
+                        0.14d, -0.78d, 0.2d, -0.72d, 0.14d, -0.66d, 0.08d, -0.72d),
+                // Nostril, left
+                PolygonShape.Part.of(eyeColor,
+                        -0.08d, -0.72d, -0.14d, -0.66d, -0.2d, -0.72d, -0.14d, -0.78d)));
     }
 
     private static SnakeColors toDeadColors(SnakeColors aliveColors) {
@@ -243,7 +279,11 @@ public final class SnakeMainView
         for (GridCoordinate coordinate : head.currentSegments()) {
             painter.drawCell(coordinate, colors.segment(), colors.segmentBorder(), strokeLineWidth);
         }
-        if (cellDimension.innerRadius() > SNAKE_HEAD_CIRCLE_INNER_RADIUS_MIN) {
+        Optional<CompassDirection> direction = head.direction();
+        if (direction.isPresent() && (cellDimension.innerRadius() >= SNAKE_HEAD_SHAPE_INNER_RADIUS_MIN)) {
+            painter.drawPolygonShapeInCell(headCoordinate, head.isDead() ? deadHeadShape : aliveHeadShape,
+                    direction.get());
+        } else if (cellDimension.innerRadius() > SNAKE_HEAD_CIRCLE_INNER_RADIUS_MIN) {
             painter.drawCellInnerCircle(headCoordinate, colors.head(), colors.headBorder(),
                     strokeLineWidth, StrokeType.OUTSIDE);
         } else {

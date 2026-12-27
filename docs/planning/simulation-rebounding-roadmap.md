@@ -2,8 +2,8 @@
 
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
-**Related issues:** #77 (Rebound arena review, done), #123 (polygon shapes for entities), #155 (performance and
-stability in the running application)
+**Related issues:** #77 (Rebound arena review, done), #123 (polygon shapes for entities), #266 (shape of the
+rebounders), #155 (performance and stability in the running application)
 
 ## Goal
 
@@ -25,6 +25,8 @@ State after #77.
 - Statistics: wall and rebounder cells and the cumulative metrics "Total broken walls" and "Total knocked-out
   rebounders", all without extrema.
 - Termination: the run ends when at most one rebounder is left.
+- Display: a rebounder is a ball with a chevron that points in its direction (#266); for an inner radius below 4 px, the
+  ball has no chevron, and below 1 px, the rebounder fills the whole cell. There is no choice of the cell display.
 
 ## Ideas
 
@@ -123,7 +125,6 @@ Not planned; possibly never.
 
 ## Covered elsewhere
 
-- Shapes for drawing the rebounders instead of filled cells: #123.
 - The agent selection of the shared step runner, mostly the sorting of the rebounders by position, which is the larger
   share of the step time on large grids (measured in #77): engine and step runner; performance in the running
   application: #155.

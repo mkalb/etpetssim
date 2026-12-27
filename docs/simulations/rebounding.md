@@ -39,10 +39,9 @@ number of rebounders shrinks over time.
 - **Ground:** the free space in which the rebounders move; it is drawn as the dark navy blue background of the grid.
 - **Wall:** an obstacle that breaks as soon as a rebounder bounces off it; it fills its cell in medium gray.
 - **Rebounder:** a moving entity that keeps its direction until it bounces and knocks out other rebounders in its
-  way; it is drawn in golden yellow and fills its cell or an inner circle.
-
-**Cell display** changes only the rebounders: with **Shape**, they fill their cells, and with **Inner circle**, they are
-drawn as circles. At a cell edge length of 1, they always fill their cells.
+  way; it is drawn as a golden yellow ball with a dark navy blue chevron that points in its direction. In smaller cells
+  (below an edge length of 8 pixels for square and 5 for hexagon cells), the ball has no chevron; at an edge length of
+  1, the rebounder fills its cell.
 
 While the simulation is paused or has ended, a tooltip shows the direction of the rebounder under the mouse pointer. It
 is hidden in the edit mode.
@@ -61,7 +60,7 @@ is hidden in the edit mode.
 
 ## Configuration
 
-You can adjust the grid, its display, the initial walls and rebounders, and the directions in which the rebounders
+You can adjust the grid, the cell size, the initial walls and rebounders, and the directions in which the rebounders
 move.
 
 ### Structure
@@ -71,8 +70,7 @@ default 70) and **Grid height** (8 to 1,000 cells in steps of 2, default 30) set
 
 ### Layout
 
-**Cell edge length** (1 to 50 pixels, default 8) sets the size of each cell on the screen. **Cell display** (Inner
-circle (default), Shape) sets how the rebounders are drawn.
+**Cell edge length** (1 to 50 pixels, default 8) sets the size of each cell on the screen.
 
 ### Initialization
 
