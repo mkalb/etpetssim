@@ -137,7 +137,7 @@ public abstract class AbstractSimulationManager<
     /**
      * Returns the current step timing statistics from the executor.
      *
-     * @return timing statistics for the most recently executed step or batch
+     * @return timing statistics of all steps executed so far, including the duration of the most recent step
      */
     public final StepTimingStatistics stepTimingStatistics() {
         return executor().stepTimingStatistics();
