@@ -30,7 +30,8 @@ The topics are grouped by area and ordered by their dependencies within each gro
   Values with decimals therefore need a workaround today, e.g., the Gini index of Sugarscape is stored as an integer
   percentage (`SugarCensus.computeGiniPercent`).
 - `StatisticsHistoryChartView` draws one line chart per chart group with window-relative Y-axis scaling.
-- The grid section shows only the total cell count; the status section shows only the step count.
+- The grid section shows the structure of the grid (cell shape, edge behavior, size, and total cells; #278); the status
+  section shows only the step count.
 - `TimedSimulationExecutor` records `StepTimingStatistics` (current, minimum, maximum, sum, and average in
   nanoseconds) in every step, and each `StatisticsSample` holds a snapshot of it. `MainViewModel` uses only the
   current value, for the timeout check.

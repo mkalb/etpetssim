@@ -99,6 +99,7 @@ the English name; a descriptive title is translated (`Außerirdische Haustiere`)
 | `coordinate`           | `Koordinate`          | general          | position of a cell                            |
 | `direction`            | `Richtung`            | general          | compass direction of a moving entity          |
 | `pixel`                | `Pixel`               | general          |                                               |
+| `grid size`            | `Gittergröße`         | project          | width and height of the grid, in cells        |
 | `grid edge`            | `Gitterrand`          | project          | boundary of the grid                          |
 | `edge behavior`        | `Randverhalten`       | project          | behavior per axis                             |
 | `grid edge behavior`   | `Gitterrandverhalten` | project          | behavior of the whole grid                    |
