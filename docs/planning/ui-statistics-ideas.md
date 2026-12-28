@@ -1,9 +1,9 @@
 # Observation Values, Statistics History, and Charts
 
-**Status:** idea (not planned; after the 1.0 release)
+**Status:** idea (not planned; after the 1.0 release, except #278 and #279)
 
-**Related issues:** none yet; related: #58 (former collection of these ideas, closed), #70, #74, and #75 (simulation
-reviews that added candidates, done), #43 and #44 (configuration files)
+**Related issues:** #278 (Topic 5) and #279 (part of Topic 6); related: #58 (former collection of these ideas, closed),
+#70, #74, and #75 (simulation reviews that added candidates, done), #43 and #44 (configuration files)
 
 ## Idea
 
@@ -109,22 +109,18 @@ the series use the terrain colors.
 
 ### Topic 5: Grid Structure
 
-Show the structure of the running simulation from `SimulationStatistics.gridStructure()` (width x height, cell shape,
-edge behavior) next to the total cell count in the grid section. The config view shows the settings for the next start,
-which may differ.
-
-Open points: which values, and whether the neighborhood mode (part of the config rules, not of `GridStructure`) is
-included.
+Tracked in #278.
 
 ### Topic 6: Step Timing
 
-Show the step durations of `StepTimingStatistics` (at least current and average, possibly minimum and maximum) in the
-status section, e.g., compared with the configured step duration, and plot `StatisticsSample.stepTimingStatistics()`
-as an additional chart series. The timing is not a metric descriptor and needs explicit wiring. In the Simulation lab,
-a step changes no cells, so its durations show only the overhead of a step.
+The display of the step durations of `StepTimingStatistics` is tracked in #279, in the control view instead of the
+observation view.
 
-Open points: which values, the unit and format (ms), and whether the values belong in the status section or a section
-of their own.
+Still an idea: plot `StatisticsSample.stepTimingStatistics()` as an additional chart series. The timing is not a metric
+descriptor and needs explicit wiring. In the Simulation lab, a step changes no cells, so its durations show only the
+overhead of a step.
+
+Open points: which values are plotted, and whether they get a chart of their own.
 
 ## Chart Types
 

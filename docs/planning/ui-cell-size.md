@@ -1,8 +1,9 @@
 # Cell Size Independent of the Cell Shape
 
-**Status:** idea (needs a trial; may be discarded in favor of the fallback)
+**Status:** idea (not planned; trial and possible implementation after the 1.0 release; may be discarded in favor of the
+fallback)
 
-**Related issues:** none yet; affects #43 (configuration files), #124 (presets), and #194 (final screenshots)
+**Related issues:** none yet; affects #43 (configuration files) and #124 (presets)
 
 ## Idea
 
@@ -87,5 +88,5 @@ has to adjust the edge length after a change of the shape.
 - Minimum: raise it to 2, or allow smaller edge lengths in `GridCanvasGeometry`?
 - Maximum per simulation, and the limits of the Simulation lab.
 - Fallback: area or inner radius? The area makes shapes comparable; the inner radius matches the display as circles.
-- Time: before #43, so that the format of the configuration files does not change afterwards, and before #194, because
-  new defaults may change the screenshots.
+- Time: after the 1.0 release, but before #43, so that the format of the configuration files does not change afterwards.
+  New defaults may require new screenshots.

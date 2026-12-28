@@ -3,7 +3,8 @@
 **Status:** idea (not planned; after the 1.0 release, possibly never)
 
 **Related issues:** none yet; related: #121 (seams at cell boundaries), #122 (connected-area display mode), #123
-(polygon shapes for entities), #125 (PNG export), #193 (GIF recording), #218 (keyboard shortcuts)
+(polygon shapes for entities), #125 (PNG export), #193 (GIF recording), #218 (keyboard shortcuts), #277 (notification at
+the end of a simulation)
 
 ## Idea
 
@@ -98,9 +99,9 @@ decided and implemented separately. Most of them are large or uncertain, so rese
 
 - A short highlight in the center of the visible area when a run starts or ends, e.g., a symbol or a text that appears
   and fades out.
-- The end is the more useful case: when a run ends by itself, only the state changes to `FINISHED`; neither the canvas
-  nor the notification line shows it. The highlight could also name the reason (e.g., all sharks died out), which the
-  termination conditions do not report today.
+- The end is the more useful case: when a run ends by itself, the state changes only to `PAUSED`, as after a pause by
+  the user. #277 shows the end in the notification line; the highlight would show it on the canvas as well. It could
+  also name the reason (e.g., all sharks died out), which the termination conditions do not report today.
 - The start must not cover or delay the first steps, so its animation is very short or runs before the first step.
 - Possible approach: a JavaFX node above the `ScrollPane` with a `FadeTransition` or `ScaleTransition`, so that it stays
   centered while scrolling, can be styled with CSS, and does not change the canvases. The hint for skipped draws
