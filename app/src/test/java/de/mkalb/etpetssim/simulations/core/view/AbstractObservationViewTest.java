@@ -35,11 +35,13 @@ import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static de.mkalb.etpetssim.testsupport.LocalizationTestSupport.assertKeysInAllBundles;
@@ -80,7 +82,7 @@ final class AbstractObservationViewTest {
             "sugar.observation.visionrange"
     );
     private static final int CHART_WINDOW_SIZE = 50;
-    private static final int GRID_WIDTH = 40;
+    private static final int GRID_WIDTH = 1_200;
     private static final int GRID_HEIGHT = 30;
     private static final List<StatisticsMetric<TestStatistics>> METRICS = List.of(
             new StatisticsMetric<>(KEY_ALIVE_CELLS, LABEL_KEY_ALIVE_CELLS, TestStatistics::aliveCells,
@@ -107,7 +109,7 @@ final class AbstractObservationViewTest {
     }
 
     private static TestStatistics createStatistics(int stepCount, int aliveCells, int changedCells) {
-        var structure = new GridStructure(new GridTopology(CellShape.SQUARE, GridEdgeBehavior.BLOCK_XY),
+        var structure = new GridStructure(new GridTopology(CellShape.HEXAGON, GridEdgeBehavior.WRAP_X_BLOCK_Y),
                 new GridSize(GRID_WIDTH, GRID_HEIGHT));
         return new TestStatistics(structure, stepCount, aliveCells, structure.cellCount() - aliveCells, changedCells);
     }
@@ -139,6 +141,16 @@ final class AbstractObservationViewTest {
         return assertInstanceOf(Label.class, findCell(section, column, row).orElseThrow());
     }
 
+    private static List<String> columnTexts(VBox section, int column) {
+        return IntStream.range(0, grid(section).getRowCount())
+                .mapToObj(row -> cell(section, column, row).getText())
+                .toList();
+    }
+
+    private static List<String> valueTexts(VBox section) {
+        return columnTexts(section, 1);
+    }
+
     @Test
     void testOptionalTooltipKeysAndNameKeysExistInAllBundles() {
         assertKeysInAllBundles(NAME_KEYS_WITH_TOOLTIP.stream()
@@ -153,16 +165,35 @@ final class AbstractObservationViewTest {
             VBox gridSection = view.createGridSection();
             VBox statusSection = view.createStatusSection();
             view.initializeObservationLabels();
-            String totalCellsWithoutStatistics = cell(gridSection, 1, 0).getText();
+            List<String> gridValuesWithoutStatistics = valueTexts(gridSection);
 
             view.viewModel.setStatistics(createStatistics(1_234, 0, 0));
             view.initializeObservationLabels();
 
             assertAll(
-                    () -> assertEquals(unknown(), totalCellsWithoutStatistics),
-                    () -> assertEquals("1,200", cell(gridSection, 1, 0).getText()),
+                    () -> assertEquals(Collections.nCopies(4, unknown()), gridValuesWithoutStatistics),
+                    () -> assertEquals(List.of(
+                            AppLocalization.getText(CellShape.HEXAGON.resourceKey()),
+                            AppLocalization.getText(GridEdgeBehavior.WRAP_X_BLOCK_Y.resourceKey()),
+                            "1,200 × 30",
+                            "36,000"), valueTexts(gridSection)),
                     () -> assertEquals("1,234", cell(statusSection, 1, 0).getText())
             );
+        });
+    }
+
+    @Test
+    void testInitializeObservationLabelsShowsUnknownAfterReset() {
+        FXTestSupport.runAndWait(() -> {
+            TestObservationView view = createView();
+            VBox gridSection = view.createGridSection();
+            view.viewModel.setStatistics(createStatistics(0, 0, 0));
+            view.initializeObservationLabels();
+
+            view.viewModel.resetStatistics();
+            view.initializeObservationLabels();
+
+            assertEquals(Collections.nCopies(4, unknown()), valueTexts(gridSection));
         });
     }
 
@@ -227,9 +258,13 @@ final class AbstractObservationViewTest {
             assertAll(
                     () -> assertEquals(AppLocalization.getText(SimulationLocalizationKeys.OBSERVATION_SECTION_GRID),
                             titleLabel(section).getText()),
-                    () -> assertEquals(nameText(SimulationLocalizationKeys.OBSERVATION_GRID_TOTAL_CELLS),
-                            cell(section, 0, 0).getText()),
-                    () -> assertEquals(unknown(), cell(section, 1, 0).getText())
+                    () -> assertEquals(List.of(
+                                    nameText(CellShape.labelResourceKey()),
+                                    nameText(GridEdgeBehavior.labelResourceKey()),
+                                    nameText(SimulationLocalizationKeys.OBSERVATION_GRID_SIZE),
+                                    nameText(SimulationLocalizationKeys.OBSERVATION_GRID_TOTAL_CELLS)),
+                            columnTexts(section, 0)),
+                    () -> assertEquals(Collections.nCopies(4, unknown()), valueTexts(section))
             );
         });
     }
@@ -521,7 +556,7 @@ final class AbstractObservationViewTest {
             assertAll(
                     () -> assertEquals("7", cell(statusSection, 1, 0).getText()),
                     () -> assertEquals("1,100", cell(metricSection, 1, 1).getText()),
-                    () -> assertEquals("100", cell(metricSection, 1, 2).getText()),
+                    () -> assertEquals("34,900", cell(metricSection, 1, 2).getText()),
                     () -> assertEquals("25", cell(metricSection, 1, 3).getText()),
                     () -> assertEquals("900", minimumLabel.getText()),
                     () -> assertEquals(atStep + " 2", minimumLabel.getTooltip().getText()),

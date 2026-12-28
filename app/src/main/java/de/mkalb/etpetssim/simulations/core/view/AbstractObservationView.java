@@ -1,7 +1,11 @@
 package de.mkalb.etpetssim.simulations.core.view;
 
 import de.mkalb.etpetssim.core.AppLocalization;
+import de.mkalb.etpetssim.engine.CellShape;
 import de.mkalb.etpetssim.engine.GridCoordinate;
+import de.mkalb.etpetssim.engine.GridEdgeBehavior;
+import de.mkalb.etpetssim.engine.GridSize;
+import de.mkalb.etpetssim.engine.GridStructure;
 import de.mkalb.etpetssim.engine.model.GridCellView;
 import de.mkalb.etpetssim.engine.model.entity.GridEntity;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptor;
@@ -59,6 +63,9 @@ public abstract class AbstractObservationView<
     protected final ObservationViewModel<ENT, GC, STA> viewModel;
     private final GridEntityDescriptorRegistry entityDescriptorRegistry;
     private final Label stepCountLabel = new Label();
+    private final Label cellShapeLabel = new Label();
+    private final Label gridEdgeBehaviorLabel = new Label();
+    private final Label gridSizeLabel = new Label();
     private final Label totalCellsLabel = new Label();
     private final Label selectedCellCoordinateLabel = new Label();
     private final Label selectedCellTypeLabel = new Label();
@@ -132,7 +139,7 @@ public abstract class AbstractObservationView<
      * Initializes observation labels when the simulation has been created.
      */
     public final void initializeObservationLabels() {
-        updateGridSectionLabel();
+        updateGridSectionLabels();
         updateObservationLabels();
     }
 
@@ -198,20 +205,27 @@ public abstract class AbstractObservationView<
     }
 
     /**
-     * Creates the standard grid section displaying the total cell count.
-     * The value shows the unknown placeholder until the simulation is initialized.
+     * Creates the standard grid section displaying the cell shape, the grid edge behavior, the grid size, and the
+     * total cell count of the running simulation.
+     * The values show the unknown placeholder until the simulation is initialized and after a reset.
      *
      * @return a VBox region containing the grid section
      */
     protected final VBox createGridSection() {
-        setUnknownValues(totalCellsLabel);
+        setUnknownValues(cellShapeLabel, gridEdgeBehaviorLabel, gridSizeLabel, totalCellsLabel);
 
         return createObservationSection(
                 SimulationLocalizationKeys.OBSERVATION_SECTION_GRID,
                 new String[]{
+                        CellShape.labelResourceKey(),
+                        GridEdgeBehavior.labelResourceKey(),
+                        SimulationLocalizationKeys.OBSERVATION_GRID_SIZE,
                         SimulationLocalizationKeys.OBSERVATION_GRID_TOTAL_CELLS
                 },
                 new Label[]{
+                        cellShapeLabel,
+                        gridEdgeBehaviorLabel,
+                        gridSizeLabel,
                         totalCellsLabel
                 }
         );
@@ -519,12 +533,19 @@ public abstract class AbstractObservationView<
         selectedCellTypeLabel.setTooltip(null);
     }
 
-    private void updateGridSectionLabel() {
+    private void updateGridSectionLabels() {
         Optional<STA> statistics = viewModel.getStatistics();
         if (statistics.isPresent()) {
+            GridStructure structure = statistics.get().gridStructure();
+            GridSize size = structure.size();
+            cellShapeLabel.setText(AppLocalization.getText(structure.cellShape().resourceKey()));
+            gridEdgeBehaviorLabel.setText(
+                    AppLocalization.getText(structure.topology().gridEdgeBehavior().resourceKey()));
+            gridSizeLabel.setText(AppLocalization.getFormattedText(
+                    SimulationLocalizationKeys.OBSERVATION_GRID_SIZE_VALUE, size.width(), size.height()));
             setFormattedIntegerValue(totalCellsLabel, statistics.get().totalCells());
         } else {
-            setUnknownValues(totalCellsLabel);
+            setUnknownValues(cellShapeLabel, gridEdgeBehaviorLabel, gridSizeLabel, totalCellsLabel);
         }
     }
 
