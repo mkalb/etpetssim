@@ -1,6 +1,7 @@
 package de.mkalb.etpetssim.simulations.core.view;
 
 import de.mkalb.etpetssim.core.AppLocalization;
+import de.mkalb.etpetssim.engine.executor.StepTimingStatistics;
 import de.mkalb.etpetssim.simulations.core.viewmodel.ControlViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationExecutionMode;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationStartMode;
@@ -23,16 +24,28 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 /**
- * View of the simulation controls: the action, cancel, and image export buttons, the execution settings, and the step
- * number.
+ * View of the simulation controls: the action, cancel, and image export buttons, the execution settings, the step
+ * number, and the average calculation time of the steps.
  */
 public final class ControlView {
 
+    private static final double NANOS_PER_MILLI = 1_000_000.0d;
+
     private final ControlViewModel viewModel;
     private final Label stepNumberLabel = new Label();
+    private final Label calculationTimeLabel = new Label();
+    private final Tooltip calculationTimeTooltip = new Tooltip();
     private final Button actionButton;
     private final Button cancelButton;
     private final Button exportImageButton;
+    /**
+     * The minimum in the tooltip of the calculation time; {@code -1} until the tooltip has a text.
+     */
+    private long tooltipMinNanos = -1L;
+    /**
+     * The maximum in the tooltip of the calculation time; {@code -1} until the tooltip has a text.
+     */
+    private long tooltipMaxNanos = -1L;
 
     public ControlView(ControlViewModel viewModel) {
         this.viewModel = viewModel;
@@ -45,12 +58,22 @@ public final class ControlView {
         exportImageButton.setTooltip(
                 new Tooltip(AppLocalization.getText(SimulationLocalizationKeys.CONTROL_EXPORT_IMAGE_TOOLTIP)));
         exportImageButton.setDisable(true);
+        setStepCount(0);
+        setStepTimingStatistics(StepTimingStatistics.empty());
     }
 
     private static Button createControlButton(String text) {
         Button controlButton = new Button(text);
         controlButton.getStyleClass().add(FXStyleClasses.CONTROL_BUTTON);
         return controlButton;
+    }
+
+    private static String formatCalculationTime(long nanos, boolean unknown) {
+        if (unknown) {
+            return AppLocalization.getText(SimulationLocalizationKeys.OBSERVATION_VALUE_UNKNOWN);
+        }
+        return AppLocalization.getFormattedText(SimulationLocalizationKeys.CONTROL_CALCULATION_TIME_VALUE,
+                nanos / NANOS_PER_MILLI);
     }
 
     public Region buildControlRegion() {
@@ -84,6 +107,29 @@ public final class ControlView {
     public void setStepCount(int stepCount) {
         stepNumberLabel.setText(
                 AppLocalization.getFormattedText(SimulationLocalizationKeys.CONTROL_STEP_NUMBER, stepCount));
+    }
+
+    /**
+     * Sets the displayed calculation times: the average in the label, the minimum and maximum in its tooltip.
+     *
+     * <p><strong>Threading:</strong> Must be called on the JavaFX Application Thread.
+     *
+     * @param statistics calculation times of the current run; {@link StepTimingStatistics#empty()} shows the
+     *                   placeholder for unknown values
+     */
+    public void setStepTimingStatistics(StepTimingStatistics statistics) {
+        boolean unknown = statistics.equals(StepTimingStatistics.empty());
+        calculationTimeLabel.setText(formatCalculationTime(statistics.avgNanos(), unknown));
+
+        // Called after every step, but the minimum and maximum rarely change in a longer run
+        if ((statistics.minNanos() != tooltipMinNanos) || (statistics.maxNanos() != tooltipMaxNanos)) {
+            tooltipMinNanos = statistics.minNanos();
+            tooltipMaxNanos = statistics.maxNanos();
+            calculationTimeTooltip.setText(AppLocalization.getFormattedText(
+                    SimulationLocalizationKeys.CONTROL_CALCULATION_TIME_TOOLTIP,
+                    formatCalculationTime(tooltipMinNanos, unknown),
+                    formatCalculationTime(tooltipMaxNanos, unknown)));
+        }
     }
 
     /**
@@ -228,7 +274,13 @@ public final class ControlView {
     private Pane createControlObservationPane() {
         Label stepTitleLabel = new Label(AppLocalization.getText(SimulationLocalizationKeys.CONTROL_STEP_TITLE));
 
-        VBox observationBox = new VBox(stepTitleLabel, stepNumberLabel);
+        Label calculationTimeTitleLabel = new Label(
+                AppLocalization.getText(SimulationLocalizationKeys.CONTROL_CALCULATION_TIME_TITLE));
+        calculationTimeTitleLabel.setTooltip(calculationTimeTooltip);
+        calculationTimeLabel.setTooltip(calculationTimeTooltip);
+
+        VBox observationBox = new VBox(stepTitleLabel, stepNumberLabel, calculationTimeTitleLabel,
+                calculationTimeLabel);
         observationBox.getStyleClass().add(FXStyleClasses.CONTROL_OBSERVATION_VBOX);
         return observationBox;
     }

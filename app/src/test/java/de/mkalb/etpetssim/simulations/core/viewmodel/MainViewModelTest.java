@@ -5,6 +5,7 @@ import de.mkalb.etpetssim.core.AppLogger;
 import de.mkalb.etpetssim.engine.GridCoordinate;
 import de.mkalb.etpetssim.engine.GridStructure;
 import de.mkalb.etpetssim.engine.executor.DefaultSimulationExecutor;
+import de.mkalb.etpetssim.engine.executor.StepTimingStatistics;
 import de.mkalb.etpetssim.engine.executor.SynchronousStepRunner;
 import de.mkalb.etpetssim.engine.executor.TimedSimulationExecutor;
 import de.mkalb.etpetssim.engine.model.GridCell;
@@ -1223,7 +1224,8 @@ final class MainViewModelTest {
 
     @Test
     void testExecuteTimerStepPausesWhenFinishedWithTerminationCheck() throws InterruptedException {
-        Fixture fixture = FXTestSupport.supplyAndWaitNonNull(MainViewModelTest::createFixture);
+        AtomicReference<ConwaySimulationManager> manager = new AtomicReference<>();
+        Fixture fixture = createFixtureCapturingManager(manager);
         List<SimulationState> states = new ArrayList<>();
         List<SimulationStepEvent> events = new ArrayList<>();
         AtomicReference<CountDownLatch> paused = new AtomicReference<>();
@@ -1243,11 +1245,12 @@ final class MainViewModelTest {
 
         assertTrue(paused.get().await(FXTestSupport.DEFAULT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
         FXTestSupport.runAndWait(() -> {
+            StepTimingStatistics timing = manager.get().stepTimingStatistics();
             assertAll(
                     () -> assertEquals(List.of(SimulationState.RUNNING_TIMED, SimulationState.PAUSED),
                             statesFrom(states, SimulationState.RUNNING_TIMED)),
-                    () -> assertEquals(List.of(new SimulationStepEvent(false, 1, false),
-                            new SimulationStepEvent(false, 1, true)), events),
+                    () -> assertEquals(List.of(new SimulationStepEvent(false, 1, timing, false),
+                            new SimulationStepEvent(false, 1, timing, true)), events),
                     () -> assertFalse(fixture.mainViewModel().isTimerRunning()),
                     () -> assertEquals(SimulationNotificationType.NONE,
                             fixture.mainViewModel().notificationTypeProperty().get())
@@ -1279,6 +1282,37 @@ final class MainViewModelTest {
                 () -> assertTrue(events.getLast().finalStep())
         ));
         FXTestSupport.runAndWait(fixture.mainViewModel()::shutdownSimulation);
+    }
+
+    @Test
+    void testExecuteBatchStepsCreatesEventsWithTimingOfTheirStep() throws InterruptedException {
+        AtomicReference<ConwaySimulationManager> manager = new AtomicReference<>();
+        Fixture fixture = createFixtureCapturingManager(manager);
+        List<SimulationStepEvent> events = new ArrayList<>();
+        AtomicReference<CountDownLatch> paused = new AtomicReference<>();
+
+        FXTestSupport.runAndWait(() -> {
+            configureBatch(fixture);
+            fixture.mainViewModel().setSimulationStepListener(events::add);
+            paused.set(createStateLatch(fixture, SimulationState.PAUSED));
+
+            fixture.controlViewModel().requestActionButton();
+        });
+
+        assertTrue(paused.get().await(FXTestSupport.DEFAULT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
+        FXTestSupport.runAndWait(() -> {
+            List<SimulationStepEvent> expectedEvents = new ArrayList<>();
+            for (var sample : manager.get().statisticsHistory()) {
+                if (sample.stepCount() > 0) {
+                    expectedEvents.add(new SimulationStepEvent(true, sample.stepCount(),
+                            sample.stepTimingStatistics(), false));
+                }
+            }
+            expectedEvents.add(new SimulationStepEvent(false, 10, manager.get().stepTimingStatistics(), true));
+
+            assertEquals(expectedEvents, events);
+            fixture.mainViewModel().shutdownSimulation();
+        });
     }
 
     @Test
@@ -1379,7 +1413,8 @@ final class MainViewModelTest {
                     () -> assertEquals(List.of(SimulationState.RUNNING_BATCH, stateBeforeEnd, finalState), states),
                     () -> assertEquals(0, fixture.mainViewModel().getStepCount()),
                     () -> assertEquals(1, fixture.observationViewModel().statisticsHistoryProperty().get().size()),
-                    () -> assertEquals(List.of(new SimulationStepEvent(false, 0, true)), events),
+                    () -> assertEquals(List.of(new SimulationStepEvent(false, 0, StepTimingStatistics.empty(), true)),
+                            events),
                     () -> assertEquals(List.of(0), agentRowSteps(fixture)),
                     () -> assertFalse(fixture.observationViewModel().agentRowsPendingProperty().get())
             );

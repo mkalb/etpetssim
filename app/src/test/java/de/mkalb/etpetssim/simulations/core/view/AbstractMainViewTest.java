@@ -9,6 +9,7 @@ import de.mkalb.etpetssim.engine.GridEdgeBehavior;
 import de.mkalb.etpetssim.engine.GridSize;
 import de.mkalb.etpetssim.engine.GridStructure;
 import de.mkalb.etpetssim.engine.GridTopology;
+import de.mkalb.etpetssim.engine.executor.StepTimingStatistics;
 import de.mkalb.etpetssim.engine.model.GridCell;
 import de.mkalb.etpetssim.engine.model.GridCellView;
 import de.mkalb.etpetssim.engine.model.ReadableGridModel;
@@ -100,6 +101,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -124,6 +126,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Execution(ExecutionMode.SAME_THREAD)
 final class AbstractMainViewTest {
 
+    private static final StepTimingStatistics STEP_TIMING =
+            new StepTimingStatistics(2_000_000L, 1_000_000L, 3_000_000L, 4_500_000L, 1_500_000L);
     private static final GridCoordinate SELECTED_COORDINATE = new GridCoordinate(1, 2);
     private static final GridCoordinate MOVED_COORDINATE = new GridCoordinate(1, 3);
     private static final GridCoordinate SECOND_MOVED_COORDINATE = new GridCoordinate(1, 4);
@@ -196,12 +200,24 @@ final class AbstractMainViewTest {
         return assertInstanceOf(HBox.class, editToolBarScrollPane.getContent());
     }
 
-    private static Button exportImageButton(Region mainRegion) {
+    private static HBox controlHBox(Region mainRegion) {
         ScrollPane controlScrollPane = assertInstanceOf(ScrollPane.class,
                 assertInstanceOf(BorderPane.class, mainRegion).getBottom());
-        HBox controlHBox = assertInstanceOf(HBox.class, controlScrollPane.getContent());
-        HBox buttonBox = assertInstanceOf(HBox.class, controlHBox.getChildren().getFirst());
+        return assertInstanceOf(HBox.class, controlScrollPane.getContent());
+    }
+
+    private static Button exportImageButton(Region mainRegion) {
+        HBox buttonBox = assertInstanceOf(HBox.class, controlHBox(mainRegion).getChildren().getFirst());
         return assertInstanceOf(Button.class, buttonBox.getChildren().get(2));
+    }
+
+    private static Label calculationTimeLabel(Region mainRegion) {
+        VBox observationBox = assertInstanceOf(VBox.class, controlHBox(mainRegion).getChildren().getLast());
+        return assertInstanceOf(Label.class, observationBox.getChildren().get(3));
+    }
+
+    private static SimulationStepEvent createStepEvent(boolean batchModeRunning, int stepCount, boolean finalStep) {
+        return new SimulationStepEvent(batchModeRunning, stepCount, STEP_TIMING, finalStep);
     }
 
     private static ScrollPane canvasScrollPane(Region mainRegion) {
@@ -1267,12 +1283,34 @@ final class AbstractMainViewTest {
         });
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void testHandleSimulationStepShowsCalculationTimeUntilReset(boolean batchModeRunning) throws InterruptedException {
+        RecordingMainView view = startPausedAndAwaitInitialDraw();
+
+        FXTestSupport.runAndWait(() -> {
+            Label label = calculationTimeLabel(view.buildMainRegion());
+            String textBeforeStep = label.getText();
+            view.handleSimulationStep(createStepEvent(batchModeRunning, 3, false));
+            String textAfterStep = label.getText();
+            view.shutdownSimulation();
+
+            String unknownText = AppLocalization.getText(SimulationLocalizationKeys.OBSERVATION_VALUE_UNKNOWN);
+            assertAll(
+                    () -> assertEquals(unknownText, textBeforeStep),
+                    () -> assertEquals(AppLocalization.getFormattedText(
+                            SimulationLocalizationKeys.CONTROL_CALCULATION_TIME_VALUE, 1.5d), textAfterStep),
+                    () -> assertEquals(unknownText, label.getText())
+            );
+        });
+    }
+
     @Test
     void testHandleSimulationStepKeepsLastDrawnStepWhileBatchRuns() throws InterruptedException {
         RecordingMainView view = startPausedAndAwaitInitialDraw();
 
         FXTestSupport.runAndWait(() -> {
-            view.handleSimulationStep(new SimulationStepEvent(true, 50, false));
+            view.handleSimulationStep(createStepEvent(true, 50, false));
 
             assertAll(
                     () -> assertEquals(0, view.lastDrawnStepCount()),
@@ -1319,17 +1357,17 @@ final class AbstractMainViewTest {
             selectedGridCell.set(new GridCell<>(MOVED_COORDINATE, ConwayEntity.ALIVE));
             List<GridCoordinate> markedBeforeDraw = List.copyOf(view.selectedCoordinates());
             for (int stepCount = 1; stepCount <= 2; stepCount++) {
-                view.handleSimulationStep(new SimulationStepEvent(false, stepCount, false));
+                view.handleSimulationStep(createStepEvent(false, stepCount, false));
             }
             List<GridCoordinate> markedAfterDraws = List.copyOf(view.selectedCoordinates());
             painters.overlay().drawPixelDirect(200, 200, Color.LIME);
             selectedGridCell.set(new GridCell<>(SECOND_MOVED_COORDINATE, ConwayEntity.ALIVE));
-            view.handleSimulationStep(new SimulationStepEvent(false, 3, false));
+            view.handleSimulationStep(createStepEvent(false, 3, false));
             int lastDrawnStepWhileSkipped = view.lastDrawnStepCount();
             List<GridCoordinate> markedWhileSkipped = List.copyOf(view.selectedCoordinates());
             Color overlayColorWhileSkipped =
                     view.overlayCanvas().snapshot(null, null).getPixelReader().getColor(200, 200);
-            view.handleSimulationStep(new SimulationStepEvent(false, 4, true));
+            view.handleSimulationStep(createStepEvent(false, 4, true));
 
             assertAll(
                     () -> assertEquals(List.of(), markedBeforeDraw),
@@ -1357,15 +1395,15 @@ final class AbstractMainViewTest {
             view.setDrawDurationMillis(SLOW_DRAW_MILLIS);
             selectedGridCell.set(new GridCell<>(MOVED_COORDINATE, ConwayEntity.ALIVE));
             for (int stepCount = 1; stepCount <= 2; stepCount++) {
-                view.handleSimulationStep(new SimulationStepEvent(false, stepCount, false));
+                view.handleSimulationStep(createStepEvent(false, stepCount, false));
             }
 
             selectedGridCell.set(null);
             List<GridCoordinate> clearedBeforeStep = List.copyOf(view.clearedCoordinates());
-            view.handleSimulationStep(new SimulationStepEvent(false, 3, false));
+            view.handleSimulationStep(createStepEvent(false, 3, false));
             int lastDrawnStepWhileSkipped = view.lastDrawnStepCount();
             List<GridCoordinate> clearedWhileSkipped = List.copyOf(view.clearedCoordinates());
-            view.handleSimulationStep(new SimulationStepEvent(false, 4, true));
+            view.handleSimulationStep(createStepEvent(false, 4, true));
 
             assertAll(
                     () -> assertEquals(List.of(), clearedBeforeStep),

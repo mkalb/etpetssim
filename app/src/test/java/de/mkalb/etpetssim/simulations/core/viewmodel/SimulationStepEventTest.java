@@ -1,5 +1,6 @@
 package de.mkalb.etpetssim.simulations.core.viewmodel;
 
+import de.mkalb.etpetssim.engine.executor.StepTimingStatistics;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -12,12 +13,14 @@ final class SimulationStepEventTest {
 
     @Test
     void testRecord() {
-        var event = new SimulationStepEvent(true, 7, false);
-        var eventAtZero = new SimulationStepEvent(false, 0, true);
+        var timing = new StepTimingStatistics(20, 10, 30, 140, 20);
+        var event = new SimulationStepEvent(true, 7, timing, false);
+        var eventAtZero = new SimulationStepEvent(false, 0, StepTimingStatistics.empty(), true);
 
         assertAll(
                 () -> assertTrue(event.batchModeRunning()),
                 () -> assertEquals(7, event.stepCount()),
+                () -> assertEquals(timing, event.stepTimingStatistics()),
                 () -> assertFalse(event.finalStep()),
                 () -> assertEquals(0, eventAtZero.stepCount())
         );
@@ -25,7 +28,8 @@ final class SimulationStepEventTest {
 
     @Test
     void testConstructorRejectsNegativeStepCount() {
-        assertThrows(IllegalArgumentException.class, () -> new SimulationStepEvent(false, -1, false));
+        assertThrows(IllegalArgumentException.class,
+                () -> new SimulationStepEvent(false, -1, StepTimingStatistics.empty(), false));
     }
 
 }

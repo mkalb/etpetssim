@@ -129,6 +129,7 @@ the English name; a descriptive title is translated (`Außerirdische Haustiere`)
 | `step`                  | `Schritt`               | project   | one update of the grid                                     |
 | `step count`            | `Schrittanzahl`         | project   |                                                            |
 | `step duration`         | `Schrittdauer`          | project   |                                                            |
+| `calculation time`      | `Rechenzeit`            | general   | of a step, without drawing                                 |
 | `simulation mode`       | `Simulationsmodus`      | project   |                                                            |
 | `step by step`          | `Schritt für Schritt`   | project   | mode: steps at the step duration                           |
 | `jump ahead`            | `vorspringen`           | project   | mode: runs the step count, then pauses                     |

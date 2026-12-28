@@ -633,8 +633,7 @@ public final class MainViewModel<
                 setSimulationState(SimulationState.CANCELED);
                 logSimulationInfo("Simulation (timer) was canceled by the user");
 
-                int stepCount = (simulationManager != null) ? simulationManager.stepCount() : 0;
-                simulationStepListener.accept(new SimulationStepEvent(false, stepCount, true));
+                notifyFinalStep();
             }
             case RUNNING_BATCH -> {
                 setSimulationState(SimulationState.CANCELLING_BATCH);
@@ -855,7 +854,7 @@ public final class MainViewModel<
 
             long startViewNanos = System.nanoTime();
             updateAgents();
-            simulationStepListener.accept(new SimulationStepEvent(false, simulationManager.stepCount(), false));
+            simulationStepListener.accept(createStepEvent(simulationManager, false, false));
             long durationViewMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startViewNanos);
 
             AppLogger.debugf("%s: Simulation (timer) informed step listener: durationViewMillis=%d",
@@ -917,7 +916,7 @@ public final class MainViewModel<
 
                 var executionResult = manager.executeSteps(count, checkTermination, () -> {
                     // Create the event before the "runLater".
-                    var stepEvent = new SimulationStepEvent(true, manager.stepCount(), false);
+                    var stepEvent = createStepEvent(manager, true, false);
                     Platform.runLater(() -> {
                         // Check at JavaFX-Thread if it is still running.
                         if (isActiveTask(generation) && (getSimulationState() == SimulationState.RUNNING_BATCH)) {
@@ -927,7 +926,7 @@ public final class MainViewModel<
                 });
 
                 // Create the event and statistics before the "runLater".
-                var stepEvent = new SimulationStepEvent(false, manager.stepCount(), true);
+                var stepEvent = createStepEvent(manager, false, true);
                 var statistics = manager.statistics();
                 boolean executorFinished = executionResult.isFinished() && manager.isExecutorFinished();
 
@@ -1037,9 +1036,14 @@ public final class MainViewModel<
         timer.stop();
     }
 
+    private SimulationStepEvent createStepEvent(SM manager, boolean batchModeRunning, boolean finalStep) {
+        return new SimulationStepEvent(batchModeRunning, manager.stepCount(), manager.stepTimingStatistics(),
+                finalStep);
+    }
+
     private void notifyFinalStep() {
         if (simulationManager != null) {
-            simulationStepListener.accept(new SimulationStepEvent(false, simulationManager.stepCount(), true));
+            simulationStepListener.accept(createStepEvent(simulationManager, false, true));
         }
     }
 

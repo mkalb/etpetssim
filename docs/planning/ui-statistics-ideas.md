@@ -33,8 +33,9 @@ The topics are grouped by area and ordered by their dependencies within each gro
 - The grid section shows the structure of the grid (cell shape, edge behavior, size, and total cells; #278); the status
   section shows only the step count.
 - `TimedSimulationExecutor` records `StepTimingStatistics` (current, minimum, maximum, sum, and average in
-  nanoseconds) in every step, and each `StatisticsSample` holds a snapshot of it. `MainViewModel` uses only the
-  current value, for the timeout check.
+  nanoseconds) in every step, and each `StatisticsSample` holds a snapshot of it. `MainViewModel` uses the
+  current value for the timeout check and passes the statistics to the control view, which shows the average and, in a
+  tooltip, the minimum and maximum (#279).
 
 ## Origin in #58
 
