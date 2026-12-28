@@ -1,12 +1,12 @@
 # Interaction of Claude Code with the Application
 
-**Status:** idea (idea 2 is done in #228; further parts should be implemented before the 1.0 release, see "Proposed
-Order")
+**Status:** idea (idea 2 is done in #228; idea 4 is planned for the 1.0 release in #281; ideas 1 and 5 are not planned
+before the 1.0 release)
 
-**Related issues:** #228 (idea 2, done); related: #43 and #44 (configuration files), #81 (Claude Code mods and
-plugins), #125 (PNG export, done), #155 (performance and stability), #194 (final screenshots), #214 (JavaFX-free
-packages, done), #217 (canvas size with display scaling, done), #218 (keyboard shortcuts, done), #231 (golden values of
-all tested simulations), #275 (`ScreenshotRunner` and `app:testUtility`, done)
+**Related issues:** #228 (idea 2, done), #281 (idea 4); related: #43 and #44 (configuration files), #81 (Claude Code
+mods and plugins), #125 (PNG export, done), #155 (performance and stability), #194 (final screenshots), #214
+(JavaFX-free packages, done), #217 (canvas size with display scaling, done), #218 (keyboard shortcuts, done), #231
+(golden values of all tested simulations), #275 (`ScreenshotRunner` and `app:testUtility`, done)
 
 ## Goal
 
@@ -17,21 +17,19 @@ This plan is a collection of ideas. Each idea without an issue needs refinement 
 
 ## Proposed Order
 
-The maintainer wants to implement further parts of this plan before the 1.0 release (2026-12-20). Which parts these are
-is still open; the proposed order follows the dependencies:
+Decision (2026-12-28): only idea 4 is implemented before the 1.0 release. The other steps follow after the release:
 
-| Step | Work                                    | Reason                                                            |
-|------|-----------------------------------------|-------------------------------------------------------------------|
-| 1    | #275: `ScreenshotRunner` (done)         | Already required for 1.0; idea 4 builds on it.                    |
-| 2    | #43: configuration files in the UI      | Defines the text format that ideas 4 and 5 use.                   |
-| 3    | Idea 5: copy the current state as text  | Small, and also useful for bug reports of users.                  |
-| 4    | #44: configuration file as an argument  | Follows #43; idea 4 can use the same way to pass a configuration. |
-| 5    | Idea 4: simulation run without a window | Greatest benefit for Claude Code, but needs the steps before it.  |
-| 6    | Idea 1: request window                  | Uses the results of ideas 2 and 5.                                |
+| Step | Work                                   | Time      | Reason                                             |
+|------|----------------------------------------|-----------|----------------------------------------------------|
+| 1    | #275: `ScreenshotRunner`               | done      | Idea 4 builds on it.                               |
+| 2    | #281 (idea 4): run without a window    | 1.0       | Greatest benefit for Claude Code; needs only #275. |
+| 3    | #43: configuration files in the UI     | after 1.0 | Waits for the cell size trial (`ui-cell-size.md`). |
+| 4    | #44: configuration file as an argument | after 1.0 | Follows #43.                                       |
+| 5    | Idea 5: copy the current state as text | after 1.0 | Uses the text format of #43.                       |
+| 6    | Idea 1: request window                 | after 1.0 | Uses the results of ideas 2 and 5.                 |
 
-- #194 creates the final screenshots with the runner of #275; only they have to wait for #121 and #196.
+- A new button of idea 5 would also change the window screenshots of #194.
 - Idea 3 needs no issue of its own, because the existing ways are sufficient.
-- #231 is independent of this order.
 
 ## Ideas
 
@@ -175,42 +173,14 @@ Limits:
 
 ### Idea 4: Simulation Run without a Window
 
-A command runs one simulation with a fixed seed for a given number of steps, without a window. At the end, it writes an
-image of the grid and the metrics to files and exits. Claude Code can check by itself whether something looks wrong,
-without a screenshot from the maintainer.
+Tracked in #281: a manual test utility runs one simulation with a given seed and step count on the headless platform and
+writes an image of the grid and the metrics to `.exchange/runs/`.
 
-Current state: the simulation managers run steps and collect statistics without the UI
-(`AbstractSimulationManager.executeSteps(..)`), and the same seed produces identical runs. The grid is drawn by the
-JavaFX views; `ImageExport` provides the snapshot and the PNG writing (#125). Runs that only need metrics already work
-without JavaFX: `GoldenValueAnalyzer` runs all six simulations with golden values without it on the class path (see
-idea 3).
+Later extensions, not planned:
 
-Proposed direction:
-
-- Run JavaFX on the headless platform, so that the image comes from the same views as in the application. The
-  JavaFX-free command-line application in `app-javafx-independent-variants.md` is a separate, larger idea and no
-  prerequisite.
-- Build on the `ScreenshotRunner` of #275 (`docs/development/screenshots.md`), which already runs simulations with a
-  fixed configuration, seed, and step count, and add the metrics.
-- Read the configuration, including the seed, from a configuration file (#43, #44) instead of adding an argument per
-  setting.
-- Write the results to a folder in `.exchange/`.
-
-Related issues:
-
-- #43 and #44: configuration files and loading them from the command line.
-- #125 (done): snapshot and PNG writing.
-- #155: checks of performance and stability could use these runs.
-- #275 (done): `ScreenshotRunner`.
-- #214 (done): only needed for a run without JavaFX.
-- `ui-statistics-ideas.md` (Topic 10): export of the statistics history; both should use the same format.
-
-Open questions:
-
-- Is the run a development tool in the test sources (as in #275) or a feature of the application with its own
-  arguments?
-- Which metrics are written (last step, history, extrema), and in which format (text, CSV, or JSON)?
-- Is one image at the end enough, or are images of intermediate steps needed?
+- Read the complete configuration from a configuration file (#43), so that the settings of a single simulation can be
+  changed, too.
+- Write images of intermediate steps.
 
 ### Idea 5: Copy the Current State as Text
 
@@ -245,8 +215,3 @@ Open questions:
 ## Shared Decisions
 
 - Files for Claude Code (requests, logs, and results of runs) go to `.exchange/`, which Git already ignores.
-
-## Open Questions
-
-- Which steps of "Proposed Order" are implemented before the 1.0 release? Their issues then get the label
-  `release-1.0`.
