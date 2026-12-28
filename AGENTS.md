@@ -83,6 +83,8 @@ the rule file, the test, and the overview together.
       `app:test --rerun` to force a rerun.
     - `app:skillTest` after changing skill scripts in `.claude/skills`; `app:skillTest --tests <pattern>` for
       selected tests.
+    - `app:testUtility "-PutilityClass=<fully qualified class name>"` to start a manual test utility, e.g., the
+      `ScreenshotRunner` (`docs/development/screenshots.md`).
     - `app:javadoc` after changing Javadoc in main sources; it fails on any warning except missing comments and tags.
     - `app:build` for tests and distribution; `clean app:distZip` for a clean distribution ZIP.
     - `app:appImageZip` for the self-contained app image of a release; `app:build` does not include it. Run it after

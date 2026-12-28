@@ -24,9 +24,8 @@ import java.util.Locale;
  * <p>The configurations and step counts come from {@code GoldenValueTestSupport}, which the tests use as well. Forest
  * uses fixed rule values instead of its defaults, so that tuning the defaults does not change its golden values.
  *
- * <p>Run it from the IDE or, after {@code app:compileTestJava}, with {@code java -cp <class path> <class name>} from
- * the repository root. The class path consists of {@code app/build/classes/java/main},
- * {@code app/build/classes/java/test}, and {@code app/build/resources/main}; JavaFX is not needed.
+ * <p>Run it from the IDE or with
+ * {@code app:testUtility "-PutilityClass=de.mkalb.etpetssim.simulations.core.model.GoldenValueAnalyzer"}.
  */
 public final class GoldenValueAnalyzer {
 

@@ -99,14 +99,21 @@ tasks.javadoc {
     }
 }
 
-tasks.withType<Test>().configureEach {
+// Runs JavaFX on the headless Glass platform with software rendering, so that no display is needed.
+val headlessJavafxJvmArgs = listOf(
+    "--enable-native-access=javafx.graphics",
+    "-Dprism.order=sw",
+    "-Dglass.platform=headless"
+)
+
+// Runs the test classes patched into the application module; the class path of the task must be empty.
+fun <T> T.patchTestsIntoApplicationModule() where T : Task, T : JavaForkOptions {
     val moduleName = applicationModuleName
     val readModules = junitModuleNames
     val testRuntimeClasspath = sourceSets.test.get().runtimeClasspath
     // Test resources use a test_ prefix, so they do not shadow main resources inside the patched module.
     val patchedDirs = sourceSets.test.get().output + files(sourceSets.main.get().output.resourcesDir)
     inputs.files(testRuntimeClasspath).withNormalizer(ClasspathNormalizer::class)
-    classpath = files()
     jvmArgumentProviders.add(CommandLineArgumentProvider {
         listOf(
             "--module-path", (testRuntimeClasspath - patchedDirs).asPath,
@@ -117,17 +124,17 @@ tasks.withType<Test>().configureEach {
     })
 }
 
+tasks.withType<Test>().configureEach {
+    classpath = files()
+    patchTestsIntoApplicationModule()
+}
+
 tasks.named<Test>("test") {
     // Use JUnit Platform for unit tests.
     useJUnitPlatform {
         excludeTags("skill")
     }
-    // Runs JavaFX on the headless Glass platform with software rendering, so the tests need no display
-    jvmArgs(
-        "--enable-native-access=javafx.graphics",
-        "-Dprism.order=sw",
-        "-Dglass.platform=headless"
-    )
+    jvmArgs(headlessJavafxJvmArgs)
 
     // SimulationTypeTest checks the simulation docs against the simulation types.
     val simulationDocsDirectory = rootProject.layout.projectDirectory.dir("docs/simulations")
@@ -157,6 +164,28 @@ tasks.register<Test>("skillTest") {
     )
     inputs.file(javaCodeInventorySource)
     systemProperty("javaCodeInventory.source", javaCodeInventorySource.asFile.absolutePath)
+}
+
+// Starts a manual test utility: app:testUtility "-PutilityClass=<fully qualified class name>"
+tasks.register<JavaExec>("testUtility") {
+    description = "Runs the manual test utility given by -PutilityClass=<fully qualified class name>."
+    group = "verification"
+
+    val utilityClass = providers.gradleProperty("utilityClass")
+    classpath = files()
+    patchTestsIntoApplicationModule()
+    jvmArgs(headlessJavafxJvmArgs)
+    mainModule = applicationModuleName
+    mainClass = utilityClass
+    workingDir = rootProject.layout.projectDirectory.asFile
+    outputs.upToDateWhen { false }
+    doFirst {
+        if (utilityClass.orNull.isNullOrBlank()) {
+            throw GradleException(
+                "No utility class given. Use app:testUtility \"-PutilityClass=<fully qualified class name>\"."
+            )
+        }
+    }
 }
 
 // Files that the application reads at runtime (About dialog) and that the distribution ships at its root.

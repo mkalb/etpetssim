@@ -247,6 +247,14 @@ public final class MainViewModel<
                 && (simulationState != SimulationState.SHUTTING_DOWN);
     }
 
+    public AbstractConfigViewModel<CON> getConfigViewModel() {
+        return configViewModel;
+    }
+
+    public ControlViewModel getControlViewModel() {
+        return controlViewModel;
+    }
+
     /**
      * Exposes the selected grid cell.
      *

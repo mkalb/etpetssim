@@ -52,6 +52,7 @@ lies outside `.idea` and is not ignored.
 | `gradle_run_de`        | `app:run` with German UI; INFO log on the console and in `.exchange/logs/`  |
 | `gradle_run_de_lab`    | Like `gradle_run_de`, but starts the [Simulation lab](simulation-lab.md)    |
 | `gradle_test`          | `app:test`                                                                  |
+| `gradle_screenshots`   | Creates the grid [screenshots](screenshots.md) in `.exchange/screenshots/`  |
 | `I18nConsistencyCheck` | Runs the report of the `i18n-consistency` skill script in a terminal        |
 | `JavaCodeInventory`    | Generates the CSV files in `docs/generated` (ignored by Git) in a terminal  |
 

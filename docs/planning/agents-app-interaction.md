@@ -4,9 +4,9 @@
 Order")
 
 **Related issues:** #228 (idea 2, done); related: #43 and #44 (configuration files), #81 (Claude Code mods and
-plugins), #125 (PNG export, done), #155 (performance and stability), #194 (`ScreenshotRunner`), #214 (JavaFX-free
+plugins), #125 (PNG export, done), #155 (performance and stability), #194 (final screenshots), #214 (JavaFX-free
 packages, done), #217 (canvas size with display scaling, done), #218 (keyboard shortcuts, done), #231 (golden values of
-all tested simulations)
+all tested simulations), #275 (`ScreenshotRunner` and `app:testUtility`, done)
 
 ## Goal
 
@@ -22,15 +22,14 @@ is still open; the proposed order follows the dependencies:
 
 | Step | Work                                    | Reason                                                            |
 |------|-----------------------------------------|-------------------------------------------------------------------|
-| 1    | #194: `ScreenshotRunner`                | Already required for 1.0; idea 4 builds on it.                    |
+| 1    | #275: `ScreenshotRunner` (done)         | Already required for 1.0; idea 4 builds on it.                    |
 | 2    | #43: configuration files in the UI      | Defines the text format that ideas 4 and 5 use.                   |
 | 3    | Idea 5: copy the current state as text  | Small, and also useful for bug reports of users.                  |
 | 4    | #44: configuration file as an argument  | Follows #43; idea 4 can use the same way to pass a configuration. |
 | 5    | Idea 4: simulation run without a window | Greatest benefit for Claude Code, but needs the steps before it.  |
 | 6    | Idea 1: request window                  | Uses the results of ideas 2 and 5.                                |
 
-- #194 needs refinement first. The runner can be implemented before #121 and #196; only the final screenshots have to
-  wait for them.
+- #194 creates the final screenshots with the runner of #275; only they have to wait for #121 and #196.
 - Idea 3 needs no issue of its own, because the existing ways are sufficient.
 - #231 is independent of this order.
 
@@ -63,9 +62,8 @@ temporary run that ends by itself, to check its behavior or appearance during de
 simulation runs are covered by idea 4.
 
 Current state: `--simulation=<name>` opens one simulation, but in a window that stays open. The tests run on the
-headless platform of JavaFX and already create single views. The manual test utilities in the test sources (see
-"Manual Test Utilities" in `.claude/rules/junit.md`) have a `main()` method, but `app/build.gradle.kts` defines no task
-that starts them.
+headless platform of JavaFX and already create single views. The task `app:testUtility` (#275) starts the manual test
+utilities in the test sources (see "Manual Test Utilities" in `.claude/rules/junit.md`), also on the headless platform.
 
 Available without further work:
 
@@ -74,15 +72,12 @@ Available without further work:
   `app/build/test-results/test/`; images go to a folder in `.exchange/`.
 - **Checks in a real window:** a temporary program outside the repository, as in "Experience: Checks in a Real Window
   (#217)". The headless platform cannot show rendering problems of the graphics card.
-- **Manual test utilities:** started directly with `java`; see "Analysis: Ways to Run Tests and Utilities".
+- **Manual test utilities:** started with `app:testUtility`; see "Analysis: Ways to Run Tests and Utilities".
 
-Decision (2026-12-19): no separate issue for a Gradle task that starts the manual test utilities.
-
-- The existing utilities are rarely needed, and temporary tests already cover headless checks.
-- The task would have to repeat and maintain the module arguments of the test tasks.
-- The only concrete need is the `ScreenshotRunner`, and #194 decides how it is started. If it needs a Gradle task, build
-  the task there so that it can start any manual test utility. Its name should not start with `run`, because
-  `.claude/settings.json` asks for confirmation of every `app:run*` command.
+Decision (2026-12-28): the task `app:testUtility` was built with the `ScreenshotRunner` in #275 and starts any manual
+test utility. It shares the module arguments with the test tasks. Its name does not start with `run`, because
+`.claude/settings.json` asks for confirmation of every `app:run*` command. This replaces the decision of 2026-12-19
+against a separate issue for such a task.
 
 Do not restructure the application for temporary runs; change production code only where a concrete part cannot be
 started alone.
@@ -93,7 +88,8 @@ Open question:
 
 #### Analysis: Ways to Run Tests and Utilities
 
-Measured on 2026-12-20 on the Windows computer of the maintainer, with compiled classes:
+Measured on 2026-12-20 on the Windows computer of the maintainer, with compiled classes, before #275 added
+`app:testUtility`:
 
 | Type                | Size                     | Purpose                             | Start              | Time  |
 |---------------------|--------------------------|-------------------------------------|--------------------|-------|
@@ -111,24 +107,16 @@ Gradle Wrapper compared with `java` from the PATH:
 | Java version       | Toolchain of the build (Java 27)              | Version on the PATH, possibly a wrong one     |
 | Compilation        | Automatic, when needed                        | None; compiled classes can be outdated        |
 | JUnit tests        | Configured (modules, headless platform, tags) | Everything has to be set up by hand           |
-| `main()` utilities | No task                                       | Simple                                        |
+| `main()` utilities | `app:testUtility` (#275)                      | Simple without JavaFX                         |
 | Single source file | Not intended                                  | Can be started directly (e.g., skill scripts) |
 | Modules            | Tests run patched into the application module | No module checks on the class path            |
 | Permission         | Allowed in `.claude/settings.json`            | Not in the allow list; it runs any code       |
 
 Results:
 
-- Use the Gradle Wrapper for all JUnit tests, and `java` only for the manual utilities and the skill scripts.
-- The three manual utilities `GoldenValueAnalyzer`, `EtpetsScoreTuningRunner`, and `CellDimensionAnalyzer` run
-  without module arguments and without JavaFX on the class path. Run `app:compileTestJava` first, then, for example (on
-  Windows; other systems separate the class path with `:`):
-
-  ```text
-  java -cp "app/build/classes/java/main;app/build/classes/java/test;app/build/resources/main" de.mkalb.etpetssim.ui.CellDimensionAnalyzer
-  ```
-
-- This supports the decision against a Gradle task for the existing utilities. The `ScreenshotRunner` also needs the
-  jar files of JavaFX, so its start stays open in #194.
+- Use the Gradle Wrapper for all JUnit tests and manual utilities, and `java` only for the skill scripts.
+- The manual utilities `GoldenValueAnalyzer`, `EtpetsScoreTuningRunner`, and `CellDimensionAnalyzer` need no JavaFX; the
+  `ScreenshotRunner` does. `app:testUtility` starts all of them in the same way.
 - `GoldenValueAnalyzer` prints all golden values of the six simulations that `SimulationManagerTest` checks (#231).
 
 #### Experience: Checks in a Real Window (#217)
@@ -202,8 +190,8 @@ Proposed direction:
 - Run JavaFX on the headless platform, so that the image comes from the same views as in the application. The
   JavaFX-free command-line application in `app-javafx-independent-variants.md` is a separate, larger idea and no
   prerequisite.
-- Build on the `ScreenshotRunner` of #194, which already plans runs with a fixed configuration, seed, and step count,
-  and add the metrics.
+- Build on the `ScreenshotRunner` of #275 (`docs/development/screenshots.md`), which already runs simulations with a
+  fixed configuration, seed, and step count, and add the metrics.
 - Read the configuration, including the seed, from a configuration file (#43, #44) instead of adding an argument per
   setting.
 - Write the results to a folder in `.exchange/`.
@@ -213,13 +201,13 @@ Related issues:
 - #43 and #44: configuration files and loading them from the command line.
 - #125 (done): snapshot and PNG writing.
 - #155: checks of performance and stability could use these runs.
-- #194: `ScreenshotRunner`.
+- #275 (done): `ScreenshotRunner`.
 - #214 (done): only needed for a run without JavaFX.
 - `ui-statistics-ideas.md` (Topic 10): export of the statistics history; both should use the same format.
 
 Open questions:
 
-- Is the run a development tool in the test sources (as in #194) or a feature of the application with its own
+- Is the run a development tool in the test sources (as in #275) or a feature of the application with its own
   arguments?
 - Which metrics are written (last step, history, extrema), and in which format (text, CSV, or JSON)?
 - Is one image at the end enough, or are images of intermediate steps needed?

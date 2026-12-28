@@ -48,6 +48,10 @@ Keep the cross-cutting files in sync, for example:
 | Localization keys                                       | All `messages_*.properties` files (see `i18n.md`)                                               |
 | Factory wiring                                          | `simulations/core/SimulationFactory.java`, `SimulationFactoryTest.java`                         |
 
+Add an entry for each new simulation to the `ScreenshotRunner` in the test sources (`docs/development/screenshots.md`).
+After a fundamental change to a simulation (e.g., to its configuration or its display), check its entries and update
+them if needed.
+
 Lists of simulations (e.g., the README table and gallery and the simulation dropdowns of the issue forms in
 `.github/ISSUE_TEMPLATE`) follow the declaration order of `SimulationType`.
 

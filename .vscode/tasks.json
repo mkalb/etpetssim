@@ -67,6 +67,22 @@
       "problemMatcher": []
     },
     {
+      "label": "gradle_screenshots",
+      "type": "shell",
+      "command": "./gradlew",
+      "windows": {
+        "command": ".\\gradlew.bat"
+      },
+      "args": [
+        "app:testUtility",
+        {
+          "value": "-PutilityClass=de.mkalb.etpetssim.simulations.core.view.ScreenshotRunner",
+          "quoting": "strong"
+        }
+      ],
+      "problemMatcher": []
+    },
+    {
       "label": "I18nConsistencyCheck",
       "type": "shell",
       "command": "java",
