@@ -3,7 +3,7 @@
 **Status:** idea (not planned; after the 1.0 release)
 
 **Related issues:** none yet; related: #52 (former issue of this evaluation, closed), #229 (cell centers and distances
-in `engine`, done), #124 (configuration presets)
+in `engine`, done), #124 (configuration presets), #282 (round sugar hills)
 
 ## Idea
 
@@ -24,7 +24,8 @@ roadmaps of the simulations refer to this plan for their distributions.
   (`SugarSimulationManager.initializeGridSugar(..)`). It uses no randomness and deliberately does not wrap around the
   grid edges.
 - Langton's ant and the walls of the Rebound arena are placed without randomness.
-- Each simulation creates one `java.util.Random` from the seed of its config.
+- Each simulation except Langton's ant, which uses no randomness, creates one `java.util.Random` from the seed of its
+  config.
 - `GridGeometry` in `engine` computes the cell centers and their Euclidean distance for all cell shapes (#229). The
   distance ignores the edge behavior.
 
@@ -37,6 +38,7 @@ roadmaps of the simulations refer to this plan for their distributions.
 | Wa-Tor                | clusters of fish                                 | noise or clusters |
 | Snake                 | food in groups at the start                      | clusters          |
 | Sugarscape            | peaks with random positions, heights, and widths | random peaks      |
+| Sugarscape            | a start area for the agents                      | limited area      |
 | Conway's Game of Life | a random start area in the center                | limited area      |
 | Langton's ant         | ground patterns or obstacles                     | noise or patterns |
 
@@ -59,7 +61,11 @@ for all cell shapes.
 - **Cell shapes:** a distribution that is evaluated at the cell centers of `GridGeometry` works for all three cell
   shapes. The column and row alone would distort it on triangle and hexagon cells.
 - **Wrapping edges:** plain noise and distances have a visible seam at a wrapping edge. Noise has to be periodic there,
-  and distances have to be measured across the edge.
+  and distances have to be measured across the edge. The period is a rectangle in the plane for all cell shapes, because
+  `GridTopology` already requires an even width or height for wrapping edges where the cell shape needs it.
+- **Lasting effect:** the terrain of ET Pets and the sugar landscape stay for the whole run. Patches of forest fade:
+  with the default tree growth of 1%, a tree has grown on about 63% of the empty cells after 100 steps (calculated
+  without fires).
 - **Exact numbers:** noise can keep the exact share of cells of `fillWithPercent(..)`: sort the cells by their noise
   value and select the highest ones, instead of comparing the value with a fixed threshold.
 - **Location:** the shared part fits next to `GridInitializers` in `engine.support`. The simulations only choose the
@@ -86,8 +92,11 @@ implementation that follows a published one names its source, so that its licens
 ## Open Points
 
 - Own implementation or library.
-- Which simulation comes first? The Forest-fire model is a simple start, because it has only one initial value.
+- Which simulation comes first? Tendency for noise: ET Pets, because its terrain lasts and its edges never wrap
+  (`BLOCK_XY` is fixed). With the default shares of 1% rock and 2% water, however, patches are hardly visible. The
+  Forest-fire model is simpler, because it has only one initial value, but its patches fade. For a limited area,
+  Conway's Game of Life is a small start without noise.
 - How is a distribution offered in the config view, e.g., a selection in the initialization section with one parameter
   for the size of the areas?
-- Which noise algorithm, and how is it made periodic for wrapping edges, also on hexagon and triangle cells?
+- Which noise algorithm, and how is it made periodic with the rectangular period of wrapping edges?
 - The time for large grids, and the cancellation of a long initialization.
