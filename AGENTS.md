@@ -64,7 +64,9 @@ the rule file, the test, and the overview together.
 
 - Keep changes minimal, focused, and convention-preserving; avoid unrelated refactors and formatting-only edits.
 - Mention unrelated problems you notice instead of fixing them.
-- Preserve public APIs unless explicitly asked to change them.
+- Do not change or remove existing public APIs unless explicitly asked; propose such a change when it is the better
+  solution. Adding a public method is allowed when a concrete use case needs it; prefer a reusable method in the
+  package that owns the knowledge (e.g., `engine` for grid geometry) over a local workaround.
 - Do not invent file paths, package names, class names, symbols, or APIs.
 - Prefer root-cause fixes over surface patches.
 - Follow existing naming patterns and nearest peer-file conventions when adding new code.
@@ -123,8 +125,9 @@ the rule file, the test, and the overview together.
 
 - Do not duplicate business logic; extract shared logic into focused methods or classes (DRY).
 - Prefer the simplest complete solution; keep methods small and single-purpose (KISS).
-- Do not introduce abstractions, parameters, or extension points without a current need (YAGNI); the public APIs of
-  `core` and `engine` are an exception (`.claude/rules/core.md` and `.claude/rules/engine.md`).
+- Do not introduce abstractions, parameters, or extension points without a current need (YAGNI). Existing public
+  members of `core` and `engine` stay, also without a current caller (`.claude/rules/core.md` and
+  `.claude/rules/engine.md`).
 - Use meaningful domain names and keep classes cohesive, with a single responsibility (SRP).
 - Remove dead code and outdated comments.
 - Do not reproduce recognizable third-party code, text, or graphics; when a solution follows a known third-party
