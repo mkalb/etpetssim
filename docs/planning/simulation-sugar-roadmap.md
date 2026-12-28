@@ -2,7 +2,8 @@
 
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
-**Related issues:** #75 (Sugarscape review, done), #155 (performance and stability in the running application)
+**Related issues:** #75 (Sugarscape review, done), #155 (performance and stability in the running application), #282
+(round sugar hills)
 
 ## Goal
 
@@ -31,23 +32,7 @@ deviations from the reference, and the references.
 
 ### 1. Euclidean distance for the sugar landscape
 
-From a comment on #75, written after the colors were checked in the running application.
-
-- Compute the distance to the nearest peak as the Euclidean distance in grid coordinates, without wrapping, instead
-  of the breadth-first search, for both cell shapes. This gives round hills as in the reference (Epstein and Axtell,
-  Agents.jl) and is simpler than the search. Today, the diamonds on square cells are larger along the axes and smaller
-  by a factor of about 1.4 along the diagonals, and the valley is a uniform straight strip.
-- On hexagon cells, columns and rows are not equally spaced, so the hills are slightly distorted; exact circles would
-  need the distance between the cell centers, which `GridGeometry.computeCenterDistance(..)` in `engine` computes
-  (#229). Its unit is the cell edge length, so neighboring hexagon centers are about 1.73 apart, and the band width
-  would have to be scaled. `engine-cell-geometry.md` collects further ideas for circles.
-- The default band width 7 still fits distances in grid coordinates: the valley center is about 21 units from both
-  peaks (capacity 1), and the corners are about 40 to 41 units away (desert).
-- This revises the decision of #75 that accepted the diamonds. The band tests in `SugarSimulationManagerTest`, the
-  golden values in `SimulationManagerTest`, the knowledge file, and `docs/simulations/sugar.md` change; the random
-  sequence of a seed stays the same.
-
-The topic is concrete enough to become an issue.
+Planned for the 1.0 release in #282: round sugar hills on square and hexagon cells, with the default band width 6.
 
 ### 2. Rules of the later chapters of *Growing Artificial Societies*
 

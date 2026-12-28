@@ -1,9 +1,10 @@
 # Cell Geometry in the Engine Idea
 
-**Status:** idea (circles and rings are not planned; priority: later, when a simulation needs round shapes)
+**Status:** idea (circles and rings are not planned; after the 1.0 release, when a simulation needs them)
 
-**Related issues:** #229 (the basis: cell centers and distances in `engine`, and the renaming in `ui`); create an issue
-for circles and rings only when a concrete simulation needs them.
+**Related issues:** #229 (done; the basis: cell centers and distances in `engine`, and the renaming in `ui`), #282
+(round sugar hills, needs only the distance); create an issue for circles and rings only when a concrete simulation
+needs them.
 
 ## Idea
 
@@ -23,8 +24,9 @@ JavaFX, so that the model layer may use them.
 
 ## Possible Uses
 
-- Sugarscape: round sugar hills on hexagon cells without distortion (topic 1 in `simulation-sugar-roadmap.md`).
 - ET Wilds: the start formation of the agents in a circle (`simulation-etwilds-concept.md`).
+
+The round sugar hills of Sugarscape (#282) need only the distance between cell centers, no circle operation.
 
 ## Concept
 
@@ -64,7 +66,7 @@ These points concern the later operations:
 
 - Unit of the radius: the edge length is simple to compute, but neighboring cell centers have a different distance per
   shape (about 0.58 for triangles, 1 for squares, and about 1.73 for hexagons). Would a radius in multiples of this
-  distance be easier to configure?
+  distance be easier to configure? #282 uses such multiples for the band width; prefer the same unit here.
 - Grid edges: is the distance measured across the edge with `EdgeBehavior.WRAP`, and are circles cut off at the other
   edges?
 - Center of a circle: only the center of a cell, or any point (e.g., the middle of a grid with an even size)? Any point
