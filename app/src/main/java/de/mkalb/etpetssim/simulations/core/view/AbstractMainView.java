@@ -6,6 +6,7 @@ import de.mkalb.etpetssim.engine.CellShape;
 import de.mkalb.etpetssim.engine.EdgeBehavior;
 import de.mkalb.etpetssim.engine.GridCoordinate;
 import de.mkalb.etpetssim.engine.GridStructure;
+import de.mkalb.etpetssim.engine.executor.StepTimingStatistics;
 import de.mkalb.etpetssim.engine.model.GridCellView;
 import de.mkalb.etpetssim.engine.model.GridModel;
 import de.mkalb.etpetssim.engine.model.entity.GridEntity;
@@ -734,19 +735,18 @@ public abstract class AbstractMainView<
 
     final void handleSimulationStep(SimulationStepEvent simulationStepEvent) {
         int stepCount = simulationStepEvent.stepCount();
+        controlView.setStepCount(stepCount);
+        controlView.setStepTimingStatistics(simulationStepEvent.stepTimingStatistics());
+
         if (simulationStepEvent.batchModeRunning()) {
             if (DEBUG_MODE) {
                 AppLogger.infof("%s: Handling simulation step in view for batch mode: event=%s", LOG_COMPONENT,
                         simulationStepEvent);
             }
-
-            controlView.setStepCount(stepCount);
         } else {
             if (DEBUG_MODE) {
                 AppLogger.infof("%s: Handling simulation step in view: event=%s", LOG_COMPONENT, simulationStepEvent);
             }
-
-            controlView.setStepCount(stepCount);
 
             observationView.updateObservationLabels();
 
@@ -889,6 +889,7 @@ public abstract class AbstractMainView<
         cellTooltip.hide();
         clearCanvasLayers();
         controlView.setStepCount(0);
+        controlView.setStepTimingStatistics(StepTimingStatistics.empty());
         observationView.initializeObservationLabels();
     }
 

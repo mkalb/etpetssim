@@ -30,6 +30,9 @@ public final class SimulationLocalizationKeys {
     public static final String CONFIG_TITLE_LAYOUT = "config.title.layout";
     public static final String CONFIG_TITLE_RULES = "config.title.rules";
     public static final String CONFIG_TITLE_STRUCTURE = "config.title.structure";
+    public static final String CONTROL_CALCULATION_TIME_TITLE = "control.calculationtime.title";
+    public static final String CONTROL_CALCULATION_TIME_TOOLTIP = "control.calculationtime.tooltip";
+    public static final String CONTROL_CALCULATION_TIME_VALUE = "control.calculationtime.value";
     public static final String CONTROL_CANCEL = "control.cancel";
     public static final String CONTROL_CANCEL_TOOLTIP = "control.cancel.tooltip";
     public static final String CONTROL_EXPORT_IMAGE = "control.exportimage";

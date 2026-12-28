@@ -1,6 +1,8 @@
 package de.mkalb.etpetssim.simulations.core.view;
 
 import de.mkalb.etpetssim.core.AppLocalization;
+import de.mkalb.etpetssim.core.AppResources;
+import de.mkalb.etpetssim.engine.executor.StepTimingStatistics;
 import de.mkalb.etpetssim.simulations.core.viewmodel.ControlViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationExecutionMode;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationState;
@@ -33,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Execution(ExecutionMode.SAME_THREAD)
@@ -53,7 +56,16 @@ final class ControlViewTest {
         Region controlRegion = view.buildControlRegion();
         HBox controlHBox = assertInstanceOf(HBox.class,
                 assertInstanceOf(ScrollPane.class, controlRegion).getContent());
-        return new Fixture(simulationState, viewModel, view, controlHBox);
+        return new Fixture(simulationState, viewModel, view, controlRegion, controlHBox);
+    }
+
+    private static String formatMillis(double millis) {
+        return AppLocalization.getFormattedText(SimulationLocalizationKeys.CONTROL_CALCULATION_TIME_VALUE, millis);
+    }
+
+    private static String formatTooltip(String minimum, String maximum) {
+        return AppLocalization.getFormattedText(
+                SimulationLocalizationKeys.CONTROL_CALCULATION_TIME_TOOLTIP, minimum, maximum);
     }
 
     private static Node child(Node parent, int index) {
@@ -229,15 +241,115 @@ final class ControlViewTest {
     }
 
     @Test
+    void testBuildControlRegionKeepsSizeWhenCalculationTimeChanges() {
+        FXTestSupport.runAndWait(() -> {
+            Fixture fixture = createFixture();
+            HBox controlHBox = fixture.controlHBox();
+            VBox observationBox = fixture.observationBox();
+            Scene scene = new Scene(fixture.controlRegion());
+            scene.getStylesheets().add(AppResources.getCssUrl("scene.css").orElseThrow());
+            scene.getRoot().applyCss();
+            double widthWithPlaceholder = observationBox.prefWidth(-1);
+
+            fixture.view().setStepTimingStatistics(
+                    new StepTimingStatistics(999_999_999L, 1L, 999_999_999L, 1_999_999_998L, 999_999_999L));
+            scene.getRoot().applyCss();
+
+            assertAll(
+                    () -> assertEquals(widthWithPlaceholder, observationBox.prefWidth(-1), 0.01d),
+                    () -> assertTrue(observationBox.prefHeight(-1)
+                            <= assertInstanceOf(Region.class, controlHBox.getChildren().get(1)).prefHeight(-1))
+            );
+        });
+    }
+
+    @Test
     void testSetStepCount() {
         FXTestSupport.runAndWait(() -> {
             Fixture fixture = createFixture();
             Label stepNumberLabel = assertInstanceOf(Label.class, child(fixture.observationBox(), 1));
 
+            String initialText = stepNumberLabel.getText();
             fixture.view().setStepCount(1_234);
 
-            assertEquals(AppLocalization.getFormattedText(SimulationLocalizationKeys.CONTROL_STEP_NUMBER, 1_234),
-                    stepNumberLabel.getText());
+            assertAll(
+                    () -> assertEquals(AppLocalization.getFormattedText(
+                            SimulationLocalizationKeys.CONTROL_STEP_NUMBER, 0), initialText),
+                    () -> assertEquals(AppLocalization.getFormattedText(
+                            SimulationLocalizationKeys.CONTROL_STEP_NUMBER, 1_234), stepNumberLabel.getText())
+            );
+        });
+    }
+
+    @Test
+    void testSetStepTimingStatistics() {
+        FXTestSupport.runAndWait(() -> {
+            Fixture fixture = createFixture();
+            Label titleLabel = assertInstanceOf(Label.class, child(fixture.observationBox(), 2));
+            Label valueLabel = assertInstanceOf(Label.class, child(fixture.observationBox(), 3));
+
+            fixture.view().setStepTimingStatistics(
+                    new StepTimingStatistics(2_000_000L, 42_000L, 1_234_567_000L, 1_236_609_000L, 412_203_000L));
+
+            assertAll(
+                    () -> assertEquals(AppLocalization.getText(
+                            SimulationLocalizationKeys.CONTROL_CALCULATION_TIME_TITLE), titleLabel.getText()),
+                    () -> assertEquals(formatMillis(412.203d), valueLabel.getText()),
+                    () -> assertEquals(formatTooltip(formatMillis(0.042d), formatMillis(1_234.567d)),
+                            valueLabel.getTooltip().getText()),
+                    () -> assertSame(valueLabel.getTooltip(), titleLabel.getTooltip())
+            );
+        });
+    }
+
+    @Test
+    void testSetStepTimingStatisticsUpdatesTooltipOnlyForNewMinimumOrMaximum() {
+        FXTestSupport.runAndWait(() -> {
+            Fixture fixture = createFixture();
+            Label valueLabel = assertInstanceOf(Label.class, child(fixture.observationBox(), 3));
+
+            fixture.view().setStepTimingStatistics(
+                    new StepTimingStatistics(3_000_000L, 2_000_000L, 3_000_000L, 5_000_000L, 2_500_000L));
+            String firstTooltip = valueLabel.getTooltip().getText();
+            fixture.view().setStepTimingStatistics(
+                    new StepTimingStatistics(2_200_000L, 2_000_000L, 3_000_000L, 7_200_000L, 2_400_000L));
+            String unchangedTooltip = valueLabel.getTooltip().getText();
+            String averageText = valueLabel.getText();
+            fixture.view().setStepTimingStatistics(
+                    new StepTimingStatistics(1_000_000L, 1_000_000L, 3_000_000L, 8_200_000L, 2_050_000L));
+            String newMinimumTooltip = valueLabel.getTooltip().getText();
+            fixture.view().setStepTimingStatistics(
+                    new StepTimingStatistics(4_000_000L, 1_000_000L, 4_000_000L, 12_200_000L, 2_440_000L));
+
+            assertAll(
+                    () -> assertEquals(formatTooltip(formatMillis(2.0d), formatMillis(3.0d)), firstTooltip),
+                    () -> assertSame(firstTooltip, unchangedTooltip),
+                    () -> assertEquals(formatMillis(2.4d), averageText),
+                    () -> assertEquals(formatTooltip(formatMillis(1.0d), formatMillis(3.0d)), newMinimumTooltip),
+                    () -> assertEquals(formatTooltip(formatMillis(1.0d), formatMillis(4.0d)),
+                            valueLabel.getTooltip().getText())
+            );
+        });
+    }
+
+    @Test
+    void testSetStepTimingStatisticsShowsPlaceholderWithoutSteps() {
+        FXTestSupport.runAndWait(() -> {
+            Fixture fixture = createFixture();
+            Label valueLabel = assertInstanceOf(Label.class, child(fixture.observationBox(), 3));
+            String unknownText = AppLocalization.getText(SimulationLocalizationKeys.OBSERVATION_VALUE_UNKNOWN);
+            String initialText = valueLabel.getText();
+            String initialTooltip = valueLabel.getTooltip().getText();
+
+            fixture.view().setStepTimingStatistics(new StepTimingStatistics(1L, 1L, 1L, 1L, 1L));
+            fixture.view().setStepTimingStatistics(StepTimingStatistics.empty());
+
+            assertAll(
+                    () -> assertEquals(unknownText, initialText),
+                    () -> assertEquals(unknownText, valueLabel.getText()),
+                    () -> assertEquals(formatTooltip(unknownText, unknownText), initialTooltip),
+                    () -> assertEquals(formatTooltip(unknownText, unknownText), valueLabel.getTooltip().getText())
+            );
         });
     }
 
@@ -267,6 +379,7 @@ final class ControlViewTest {
             ObjectProperty<SimulationState> simulationState,
             ControlViewModel viewModel,
             ControlView view,
+            Region controlRegion,
             HBox controlHBox) {
 
         Button actionButton() {
