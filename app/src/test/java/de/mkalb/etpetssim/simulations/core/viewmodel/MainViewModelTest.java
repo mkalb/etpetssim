@@ -5,6 +5,7 @@ import de.mkalb.etpetssim.core.AppLogger;
 import de.mkalb.etpetssim.engine.GridCoordinate;
 import de.mkalb.etpetssim.engine.GridStructure;
 import de.mkalb.etpetssim.engine.executor.DefaultSimulationExecutor;
+import de.mkalb.etpetssim.engine.executor.SimulationExecutor;
 import de.mkalb.etpetssim.engine.executor.StepTimingStatistics;
 import de.mkalb.etpetssim.engine.executor.SynchronousStepRunner;
 import de.mkalb.etpetssim.engine.executor.TimedSimulationExecutor;
@@ -154,7 +155,48 @@ final class MainViewModelTest {
 
     private static Fixture createFixtureWithFailingStep(Runnable stepFailure) {
         return FXTestSupport.supplyAndWaitNonNull(() -> createFixture(
-                (config, _) -> new StubSimulationManager(config, stepFailure), Executors.newSingleThreadExecutor()));
+                (config, _) -> new StubSimulationManager(config, stepFailure, Integer.MAX_VALUE),
+                Executors.newSingleThreadExecutor()));
+    }
+
+    private static Fixture createFixtureWithStepLimit(int stepLimit) {
+        return FXTestSupport.supplyAndWaitNonNull(() -> createFixture(
+                (config, _) -> new StubSimulationManager(config, () -> {}, stepLimit),
+                Executors.newSingleThreadExecutor()));
+    }
+
+    private static void configureRun(Fixture fixture, SimulationExecutionMode executionMode,
+                                     SimulationTerminationCheckMode terminationCheckMode, double alivePercent) {
+        FXTestSupport.runAndWait(() -> {
+            fixture.configViewModel().seedProperty().stringProperty().set("1");
+            fixture.configViewModel().alivePercentProperty().setValue(alivePercent);
+            fixture.controlViewModel().startModeProperty().setValue(SimulationStartMode.START_IMMEDIATELY);
+            fixture.controlViewModel().simulationExecutionModeProperty().setValue(executionMode);
+            fixture.controlViewModel().stepDurationProperty().setValue(50);
+            fixture.controlViewModel().stepCountProperty().setValue(4);
+            fixture.controlViewModel().terminationCheckModeProperty().setValue(terminationCheckMode);
+        });
+    }
+
+    private static void requestActionAndAwaitState(Fixture fixture, SimulationState state)
+            throws InterruptedException {
+        AtomicReference<CountDownLatch> stateReached = new AtomicReference<>();
+        FXTestSupport.runAndWait(() -> {
+            stateReached.set(createStateLatch(fixture, state));
+            fixture.controlViewModel().requestActionButton();
+        });
+        assertTrue(stateReached.get().await(FXTestSupport.DEFAULT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
+    }
+
+    private static SimulationNotificationType currentNotificationType(Fixture fixture) {
+        return FXTestSupport.supplyAndWaitNonNull(fixture.mainViewModel().notificationTypeProperty()::get);
+    }
+
+    private static void spinFor(long millis) {
+        long startNanos = System.nanoTime();
+        while ((System.nanoTime() - startNanos) < TimeUnit.MILLISECONDS.toNanos(millis)) {
+            Thread.onSpinWait();
+        }
     }
 
     private static void startAndAwaitError(Fixture fixture, List<SimulationState> states) throws InterruptedException {
@@ -889,7 +931,9 @@ final class MainViewModelTest {
                 () -> assertEquals(
                         List.of(SimulationState.RUNNING_BATCH, SimulationState.CANCELLING_BATCH,
                                 SimulationState.CANCELED),
-                        statesFrom(states, SimulationState.RUNNING_BATCH))
+                        statesFrom(states, SimulationState.RUNNING_BATCH)),
+                () -> assertEquals(SimulationNotificationType.NONE,
+                        fixture.mainViewModel().notificationTypeProperty().get())
         ));
         FXTestSupport.runAndWait(fixture.mainViewModel()::shutdownSimulation);
     }
@@ -921,10 +965,31 @@ final class MainViewModelTest {
                             List.of(SimulationState.RUNNING_TIMED, SimulationState.CANCELED),
                             statesFrom(states, SimulationState.RUNNING_TIMED)),
                     () -> assertTrue(events.getLast().finalStep()),
-                    () -> assertFalse(events.getLast().batchModeRunning())
+                    () -> assertFalse(events.getLast().batchModeRunning()),
+                    () -> assertEquals(SimulationNotificationType.NONE,
+                            fixture.mainViewModel().notificationTypeProperty().get())
             );
         });
         FXTestSupport.runAndWait(fixture.mainViewModel()::shutdownSimulation);
+    }
+
+    @Test
+    void testHandleCancelButtonClearsEndNotification() throws InterruptedException {
+        Fixture fixture = FXTestSupport.supplyAndWaitNonNull(MainViewModelTest::createFixture);
+        configureRun(fixture, SimulationExecutionMode.BATCH_SINGLE, SimulationTerminationCheckMode.CHECKED, 0.0d);
+        requestActionAndAwaitState(fixture, SimulationState.PAUSED);
+        SimulationNotificationType notificationAtEnd = currentNotificationType(fixture);
+
+        FXTestSupport.runAndWait(() -> {
+            fixture.controlViewModel().requestCancelButton();
+
+            assertAll(
+                    () -> assertEquals(SimulationNotificationType.SIMULATION_ENDED, notificationAtEnd),
+                    () -> assertEquals(SimulationNotificationType.NONE,
+                            fixture.mainViewModel().notificationTypeProperty().get())
+            );
+            fixture.mainViewModel().shutdownSimulation();
+        });
     }
 
     @Test
@@ -1149,6 +1214,28 @@ final class MainViewModelTest {
         });
     }
 
+    @ParameterizedTest
+    @EnumSource(SimulationExecutionMode.class)
+    void testHandleStartActionClearsEndNotificationAfterStepLimit(SimulationExecutionMode executionMode)
+            throws InterruptedException {
+        Fixture fixture = createFixtureWithStepLimit(2);
+        configureRun(fixture, executionMode, SimulationTerminationCheckMode.UNCHECKED, 0.0d);
+        requestActionAndAwaitState(fixture, SimulationState.FINISHED);
+        SimulationNotificationType notificationAtEnd = currentNotificationType(fixture);
+
+        FXTestSupport.runAndWait(() -> {
+            fixture.controlViewModel().requestActionButton();
+
+            assertAll(
+                    () -> assertEquals(SimulationNotificationType.SIMULATION_ENDED, notificationAtEnd),
+                    () -> assertEquals(SimulationState.INITIALIZING, fixture.mainViewModel().getSimulationState()),
+                    () -> assertEquals(SimulationNotificationType.NONE,
+                            fixture.mainViewModel().notificationTypeProperty().get())
+            );
+            fixture.mainViewModel().shutdownSimulation();
+        });
+    }
+
     @Test
     void testHandlePauseActionPausesRunningBatch() throws InterruptedException {
         Fixture fixture = FXTestSupport.supplyAndWaitNonNull(MainViewModelTest::createFixture);
@@ -1170,7 +1257,9 @@ final class MainViewModelTest {
                 () -> assertEquals(SimulationState.PAUSING_BATCH, stateAfterRequest.get()),
                 () -> assertEquals(
                         List.of(SimulationState.RUNNING_BATCH, SimulationState.PAUSING_BATCH, SimulationState.PAUSED),
-                        statesFrom(states, SimulationState.RUNNING_BATCH))
+                        statesFrom(states, SimulationState.RUNNING_BATCH)),
+                () -> assertEquals(SimulationNotificationType.NONE,
+                        fixture.mainViewModel().notificationTypeProperty().get())
         ));
         FXTestSupport.runAndWait(fixture.mainViewModel()::shutdownSimulation);
     }
@@ -1222,6 +1311,30 @@ final class MainViewModelTest {
         });
     }
 
+    @ParameterizedTest
+    @EnumSource(SimulationExecutionMode.class)
+    void testHandleResumeActionClearsEndNotificationUntilNextEnd(SimulationExecutionMode executionMode)
+            throws InterruptedException {
+        Fixture fixture = FXTestSupport.supplyAndWaitNonNull(MainViewModelTest::createFixture);
+        List<SimulationNotificationType> notifications = new ArrayList<>();
+        configureRun(fixture, executionMode, SimulationTerminationCheckMode.CHECKED, 0.0d);
+        FXTestSupport.runAndWait(() -> fixture.mainViewModel().notificationTypeProperty()
+                .addListener((_, _, newType) -> notifications.add(newType)));
+
+        requestActionAndAwaitState(fixture, SimulationState.PAUSED);
+        requestActionAndAwaitState(fixture, SimulationState.PAUSED);
+
+        FXTestSupport.runAndWait(() -> {
+            assertAll(
+                    () -> assertEquals(List.of(SimulationNotificationType.SIMULATION_ENDED,
+                                    SimulationNotificationType.NONE, SimulationNotificationType.SIMULATION_ENDED),
+                            notifications),
+                    () -> assertEquals(2, fixture.mainViewModel().getStepCount())
+            );
+            fixture.mainViewModel().shutdownSimulation();
+        });
+    }
+
     @Test
     void testExecuteTimerStepPausesWhenFinishedWithTerminationCheck() throws InterruptedException {
         AtomicReference<ConwaySimulationManager> manager = new AtomicReference<>();
@@ -1252,11 +1365,44 @@ final class MainViewModelTest {
                     () -> assertEquals(List.of(new SimulationStepEvent(false, 1, timing, false),
                             new SimulationStepEvent(false, 1, timing, true)), events),
                     () -> assertFalse(fixture.mainViewModel().isTimerRunning()),
-                    () -> assertEquals(SimulationNotificationType.NONE,
+                    () -> assertEquals(SimulationNotificationType.SIMULATION_ENDED,
                             fixture.mainViewModel().notificationTypeProperty().get())
             );
             fixture.mainViewModel().shutdownSimulation();
         });
+    }
+
+    @Test
+    void testExecuteTimerStepShowsNoEndWithoutTerminationCheck() throws InterruptedException {
+        Fixture fixture = FXTestSupport.supplyAndWaitNonNull(MainViewModelTest::createFixture);
+        AtomicReference<CountDownLatch> paused = new AtomicReference<>();
+        configureRun(fixture, SimulationExecutionMode.TIMED, SimulationTerminationCheckMode.UNCHECKED, 0.0d);
+
+        FXTestSupport.runAndWait(() -> {
+            paused.set(createStateLatch(fixture, SimulationState.PAUSED));
+            fixture.mainViewModel().setSimulationStepListener(event -> {
+                if (!event.finalStep()) {
+                    fixture.controlViewModel().requestActionButton();
+                }
+            });
+            fixture.controlViewModel().requestActionButton();
+        });
+        assertTrue(paused.get().await(FXTestSupport.DEFAULT_TIMEOUT_SECONDS, TimeUnit.SECONDS));
+
+        assertEquals(SimulationNotificationType.NONE, currentNotificationType(fixture));
+        FXTestSupport.runAndWait(fixture.mainViewModel()::shutdownSimulation);
+    }
+
+    @Test
+    void testExecuteTimerStepKeepsTimeoutNotification() throws InterruptedException {
+        Fixture fixture = FXTestSupport.supplyAndWaitNonNull(MainViewModelTest::createFixture);
+        configureRun(fixture, SimulationExecutionMode.TIMED, SimulationTerminationCheckMode.CHECKED, 0.3d);
+        FXTestSupport.runAndWait(() -> fixture.mainViewModel().setSimulationStepListener(_ -> spinFor(50L)));
+
+        requestActionAndAwaitState(fixture, SimulationState.PAUSED);
+
+        assertEquals(SimulationNotificationType.TIMEOUT, currentNotificationType(fixture));
+        FXTestSupport.runAndWait(fixture.mainViewModel()::shutdownSimulation);
     }
 
     @Test
@@ -1311,6 +1457,64 @@ final class MainViewModelTest {
             expectedEvents.add(new SimulationStepEvent(false, 10, manager.get().stepTimingStatistics(), true));
 
             assertEquals(expectedEvents, events);
+            fixture.mainViewModel().shutdownSimulation();
+        });
+    }
+
+    @ParameterizedTest
+    @EnumSource(SimulationTerminationCheckMode.class)
+    void testExecuteBatchStepsShowsNoEndWhenBatchCompletes(SimulationTerminationCheckMode terminationCheckMode)
+            throws InterruptedException {
+        Fixture fixture = FXTestSupport.supplyAndWaitNonNull(MainViewModelTest::createFixture);
+        double alivePercent = (terminationCheckMode == SimulationTerminationCheckMode.CHECKED) ? 0.3d : 0.0d;
+        configureRun(fixture, SimulationExecutionMode.BATCH_SINGLE, terminationCheckMode, alivePercent);
+
+        requestActionAndAwaitState(fixture, SimulationState.PAUSED);
+
+        FXTestSupport.runAndWait(() -> {
+            assertAll(
+                    () -> assertEquals(4, fixture.mainViewModel().getStepCount()),
+                    () -> assertEquals(SimulationNotificationType.NONE,
+                            fixture.mainViewModel().notificationTypeProperty().get())
+            );
+            fixture.mainViewModel().shutdownSimulation();
+        });
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = SimulationState.class, names = {"PAUSED", "CANCELED"})
+    void testExecuteBatchStepsHandlesEndAfterUserRequest(SimulationState finalState) throws InterruptedException {
+        ExecutorService lifecycleExecutor = Executors.newSingleThreadExecutor();
+        Fixture fixture = FXTestSupport.supplyAndWaitNonNull(
+                () -> createFixture(ConwaySimulationManager::new, lifecycleExecutor));
+        configureRun(fixture, SimulationExecutionMode.BATCH_SINGLE, SimulationTerminationCheckMode.CHECKED, 0.0d);
+        FXTestSupport.runAndWait(() -> fixture.controlViewModel().startModeProperty()
+                .setValue(SimulationStartMode.START_PAUSED));
+        startAndAwaitInitialization(fixture);
+        CountDownLatch batchExecuted = new CountDownLatch(1);
+        List<SimulationState> states = new ArrayList<>();
+        SimulationState stateBeforeEnd = (finalState == SimulationState.PAUSED)
+                ? SimulationState.PAUSING_BATCH : SimulationState.CANCELLING_BATCH;
+        SimulationNotificationType expectedNotification = (finalState == SimulationState.PAUSED)
+                ? SimulationNotificationType.SIMULATION_ENDED : SimulationNotificationType.NONE;
+
+        FXTestSupport.runAndWait(() -> {
+            recordStates(fixture, states);
+            fixture.controlViewModel().requestActionButton();
+            lifecycleExecutor.execute(batchExecuted::countDown);
+            awaitRelease(batchExecuted);
+            if (finalState == SimulationState.PAUSED) {
+                fixture.controlViewModel().requestActionButton();
+            } else {
+                fixture.controlViewModel().requestCancelButton();
+            }
+        });
+
+        FXTestSupport.runAndWait(() -> {
+            assertAll(
+                    () -> assertEquals(List.of(SimulationState.RUNNING_BATCH, stateBeforeEnd, finalState), states),
+                    () -> assertEquals(expectedNotification, fixture.mainViewModel().notificationTypeProperty().get())
+            );
             fixture.mainViewModel().shutdownSimulation();
         });
     }
@@ -1690,14 +1894,15 @@ final class MainViewModelTest {
         private final TimedSimulationExecutor<ConwayEntity, WritableGridModel<ConwayEntity>> executor;
         private final Runnable stepFailure;
 
-        StubSimulationManager(ConwayConfig config, Runnable stepFailure) {
+        StubSimulationManager(ConwayConfig config, Runnable stepFailure, int stepLimit) {
             super(config, List.of());
             structure = config.createGridStructure();
             statistics = new ConwayStatistics(structure);
             var model = new SparseGridModel<>(structure, ConwayEntity.DEAD);
             var runner = new SynchronousStepRunner<>(model, new ConwayStepLogic(structure, config));
-            executor = new TimedSimulationExecutor<>(new DefaultSimulationExecutor<>(runner,
-                    runner::currentGridModel, new ConwayTerminationCondition(), statistics));
+            executor = new TimedSimulationExecutor<>(new LimitedSimulationExecutor(
+                    new DefaultSimulationExecutor<>(runner, runner::currentGridModel,
+                            new ConwayTerminationCondition(), statistics), stepLimit));
             this.stepFailure = stepFailure;
         }
 
@@ -1724,6 +1929,39 @@ final class MainViewModelTest {
         @Override
         protected TimedSimulationExecutor<ConwayEntity, WritableGridModel<ConwayEntity>> executor() {
             return executor;
+        }
+
+    }
+
+    private record LimitedSimulationExecutor(
+            SimulationExecutor<ConwayEntity, WritableGridModel<ConwayEntity>> delegate,
+            int stepLimit)
+            implements SimulationExecutor<ConwayEntity, WritableGridModel<ConwayEntity>> {
+
+        @NonNull
+        @Override
+        public WritableGridModel<ConwayEntity> currentGridModel() {
+            return delegate.currentGridModel();
+        }
+
+        @Override
+        public int stepCount() {
+            return delegate.stepCount();
+        }
+
+        @Override
+        public boolean isFinished() {
+            return delegate.isFinished();
+        }
+
+        @Override
+        public void executeStep() {
+            delegate.executeStep();
+        }
+
+        @Override
+        public boolean isExecutorFinished() {
+            return delegate.stepCount() >= stepLimit;
         }
 
     }

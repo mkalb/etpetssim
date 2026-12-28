@@ -845,11 +845,13 @@ public final class MainViewModel<
             if (controlViewModel.isTerminationChecked() && simulationManager.isFinished()) {
                 setSimulationState(SimulationState.PAUSED);
                 logSimulationInfo("Simulation (timer) has ended itself");
+                notifySimulationEnded();
             }
 
             if (simulationManager.isExecutorFinished()) {
                 setSimulationState(SimulationState.FINISHED);
                 logSimulationInfo("Simulation (timer) executor has finished");
+                notifySimulationEnded();
             }
 
             long startViewNanos = System.nanoTime();
@@ -952,6 +954,9 @@ public final class MainViewModel<
                                         + "count=" + count + ", executionResult=" + executionResult);
                             }
                         }
+                        if (executionResult.isFinished()) {
+                            notifySimulationEnded();
+                        }
                         updateObservationStatistics(statistics);
                         updateAgents();
                         simulationStepListener.accept(stepEvent);
@@ -980,6 +985,9 @@ public final class MainViewModel<
                                 logSimulationInfo("Simulation (batch) finished: transition=PAUSING_BATCH -> PAUSED, "
                                         + "count=" + count + ", executionResult=" + executionResult);
                             }
+                        }
+                        if (executionResult.isFinished()) {
+                            notifySimulationEnded();
                         }
                         updateObservationStatistics(statistics);
                         updateAgents();
@@ -1050,6 +1058,14 @@ public final class MainViewModel<
     private void notifyFinalStepAndStopTimer() {
         notifyFinalStep();
         stopTimer();
+    }
+
+    /**
+     * Tells the user that the simulation ended by itself. The notification is only a display; the state of the
+     * simulation must not be derived from it.
+     */
+    private void notifySimulationEnded() {
+        setNotificationType(SimulationNotificationType.SIMULATION_ENDED);
     }
 
     /**

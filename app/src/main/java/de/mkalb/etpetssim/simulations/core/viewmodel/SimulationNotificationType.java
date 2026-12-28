@@ -30,7 +30,13 @@ public enum SimulationNotificationType {
     /**
      * The grid is larger than the maximum canvas size; the canvas shows only part of it.
      */
-    CANVAS_SIZE_LIMIT("notification.canvassizelimit");
+    CANVAS_SIZE_LIMIT("notification.canvassizelimit"),
+
+    /**
+     * The simulation ended by itself, because its checked termination condition is met or the executor reached its
+     * technical step limit.
+     */
+    SIMULATION_ENDED("notification.simulationended");
 
     private final String resourceKey;
 
