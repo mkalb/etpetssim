@@ -49,7 +49,7 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "snake.entity.snakehead.description",
             null,
             RgbaColor.parseHex("#00838f"),
-            RgbaColor.parseHex("#006064")
+            null
     );
 
     private final GridEntityDescriptorSpec spec;
