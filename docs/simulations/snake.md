@@ -48,9 +48,9 @@ cells of the opposite side; these repeated cells cannot be selected.
 - **Segment:** a body part of a snake that blocks all snakes; a green cell with a darker green border. A dead snake's
   segments turn dull brownish orange until the snake is removed.
 - **Head:** the moving front of a snake; a dark cyan snake head with eyes and nostrils that faces the direction of its
-  last move. Before its first move after a start or respawn, and in smaller cells (below an edge length of 10 pixels
-  for square and 6 for hexagon cells), it is a dark cyan inner circle with a darker cyan border; in very small cells,
-  it fills the whole cell. A dead snake's head turns dull dark red until the snake is removed.
+  last move. Before its first move after a start or respawn, it is a dark cyan inner circle. In smaller cells (below an
+  edge length of 10 pixels for square and 6 for hexagon cells), it always fills the whole cell. A dead snake's head
+  turns dull dark red until the snake is removed.
 
 While the simulation is paused or has ended, a tooltip shows a few important values of the snake whose head is under the
 mouse pointer. It is hidden in the edit mode.

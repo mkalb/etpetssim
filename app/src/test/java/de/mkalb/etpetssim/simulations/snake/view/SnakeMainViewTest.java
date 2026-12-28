@@ -32,8 +32,12 @@ import de.mkalb.etpetssim.simulations.snake.viewmodel.SnakeConfigViewModel;
 import de.mkalb.etpetssim.simulations.snake.viewmodel.SnakeEditToolBarViewModel;
 import de.mkalb.etpetssim.testsupport.FXTestSupport;
 import de.mkalb.etpetssim.ui.FXGridCanvasPainter;
+import de.mkalb.etpetssim.ui.GridCanvasGeometry;
 import javafx.beans.property.SimpleObjectProperty;
+import javafx.geometry.Point2D;
+import javafx.scene.SnapshotParameters;
 import javafx.scene.canvas.Canvas;
+import javafx.scene.image.PixelReader;
 import javafx.scene.paint.Color;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -41,8 +45,12 @@ import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import static de.mkalb.etpetssim.testsupport.CanvasTestSupport.snapshotColorInCell;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -54,11 +62,13 @@ final class SnakeMainViewTest {
 
     private static final double CANVAS_SIZE = 400.0d;
     private static final double LARGE_EDGE_LENGTH = 50.0d;
+    private static final double PIXEL_HALF_DIAGONAL = Math.sqrt(0.5d);
     private static final GridCoordinate SEGMENT_COORDINATE = new GridCoordinate(3, 3);
     private static final GridCoordinate HEAD_COORDINATE = new GridCoordinate(1, 1);
     private static final Color HEAD_COLOR = Color.web("#00838f");
-    private static final Color HEAD_BORDER_COLOR = Color.web("#006064");
     private static final Color EYE_COLOR = Color.web("#0b1220");
+    private static final Color SEGMENT_COLOR = Color.web("#4caf50");
+    private static final Color SEGMENT_BORDER_COLOR = Color.web("#2e7d32");
 
     @BeforeAll
     static void setUpBeforeAll() {
@@ -98,24 +108,62 @@ final class SnakeMainViewTest {
     }
 
     private static FXGridCanvasPainter drawHead(CellShape cellShape, double edgeLength, SnakeHead head) {
+        return drawHeads(cellShape, edgeLength, Map.of(HEAD_COORDINATE, head));
+    }
+
+    private static FXGridCanvasPainter drawHeads(CellShape cellShape, double edgeLength,
+                                                 Map<GridCoordinate, SnakeHead> heads) {
         GridStructure structure = new GridStructure(new GridTopology(cellShape, GridEdgeBehavior.BLOCK_XY),
                 GridSize.square(GridSize.MIN_SIZE));
         var gridModel = new ArrayGridModel<SnakeEntity>(structure, TerrainConstant.GROUND);
-        gridModel.setEntity(HEAD_COORDINATE, head);
+        heads.forEach(gridModel::setEntity);
         CanvasPainters painters = new CanvasPainters(createPainter(structure, edgeLength),
                 createPainter(structure, edgeLength), createPainter(structure, edgeLength));
         createMainView().drawSimulation(painters, gridModel, 0, Integer.MIN_VALUE);
         return painters.dynamic();
     }
 
+    private static double computeDistanceInSideDirection(CellShape cellShape, double offsetX, double offsetY) {
+        double x = Math.abs(offsetX);
+        double y = Math.abs(offsetY);
+        return (cellShape == CellShape.SQUARE)
+                ? Math.max(x, y)
+                : Math.max(y, ((x * Math.sqrt(3.0d)) + y) / 2.0d);
+    }
+
+    private static List<Point2D> findColoredPixelsAroundHeadCell(FXGridCanvasPainter painter) {
+        CellShape cellShape = painter.gridStructure().cellShape();
+        double innerRadius = painter.cellDimension().innerRadius();
+        Point2D center = GridCanvasGeometry.computeCellCenter(HEAD_COORDINATE, painter.cellDimension(), cellShape);
+        SnapshotParameters parameters = new SnapshotParameters();
+        parameters.setFill(Color.TRANSPARENT);
+        PixelReader pixelReader = painter.canvas().snapshot(parameters, null).getPixelReader();
+
+        List<Point2D> coloredPixels = new ArrayList<>();
+        int centerX = Math.toIntExact(Math.round(center.getX()));
+        int centerY = Math.toIntExact(Math.round(center.getY()));
+        int range = Math.toIntExact(Math.round(2.0d * innerRadius));
+        for (int y = centerY - range; y <= (centerY + range); y++) {
+            for (int x = centerX - range; x <= (centerX + range); x++) {
+                double distance = computeDistanceInSideDirection(cellShape,
+                        (x + 0.5d) - center.getX(), (y + 0.5d) - center.getY());
+                if ((distance > (innerRadius + PIXEL_HALF_DIAGONAL))
+                        && !Color.TRANSPARENT.equals(pixelReader.getColor(x, y))) {
+                    coloredPixels.add(new Point2D(x, y));
+                }
+            }
+        }
+        return coloredPixels;
+    }
+
     @ParameterizedTest
     @CsvSource({
-            "SQUARE, N, 0.4, -0.34",
-            "SQUARE, E, 0.34, 0.4",
-            "SQUARE, S, -0.4, 0.34",
-            "SQUARE, W, -0.34, -0.4",
-            "HEXAGON, N, 0.4, -0.34",
-            "HEXAGON, NE, 0.49, 0.18"
+            "SQUARE, N, 0.45, -0.35",
+            "SQUARE, E, 0.35, 0.45",
+            "SQUARE, S, -0.45, 0.35",
+            "SQUARE, W, -0.35, -0.45",
+            "HEXAGON, N, 0.45, -0.35",
+            "HEXAGON, NE, 0.53, 0.21"
     })
     void testDrawSimulationDrawsHeadInDirection(CellShape cellShape, CompassDirection direction,
                                                 double rightEyeX, double rightEyeY) {
@@ -140,7 +188,7 @@ final class SnakeMainViewTest {
             FXGridCanvasPainter painter = drawHead(CellShape.SQUARE, LARGE_EDGE_LENGTH, head);
 
             assertAll(
-                    () -> assertEquals(EYE_COLOR, snapshotColorInCell(painter, HEAD_COORDINATE, 0.4d, -0.34d)),
+                    () -> assertEquals(EYE_COLOR, snapshotColorInCell(painter, HEAD_COORDINATE, 0.45d, -0.35d)),
                     () -> assertNotEquals(HEAD_COLOR, snapshotColorInCell(painter, HEAD_COORDINATE, 0.0d, 0.0d)),
                     () -> assertEquals(1.0d,
                             snapshotColorInCell(painter, HEAD_COORDINATE, 0.0d, 0.0d).getOpacity(), 0.000_1d)
@@ -154,8 +202,9 @@ final class SnakeMainViewTest {
             FXGridCanvasPainter painter = drawHead(CellShape.SQUARE, LARGE_EDGE_LENGTH, createHead());
 
             assertAll(
-                    () -> assertEquals(HEAD_COLOR, snapshotColorInCell(painter, HEAD_COORDINATE, 0.4d, -0.34d)),
-                    () -> assertEquals(HEAD_BORDER_COLOR, snapshotColorInCell(painter, HEAD_COORDINATE, -1.08d, 0.0d)),
+                    () -> assertEquals(HEAD_COLOR, snapshotColorInCell(painter, HEAD_COORDINATE, 0.45d, -0.35d)),
+                    () -> assertEquals(HEAD_COLOR, snapshotColorInCell(painter, HEAD_COORDINATE, -0.9d, 0.0d)),
+                    () -> assertEquals(Color.TRANSPARENT, snapshotColorInCell(painter, HEAD_COORDINATE, -1.08d, 0.0d)),
                     () -> assertEquals(Color.TRANSPARENT, snapshotColorInCell(painter, HEAD_COORDINATE, -0.95d, -0.95d))
             );
         });
@@ -170,21 +219,103 @@ final class SnakeMainViewTest {
         FXTestSupport.runAndWait(() -> {
             SnakeHead head = createMovedHead(CompassDirection.N);
             FXGridCanvasPainter shapePainter = drawHead(cellShape, minEdgeLength, head);
-            FXGridCanvasPainter circlePainter = drawHead(cellShape, minEdgeLength - 1.0d, head);
+            FXGridCanvasPainter filledCellPainter = drawHead(cellShape, minEdgeLength - 1.0d, head);
 
             assertAll(
-                    () -> assertNotEquals(HEAD_COLOR, snapshotColorInCell(shapePainter, HEAD_COORDINATE, 0.4d, -0.34d)),
-                    () -> assertEquals(HEAD_COLOR, snapshotColorInCell(circlePainter, HEAD_COORDINATE, 0.4d, -0.34d))
+                    () -> assertNotEquals(HEAD_COLOR,
+                            snapshotColorInCell(shapePainter, HEAD_COORDINATE, 0.45d, -0.35d)),
+                    () -> assertEquals(HEAD_COLOR,
+                            snapshotColorInCell(filledCellPainter, HEAD_COORDINATE, 0.45d, -0.35d))
+            );
+        });
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "SQUARE, N",
+            "SQUARE, E",
+            "SQUARE, S",
+            "SQUARE, W",
+            "HEXAGON, N",
+            "HEXAGON, NE",
+            "HEXAGON, SE",
+            "HEXAGON, S",
+            "HEXAGON, SW",
+            "HEXAGON, NW"
+    })
+    void testDrawSimulationKeepsHeadInsideCell(CellShape cellShape, CompassDirection direction) {
+        FXTestSupport.runAndWait(() -> {
+            FXGridCanvasPainter painter = drawHead(cellShape, LARGE_EDGE_LENGTH, createMovedHead(direction));
+
+            assertEquals(List.of(), findColoredPixelsAroundHeadCell(painter));
+        });
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = CellShape.class, names = {"SQUARE", "HEXAGON"})
+    void testDrawSimulationDrawsHeadAsWideAsCell(CellShape cellShape) {
+        FXTestSupport.runAndWait(() -> {
+            FXGridCanvasPainter painter = drawHead(cellShape, LARGE_EDGE_LENGTH, createMovedHead(CompassDirection.N));
+
+            assertAll(
+                    () -> assertEquals(HEAD_COLOR, snapshotColorInCell(painter, HEAD_COORDINATE, -0.9d, 0.0d)),
+                    () -> assertEquals(HEAD_COLOR, snapshotColorInCell(painter, HEAD_COORDINATE, 0.9d, 0.0d))
+            );
+        });
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "SQUARE, 0.88",
+            "HEXAGON, 0.92"
+    })
+    void testDrawSimulationDrawsSegmentBorderInsideCell(CellShape cellShape, double lastFillY) {
+        FXTestSupport.runAndWait(() -> {
+            FXGridCanvasPainter painter = drawHead(cellShape, LARGE_EDGE_LENGTH, createMovedHead(CompassDirection.N));
+
+            assertAll(
+                    () -> assertEquals(SEGMENT_COLOR,
+                            snapshotColorInCell(painter, SEGMENT_COORDINATE, 0.0d, lastFillY)),
+                    () -> assertEquals(SEGMENT_BORDER_COLOR,
+                            snapshotColorInCell(painter, SEGMENT_COORDINATE, 0.0d, 0.97d)),
+                    () -> assertEquals(Color.TRANSPARENT,
+                            snapshotColorInCell(painter, SEGMENT_COORDINATE, 0.0d, 1.03d))
             );
         });
     }
 
     @Test
-    void testDrawSimulationFillsCellOfHeadInVerySmallCell() {
+    void testDrawSimulationDrawsHeadAboveSegmentsOfOtherSnake() {
         FXTestSupport.runAndWait(() -> {
-            FXGridCanvasPainter painter = drawHead(CellShape.SQUARE, 4.0d, createMovedHead(CompassDirection.N));
+            SnakeHead otherHead = createHead();
+            otherHead.move(new GridCoordinate(1, 2), CompassDirection.S, 0, 0);
 
-            assertEquals(HEAD_COLOR, snapshotColorInCell(painter, HEAD_COORDINATE, -0.95d, -0.95d));
+            FXGridCanvasPainter painter = drawHeads(CellShape.HEXAGON, 5.0d,
+                    Map.of(HEAD_COORDINATE, createHead(), new GridCoordinate(1, 3), otherHead));
+
+            // The head slightly exceeds its cell here, so the pixel on the cell edge shows the draw order.
+            assertEquals(HEAD_COLOR, snapshotColorInCell(painter, HEAD_COORDINATE, 0.0d, 0.9d));
+        });
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "SQUARE, 4, -0.95, -0.95",
+            "SQUARE, 9, -0.95, -0.95",
+            "HEXAGON, 5, 0.8, 0.2"
+    })
+    void testDrawSimulationFillsCellOfHeadInSmallCell(CellShape cellShape, double edgeLength,
+                                                      double cornerX, double cornerY) {
+        FXTestSupport.runAndWait(() -> {
+            FXGridCanvasPainter movedPainter = drawHead(cellShape, edgeLength, createMovedHead(CompassDirection.N));
+            FXGridCanvasPainter unmovedPainter = drawHead(cellShape, edgeLength, createHead());
+
+            assertAll(
+                    () -> assertEquals(HEAD_COLOR,
+                            snapshotColorInCell(movedPainter, HEAD_COORDINATE, cornerX, cornerY)),
+                    () -> assertEquals(HEAD_COLOR,
+                            snapshotColorInCell(unmovedPainter, HEAD_COORDINATE, cornerX, cornerY))
+            );
         });
     }
 

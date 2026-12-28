@@ -75,11 +75,9 @@ public final class SnakeMainView
     private static final double DEAD_FILL_BRIGHTNESS_FACTOR = 0.75d;
     private static final double DEAD_BORDER_BRIGHTNESS_FACTOR = 0.55d;
 
-    // In small cells, the head fills the cell, because a circle with an outside border would be hard to recognize.
-    private static final double SNAKE_HEAD_CIRCLE_INNER_RADIUS_MIN = 2.0d;
     /**
      * The minimum inner radius of a cell in pixels for the shape of a snake head; in smaller cells, the shape would be
-     * hard to recognize.
+     * hard to recognize, and the head fills the cell.
      */
     private static final double SNAKE_HEAD_SHAPE_INNER_RADIUS_MIN = 5.0d;
 
@@ -111,7 +109,6 @@ public final class SnakeMainView
         var segmentDescriptor = renderDescriptorRegistry.requireByDescriptorId(SnakeEntity.DESCRIPTOR_ID_SNAKE_SEGMENT);
         aliveColors = new SnakeColors(
                 Objects.requireNonNull(headDescriptor.color()),
-                Objects.requireNonNull(headDescriptor.borderColor()),
                 Objects.requireNonNull(segmentDescriptor.color()),
                 Objects.requireNonNull(segmentDescriptor.borderColor()));
         deadColors = toDeadColors(aliveColors);
@@ -127,27 +124,26 @@ public final class SnakeMainView
         return new PolygonShape(List.of(
                 // Head
                 PolygonShape.Part.of(bodyColor,
-                        0.0d, -0.92d, 0.32d, -0.86d, 0.6d, -0.62d, 0.75d, -0.24d, 0.75d, 0.3d,
-                        0.56d, 1.0d, -0.56d, 1.0d, -0.75d, 0.3d, -0.75d, -0.24d, -0.6d, -0.62d,
-                        -0.32d, -0.86d),
+                        0.0d, -1.0d, 0.42d, -0.93d, 0.76d, -0.67d, 0.98d, -0.26d, 0.98d, 0.3d,
+                        0.56d, 1.0d, -0.56d, 1.0d, -0.98d, 0.3d, -0.98d, -0.26d, -0.76d, -0.67d,
+                        -0.42d, -0.93d),
                 // Eye, right
                 PolygonShape.Part.of(eyeColor,
-                        0.4d, -0.51d, 0.57d, -0.34d, 0.4d, -0.17d, 0.23d, -0.34d),
+                        0.52d, -0.58d, 0.73d, -0.37d, 0.52d, -0.16d, 0.31d, -0.37d),
                 // Eye, left
                 PolygonShape.Part.of(eyeColor,
-                        -0.23d, -0.34d, -0.4d, -0.17d, -0.57d, -0.34d, -0.4d, -0.51d),
+                        -0.31d, -0.37d, -0.52d, -0.16d, -0.73d, -0.37d, -0.52d, -0.58d),
                 // Nostril, right
                 PolygonShape.Part.of(eyeColor,
-                        0.14d, -0.78d, 0.2d, -0.72d, 0.14d, -0.66d, 0.08d, -0.72d),
+                        0.18d, -0.865d, 0.255d, -0.79d, 0.18d, -0.715d, 0.105d, -0.79d),
                 // Nostril, left
                 PolygonShape.Part.of(eyeColor,
-                        -0.08d, -0.72d, -0.14d, -0.66d, -0.2d, -0.72d, -0.14d, -0.78d)));
+                        -0.105d, -0.79d, -0.18d, -0.715d, -0.255d, -0.79d, -0.18d, -0.865d)));
     }
 
     private static SnakeColors toDeadColors(SnakeColors aliveColors) {
         return new SnakeColors(
                 toDeadColor(aliveColors.head(), DEAD_HEAD_HUE, DEAD_FILL_BRIGHTNESS_FACTOR),
-                toDeadColor(aliveColors.headBorder(), DEAD_HEAD_HUE, DEAD_BORDER_BRIGHTNESS_FACTOR),
                 toDeadColor(aliveColors.segment(), DEAD_SEGMENT_HUE, DEAD_FILL_BRIGHTNESS_FACTOR),
                 toDeadColor(aliveColors.segmentBorder(), DEAD_SEGMENT_HUE, DEAD_BORDER_BRIGHTNESS_FACTOR));
     }
@@ -165,6 +161,15 @@ public final class SnakeMainView
         } else {
             painter.drawCell(coordinate, foodDescriptor.color(), null, NO_STROKE_LINE_WIDTH);
         }
+    }
+
+    private static void drawSegment(FXGridCanvasPainter painter, CellDimension cellDimension,
+                                    GridCoordinate coordinate, Color color, Color borderColor) {
+        // The border lies completely inside the cell. It has half the usual width, because a border centered on the
+        // cell edge also covers only half of its width inside the cell.
+        double strokeLineWidth = computeStrokeLineWidth(cellDimension) / 2.0d;
+        double scale = 1.0d - (strokeLineWidth / (2.0d * cellDimension.innerRadius()));
+        painter.drawScaledCell(coordinate, color, borderColor, strokeLineWidth, scale);
     }
 
     @Override
@@ -212,9 +217,17 @@ public final class SnakeMainView
                                 wallStrokeLineWidth));
         currentGridModel.filteredCoordinates(SnakeEntity::isFood)
                 .forEach(coordinate -> drawFood(painters.dynamic(), cellDimension, coordinate, growthFoodDescriptor));
-        for (var cell : currentGridModel.filteredCells(SnakeEntity::isAgent)) {
+
+        // All segments before all heads, so that no segment covers the head of an adjacent snake
+        var snakeCells = currentGridModel.filteredCells(SnakeEntity::isAgent);
+        for (var cell : snakeCells) {
             if (cell.entity() instanceof SnakeHead head) {
-                drawSnake(painters.dynamic(), cellDimension, cell.coordinate(), head);
+                drawSegments(painters.dynamic(), cellDimension, head);
+            }
+        }
+        for (var cell : snakeCells) {
+            if (cell.entity() instanceof SnakeHead head) {
+                drawHead(painters.dynamic(), cellDimension, cell.coordinate(), head);
             }
         }
     }
@@ -272,28 +285,29 @@ public final class SnakeMainView
                 selectedToolId));
     }
 
-    private void drawSnake(FXGridCanvasPainter painter, CellDimension cellDimension,
-                           GridCoordinate headCoordinate, SnakeHead head) {
+    private void drawSegments(FXGridCanvasPainter painter, CellDimension cellDimension, SnakeHead head) {
         SnakeColors colors = head.isDead() ? deadColors : aliveColors;
-        double strokeLineWidth = computeStrokeLineWidth(cellDimension);
         for (GridCoordinate coordinate : head.currentSegments()) {
-            painter.drawCell(coordinate, colors.segment(), colors.segmentBorder(), strokeLineWidth);
+            drawSegment(painter, cellDimension, coordinate, colors.segment(), colors.segmentBorder());
         }
+    }
+
+    private void drawHead(FXGridCanvasPainter painter, CellDimension cellDimension,
+                          GridCoordinate headCoordinate, SnakeHead head) {
+        SnakeColors colors = head.isDead() ? deadColors : aliveColors;
         Optional<CompassDirection> direction = head.direction();
-        if (direction.isPresent() && (cellDimension.innerRadius() >= SNAKE_HEAD_SHAPE_INNER_RADIUS_MIN)) {
+        if (cellDimension.innerRadius() < SNAKE_HEAD_SHAPE_INNER_RADIUS_MIN) {
+            painter.drawCell(headCoordinate, colors.head(), null, NO_STROKE_LINE_WIDTH);
+        } else if (direction.isPresent()) {
             painter.drawPolygonShapeInCell(headCoordinate, head.isDead() ? deadHeadShape : aliveHeadShape,
                     direction.get());
-        } else if (cellDimension.innerRadius() > SNAKE_HEAD_CIRCLE_INNER_RADIUS_MIN) {
-            painter.drawCellInnerCircle(headCoordinate, colors.head(), colors.headBorder(),
-                    strokeLineWidth, StrokeType.OUTSIDE);
         } else {
-            painter.drawCell(headCoordinate, colors.head(), null, NO_STROKE_LINE_WIDTH);
+            painter.drawCellInnerCircle(headCoordinate, colors.head(), null, NO_STROKE_LINE_WIDTH, StrokeType.INSIDE);
         }
     }
 
     private record SnakeColors(
             Color head,
-            Color headBorder,
             Color segment,
             Color segmentBorder) {
     }

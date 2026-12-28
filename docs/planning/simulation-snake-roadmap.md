@@ -3,7 +3,7 @@
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
 **Related issues:** #76 (Snake review, done), #155 (performance and stability in the running application), #266 (shape
-of the snake head)
+of the snake head), #274 (larger snake head and border of the segments)
 
 ## Goal
 
@@ -23,8 +23,9 @@ State after #76.
 - Grid: square and hexagon cells with edge neighbors, all four edge behaviors, and walls.
 - Statistics: cell counts (snake heads, living snake heads, walls, food) and the cumulative metrics
   "Total snake deaths" and "Total food eaten".
-- Display: the head is a polygon shape that faces its direction (#266); without a direction and for an inner radius
-  below 5 px, it is a circle, and up to an inner radius of 2 px, it fills the whole cell.
+- Display: the head is a polygon shape that faces its direction (#266) and is about as wide as the body (#274); without
+  a direction, it is a circle, and for an inner radius below 5 px, it fills the whole cell. The head has no border, the
+  border of the segments lies inside their cells, and all heads are drawn above all segments (#274).
 - The measured values below come from the former default grid of 80 x 40; since #239, the default is 100 x 40.
 
 ## Ideas
