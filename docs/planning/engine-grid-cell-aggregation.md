@@ -1,8 +1,12 @@
 # Grid Cell Aggregation Idea
 
-**Status:** idea (not planned; priority: later or never)
+**Status:** idea (not planned; possibly never)
 
-**Related issues:** none; create one only when a concrete simulation needs this feature.
+**Related issues:** none; create one only when a concrete simulation needs this feature. Related: #122 (a different
+concept: draws connected cells of the same type as one area)
+
+**Related plans:** `engine-initial-distributions.md` (patches and organic terrain by noise or clusters instead of fixed
+groups of cells)
 
 ## Idea
 
@@ -39,8 +43,13 @@ The engine renders hexagons flat-top and triangles in a checkerboard-style up/do
 - Coordinate mapping per shape pair, including the triangle parity (`x + y` even/odd) and the hexagon column offset
   (odd columns are shifted down by half a hexagon height). The small-cell grid must be aligned so that every large
   cell starts at a matching triangle or square position.
-- Grid size constraints: the small-cell grid size must be a multiple of the grouping factor; check the interaction
-  with the existing width multiples (`GridTopology.MAX_REQUIRED_WIDTH_MULTIPLE`).
+- Grid size constraints: large cells continue across wrapping edges only if the size of the small-cell grid is a
+  multiple of the following values (`n` as in the table above). Check the interaction with the existing multiples
+  (`GridTopology.MAX_REQUIRED_WIDTH_MULTIPLE` and `GridTopology.MAX_REQUIRED_HEIGHT_MULTIPLE`).
+    - Squares: width and height `n`.
+    - Triangles: width and height `2n`.
+    - Hexagons made of triangles: width `6n` and height `2n`.
 - Grid edges: partial large cells at the edges, and wrapping only when the sizes align.
-- Placement of the code: mapping in `engine`, overlay rendering in `ui`, initialization in `simulations`.
+- Placement of the code: mapping in `engine`, the shared part of the initialization next to `GridInitializers` in
+  `engine.support`, and overlay rendering in `ui`. The simulations only choose the grouping and the entities.
 - A concrete simulation that benefits from the feature.
