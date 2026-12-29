@@ -106,7 +106,7 @@
     {
       "id": "appRunArgs",
       "type": "promptString",
-      "description": "Command-line arguments for the app (example: --locale=en_US --log-console --log-file --log-dir=../.exchange/logs --log-level=INFO)",
+      "description": "Command-line arguments for the app",
       "default": "--locale=en_US --log-console --log-file --log-dir=../.exchange/logs --log-level=INFO"
     }
   ]
