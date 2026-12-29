@@ -34,11 +34,10 @@ Other locations:
   is local and ignored. Update the tasks when the commands they call change (e.g., Gradle tasks, application
   arguments, or skill script paths).
 - `.claude/rules`: path-scoped coding rules; `.claude/skills`: agent skills; `.claude/agents`: Claude Code subagents.
-- `.github/copilot-instructions.md`: only points to `AGENTS.md`, because GitHub Copilot in IntelliJ does not load
-  `AGENTS.md` by itself; keep it minimal and put repository-wide rules into `AGENTS.md`. Copilot reads skills from
-  `.claude/skills` in IntelliJ and VS Code.
-- `.github/instructions`: GitHub Copilot reference files for IntelliJ that point to `.claude/rules`; when adding or
-  renaming a rule, add or update its reference file with a matching `applyTo`.
+- `.github/copilot-instructions.md`: only points to `AGENTS.md`; keep it minimal and put repository-wide rules into
+  `AGENTS.md`. GitHub Copilot also reads the skills in `.claude/skills`.
+- `.github/instructions`: GitHub Copilot reference files that point to `.claude/rules`; when adding or renaming a rule,
+  add or update its reference file with a matching `applyTo`.
 - `.exchange`: optional local folder for exchanging temporary files between the maintainer and agents (e.g.,
   `.exchange/review.md` of the `review-exchange` skill). It is ignored by Git and may be missing; create it when
   needed. `.exchange/logs/` contains the log of the last development run, also when the maintainer started it.

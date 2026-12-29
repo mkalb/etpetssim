@@ -157,10 +157,10 @@ It provides two skills:
 
 ## GitHub Copilot
 
-The repository also provides the configuration for GitHub Copilot in IntelliJ IDEA and VS Code:
+The repository also provides the configuration for GitHub Copilot:
 
-- `.github/copilot-instructions.md`: points to `AGENTS.md`, which Copilot in IntelliJ IDEA does not load by itself.
-- `.github/instructions`: reference files for IntelliJ IDEA that point to the rules in `.claude/rules`.
+- `.github/copilot-instructions.md`: points to `AGENTS.md`.
+- `.github/instructions`: reference files that point to the rules in `.claude/rules`.
 - `.claude/skills`: Copilot reads the same agent skills as Claude Code.
 
 ## Application Icon
