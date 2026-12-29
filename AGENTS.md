@@ -257,8 +257,9 @@ branch, including `main`, to be checked out in only one of them.
 - Use the `issues-and-plans` skill when creating, editing, refining, implementing, or reviewing issues or plans.
 - Give each issue exactly one kind label: `bug`, `enhancement`, `refactoring`, or `documentation`.
 - Do not create, rename, or delete labels without confirmation by the maintainer.
-- Update issue bodies or labels, and create follow-up issues, only after confirmation by the maintainer. Checking off
-  fulfilled acceptance criteria and tasks of an issue being implemented needs no separate confirmation.
+- Edit issues (e.g., title, body, labels, assignees, sub-issues, or dependencies) and create follow-up issues only after
+  confirmation by the maintainer. Assigning an issue and setting its status when starting its implementation, and
+  checking off fulfilled acceptance criteria and tasks of an issue being implemented, need no separate confirmation.
 
 ### Handling External Contributions
 

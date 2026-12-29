@@ -144,25 +144,24 @@ the timeline, so do not add back-references by hand.
 
 ## Commands
 
-Run `gh` from the repository root; `{owner}/{repo}` is filled in by `gh api`. Quote API paths in single quotes,
-because PowerShell otherwise parses the braces; the commands below work in PowerShell and Bash.
+Run `gh` from the repository root. The commands in this skill work in PowerShell and Bash; use them in the given form,
+because the permission rules in `.claude/settings.json` match it. `gh api` fills in `{owner}/{repo}`; quote its paths in
+single quotes, because PowerShell otherwise parses the braces.
 
 - Read an issue with labels and comments:
   `gh issue view <number> --json number,title,state,labels,body,comments`. Skip comments with `isMinimized`.
 - Edit a body: save the current body to a file in the scratchpad (`gh issue view <number> --json body --jq .body`),
   change only the affected parts with a script, preserve unrelated content, check the diff, then run
   `gh issue edit <number> --body-file <file>`.
-- Add sub-issues: `gh issue edit <parent> --add-sub-issue <numbers>`. List them:
-  `gh api 'repos/{owner}/{repo}/issues/<number>/sub_issues' --jq '[.[].number]'`.
-- Add a "blocked by" dependency; it needs the numeric REST `id` of the blocking issue, not its number or GraphQL node
-  ID. Read the `id` first, then insert it:
+- Add or remove sub-issues: `gh issue edit <parent> --add-sub-issue <numbers>` or `--remove-sub-issue <numbers>`.
+- Add or remove a "blocked by" dependency: `gh issue edit <blocked> --add-blocked-by <blocking>` or
+  `--remove-blocked-by <blocking>`.
+- List the dependencies and sub-issues of an issue:
 
   ```text
-  gh api 'repos/{owner}/{repo}/issues/<blocking>' --jq .id
-  gh api -X POST 'repos/{owner}/{repo}/issues/<blocked>/dependencies/blocked_by' -F issue_id=<id>
+  gh issue view <number> --json blockedBy,blocking,subIssues --jq '{blockedBy: [.blockedBy.nodes[].number], blocking: [.blocking.nodes[].number], subIssues: [.subIssues.nodes[].number]}'
   ```
 
-  List them: `gh api 'repos/{owner}/{repo}/issues/<number>/dependencies/blocked_by' --jq '[.[].number]'`.
 - Post implementation notes and close: `gh issue comment <number> --body-file <file>`, then
   `gh issue close <number> --reason completed`.
 

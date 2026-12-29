@@ -80,7 +80,8 @@ defined for self-polish in "Review Tiers" in `AGENTS.md`):
 2. Push the branch with `git push -u origin <branch>`.
 3. Open the pull request with the confirmed title, label, and description, and assign it to the current user
    (`--assignee "@me"`).
-4. Wait until the CI checks pass.
+4. Wait until the CI checks pass: run `gh pr checks <number> --watch --fail-fast` in the background, because the checks
+   may take up to 30 minutes. If it reports no checks yet, retry after a short wait.
 5. CI does not run again when only `main` advances. Therefore, run `git fetch` directly before the merge and list the
    files changed on `main` since the branch was based on it (`git diff --name-only HEAD...origin/main`):
     - **Only Markdown files, or none:** continue with step 6.

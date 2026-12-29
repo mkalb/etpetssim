@@ -85,10 +85,11 @@ CLI:
 gh workflow run ci.yml --ref main
 ```
 
-Read the result in the web UI or with the GitHub CLI:
+Wait for the run and read the result in the web UI or with the GitHub CLI:
 
 ```shell
 gh run list --workflow ci.yml
+gh run watch <run-id> --exit-status
 gh run view <run-id>
 gh run view <run-id> --log-failed
 ```
