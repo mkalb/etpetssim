@@ -61,6 +61,11 @@ agents can read the log of the last development run.
 
 The two script configurations call `java` from the `PATH` and run in the default shell of the system.
 
+### Inspection Results
+
+To let agents read inspection results, export them from IntelliJ as XML files to `.exchange/inspections/` (ignored by
+Git). Empty the folder before each export, so that it contains only the last one.
+
 ### Manual Setup
 
 These settings are not committed and must be set once per working copy, in addition to the
