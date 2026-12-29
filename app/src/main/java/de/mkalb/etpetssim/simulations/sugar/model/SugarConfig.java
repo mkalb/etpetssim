@@ -49,7 +49,8 @@ import static de.mkalb.etpetssim.simulations.sugar.model.SugarConstraints.SUGAR_
  * @param seed                     the random seed used for initialization
  * @param agentPercent             the initial share of agent cells as a fraction of all cells
  * @param sugarPeaks               the number of sugar peaks to generate
- * @param sugarBandWidth           the number of steps from a peak per band of equal sugar capacity
+ * @param sugarBandWidth           the width of a band of equal sugar capacity around a peak, in multiples of
+ *                                 the distance between two edge neighbors
  * @param maxSugarAmount           the sugar capacity of the cells of a peak, which falls by 1 per band
  * @param agentInitialEnergyLower  the lower value of the initial energy of new agents
  * @param agentInitialEnergyUpper  the upper value of the initial energy of new agents

@@ -3,7 +3,7 @@
 **Status:** idea (not planned; after the 1.0 release)
 
 **Related issues:** none yet; related: #52 (former issue of this evaluation, closed), #229 (cell centers and distances
-in `engine`, done), #124 (configuration presets), #282 (round sugar hills)
+in `engine`, done), #124 (configuration presets), #282 (round sugar hills, done)
 
 ## Idea
 

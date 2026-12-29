@@ -3,8 +3,8 @@
 **Status:** idea (circles and rings are not planned; after the 1.0 release, when a simulation needs them)
 
 **Related issues:** #229 (done; the basis: cell centers and distances in `engine`, and the renaming in `ui`), #282
-(round sugar hills, needs only the distance); create an issue for circles and rings only when a concrete simulation
-needs them.
+(done; round sugar hills, which need only the distance); create an issue for circles and rings only when a concrete
+simulation needs them.
 
 ## Idea
 
@@ -18,8 +18,9 @@ JavaFX, so that the model layer may use them.
   cell to cell. The resulting areas are diamonds or squares on square cells and hexagons on hexagon cells, not circles.
 - `GridOffset.euclideanLength()` is only meaningful for square cells, because the columns and rows of the other shapes
   are not equally spaced and their cell centers are shifted.
-- `GridGeometry` in `engine` computes the cell centers and the Euclidean distance between them for all shapes (#229).
-  Circles and rings do not exist yet.
+- `GridGeometry` in `engine` computes the cell centers and the Euclidean distance between them for all shapes (#229),
+  and the distance between two edge neighbors with `computeEdgeNeighborDistance(..)` (#282). Circles and rings do not
+  exist yet.
 - `GridCanvasGeometry` in `ui` computes canvas pixels with types of `javafx.geometry`; the model layer must not use it.
 
 ## Possible Uses
@@ -66,7 +67,8 @@ These points concern the later operations:
 
 - Unit of the radius: the edge length is simple to compute, but neighboring cell centers have a different distance per
   shape (about 0.58 for triangles, 1 for squares, and about 1.73 for hexagons). Would a radius in multiples of this
-  distance be easier to configure? #282 uses such multiples for the band width; prefer the same unit here.
+  distance be easier to configure? The band width of Sugarscape uses such multiples (#282, with
+  `computeEdgeNeighborDistance(..)`); prefer the same unit here.
 - Grid edges: is the distance measured across the edge with `EdgeBehavior.WRAP`, and are circles cut off at the other
   edges?
 - Center of a circle: only the center of a cell, or any point (e.g., the middle of a grid with an even size)? Any point

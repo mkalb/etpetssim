@@ -25,9 +25,9 @@ cells of the opposite side; these repeated cells cannot be selected.
 ## Rules and mechanics
 
 - At the start, sugar hills form around peaks at fixed positions: in the center and at the quarter points of the
-  grid. The sugar capacity is highest at each peak and falls by 1 per band of cells around it; the distance is counted
-  in steps between neighboring cells, so the bands form diamonds on square cells and hexagons on hexagon cells. The
-  cells beyond the last band remain bare terrain, and every sugar cell starts full.
+  grid. The sugar capacity is highest at each peak and falls by 1 per band of cells around it; the straight-line
+  distance to the nearest peak counts, so the hills are round on square and hexagon cells. The cells beyond the last
+  band remain bare terrain, and every sugar cell starts full.
 - The landscape does not continue across the grid edges, even when they wrap, so it is the same for every edge
   behavior. Unlike the fixed landscape with two peaks of the reference model, its peaks, band width, and capacity can
   be changed.
@@ -98,7 +98,7 @@ number or any text to repeat a run.
 50, default 5 to 25) sets the range from which every new agent, at the start and as a replacement, draws its starting
 energy.
 
-**Sugar peaks** (1 to 5, default 2) sets the number of sugar hills. **Sugar band width** (1 to 50 cells, default 7)
+**Sugar peaks** (1 to 5, default 2) sets the number of sugar hills. **Sugar band width** (1 to 50 cells, default 6)
 sets after how many cells of distance from a peak the sugar capacity falls by 1. **Sugar capacity** (1 to 20,
 default 4) sets the most sugar a cell at a peak can hold.
 

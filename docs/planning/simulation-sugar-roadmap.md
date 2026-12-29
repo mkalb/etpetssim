@@ -3,7 +3,7 @@
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
 **Related issues:** #75 (Sugarscape review, done), #155 (performance and stability in the running application), #282
-(round sugar hills)
+(round sugar hills, done)
 
 ## Goal
 
@@ -13,7 +13,7 @@ dead agents, the landscape decides which agents survive.
 
 ## Current state
 
-State after #75. The knowledge file `docs/development/simulation-docs/sugar.md` describes the rules, the deliberate
+State after #282. The knowledge file `docs/development/simulation-docs/sugar.md` describes the rules, the deliberate
 deviations from the reference, and the references.
 
 - Rules: G (growback), M (movement), and R (replacement), applied in this order in each step; the agents move in
@@ -22,8 +22,8 @@ deviations from the reference, and the references.
 - Death mode: "Replacement" (rule R) or "Permadeath" (no aging, death only by starvation; the population shrinks to
   the carrying capacity).
 - Landscape: up to 5 sugar peaks with bands of falling capacity (band width and maximum capacity configurable). The
-  distance to a peak is counted in steps over the edge neighbors, without wrapping, so the bands form diamonds on
-  square cells and hexagons on hexagon cells.
+  distance to a peak is the Euclidean distance between the cell centers, without wrapping, so the hills are round on
+  square and hexagon cells (#282).
 - Grid: square and hexagon cells, the neighborhood mode is fixed to `EDGES_ONLY`; up to 500 x 500 cells.
 - Statistics: sugar cells, agents, total sugar, the Gini index of the agent energy, and the cumulative deaths by
   starvation and by age.
@@ -32,7 +32,7 @@ deviations from the reference, and the references.
 
 ### 1. Euclidean distance for the sugar landscape
 
-Planned for the 1.0 release in #282: round sugar hills on square and hexagon cells, with the default band width 6.
+Done in #282: round sugar hills on square and hexagon cells, with the default band width 6.
 
 ### 2. Rules of the later chapters of *Growing Artificial Societies*
 
@@ -43,7 +43,7 @@ From #75 and #195.
   default configuration, an empty cell is full again after at most 4 steps. Growth by 1 only every n steps would make
   sugar scarce. In a simplified copy of the rules (50 x 50 square cells, "Permadeath", 1,000 initial agents), about 445
   agents are left after 500 steps with growth in every step, about 320 with growth in every second step, and about 173
-  in every eighth step.
+  in every eighth step (measured before #282, with the distance in steps and band width 7).
 - Society: reproduction, inheritance, culture, and combat.
 - Economy: a second resource (spice) and trade between agents.
 
@@ -55,17 +55,16 @@ Open points:
 
 ### 3. Sugar landscape
 
-From #195. The numbers apply to the default grid of 50 x 50 square cells and the distance in steps; topic 1 changes
-them.
+From #195. The numbers apply to the default grid of 50 x 50 square cells and the default band width 6.
 
 - Position and shape of the peaks: today, the peaks are at fixed positions (one quarter, the middle, and three
   quarters of the grid), and all have the same height and width. Another seed changes only the agents, never the
-  landscape. With 4 or 5 peaks and otherwise default values, no desert is left, compared with 20% of the cells with 2
+  landscape. With 4 or 5 peaks and otherwise default values, no desert is left, compared with 18% of the cells with 2
   peaks. Offer random positions and different heights and widths as an option; the distributions belong to
   `engine-initial-distributions.md`.
 - Separate height and size of the peaks: today, the capacity falls by exactly 1 per band, so the radius of a hill is
   the maximum capacity times the band width. Raising only the maximum capacity from 4 to 20 gives larger instead of
-  steeper hills: the poorest cell then has a capacity of 13, and the desert disappears. Make the radius or the decrease
+  steeper hills: the poorest cell then has a capacity of 14, and the desert disappears. Make the radius or the decrease
   per band configurable.
 
 Open points:
@@ -80,7 +79,8 @@ From #195.
 - Random initial age: today, all initial agents start with age 0. With "Replacement" and the default configuration, no
   agent dies of old age before step 60, and all initial agents that are still alive die by step 100. In a simplified
   copy of the rules, the mean energy falls from about 65 to about 38 in this time, and a weaker second wave follows
-  around steps 160 to 180; a random initial age largely removes both.
+  around steps 160 to 180 (measured before #282, with the distance in steps and band width 7); a random initial age
+  largely removes both.
 - Start area: today, the initial agents are always placed uniformly at random on the whole grid. A start in a corner or
   in a block would show how the agents migrate to the sugar and spread over the landscape.
 
