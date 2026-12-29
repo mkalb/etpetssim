@@ -49,6 +49,9 @@ Other locations:
     - `.exchange/screenshots/`: images that the maintainer provides (exported from the application or taken with a
       screenshot tool) and the images of the `ScreenshotRunner` (`screenshot_<package>_<NN>.png`). Do not delete the
       maintainer's images.
+    - `.exchange/<issue number>-<slug>/`, or `.exchange/<slug>/` without an issue: files that an agent creates for the
+      maintainer to view or choose from (e.g., HTML preview pages). Put them here, not in the scratchpad, and record
+      lasting results in the issue. When the work is done, propose deleting the folder.
 
 ## Package Boundaries
 
