@@ -1,10 +1,9 @@
 # Interaction of Claude Code with the Application
 
-**Status:** idea (idea 2 is done in #228; idea 4 is planned for the 1.0 release in #281; ideas 1 and 5 are not planned
-before the 1.0 release)
+**Status:** idea (idea 2 is done in #228 and idea 4 in #281; ideas 1 and 5 are not planned before the 1.0 release)
 
-**Related issues:** #228 (idea 2, done), #281 (idea 4); related: #43 and #44 (configuration files), #81 (Claude Code
-mods and plugins), #125 (PNG export, done), #155 (performance and stability), #194 (final screenshots), #214
+**Related issues:** #228 (idea 2, done), #281 (idea 4, done); related: #43 and #44 (configuration files), #81 (Claude
+Code mods and plugins), #125 (PNG export, done), #155 (performance and stability), #194 (final screenshots), #214
 (JavaFX-free packages, done), #217 (canvas size with display scaling, done), #218 (keyboard shortcuts, done), #231
 (golden values of all tested simulations), #275 (`ScreenshotRunner` and `app:testUtility`, done)
 
@@ -22,7 +21,7 @@ Decision (2026-12-28): only idea 4 is implemented before the 1.0 release. The ot
 | Step | Work                                   | Time      | Reason                                             |
 |------|----------------------------------------|-----------|----------------------------------------------------|
 | 1    | #275: `ScreenshotRunner`               | done      | Idea 4 builds on it.                               |
-| 2    | #281 (idea 4): run without a window    | 1.0       | Greatest benefit for Claude Code; needs only #275. |
+| 2    | #281 (idea 4): run without a window    | done      | Greatest benefit for Claude Code; needs only #275. |
 | 3    | #43: configuration files in the UI     | after 1.0 | Waits for the cell size trial (`ui-cell-size.md`). |
 | 4    | #44: configuration file as an argument | after 1.0 | Follows #43.                                       |
 | 5    | Idea 5: copy the current state as text | after 1.0 | Uses the text format of #43.                       |
@@ -173,8 +172,9 @@ Limits:
 
 ### Idea 4: Simulation Run without a Window
 
-Tracked in #281: a manual test utility runs one simulation with a given seed and step count on the headless platform and
-writes an image of the grid and the metrics to `.exchange/runs/`.
+Done in #281: the manual test utility `SimulationRunner` runs one simulation with a given seed and step count on the
+headless platform and writes an image of the grid and the metrics to `.exchange/runs/`
+(`docs/development/simulation-runner.md`).
 
 Later extensions, not planned:
 

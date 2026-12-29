@@ -431,6 +431,22 @@ public final class MainViewModel<
     }
 
     /**
+     * Returns whether the active simulation meets its own termination condition, regardless of the termination check
+     * setting.
+     *
+     * <p>This differs from {@link SimulationState#FINISHED}, which means that the technical step limit is reached; a
+     * simulation that ended by itself is {@link SimulationState#PAUSED}. The condition can already be met before the
+     * first step (e.g., because no cell has changed yet), where it does not mean that the simulation ended. Must not be
+     * called during a batch run, whose background thread changes the simulation.
+     *
+     * @return {@code true} if the termination condition is met
+     */
+    public boolean isSimulationFinished() {
+        Objects.requireNonNull(simulationManager, "Unable to access simulationManager: not initialized");
+        return simulationManager.isFinished();
+    }
+
+    /**
      * Returns the current draw-throttling threshold used by timed-mode rendering.
      *
      * @return draw-throttling threshold in milliseconds

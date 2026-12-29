@@ -1,32 +1,19 @@
 package de.mkalb.etpetssim.simulations.core.view;
 
-import de.mkalb.etpetssim.core.AppLocalization;
 import de.mkalb.etpetssim.core.AppLogger;
 import de.mkalb.etpetssim.engine.CellShape;
 import de.mkalb.etpetssim.engine.GridEdgeBehavior;
-import de.mkalb.etpetssim.simulations.core.SimulationFactory;
-import de.mkalb.etpetssim.simulations.core.SimulationShutdownHandle;
 import de.mkalb.etpetssim.simulations.core.SimulationType;
-import de.mkalb.etpetssim.simulations.core.model.SimulationConfig;
 import de.mkalb.etpetssim.simulations.core.shared.CellDisplayMode;
 import de.mkalb.etpetssim.simulations.core.viewmodel.AbstractConfigViewModel;
-import de.mkalb.etpetssim.simulations.core.viewmodel.ControlViewModel;
-import de.mkalb.etpetssim.simulations.core.viewmodel.MainViewModel;
-import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationExecutionMode;
-import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationStartMode;
-import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationState;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationTerminationCheckMode;
 import de.mkalb.etpetssim.simulations.etpets.viewmodel.EtpetsConfigViewModel;
 import de.mkalb.etpetssim.simulations.lab.shared.LabColorMode;
 import de.mkalb.etpetssim.simulations.lab.viewmodel.LabConfigViewModel;
 import de.mkalb.etpetssim.simulations.rebounding.viewmodel.ReboundingConfigViewModel;
 import de.mkalb.etpetssim.simulations.snake.viewmodel.SnakeConfigViewModel;
-import de.mkalb.etpetssim.testsupport.FXTestSupport;
 import de.mkalb.etpetssim.ui.ImageExport;
-import de.mkalb.etpetssim.ui.InputDoubleIntRangeProperty;
-import de.mkalb.etpetssim.ui.InputIntegerProperty;
 import javafx.application.Platform;
-import javafx.util.Subscription;
 
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -34,8 +21,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 /**
@@ -54,9 +39,6 @@ public final class ScreenshotRunner {
     private static final int IMAGE_WIDTH = 800;
     private static final int IMAGE_HEIGHT = 400;
     private static final Path OUTPUT_DIRECTORY = Path.of(".exchange", "screenshots");
-    private static final String LOCALE_CODE = "en_US";
-    private static final long EXECUTION_TIMEOUT_SECONDS = 120;
-    private static final long SHUTDOWN_TIMEOUT_SECONDS = 10;
     private static final Consumer<AbstractConfigViewModel<?>> DEFAULT_SETTINGS = _ -> {
     };
     private static final List<Screenshot> SCREENSHOTS = List.of(
@@ -114,9 +96,7 @@ public final class ScreenshotRunner {
         Locale.setDefault(Locale.ROOT);
         String currentTask = "initialization";
         try {
-            AppLogger.initialize(AppLogger.LogLevel.WARN, true, null);
-            AppLocalization.initialize(LOCALE_CODE);
-            FXTestSupport.ensureStarted();
+            HeadlessSimulationTestSupport.initializeApplication();
             Files.createDirectories(OUTPUT_DIRECTORY);
             for (Screenshot screenshot : SCREENSHOTS) {
                 currentTask = screenshot.fileName();
@@ -141,153 +121,39 @@ public final class ScreenshotRunner {
     }
 
     private static BufferedImage createImage(Screenshot screenshot) {
-        var mainView = FXTestSupport.supplyAndWaitNonNull(() -> createMainView(screenshot.simulationType()));
-        try {
-            FXTestSupport.runAndWait(() -> configureAndBuildMainRegion(mainView, screenshot));
-            executeSimulation(mainView.viewModel, screenshot.stepCount());
-            return FXTestSupport.supplyAndWaitNonNull(() -> createCroppedSnapshot(mainView, screenshot.stepCount()));
-        } finally {
-            shutdownSimulation(mainView, screenshot.simulationType());
+        try (var simulation = new HeadlessSimulationTestSupport(screenshot.simulationType())) {
+            simulation.configure(screenshot.seed(), configViewModel -> applySettings(configViewModel, screenshot));
+            simulation.startPaused(SimulationTerminationCheckMode.UNCHECKED);
+            executeSteps(simulation, screenshot.stepCount());
+            return cropSnapshot(simulation.createSnapshot(screenshot.stepCount()));
         }
     }
 
-    private static AbstractMainView<?, ?, ?, ?, ?, ?, ?, ?> createMainView(SimulationType simulationType) {
-        return (AbstractMainView<?, ?, ?, ?, ?, ?, ?, ?>) SimulationFactory.createMainView(simulationType);
-    }
-
-    private static void configureAndBuildMainRegion(AbstractMainView<?, ?, ?, ?, ?, ?, ?, ?> mainView,
-                                                    Screenshot screenshot) {
-        AbstractConfigViewModel<?> configViewModel = mainView.viewModel.getConfigViewModel();
-        applyConfigSettings(configViewModel, screenshot);
-        applyControlSettings(mainView.viewModel.getControlViewModel(), screenshot.stepCount());
-
-        checkGridInputs(configViewModel);
-        SimulationConfig config = configViewModel.createConfig();
-        if (!config.isValid()) {
-            throw new IllegalStateException("config must be valid, but was: " + config);
-        }
-        mainView.buildMainRegion();
-        SimulationConfig builtConfig = configViewModel.createConfig();
-        if (!config.equals(builtConfig)) {
-            throw new IllegalStateException("config must not be adjusted by the controls, but was: config=" + config
-                    + ", builtConfig=" + builtConfig);
-        }
-    }
-
-    private static void checkGridInputs(AbstractConfigViewModel<?> configViewModel) {
-        InputIntegerProperty gridWidth = configViewModel.gridWidthProperty();
-        InputIntegerProperty gridHeight = configViewModel.gridHeightProperty();
-        InputDoubleIntRangeProperty cellEdgeLength = configViewModel.cellEdgeLengthProperty();
-        checkGridInput("gridWidth", gridWidth.getValue(), gridWidth.adjustValue(gridWidth.getValue()));
-        checkGridInput("gridHeight", gridHeight.getValue(), gridHeight.adjustValue(gridHeight.getValue()));
-        checkGridInput("cellEdgeLength", cellEdgeLength.getValue(),
-                cellEdgeLength.adjustValue(cellEdgeLength.getValue()));
-    }
-
-    private static void checkGridInput(String name, Number value, Number adjustedValue) {
-        if (!value.equals(adjustedValue)) {
-            throw new IllegalStateException(name + " must match the valid range and step, but was: " + value);
-        }
-    }
-
-    private static void applyConfigSettings(AbstractConfigViewModel<?> configViewModel, Screenshot screenshot) {
+    private static void applySettings(AbstractConfigViewModel<?> configViewModel, Screenshot screenshot) {
         GridSettings gridSettings = screenshot.gridSettings();
         configViewModel.cellShapeProperty().setValue(gridSettings.cellShape());
         configViewModel.gridWidthProperty().setValue(gridSettings.gridWidth());
         configViewModel.gridHeightProperty().setValue(gridSettings.gridHeight());
         configViewModel.cellEdgeLengthProperty().setValue(gridSettings.cellEdgeLength());
         configViewModel.cellDisplayModeProperty().setValue(gridSettings.cellDisplayMode());
-        configViewModel.seedProperty().stringProperty().set(Long.toString(screenshot.seed()));
         screenshot.furtherSettings().accept(configViewModel);
     }
 
-    private static void applyControlSettings(ControlViewModel controlViewModel, int stepCount) {
-        controlViewModel.simulationExecutionModeProperty().setValue(SimulationExecutionMode.BATCH_SINGLE);
-        controlViewModel.terminationCheckModeProperty().setValue(SimulationTerminationCheckMode.UNCHECKED);
-        controlViewModel.startModeProperty().setValue((stepCount == 0)
-                ? SimulationStartMode.START_PAUSED : SimulationStartMode.START_IMMEDIATELY);
-    }
-
-    private static void executeSimulation(MainViewModel<?, ?, ?, ?, ?, ?, ?> viewModel, int stepCount) {
-        int maxBatchStepCount = viewModel.getControlViewModel().stepCountProperty().max();
+    private static void executeSteps(HeadlessSimulationTestSupport simulation, int stepCount) {
         int remainingStepCount = stepCount;
-        do {
-            int batchStepCount = Math.min(remainingStepCount, maxBatchStepCount);
-            requestActionAndAwaitPause(viewModel, batchStepCount);
+        while (remainingStepCount > 0) {
+            int batchStepCount = Math.min(remainingStepCount, simulation.maxBatchStepCount());
+            simulation.executeBatch(batchStepCount);
             remainingStepCount -= batchStepCount;
-        } while (remainingStepCount > 0);
-    }
-
-    private static void requestActionAndAwaitPause(MainViewModel<?, ?, ?, ?, ?, ?, ?> viewModel, int batchStepCount) {
-        CountDownLatch executionEnded = new CountDownLatch(1);
-        Subscription subscription = FXTestSupport.supplyAndWaitNonNull(() -> {
-            Subscription stateSubscription = viewModel.simulationStateProperty().subscribe((_, newState) -> {
-                if (isExecutionEnded(newState)) {
-                    Platform.runLater(executionEnded::countDown);
-                }
-            });
-            ControlViewModel controlViewModel = viewModel.getControlViewModel();
-            if (batchStepCount > 0) {
-                controlViewModel.stepCountProperty().setValue(batchStepCount);
-            }
-            controlViewModel.requestActionButton();
-            return stateSubscription;
-        });
-        boolean endedInTime = await(executionEnded);
-        FXTestSupport.runAndWait(() -> {
-            subscription.unsubscribe();
-            if (!endedInTime || (viewModel.getSimulationState() != SimulationState.PAUSED)) {
-                throw new IllegalStateException("Unable to execute simulation: state=" + viewModel.getSimulationState()
-                        + ", notification=" + viewModel.notificationTypeProperty().get()
-                        + ", timedOut=" + !endedInTime);
-            }
-        });
-    }
-
-    private static boolean isExecutionEnded(SimulationState simulationState) {
-        return switch (simulationState) {
-            case PAUSED, CANCELED, FINISHED, ERROR, SHUTTING_DOWN -> true;
-            case READY, INITIALIZING, RUNNING_TIMED, RUNNING_BATCH, PAUSING_BATCH, CANCELLING_BATCH -> false;
-        };
-    }
-
-    private static boolean await(CountDownLatch latch) {
-        try {
-            return latch.await(EXECUTION_TIMEOUT_SECONDS, TimeUnit.SECONDS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("Unable to wait for the simulation: interrupted", e);
         }
     }
 
-    private static BufferedImage createCroppedSnapshot(AbstractMainView<?, ?, ?, ?, ?, ?, ?, ?> mainView,
-                                                       int stepCount) {
-        if (mainView.lastDrawnStepCount() != stepCount) {
-            throw new IllegalStateException("lastDrawnStepCount must be " + stepCount + ", but was: "
-                    + mainView.lastDrawnStepCount());
-        }
-        BufferedImage snapshot = ImageExport.toBufferedImage(mainView.createCanvasSnapshot());
+    private static BufferedImage cropSnapshot(BufferedImage snapshot) {
         if ((snapshot.getWidth() < IMAGE_WIDTH) || (snapshot.getHeight() < IMAGE_HEIGHT)) {
             throw new IllegalStateException("snapshot must be at least " + IMAGE_WIDTH + " x " + IMAGE_HEIGHT
                     + " px, but was: " + snapshot.getWidth() + " x " + snapshot.getHeight() + " px");
         }
-        if (ImageExport.hasTransparentPixels(snapshot)) {
-            throw new IllegalStateException("Unable to render snapshot: transparent pixels found");
-        }
         return snapshot.getSubimage(0, 0, IMAGE_WIDTH, IMAGE_HEIGHT);
-    }
-
-    private static void shutdownSimulation(SimulationMainView mainView, SimulationType simulationType) {
-        SimulationShutdownHandle shutdownHandle = FXTestSupport.supplyAndWaitNonNull(mainView::shutdownSimulation);
-        try {
-            if (!shutdownHandle.awaitTermination(SHUTDOWN_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-                AppLogger.warn("ScreenshotRunner: Simulation did not terminate in time: " + simulationType);
-                shutdownHandle.shutdownNow();
-            }
-        } catch (InterruptedException _) {
-            shutdownHandle.shutdownNow();
-            Thread.currentThread().interrupt();
-        }
     }
 
     private record GridSettings(CellShape cellShape, int gridWidth, int gridHeight, int cellEdgeLength,

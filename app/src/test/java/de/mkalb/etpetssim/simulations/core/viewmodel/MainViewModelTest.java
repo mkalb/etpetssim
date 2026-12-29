@@ -38,6 +38,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.ArrayList;
@@ -537,6 +538,21 @@ final class MainViewModelTest {
 
         FXTestSupport.runAndWait(() -> {
             assertEquals(0, fixture.mainViewModel().getStepCount());
+            fixture.mainViewModel().shutdownSimulation();
+        });
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0.0, true", "0.3, false"})
+    void testIsSimulationFinished(double alivePercent, boolean expected) throws InterruptedException {
+        Fixture fixture = FXTestSupport.supplyAndWaitNonNull(MainViewModelTest::createFixture);
+        configureRun(fixture, SimulationExecutionMode.BATCH_SINGLE, SimulationTerminationCheckMode.UNCHECKED,
+                alivePercent);
+
+        requestActionAndAwaitState(fixture, SimulationState.PAUSED);
+
+        FXTestSupport.runAndWait(() -> {
+            assertEquals(expected, fixture.mainViewModel().isSimulationFinished());
             fixture.mainViewModel().shutdownSimulation();
         });
     }

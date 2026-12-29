@@ -164,8 +164,8 @@ Open points:
 
 An export of the statistics history for developers (offline analysis, e.g., a manual `*Analyzer`) and end users (GUI
 action). The export includes the run configuration, so that the data is self-describing and reproducible.
-`agents-app-interaction.md` writes metrics to a file as well and should use the same format; `ui-statistics-window.md`
-plans the GUI action.
+The `SimulationRunner` (#281, `docs/development/simulation-runner.md`) already writes the metrics to a CSV file; the
+export should use the same format. `ui-statistics-window.md` plans the GUI action.
 
 Open points: the format (CSV or JSON), and the relation to the configuration files of #43 and #44.
 

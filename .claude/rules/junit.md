@@ -189,7 +189,9 @@ Rules for test sources only; repository-wide and Java instructions still apply.
   package-private is enough.
 - Start a utility with `app:testUtility "-PutilityClass=<fully qualified class name>"`. It runs in the repository root
   with the modules and the headless JavaFX platform of `app:test`.
-- Use a private constructor and `static void main()` without `String[] args`.
+- Use a private constructor and `static void main()` without `String[] args`. Only a utility with parameters uses
+  `static void main(String[] args)`; pass them in the form `--key=value` with the option `--args` of
+  `app:testUtility` (e.g., `--args="--simulation=wator --seed=1 --steps=300"`).
 - End a utility that uses JavaFX with `Platform.exit()`, and with a non-zero exit code after an error, because the
   JavaFX thread otherwise keeps the process running.
 - Do not add JUnit annotations.

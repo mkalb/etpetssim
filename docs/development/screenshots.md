@@ -41,4 +41,6 @@ A changed random sequence of a simulation also changes its images; then choose a
 
 `app:testUtility` starts every manual test utility in the test sources; pass its fully qualified class name as
 `utilityClass` (e.g., `de.mkalb.etpetssim.simulations.core.model.GoldenValueAnalyzer`). The utility runs in the
-repository root.
+repository root. The option `--args` passes parameters to a utility that has some, e.g., to the
+[`SimulationRunner`](simulation-runner.md), which runs one simulation with chosen parameters and writes an image of the
+whole grid and the metrics.
