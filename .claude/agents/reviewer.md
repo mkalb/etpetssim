@@ -29,8 +29,8 @@ File Conventions", and "External Contributions" for changes by anyone other than
 2. If the scope changes `AGENTS.md` or files in `.claude/rules`, read their reviewed versions and judge against
    those; the copy of `AGENTS.md` in your context may be outdated.
 3. Read the diff completely, then the surrounding code of each changed part, as needed to judge it.
-4. Check correctness first: bugs, regressions, broken contracts, edge cases, and missing tests for changed behavior.
-   Then check rule violations and, last, simplifications.
+4. Check correctness first: bugs, regressions, broken contracts, and edge cases. Then check the tests (missing,
+   redundant, or brittle) as "Reviews" in `AGENTS.md` describes, then rule violations and, last, simplifications.
 5. Verify each finding against the code before reporting it; report only findings you can point to. Do not report
    deviations that a comment justifies.
 

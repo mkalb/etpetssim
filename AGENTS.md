@@ -181,9 +181,13 @@ maintainer (GitHub login `mkalb`), including bots, are external contributions.
   needs no build or test run.
 - Except for `/code-review`, which uses its own format, give each finding exactly one of these severities:
     - **High:** a bug, regression, data loss, or security risk; or a broken build, test, or documented contract.
-    - **Medium:** a likely defect in an edge case, a missing test for changed behavior, a rule violation, or misleading
+    - **Medium:** a likely defect in an edge case, a missing test for changed logic, a rule violation, or misleading
       documentation.
-    - **Low:** naming, style, simplification, or other improvements without a functional effect.
+    - **Low:** naming, style, simplification, a redundant or brittle test (also when it violates a rule), or other
+      improvements without a functional effect.
+- Judge tests by "Test Scope" in `.claude/rules/junit.md`, also when the change contains no test sources. Report a
+  missing test only when a rule requires it or when you can name the plausible bug that it would catch, and combine
+  related gaps into one finding; do not report other missing tests.
 
 ## Maintainer Workflow
 

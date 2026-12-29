@@ -7,6 +7,20 @@ paths:
 
 Rules for test sources only; repository-wide and Java instructions still apply.
 
+## Test Scope
+
+- Write a test only if a rule requires it or if it would catch a plausible bug that no other test catches; the number
+  of tests and the coverage are no goals. The coverage lists in "Common Contract Patterns" name candidates, not a
+  checklist.
+- Test logic thoroughly: algorithms, rules, validation, state transitions, concurrency, and fixed bugs.
+- Test UI code sparingly: its own logic and wiring, not the behavior of JavaFX, CSS values, or design details (e.g.,
+  colors, proportions, border widths), unless they caused a bug or a rule requires the test.
+- Use pixel checks only for drawing logic (e.g., direction, draw order, visibility, repeated cells), with as few
+  sample points as possible. Test shared drawing code in the test of its class, not again in each simulation view.
+- Test shared code once, not again through each caller or variant.
+- When a change affects existing tests, update them, and remove those that it makes redundant, but never to get rid
+  of a failing test. Mention other redundant or brittle tests instead of removing them.
+
 ## Test Types
 
 - Use JUnit 6 (Jupiter) on the JUnit Platform for automated tests.
@@ -61,7 +75,8 @@ Rules for test sources only; repository-wide and Java instructions still apply.
   may precede one or more assertions when it explains something important that is not immediately evident, and a line
   comment may mark a deliberate rule deviation (`java.md`, "Code Style"). Do not comment helpers, fixtures, constants,
   or fields; a better name carries the intent.
-- Prefer one behavior per test; group related checks with `assertAll(...)`.
+- Write one test per behavior, and check related aspects with the same setup in it, grouped with `assertAll(...)`;
+  prefer extending an existing test over adding one for a further aspect of the same behavior.
 - Write variations of one behavior (inputs, boundaries) as one `@ParameterizedTest` instead of copied test methods.
 - Do not write tests that only check what the compiler or `@NullMarked` guarantees (e.g., `assertInstanceOf` on a
   statically typed value, or the implicit `NullPointerException` for `null` passed to a non-null parameter).
@@ -128,14 +143,14 @@ Rules for test sources only; repository-wide and Java instructions still apply.
   range, a positive random bound), in a test that checks the relation across the constants of the type (e.g.,
   `testRangesAreOrdered`); no test per constant. Relations that other tests already cover (e.g., the defaults of
   a `*Constraints` class through `testIsValidAcceptsDefaultConstraints` of its config) need no test of their own.
-- Configuration and factory tests should cover valid defaults, each rejected unsupported option, and boundary values
-  just inside/outside configured ranges.
+- Configuration and factory tests cover the valid defaults and, as parameterized tests, the options and range
+  boundaries that the code itself checks.
 - When a test class needs many variants of a record with many components (e.g., the `*Config` records), build them
   through a private mutable fixture class `ConfigValues` at the bottom of the class (one field per component,
   initialized with the defaults, and `toConfig()`) and a helper that takes a `Consumer` of it (e.g.,
   `isValidWith(v -> v.fishPercent = FISH_PERCENT_MAX)`), not through helpers with one parameter per component.
-- Collection/model tests should cover mutation rejection, defensive copies, empty/sparse cases, and representative
-  domain entities via small test fixtures.
+- Collection and model tests cover the behavior that the type itself adds (e.g., mutation rejection, defensive copies,
+  or empty and sparse cases).
 - Test an interface contract shared by several implementations in `<Interface>Test` with `@ParameterizedTest` and
   `@EnumSource` over a package-private fixture enum that creates the implementations; keep implementation-specific
   behavior in `<Implementation>Test`.
@@ -143,8 +158,8 @@ Rules for test sources only; repository-wide and Java instructions still apply.
   real implementer, or in the contract test of a sub-interface that covers the whole hierarchy (e.g.,
   `WritableGridModelTest`); interfaces without default or static methods (markers, pure contracts) need no test of
   their own.
-- CLI/localization/resource tests should check accepted variants, ignored invalid input, stable output fragments, and
-  missing/invalid key behavior without relying on unrelated full text.
+- CLI, localization, and resource tests cover accepted variants and the handling of invalid input and missing keys,
+  without relying on unrelated full text.
 
 ## JavaFX Tests
 
