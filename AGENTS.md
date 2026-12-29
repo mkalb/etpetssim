@@ -40,7 +40,15 @@ Other locations:
   add or update its reference file with a matching `applyTo`.
 - `.exchange`: optional local folder for exchanging temporary files between the maintainer and agents (e.g.,
   `.exchange/review.md` of the `review-exchange` skill). It is ignored by Git and may be missing; create it when
-  needed. `.exchange/logs/` contains the log of the last development run, also when the maintainer started it.
+  needed. Its subfolders:
+    - `.exchange/inspections/`: inspection results that the maintainer exported from IntelliJ as XML files, only the
+      last export. Read them when asked, and check their date, because they may be older than the code.
+    - `.exchange/logs/`: the log of the last development run, also when the maintainer started it.
+    - `.exchange/runs/`: the results of the `SimulationRunner`. Delete the folders of your own runs when they are no
+      longer needed, but no others.
+    - `.exchange/screenshots/`: images that the maintainer provides (exported from the application or taken with a
+      screenshot tool) and the images of the `ScreenshotRunner` (`screenshot_<package>_<NN>.png`). Do not delete the
+      maintainer's images.
 
 ## Package Boundaries
 
