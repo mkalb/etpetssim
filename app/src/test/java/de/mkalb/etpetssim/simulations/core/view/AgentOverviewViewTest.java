@@ -16,6 +16,7 @@ import javafx.geometry.Point2D;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
+import javafx.scene.control.Labeled;
 import javafx.scene.control.ScrollBar;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
@@ -300,7 +301,7 @@ final class AgentOverviewViewTest {
             List<String> texts = fixture.view().table().lookupAll(".table-cell").stream()
                     .map(node -> assertInstanceOf(TableCell.class, node))
                     .filter(cell -> !cell.isEmpty())
-                    .map(TableCell::getText)
+                    .map(Labeled::getText)
                     .toList();
 
             assertAll(

@@ -170,6 +170,11 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
     @SafeVarargs
     protected final TitledPane createConfigTitledPane(String title,
                                                       FXComponentFactory.LabeledControl<? extends Region>... content) {
+        return createConfigTitledPane(title, List.of(content));
+    }
+
+    private TitledPane createConfigTitledPane(String title,
+                                              List<FXComponentFactory.LabeledControl<? extends Region>> content) {
         VBox box = new VBox();
         for (FXComponentFactory.LabeledControl<? extends Region> labeledControl : content) {
             box.getChildren().addAll(labeledControl.label(), labeledControl.controlRegion());
@@ -183,9 +188,9 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
         box.getStyleClass().add(FXStyleClasses.CONFIG_VBOX);
 
         TitledPane pane = FXComponentFactory.createSectionPane(title, box, FXStyleClasses.CONFIG_TITLEDPANE);
-        pane.setCollapsible(content.length > 0);
-        pane.setExpanded(content.length > 0);
-        pane.setDisable(content.length == 0);
+        pane.setCollapsible(!content.isEmpty());
+        pane.setExpanded(!content.isEmpty());
+        pane.setDisable(content.isEmpty());
         return pane;
     }
 
@@ -305,7 +310,7 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
 
         return createConfigTitledPane(
                 AppLocalization.getText(SimulationLocalizationKeys.CONFIG_TITLE_STRUCTURE),
-                toLabeledControlArray(content)
+                content
         );
     }
 
@@ -336,7 +341,7 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
 
         return createConfigTitledPane(
                 AppLocalization.getText(SimulationLocalizationKeys.CONFIG_TITLE_LAYOUT),
-                toLabeledControlArray(content)
+                content
         );
     }
 
@@ -431,12 +436,6 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
      */
     final @Nullable Button toggleButton() {
         return toggleButton;
-    }
-
-    @SuppressWarnings("unchecked")
-    private FXComponentFactory.LabeledControl<? extends Region>[] toLabeledControlArray(
-            List<FXComponentFactory.LabeledControl<? extends Region>> content) {
-        return content.toArray(new FXComponentFactory.LabeledControl[0]);
     }
 
 }

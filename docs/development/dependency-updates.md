@@ -46,6 +46,10 @@ Java and JavaFX share the major version and are updated together. Gradle must su
 toolchain (see the [compatibility matrix](https://docs.gradle.org/current/userguide/compatibility.html)); update
 Gradle first if necessary.
 
+The build fails on `javac` lint warnings (`-Xlint` and `-Werror` in `app/build.gradle.kts`). A new JDK or library
+version may cause new warnings (e.g., new lint categories or deprecated APIs); fix the code, and disable a category
+only with the maintainer's agreement.
+
 Java version references:
 
 - `app/build.gradle.kts`: toolchain `JavaLanguageVersion.of(<version>)`.

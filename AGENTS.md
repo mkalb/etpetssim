@@ -90,7 +90,7 @@ the rule file, the test, and the overview together.
   `ApplicationModuleTest` checks the modules that `module-info.java` requires and these packages.
 - Use the Gradle Wrapper from the repository root (`.\gradlew.bat` in PowerShell, `./gradlew` in POSIX shells). Use
   these command forms without extra options:
-    - `app:compileJava` for compile checks; `app:compileTestJava` for test sources.
+    - `app:compileJava` for compile checks; `app:compileTestJava` for test sources. Both fail on `javac` lint warnings.
     - `app:test` for tests; it excludes `@Tag("skill")` tests. Use `app:test --tests <pattern>` for selected tests and
       `app:test --rerun` to force a rerun.
     - `app:skillTest` after changing skill scripts in `.claude/skills`; `app:skillTest --tests <pattern>` for

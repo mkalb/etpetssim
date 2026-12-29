@@ -67,6 +67,9 @@ application {
 // which is not UTF-8 on Java 17 (e.g., windows-1252 on Windows).
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
+    // Lint warnings fail the build. Disabled categories: 'serial', because the application does not use Java
+    // serialization, and 'varargs', because it reports harmless uses inside @SafeVarargs methods.
+    options.compilerArgs.addAll(listOf("-Xlint:all,-serial,-varargs", "-Werror"))
 }
 
 tasks.withType<Javadoc>().configureEach {
