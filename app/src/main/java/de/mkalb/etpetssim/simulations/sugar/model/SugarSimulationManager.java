@@ -1,12 +1,12 @@
 package de.mkalb.etpetssim.simulations.sugar.model;
 
+import de.mkalb.etpetssim.engine.CellShape;
 import de.mkalb.etpetssim.engine.GridCoordinate;
+import de.mkalb.etpetssim.engine.GridGeometry;
 import de.mkalb.etpetssim.engine.GridStructure;
 import de.mkalb.etpetssim.engine.executor.DefaultSimulationExecutor;
 import de.mkalb.etpetssim.engine.executor.TimedSimulationExecutor;
 import de.mkalb.etpetssim.engine.model.SparseGridModel;
-import de.mkalb.etpetssim.engine.neighborhood.CellNeighborhoods;
-import de.mkalb.etpetssim.engine.neighborhood.EdgeBehaviorAction;
 import de.mkalb.etpetssim.engine.support.GridInitializer;
 import de.mkalb.etpetssim.engine.support.GridInitializers;
 import de.mkalb.etpetssim.simulations.core.model.AbstractSimulationManager;
@@ -17,13 +17,9 @@ import de.mkalb.etpetssim.simulations.sugar.model.entity.NoResource;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.Sugar;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.SugarEntity;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Queue;
 import java.util.Random;
-import java.util.Set;
 
 import static de.mkalb.etpetssim.engine.support.WorkCheckpoints.isCancellationCheckpoint;
 
@@ -32,6 +28,12 @@ import static de.mkalb.etpetssim.engine.support.WorkCheckpoints.isCancellationCh
  */
 public final class SugarSimulationManager
         extends AbstractSimulationManager<SugarEntity, SugarGridModel, SugarConfig, SugarStatistics> {
+
+    /**
+     * Tolerance of the quotient of distance and band width, because a rounded distance can lie slightly below the band
+     * limit that it reaches exactly.
+     */
+    private static final double BAND_LIMIT_TOLERANCE = 1.0e-9d;
 
     private final GridStructure structure;
     private final SugarStatistics statistics;
@@ -137,51 +139,47 @@ public final class SugarSimulationManager
     }
 
     /**
-     * Places sugar in bands around the peaks: the capacity of a cell is the maximum capacity minus 1 per band width
-     * of steps from the nearest peak, counted by a breadth-first search over the neighbors. Cells with a capacity of
-     * 0 or less stay bare terrain. Every cell starts with its full capacity.
+     * Computes the sugar capacity of a cell: the maximum capacity minus 1 per band width of distance from the nearest
+     * peak. The distance is the Euclidean distance between the cell centers in multiples of the distance between two
+     * edge neighbors. It ignores the edge behavior, so that the landscape is the same for all edge behaviors.
+     *
+     * @param coordinate      the coordinate of the cell
+     * @param peakCoordinates the coordinates of the sugar peaks
+     * @return the sugar capacity; 0 or less for bare terrain
+     */
+    @SuppressWarnings("NumericCastThatLosesPrecision")
+    private int computeSugarCapacity(GridCoordinate coordinate, List<GridCoordinate> peakCoordinates) {
+        CellShape cellShape = config().cellShape();
+        double centerDistance = Double.POSITIVE_INFINITY;
+        for (GridCoordinate peakCoordinate : peakCoordinates) {
+            centerDistance = Math.min(centerDistance,
+                    GridGeometry.computeCenterDistance(peakCoordinate, coordinate, cellShape));
+        }
+        double distance = centerDistance / GridGeometry.computeEdgeNeighborDistance(cellShape);
+        int band = (int) Math.floor((distance / config().sugarBandWidth()) + BAND_LIMIT_TOLERANCE);
+        return config().maxSugarAmount() - band;
+    }
+
+    /**
+     * Places sugar in round bands around the peaks. Cells with a capacity of 0 or less stay bare terrain. Every sugar
+     * cell starts with its full capacity.
      *
      * @param model        the grid model whose resource model receives the sugar
      * @param cancellation the cancellation of the initialization
      */
     private void initializeGridSugar(SugarGridModel model,
                                      SimulationInitializationCancellation cancellation) {
-        int maxSugarAmount = config().maxSugarAmount();
-        int bandWidth = config().sugarBandWidth();
-        // The first distance at which the capacity reaches 0
-        int bareDistance = maxSugarAmount * bandWidth;
-
-        Set<GridCoordinate> visited = new HashSet<>();
-        Queue<GridCoordinate> queue = new ArrayDeque<>();
-        for (GridCoordinate peak : computeSugarPeakCoordinates()) {
-            if (visited.add(peak)) {
-                queue.add(peak);
-            }
-        }
-
-        int distance = 0;
+        List<GridCoordinate> peakCoordinates = computeSugarPeakCoordinates();
         int index = 0;
-        while (!queue.isEmpty() && (distance < bareDistance)) {
-            int sugarCapacity = maxSugarAmount - (distance / bandWidth);
-            int levelSize = queue.size();
-            for (int i = 0; i < levelSize; i++) {
-                if (isCancellationCheckpoint(index)) {
-                    cancellation.checkCanceled();
-                }
-                index++;
-                GridCoordinate current = queue.remove();
-                model.resourceModel().setEntity(current, new Sugar(sugarCapacity, sugarCapacity));
-                for (var result : CellNeighborhoods.neighborEdgeBehaviorResults(current, config().neighborhoodMode(),
-                        structure)) {
-                    // Rule deviation (simulations.md): only VALID, not WRAPPED; the landscape does not wrap around the
-                    // grid edges, so that it is the same for all edge behaviors and the corners far from both peaks
-                    // stay desert.
-                    if ((result.action() == EdgeBehaviorAction.VALID) && visited.add(result.mapped())) {
-                        queue.add(result.mapped());
-                    }
-                }
+        for (GridCoordinate coordinate : structure.coordinatesList()) {
+            if (isCancellationCheckpoint(index)) {
+                cancellation.checkCanceled();
             }
-            distance++;
+            index++;
+            int sugarCapacity = computeSugarCapacity(coordinate, peakCoordinates);
+            if (sugarCapacity > 0) {
+                model.resourceModel().setEntity(coordinate, new Sugar(sugarCapacity, sugarCapacity));
+            }
         }
     }
 

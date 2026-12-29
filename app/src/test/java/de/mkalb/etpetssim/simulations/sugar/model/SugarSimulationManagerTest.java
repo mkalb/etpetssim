@@ -86,25 +86,44 @@ final class SugarSimulationManagerTest {
     @CsvSource({
             "SQUARE,  38, 12, 4",
             "SQUARE,  12, 38, 4",
-            "SQUARE,  44, 12, 4",
-            "SQUARE,  45, 12, 3",
-            "SQUARE,  38, 32, 2",
+            "SQUARE,  43, 12, 4",
+            "SQUARE,  44, 12, 3",
+            "SQUARE,  42, 16, 4",
+            "SQUARE,  43, 17, 3",
+            "SQUARE,  38, 35, 1",
+            "SQUARE,  38, 36, 0",
             "SQUARE,  25, 25, 1",
-            "SQUARE,  12, 12, 1",
-            "SQUARE,   0, 12, 0",
             "SQUARE,   0,  0, 0",
             "SQUARE,  49, 49, 0",
             "HEXAGON, 38, 12, 4",
-            "HEXAGON, 38,  6, 4",
-            "HEXAGON, 38,  5, 3",
+            "HEXAGON, 38,  7, 4",
+            "HEXAGON, 38,  6, 3",
+            "HEXAGON, 44, 12, 4",
+            "HEXAGON, 45, 12, 3",
+            "HEXAGON, 41, 16, 4",
+            "HEXAGON, 42, 17, 3",
+            "HEXAGON, 25, 25, 2",
             "HEXAGON,  0,  0, 0",
             "HEXAGON, 49, 49, 0"
     })
     void testConstructorPlacesSugarBands(CellShape cellShape, int x, int y, int expectedSugarAmount) {
         SugarSimulationManager manager = createManager(v -> v.cellShape = cellShape);
 
-        // The peaks lie at (38, 12) and (12, 38); with band width 7, the capacity falls by 1 every 7 steps.
+        // The peaks lie at (38, 12) and (12, 38); the capacity falls by 1 every 6 edge neighbor distances.
         assertEquals(expectedSugarAmount, sugarAmountAt(manager, new GridCoordinate(x, y)));
+    }
+
+    @Test
+    void testConstructorPlacesSugarBandsWithToleranceAtBandLimit() {
+        SugarSimulationManager manager = createManager(v -> {
+            v.cellShape = CellShape.HEXAGON;
+            v.gridHeight = 60;
+            v.sugarPeaks = 1;
+            v.sugarBandWidth = 9;
+        });
+
+        // The peak lies at (25, 30); the rounded distance of 27 rows is slightly less than 3 band widths.
+        assertEquals(1, sugarAmountAt(manager, new GridCoordinate(25, 3)));
     }
 
     @Test
@@ -156,15 +175,17 @@ final class SugarSimulationManagerTest {
 
         CellShape cellShape = SugarConstraints.CELL_SHAPE_DEFAULT;
         GridEdgeBehavior gridEdgeBehavior = SugarConstraints.GRID_EDGE_BEHAVIOR_DEFAULT;
+        int gridHeight = SugarConstraints.GRID_HEIGHT_DEFAULT;
         long seed = 1L;
         double agentPercent = SugarConstraints.AGENT_PERCENT_DEFAULT;
+        int sugarPeaks = SugarConstraints.SUGAR_PEAKS_DEFAULT;
+        int sugarBandWidth = SugarConstraints.SUGAR_BAND_WIDTH_DEFAULT;
         SugarDeathMode deathMode = SugarConstraints.DEATH_MODE_DEFAULT;
 
         SugarConfig toConfig() {
             return new SugarConfig(cellShape, gridEdgeBehavior, SugarConstraints.GRID_WIDTH_DEFAULT,
-                    SugarConstraints.GRID_HEIGHT_DEFAULT, SugarConstraints.CELL_EDGE_LENGTH_DEFAULT,
-                    SugarConstraints.CELL_DISPLAY_MODE_DEFAULT, seed, agentPercent,
-                    SugarConstraints.SUGAR_PEAKS_DEFAULT, SugarConstraints.SUGAR_BAND_WIDTH_DEFAULT,
+                    gridHeight, SugarConstraints.CELL_EDGE_LENGTH_DEFAULT,
+                    SugarConstraints.CELL_DISPLAY_MODE_DEFAULT, seed, agentPercent, sugarPeaks, sugarBandWidth,
                     SugarConstraints.MAX_SUGAR_AMOUNT_DEFAULT, SugarConstraints.AGENT_INITIAL_ENERGY_LOWER_DEFAULT,
                     SugarConstraints.AGENT_INITIAL_ENERGY_UPPER_DEFAULT, SugarConstraints.NEIGHBORHOOD_MODE_DEFAULT,
                     deathMode, SugarConstraints.SUGAR_REGENERATION_RATE_DEFAULT,

@@ -529,17 +529,17 @@ final class SimulationManagerTest {
         }
 
         assertAll(
-                () -> assertEquals(2745,
+                () -> assertEquals(3077,
                         batch.statisticsExtrema().minimumValues().get(SugarStatistics.KEY_TOTAL_SUGAR).value(),
                         "batch: minTotalSugar"),
-                () -> assertEquals(4275,
+                () -> assertEquals(4715,
                         batch.statisticsExtrema().maximumValues().get(SugarStatistics.KEY_TOTAL_SUGAR).value(),
                         "batch: maxTotalSugar"),
                 () -> assertEquals(23,
                         batch.statisticsExtrema().minimumValues()
                                 .get(SugarStatistics.KEY_AGENT_ENERGY_GINI_PERCENT).value(),
                         "batch: minAgentEnergyGiniPercent"),
-                () -> assertEquals(56,
+                () -> assertEquals(55,
                         batch.statisticsExtrema().maximumValues()
                                 .get(SugarStatistics.KEY_AGENT_ENERGY_GINI_PERCENT).value(),
                         "batch: maxAgentEnergyGiniPercent"),
@@ -547,9 +547,9 @@ final class SimulationManagerTest {
                         batch.statisticsExtrema().maximumValues().get(SugarStatistics.KEY_AGENT_CELLS).value(),
                         "batch: maxAgentCells"),
                 () -> assertEquals(250, batch.statistics().agentCells(), "batch: agentCells"),
-                () -> assertEquals(249, batch.statistics().cumulativeStarvationDeathCount(),
+                () -> assertEquals(238, batch.statistics().cumulativeStarvationDeathCount(),
                         "batch: cumulativeStarvationDeathCount"),
-                () -> assertEquals(195, batch.statistics().cumulativeAgeDeathCount(),
+                () -> assertEquals(201, batch.statistics().cumulativeAgeDeathCount(),
                         "batch: cumulativeAgeDeathCount"),
                 () -> assertEquals(batch.statistics().toString(), singleStep.statistics().toString(),
                         "singleStep: statistics"),

@@ -57,6 +57,21 @@ public final class GridGeometry {
         return Math.hypot(columns * columnWidth(cellShape), rows * rowHeight(cellShape));
     }
 
+    /**
+     * Computes the Euclidean distance between the centers of two cells that share an edge. It is the same for all edge
+     * neighbors of a cell shape.
+     *
+     * @param cellShape the shape of the cells
+     * @return the distance between the centers of two edge neighbors, in cell edge lengths
+     */
+    public static double computeEdgeNeighborDistance(CellShape cellShape) {
+        return switch (cellShape) {
+            case TRIANGLE -> 1.0d / SQRT_THREE;
+            case SQUARE -> 1.0d;
+            case HEXAGON -> SQRT_THREE;
+        };
+    }
+
     private static double columnWidth(CellShape cellShape) {
         return switch (cellShape) {
             case TRIANGLE -> ONE_HALF;

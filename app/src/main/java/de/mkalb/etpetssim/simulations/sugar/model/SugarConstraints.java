@@ -51,7 +51,7 @@ public final class SugarConstraints {
     public static final int SUGAR_PEAKS_MIN = 1;
     public static final int SUGAR_PEAKS_MAX = 5;
     public static final int SUGAR_PEAKS_STEP = 1;
-    public static final int SUGAR_BAND_WIDTH_DEFAULT = 7;
+    public static final int SUGAR_BAND_WIDTH_DEFAULT = 6;
     public static final int SUGAR_BAND_WIDTH_MIN = 1;
     public static final int SUGAR_BAND_WIDTH_MAX = 50;
     public static final int SUGAR_BAND_WIDTH_STEP = 1;

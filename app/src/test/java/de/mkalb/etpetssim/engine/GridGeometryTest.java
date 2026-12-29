@@ -165,4 +165,12 @@ final class GridGeometryTest {
                 new GridCoordinate(0, row + 1), CellShape.HEXAGON));
     }
 
+    @ParameterizedTest
+    @EnumSource(CellShape.class)
+    void testComputeEdgeNeighborDistance(CellShape shape) {
+        double expected = GridGeometry.computeCenterDistance(new GridCoordinate(2, 2), new GridCoordinate(3, 2), shape);
+
+        assertEquals(expected, GridGeometry.computeEdgeNeighborDistance(shape), DELTA);
+    }
+
 }
