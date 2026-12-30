@@ -19,7 +19,7 @@ import java.util.Random;
  * Catalog of the predefined move strategies of Snake.
  *
  * <p>Each strategy scores the ground and food neighbors of the snake head with fixed weights and picks one of the
- * top-scored moves at random. Its display name combines these abbreviations:
+ * top-scored moves at random. Its code combines these abbreviations:
  * <ul>
  *   <li>{@code G}: prefers ground</li>
  *   <li>{@code F}: prefers food</li>
@@ -27,39 +27,57 @@ import java.util.Random;
  *   <li>{@code V}, {@code H}: prefers vertical or horizontal moves</li>
  *   <li>{@code C+}, {@code C-}: prefers or avoids cells next to its own segments (clustered or spread)</li>
  * </ul>
+ *
+ * <p>The user interface shows the localized name of a strategy instead of its code.
  */
 public final class SnakeMoveStrategies {
 
+    private static final String LABEL_KEY_FOOD = "snake.strategy.food";
+    private static final String LABEL_KEY_FOOD_HORIZONTAL_CLUSTERED = "snake.strategy.foodhorizontalclustered";
+    private static final String LABEL_KEY_FOOD_HORIZONTAL_MOMENTUM = "snake.strategy.foodhorizontalmomentum";
+    private static final String LABEL_KEY_FOOD_HORIZONTAL_SPREAD = "snake.strategy.foodhorizontalspread";
+    private static final String LABEL_KEY_FOOD_MOMENTUM = "snake.strategy.foodmomentum";
+    private static final String LABEL_KEY_FOOD_MOMENTUM_CLUSTERED = "snake.strategy.foodmomentumclustered";
+    private static final String LABEL_KEY_FOOD_MOMENTUM_SPREAD = "snake.strategy.foodmomentumspread";
+    private static final String LABEL_KEY_FOOD_VERTICAL_CLUSTERED = "snake.strategy.foodverticalclustered";
+    private static final String LABEL_KEY_FOOD_VERTICAL_MOMENTUM = "snake.strategy.foodverticalmomentum";
+    private static final String LABEL_KEY_FOOD_VERTICAL_SPREAD = "snake.strategy.foodverticalspread";
+    private static final String LABEL_KEY_GROUND = "snake.strategy.ground";
+    private static final String LABEL_KEY_GROUND_MOMENTUM = "snake.strategy.groundmomentum";
+    private static final String LABEL_KEY_HORIZONTAL_MOMENTUM = "snake.strategy.horizontalmomentum";
+    private static final String LABEL_KEY_MOMENTUM = "snake.strategy.momentum";
+    private static final String LABEL_KEY_VERTICAL_MOMENTUM = "snake.strategy.verticalmomentum";
+
     private static final SnakeMoveStrategy MOMENTUM = createStrategy(
-            "M", new MoveWeights(0, 1, 0, 3, 1, 0));
+            "M", LABEL_KEY_MOMENTUM, new MoveWeights(0, 1, 0, 3, 1, 0));
     private static final SnakeMoveStrategy VERTICAL_MOMENTUM = createStrategy(
-            "V M", new MoveWeights(0, 1, 2, 3, 1, 0));
+            "V M", LABEL_KEY_VERTICAL_MOMENTUM, new MoveWeights(0, 1, 2, 3, 1, 0));
     private static final SnakeMoveStrategy HORIZONTAL_MOMENTUM = createStrategy(
-            "H M", new MoveWeights(0, 1, -2, 3, 1, 0));
+            "H M", LABEL_KEY_HORIZONTAL_MOMENTUM, new MoveWeights(0, 1, -2, 3, 1, 0));
     private static final SnakeMoveStrategy GROUND = createStrategy(
-            "G", new MoveWeights(3, 0, 0, 1, 1, 0));
+            "G", LABEL_KEY_GROUND, new MoveWeights(3, 0, 0, 1, 1, 0));
     private static final SnakeMoveStrategy GROUND_MOMENTUM = createStrategy(
-            "G M", new MoveWeights(3, 0, 0, 2, 1, 0));
+            "G M", LABEL_KEY_GROUND_MOMENTUM, new MoveWeights(3, 0, 0, 2, 1, 0));
     private static final SnakeMoveStrategy FOOD = createStrategy(
-            "F", new MoveWeights(0, 3, 0, 1, 1, 0));
+            "F", LABEL_KEY_FOOD, new MoveWeights(0, 3, 0, 1, 1, 0));
     private static final SnakeMoveStrategy FOOD_MOMENTUM = createStrategy(
-            "F M", new MoveWeights(0, 3, 0, 2, 1, 0));
+            "F M", LABEL_KEY_FOOD_MOMENTUM, new MoveWeights(0, 3, 0, 2, 1, 0));
     private static final SnakeMoveStrategy FOOD_VERTICAL_CLUSTERED = createStrategy(
-            "F V C+", new MoveWeights(0, 3, 1, 1, 0, 2));
+            "F V C+", LABEL_KEY_FOOD_VERTICAL_CLUSTERED, new MoveWeights(0, 3, 1, 1, 0, 2));
     private static final SnakeMoveStrategy FOOD_HORIZONTAL_CLUSTERED = createStrategy(
-            "F H C+", new MoveWeights(0, 3, -1, 1, 0, 2));
+            "F H C+", LABEL_KEY_FOOD_HORIZONTAL_CLUSTERED, new MoveWeights(0, 3, -1, 1, 0, 2));
     private static final SnakeMoveStrategy FOOD_VERTICAL_SPREAD = createStrategy(
-            "F V C-", new MoveWeights(0, 3, 1, 1, 0, -2));
+            "F V C-", LABEL_KEY_FOOD_VERTICAL_SPREAD, new MoveWeights(0, 3, 1, 1, 0, -2));
     private static final SnakeMoveStrategy FOOD_HORIZONTAL_SPREAD = createStrategy(
-            "F H C-", new MoveWeights(0, 3, -1, 1, 0, -2));
+            "F H C-", LABEL_KEY_FOOD_HORIZONTAL_SPREAD, new MoveWeights(0, 3, -1, 1, 0, -2));
     private static final SnakeMoveStrategy FOOD_VERTICAL_MOMENTUM = createStrategy(
-            "F V M", new MoveWeights(0, 3, 1, 2, 1, 0));
+            "F V M", LABEL_KEY_FOOD_VERTICAL_MOMENTUM, new MoveWeights(0, 3, 1, 2, 1, 0));
     private static final SnakeMoveStrategy FOOD_HORIZONTAL_MOMENTUM = createStrategy(
-            "F H M", new MoveWeights(0, 3, -1, 2, 1, 0));
+            "F H M", LABEL_KEY_FOOD_HORIZONTAL_MOMENTUM, new MoveWeights(0, 3, -1, 2, 1, 0));
     private static final SnakeMoveStrategy FOOD_MOMENTUM_CLUSTERED = createStrategy(
-            "F M C+", new MoveWeights(0, 3, 0, 2, 1, 2));
+            "F M C+", LABEL_KEY_FOOD_MOMENTUM_CLUSTERED, new MoveWeights(0, 3, 0, 2, 1, 2));
     private static final SnakeMoveStrategy FOOD_MOMENTUM_SPREAD = createStrategy(
-            "F M C-", new MoveWeights(0, 3, 0, 2, 1, -2));
+            "F M C-", LABEL_KEY_FOOD_MOMENTUM_SPREAD, new MoveWeights(0, 3, 0, 2, 1, -2));
 
     private static final List<SnakeMoveStrategy> STRATEGIES = List.of(
             MOMENTUM,
@@ -92,8 +110,8 @@ public final class SnakeMoveStrategies {
         return STRATEGIES;
     }
 
-    private static SnakeMoveStrategy createStrategy(String displayName, MoveWeights weights) {
-        return new NamedMoveStrategy(displayName, context -> scoreAndPick(context, weights));
+    private static SnakeMoveStrategy createStrategy(String code, String labelKey, MoveWeights weights) {
+        return new NamedMoveStrategy(code, labelKey, context -> scoreAndPick(context, weights));
     }
 
     private static Optional<MoveDecision> scoreAndPick(MoveContext context, MoveWeights weights) {

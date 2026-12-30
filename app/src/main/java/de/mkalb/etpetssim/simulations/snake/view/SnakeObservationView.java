@@ -1,5 +1,6 @@
 package de.mkalb.etpetssim.simulations.snake.view;
 
+import de.mkalb.etpetssim.core.AppLocalization;
 import de.mkalb.etpetssim.engine.model.GridCell;
 import de.mkalb.etpetssim.engine.model.entity.GridEntityDescriptorRegistry;
 import de.mkalb.etpetssim.simulations.core.view.AbstractObservationView;
@@ -44,6 +45,10 @@ public final class SnakeObservationView
         registerSelectedCellListener(viewModel.selectedGridCellProperty());
     }
 
+    private static String formatStrategy(SnakeHead snakeHead) {
+        return AppLocalization.getText(snakeHead.strategy().labelKey());
+    }
+
     @Override
     protected void handleSelectedGridCellChanged(@Nullable GridCell<SnakeEntity> gridCell) {
         super.handleSelectedGridCellChanged(gridCell);
@@ -61,7 +66,7 @@ public final class SnakeObservationView
             snakeIdLabel.setText(formatAgentId(snakeHead.id()));
             setFormattedIntegerValue(snakeAgeLabel, snakeHead.ageAtStepCount(statistics.get().stepCount()));
             setFormattedIntegerValue(snakeDeathsLabel, snakeHead.deaths());
-            snakeStrategyLabel.setText(snakeHead.strategy().displayName());
+            snakeStrategyLabel.setText(formatStrategy(snakeHead));
             setFormattedIntegerValue(snakeSegmentCountLabel, snakeHead.segmentCount());
             setFormattedIntegerValue(snakeMaxSegmentCountLabel, snakeHead.maxSegmentCount());
             setFormattedIntegerValue(snakePointsLabel, snakeHead.points());
@@ -75,7 +80,7 @@ public final class SnakeObservationView
         }
         return formatCellTooltipText(gridCell,
                 formatCellTooltipLine(SNAKE_OBSERVATION_SNAKE_ID, formatAgentId(snakeHead.id())),
-                formatCellTooltipLine(SNAKE_OBSERVATION_SNAKE_STRATEGY, snakeHead.strategy().displayName()),
+                formatCellTooltipLine(SNAKE_OBSERVATION_SNAKE_STRATEGY, formatStrategy(snakeHead)),
                 formatCellTooltipLine(SNAKE_OBSERVATION_SNAKE_SEGMENT_COUNT, formatInteger(snakeHead.segmentCount())),
                 formatCellTooltipLine(SNAKE_OBSERVATION_SNAKE_POINTS, formatInteger(snakeHead.points())));
     }

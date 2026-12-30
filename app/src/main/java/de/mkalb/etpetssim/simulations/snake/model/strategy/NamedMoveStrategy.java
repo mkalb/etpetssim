@@ -3,13 +3,15 @@ package de.mkalb.etpetssim.simulations.snake.model.strategy;
 import java.util.Optional;
 
 /**
- * Move strategy that gives an anonymous strategy a display name.
+ * Move strategy that gives an anonymous strategy a code and a localized name.
  *
- * @param displayName the human-readable name of the strategy
- * @param strategy    the strategy that decides the moves
+ * @param code     the technical identifier of the strategy
+ * @param labelKey the localization key of the strategy name
+ * @param strategy the strategy that decides the moves
  */
 record NamedMoveStrategy(
-        String displayName,
+        String code,
+        String labelKey,
         AnonymousMoveStrategy strategy) implements SnakeMoveStrategy {
 
     @Override

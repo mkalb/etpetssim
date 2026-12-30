@@ -282,6 +282,14 @@ LifeWiki names.
 | `points`            | `Punkte`            | [Snake-de]             |                                          |
 | `bonus per segment` | `Bonus pro Segment` | project                | extra points per segment for eating food |
 | `strategy`          | `Strategie`         | project                | movement strategy of a snake             |
+| `food hunter`       | `Futterjäger`       | project                | strategy that favors food                |
+| `food avoider`      | `Futtermeider`      | project                | strategy that eats only as a last resort |
+| `roaming`           | `umherstreifend`    | project                | strategy: straight on or small turns     |
+| `straight`          | `geradeaus`         | project                | strategy that keeps its direction        |
+| `vertical`          | `vertikal`          | project                | strategy that prefers moves up and down  |
+| `sideways`          | `seitwärts`         | project                | strategy that avoids vertical moves      |
+| `coiled`            | `eingerollt`        | project                | strategy: close to its own body          |
+| `spread out`        | `weiträumig`        | project                | strategy: away from its own body         |
 | `respawn`           | `Respawn`           | project                | death mode; gaming term; English term    |
 
 ## Sugarscape

@@ -38,7 +38,7 @@ final class SnakeHeadTest {
 
     @Test
     void testToDisplayString() {
-        String strategyName = STRATEGY.displayName();
+        String strategyCode = STRATEGY.code();
         String arrow = CompassDirection.N.arrow();
         SnakeHead newSnake = createSnakeHead();
         SnakeHead growingSnake = createSnakeHead();
@@ -52,13 +52,13 @@ final class SnakeHeadTest {
         deadSnake.die();
 
         assertAll(
-                () -> assertEquals("[SNAKE #1 + *5 L=0+2 P=0 " + strategyName + "]",
+                () -> assertEquals("[SNAKE #1 + *5 L=0+2 P=0 " + strategyCode + "]",
                         newSnake.toDisplayString()),
-                () -> assertEquals("[SNAKE #1 " + arrow + " *5 L=1+1 P=10 " + strategyName + "]",
+                () -> assertEquals("[SNAKE #1 " + arrow + " *5 L=1+1 P=10 " + strategyCode + "]",
                         growingSnake.toDisplayString()),
-                () -> assertEquals("[SNAKE #1 " + arrow + " *5 L=2 P=30 " + strategyName + "]",
+                () -> assertEquals("[SNAKE #1 " + arrow + " *5 L=2 P=30 " + strategyCode + "]",
                         grownSnake.toDisplayString()),
-                () -> assertEquals("[SNAKE #1 " + arrow + " †1 L=1+1 P=10 " + strategyName + "]",
+                () -> assertEquals("[SNAKE #1 " + arrow + " †1 L=1+1 P=10 " + strategyCode + "]",
                         deadSnake.toDisplayString())
         );
     }
