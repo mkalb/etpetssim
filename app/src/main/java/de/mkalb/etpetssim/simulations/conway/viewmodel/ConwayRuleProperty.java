@@ -2,7 +2,9 @@ package de.mkalb.etpetssim.simulations.conway.viewmodel;
 
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayRulePresetHexagon;
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayRulePresetSquare;
+import de.mkalb.etpetssim.simulations.conway.shared.ConwayRulePresetSquareEdges;
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayRulePresetTriangle;
+import de.mkalb.etpetssim.simulations.conway.shared.ConwayRulePresetTriangleEdges;
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayTransitionRules;
 import de.mkalb.etpetssim.ui.InputChoiceProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -12,13 +14,14 @@ import org.jspecify.annotations.Nullable;
 import java.util.function.Consumer;
 
 /**
- * Rule input of Conway's Game of Life with one preset selection per cell shape and the editable rule string.
+ * Rule input of Conway's Game of Life with the preset selections and the editable rule string.
  *
- * <p>Three {@link InputChoiceProperty} instances hold shape-specific preset selections
- * (one per {@link de.mkalb.etpetssim.engine.CellShape}). Selecting a preset applies the corresponding S/B rule
- * string with {@link #applyRuleText(String)}, which triggers the registered
- * {@link #setRulesChangedListener(Consumer) rulesChangedListener} callback, also if the string equals the current
- * text, so the ViewModel can update the checkbox grid. Selecting an {@code EMPTY} preset keeps the current text.
+ * <p>Five {@link InputChoiceProperty} instances hold the preset selections: one per
+ * {@link de.mkalb.etpetssim.engine.CellShape}, and one each for triangle and square cells with edge neighbors only.
+ * Selecting a preset applies the corresponding S/B rule string with {@link #applyRuleText(String)}, which triggers the
+ * registered {@link #setRulesChangedListener(Consumer) rulesChangedListener} callback, also if the string equals the
+ * current text, so the ViewModel can update the checkbox grid. Selecting an {@code EMPTY} preset keeps the current
+ * text.
  *
  * <p>Manual text in S/B or B/S notation entered in the text field also triggers the callback; parsing errors
  * are silently ignored and the checkbox grid remains unchanged.
@@ -27,13 +30,18 @@ import java.util.function.Consumer;
 public final class ConwayRuleProperty {
 
     private static final ConwayRulePresetTriangle PRESET_TRIANGLE_DEFAULT = ConwayRulePresetTriangle.EMPTY;
+    private static final ConwayRulePresetTriangleEdges PRESET_TRIANGLE_EDGES_DEFAULT =
+            ConwayRulePresetTriangleEdges.EMPTY;
     private static final ConwayRulePresetSquare PRESET_SQUARE_DEFAULT = ConwayRulePresetSquare.EMPTY;
+    private static final ConwayRulePresetSquareEdges PRESET_SQUARE_EDGES_DEFAULT = ConwayRulePresetSquareEdges.EMPTY;
     private static final ConwayRulePresetHexagon PRESET_HEXAGON_DEFAULT = ConwayRulePresetHexagon.EMPTY;
 
     private final StringProperty ruleString;
     private final StringProperty label;
     private final InputChoiceProperty<ConwayRulePresetTriangle> presetTriangle;
+    private final InputChoiceProperty<ConwayRulePresetTriangleEdges> presetTriangleEdges;
     private final InputChoiceProperty<ConwayRulePresetSquare> presetSquare;
+    private final InputChoiceProperty<ConwayRulePresetSquareEdges> presetSquareEdges;
     private final InputChoiceProperty<ConwayRulePresetHexagon> presetHexagon;
     private @Nullable Consumer<ConwayTransitionRules> rulesChangedListener;
 
@@ -43,13 +51,19 @@ public final class ConwayRuleProperty {
 
         presetTriangle = InputChoiceProperty.ofEnum(PRESET_TRIANGLE_DEFAULT, ConwayRulePresetTriangle.class,
                 ConwayRulePresetTriangle::displayName);
+        presetTriangleEdges = InputChoiceProperty.ofEnum(PRESET_TRIANGLE_EDGES_DEFAULT,
+                ConwayRulePresetTriangleEdges.class, ConwayRulePresetTriangleEdges::displayName);
         presetSquare = InputChoiceProperty.ofEnum(PRESET_SQUARE_DEFAULT, ConwayRulePresetSquare.class,
                 ConwayRulePresetSquare::displayName);
+        presetSquareEdges = InputChoiceProperty.ofEnum(PRESET_SQUARE_EDGES_DEFAULT,
+                ConwayRulePresetSquareEdges.class, ConwayRulePresetSquareEdges::displayName);
         presetHexagon = InputChoiceProperty.ofEnum(PRESET_HEXAGON_DEFAULT, ConwayRulePresetHexagon.class,
                 ConwayRulePresetHexagon::displayName);
 
         presetTriangle.property().addListener((_, _, newVal) -> applyRuleText(newVal.ruleString()));
+        presetTriangleEdges.property().addListener((_, _, newVal) -> applyRuleText(newVal.ruleString()));
         presetSquare.property().addListener((_, _, newVal) -> applyRuleText(newVal.ruleString()));
+        presetSquareEdges.property().addListener((_, _, newVal) -> applyRuleText(newVal.ruleString()));
         presetHexagon.property().addListener((_, _, newVal) -> applyRuleText(newVal.ruleString()));
 
         ruleString.addListener((_, _, newVal) -> handleRuleTextChange(newVal));
@@ -60,7 +74,8 @@ public final class ConwayRuleProperty {
      * derived from a preset selection, a text-field change, or {@link #applyRuleText(String)}; replaces any previous
      * callback.
      *
-     * <p>The parsed rules are not checked against the cell shape; the callback decides whether to apply them.
+     * <p>The parsed rules are not checked against the cell shape and neighborhood mode; the callback decides whether
+     * to apply them.
      *
      * @param listener the consumer to call with the parsed rules
      */
@@ -90,8 +105,16 @@ public final class ConwayRuleProperty {
         return presetTriangle;
     }
 
+    public InputChoiceProperty<ConwayRulePresetTriangleEdges> presetTriangleEdgesProperty() {
+        return presetTriangleEdges;
+    }
+
     public InputChoiceProperty<ConwayRulePresetSquare> presetSquareProperty() {
         return presetSquare;
+    }
+
+    public InputChoiceProperty<ConwayRulePresetSquareEdges> presetSquareEdgesProperty() {
+        return presetSquareEdges;
     }
 
     public InputChoiceProperty<ConwayRulePresetHexagon> presetHexagonProperty() {

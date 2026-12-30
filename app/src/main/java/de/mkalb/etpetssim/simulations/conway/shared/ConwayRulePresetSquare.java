@@ -1,7 +1,7 @@
 package de.mkalb.etpetssim.simulations.conway.shared;
 
 /**
- * Rule presets of Conway's Game of Life for square cells.
+ * Rule presets of Conway's Game of Life for square cells with edge and vertex neighbors.
  *
  * <p>Each constant provides a well-known S/B rule string for square grids.
  * {@link #EMPTY} represents no preset selection.

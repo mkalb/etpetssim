@@ -14,7 +14,6 @@ import static de.mkalb.etpetssim.simulations.conway.model.ConwayConstraints.BIRT
 import static de.mkalb.etpetssim.simulations.conway.model.ConwayConstraints.CELL_DISPLAY_MODE_VALUES;
 import static de.mkalb.etpetssim.simulations.conway.model.ConwayConstraints.CELL_SHAPE_VALUES;
 import static de.mkalb.etpetssim.simulations.conway.model.ConwayConstraints.GRID_EDGE_BEHAVIOR_VALUES;
-import static de.mkalb.etpetssim.simulations.conway.model.ConwayConstraints.NEIGHBORHOOD_MODE_DEFAULT;
 
 /**
  * Immutable configuration of the Conway's Game of Life simulation.
@@ -53,7 +52,7 @@ public record ConwayConfig(
     /**
      * Checks whether the transition rules use only neighbor counts that the cell shape and neighborhood mode allow:
      * no birth count below {@link ConwayConstraints#BIRTH_NEIGHBOR_COUNT_MIN} and no count above the maximum neighbor
-     * count of the cell shape.
+     * count of the cell shape and neighborhood mode.
      *
      * @param transitionRules  the transition rules to check
      * @param neighborhoodMode the neighborhood mode that determines the maximum neighbor count
@@ -78,7 +77,6 @@ public record ConwayConfig(
     public boolean isValid() {
         return isBaseValid()
                 && hasAllowedCoreSelections(CELL_SHAPE_VALUES, GRID_EDGE_BEHAVIOR_VALUES, CELL_DISPLAY_MODE_VALUES)
-                && hasExpectedSelection(neighborhoodMode, NEIGHBORHOOD_MODE_DEFAULT)
                 && hasValidRanges()
                 && hasValidTransitionRules();
     }

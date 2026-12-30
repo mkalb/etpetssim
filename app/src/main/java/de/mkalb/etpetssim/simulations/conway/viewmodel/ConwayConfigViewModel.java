@@ -1,11 +1,16 @@
 package de.mkalb.etpetssim.simulations.conway.viewmodel;
 
+import de.mkalb.etpetssim.core.AppLocalization;
 import de.mkalb.etpetssim.engine.neighborhood.CellNeighborhoods;
+import de.mkalb.etpetssim.engine.neighborhood.NeighborhoodMode;
 import de.mkalb.etpetssim.simulations.conway.model.ConwayConfig;
+import de.mkalb.etpetssim.simulations.conway.shared.ConwayRulePreset;
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayTransitionRules;
 import de.mkalb.etpetssim.simulations.core.viewmodel.AbstractConfigViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationState;
+import de.mkalb.etpetssim.ui.InputChoiceProperty;
 import de.mkalb.etpetssim.ui.InputDoubleProperty;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.ObjectProperty;
@@ -14,6 +19,7 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -78,12 +84,17 @@ public final class ConwayConfigViewModel extends AbstractConfigViewModel<ConwayC
             ALIVE_PERCENT_MAX);
 
     // Rules
+    private final InputChoiceProperty<NeighborhoodMode> neighborhoodMode = InputChoiceProperty.ofEnum(
+            NEIGHBORHOOD_MODE_DEFAULT,
+            NeighborhoodMode.class,
+            e -> AppLocalization.getText(e.resourceKey()));
     private final ConwayRuleProperty ruleProperty = new ConwayRuleProperty();
     private final List<BooleanProperty> surviveProperties = new ArrayList<>();
     private final List<BooleanProperty> birthProperties = new ArrayList<>();
     private final ObjectProperty<ConwayTransitionRules> transitionRules =
             new SimpleObjectProperty<>(TRANSITION_RULES_DEFAULT);
     private final IntegerProperty maxNeighborCount = new SimpleIntegerProperty(0);
+    private final ObservableValue<InputChoiceProperty<? extends ConwayRulePreset>> visiblePreset;
     private boolean applyingRuleInput;
     private @Nullable String ignoredRuleText;
 
@@ -104,7 +115,11 @@ public final class ConwayConfigViewModel extends AbstractConfigViewModel<ConwayC
 
         maxNeighborCountProperty().addListener((_, _, _) -> disableUnusedNeighborProperties());
 
-        cellShapeProperty().property().addListener((_, _, _) -> handleCellShapeChange());
+        cellShapeProperty().property().addListener((_, _, _) -> handleNeighborhoodChange());
+        neighborhoodMode.property().addListener((_, _, _) -> handleNeighborhoodChange());
+
+        visiblePreset = Bindings.createObjectBinding(this::resolveVisiblePreset,
+                cellShapeProperty().property(), neighborhoodMode.property());
 
         updateMaxNeighborCount();
         updateRuleText(transitionRules.get());
@@ -121,13 +136,17 @@ public final class ConwayConfigViewModel extends AbstractConfigViewModel<ConwayC
                 cellDisplayModeProperty().property().getValue(),
                 seedProperty().computeSeedAndUpdateLabel(),
                 alivePercent.getValue(),
-                NEIGHBORHOOD_MODE_DEFAULT,
+                neighborhoodMode.getValue(),
                 transitionRulesProperty().getValue()
         );
     }
 
     public InputDoubleProperty alivePercentProperty() {
         return alivePercent;
+    }
+
+    public InputChoiceProperty<NeighborhoodMode> neighborhoodModeProperty() {
+        return neighborhoodMode;
     }
 
     public ConwayRuleProperty ruleProperty() {
@@ -150,7 +169,29 @@ public final class ConwayConfigViewModel extends AbstractConfigViewModel<ConwayC
         return maxNeighborCount;
     }
 
-    private void handleCellShapeChange() {
+    /**
+     * Returns the preset selection of {@link #ruleProperty()} that matches the cell shape and the neighborhood mode.
+     *
+     * @return the observable selection
+     */
+    public ObservableValue<InputChoiceProperty<? extends ConwayRulePreset>> visiblePresetProperty() {
+        return visiblePreset;
+    }
+
+    private InputChoiceProperty<? extends ConwayRulePreset> resolveVisiblePreset() {
+        boolean edgesOnly = neighborhoodMode.isValue(NeighborhoodMode.EDGES_ONLY);
+        return switch (cellShapeProperty().getValue()) {
+            case TRIANGLE -> edgesOnly
+                    ? ruleProperty.presetTriangleEdgesProperty()
+                    : ruleProperty.presetTriangleProperty();
+            case SQUARE -> edgesOnly
+                    ? ruleProperty.presetSquareEdgesProperty()
+                    : ruleProperty.presetSquareProperty();
+            case HEXAGON -> ruleProperty.presetHexagonProperty();
+        };
+    }
+
+    private void handleNeighborhoodChange() {
         // The ignored input is applied again only while the text field still shows it; a change of the checkboxes
         // rewrites the text and thus discards it.
         String ruleText = ruleProperty.stringProperty().get();
@@ -164,7 +205,7 @@ public final class ConwayConfigViewModel extends AbstractConfigViewModel<ConwayC
     private void updateMaxNeighborCount() {
         int maxNeighbors = Math.min(ConwayTransitionRules.MAX_NEIGHBOR_COUNT,
                 CellNeighborhoods.maxNeighborCount(
-                        NEIGHBORHOOD_MODE_DEFAULT,
+                        neighborhoodMode.getValue(),
                         cellShapeProperty().property().getValue()
                 ));
         maxNeighborCount.set(maxNeighbors);
@@ -195,9 +236,9 @@ public final class ConwayConfigViewModel extends AbstractConfigViewModel<ConwayC
     }
 
     private void updateCheckboxesFromRules(ConwayTransitionRules rules) {
-        // Rules with neighbor counts that the cell shape does not allow are ignored like a parsing error, but their
-        // text is kept so that a change to a cell shape that allows the counts applies it again.
-        if (!ConwayConfig.areValidTransitionRules(rules, NEIGHBORHOOD_MODE_DEFAULT,
+        // Rules with neighbor counts that the cell shape and neighborhood mode do not allow are ignored like a parsing
+        // error, but their text is kept so that a change to a selection that allows the counts applies it again.
+        if (!ConwayConfig.areValidTransitionRules(rules, neighborhoodMode.getValue(),
                 cellShapeProperty().property().getValue())) {
             ignoredRuleText = ruleProperty.stringProperty().get();
             return;

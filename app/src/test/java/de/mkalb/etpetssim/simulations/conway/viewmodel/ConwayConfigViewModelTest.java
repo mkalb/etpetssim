@@ -1,6 +1,7 @@
 package de.mkalb.etpetssim.simulations.conway.viewmodel;
 
 import de.mkalb.etpetssim.engine.CellShape;
+import de.mkalb.etpetssim.engine.neighborhood.NeighborhoodMode;
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayRulePresetSquare;
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayTransitionRules;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationState;
@@ -13,8 +14,16 @@ import org.junit.jupiter.params.provider.ValueSource;
 import static de.mkalb.etpetssim.simulations.conway.model.ConwayConstraints.TRANSITION_RULES_DEFAULT;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class ConwayConfigViewModelTest {
+
+    private static ConwayConfigViewModel createViewModel(CellShape cellShape, NeighborhoodMode neighborhoodMode) {
+        ConwayConfigViewModel viewModel = createViewModel(cellShape);
+        viewModel.neighborhoodModeProperty().setValue(neighborhoodMode);
+        return viewModel;
+    }
 
     private static ConwayConfigViewModel createViewModel(CellShape cellShape) {
         ConwayConfigViewModel viewModel = new ConwayConfigViewModel(
@@ -35,6 +44,61 @@ final class ConwayConfigViewModelTest {
         );
     }
 
+    @Test
+    void testCreateConfigUsesSelectedNeighborhoodMode() {
+        ConwayConfigViewModel viewModel = createViewModel(CellShape.TRIANGLE);
+        NeighborhoodMode defaultMode = viewModel.createConfig().neighborhoodMode();
+
+        viewModel.neighborhoodModeProperty().setValue(NeighborhoodMode.EDGES_ONLY);
+        var config = viewModel.createConfig();
+
+        assertAll(
+                () -> assertEquals(NeighborhoodMode.EDGES_AND_VERTICES, defaultMode),
+                () -> assertEquals(NeighborhoodMode.EDGES_ONLY, config.neighborhoodMode()),
+                () -> assertTrue(config.isValid())
+        );
+    }
+
+    @Test
+    void testVisiblePresetProperty() {
+        ConwayConfigViewModel viewModel = createViewModel(CellShape.TRIANGLE);
+        ConwayRuleProperty ruleProperty = viewModel.ruleProperty();
+        var visiblePreset = viewModel.visiblePresetProperty();
+
+        assertSame(ruleProperty.presetTriangleProperty(), visiblePreset.getValue());
+        viewModel.cellShapeProperty().setValue(CellShape.SQUARE);
+        assertSame(ruleProperty.presetSquareProperty(), visiblePreset.getValue());
+        viewModel.cellShapeProperty().setValue(CellShape.HEXAGON);
+        assertSame(ruleProperty.presetHexagonProperty(), visiblePreset.getValue());
+
+        viewModel.neighborhoodModeProperty().setValue(NeighborhoodMode.EDGES_ONLY);
+        assertSame(ruleProperty.presetHexagonProperty(), visiblePreset.getValue());
+        viewModel.cellShapeProperty().setValue(CellShape.SQUARE);
+        assertSame(ruleProperty.presetSquareEdgesProperty(), visiblePreset.getValue());
+        viewModel.cellShapeProperty().setValue(CellShape.TRIANGLE);
+        assertSame(ruleProperty.presetTriangleEdgesProperty(), visiblePreset.getValue());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "23/45, TRIANGLE",
+            "B45/S23, TRIANGLE",
+            "23/56, SQUARE"
+    })
+    void testHandleNeighborhoodChangeAppliesIgnoredInputForNewMode(String input, CellShape cellShape) {
+        ConwayConfigViewModel viewModel = createViewModel(cellShape, NeighborhoodMode.EDGES_ONLY);
+        viewModel.ruleProperty().stringProperty().set(input);
+        ConwayTransitionRules rulesWithEdgesOnly = viewModel.transitionRulesProperty().get();
+
+        viewModel.neighborhoodModeProperty().setValue(NeighborhoodMode.EDGES_AND_VERTICES);
+
+        assertAll(
+                () -> assertEquals(TRANSITION_RULES_DEFAULT, rulesWithEdgesOnly),
+                () -> assertEquals(input, viewModel.ruleProperty().stringProperty().get()),
+                () -> assertEquals(ConwayTransitionRules.parse(input), viewModel.transitionRulesProperty().get())
+        );
+    }
+
     @ParameterizedTest
     @CsvSource({
             "23/78, HEXAGON, SQUARE",
@@ -42,7 +106,7 @@ final class ConwayConfigViewModelTest {
             "23/9, SQUARE, TRIANGLE",
             "9/3, HEXAGON, TRIANGLE"
     })
-    void testHandleCellShapeChangeAppliesIgnoredInput(String input, CellShape cellShape, CellShape newCellShape) {
+    void testHandleNeighborhoodChangeAppliesIgnoredInput(String input, CellShape cellShape, CellShape newCellShape) {
         ConwayConfigViewModel viewModel = createViewModel(cellShape);
         viewModel.ruleProperty().stringProperty().set(input);
 
@@ -55,7 +119,7 @@ final class ConwayConfigViewModelTest {
     }
 
     @Test
-    void testHandleCellShapeChangeKeepsIgnoredInputForCellShapeWithoutCounts() {
+    void testHandleNeighborhoodChangeKeepsIgnoredInputWhenStillNotAllowed() {
         ConwayConfigViewModel viewModel = createViewModel(CellShape.SQUARE);
         viewModel.ruleProperty().stringProperty().set("B378/S238");
         viewModel.ruleProperty().stringProperty().set("23/9");
@@ -71,7 +135,7 @@ final class ConwayConfigViewModelTest {
     }
 
     @Test
-    void testHandleCellShapeChangeIgnoresInputWithParsingError() {
+    void testHandleNeighborhoodChangeIgnoresInputWithParsingError() {
         ConwayConfigViewModel viewModel = createViewModel(CellShape.HEXAGON);
         viewModel.ruleProperty().stringProperty().set("23/78");
         viewModel.ruleProperty().stringProperty().set("23/7x");
@@ -85,7 +149,7 @@ final class ConwayConfigViewModelTest {
     }
 
     @Test
-    void testHandleCellShapeChangeDiscardsIgnoredInputAfterCheckboxChange() {
+    void testHandleNeighborhoodChangeDiscardsIgnoredInputAfterCheckboxChange() {
         ConwayConfigViewModel viewModel = createViewModel(CellShape.HEXAGON);
         viewModel.ruleProperty().stringProperty().set("23/78");
 
@@ -100,12 +164,16 @@ final class ConwayConfigViewModelTest {
 
     @ParameterizedTest
     @CsvSource({
-            "TRIANGLE, 9",
-            "SQUARE,   8",
-            "HEXAGON,  6"
+            "TRIANGLE, EDGES_AND_VERTICES, 9",
+            "SQUARE,   EDGES_AND_VERTICES, 8",
+            "HEXAGON,  EDGES_AND_VERTICES, 6",
+            "TRIANGLE, EDGES_ONLY,         3",
+            "SQUARE,   EDGES_ONLY,         4",
+            "HEXAGON,  EDGES_ONLY,         6"
     })
-    void testUpdateMaxNeighborCount(CellShape cellShape, int expectedMaxNeighborCount) {
-        ConwayConfigViewModel viewModel = createViewModel(cellShape);
+    void testUpdateMaxNeighborCount(CellShape cellShape, NeighborhoodMode neighborhoodMode,
+                                    int expectedMaxNeighborCount) {
+        ConwayConfigViewModel viewModel = createViewModel(cellShape, neighborhoodMode);
 
         assertEquals(expectedMaxNeighborCount, viewModel.maxNeighborCountProperty().get());
     }
@@ -212,6 +280,24 @@ final class ConwayConfigViewModelTest {
         assertAll(
                 () -> assertEquals("23/3", viewModel.ruleProperty().stringProperty().get()),
                 () -> assertEquals(ConwayTransitionRules.parse("23/3"), viewModel.transitionRulesProperty().get())
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "TRIANGLE, 23/3",
+            "SQUARE,   234/34"
+    })
+    void testUpdateRuleTextAfterNeighborhoodModeChange(CellShape cellShape, String expectedRuleString) {
+        ConwayConfigViewModel viewModel = createViewModel(cellShape);
+        viewModel.ruleProperty().stringProperty().set("2345/348");
+
+        viewModel.neighborhoodModeProperty().setValue(NeighborhoodMode.EDGES_ONLY);
+
+        assertAll(
+                () -> assertEquals(expectedRuleString, viewModel.ruleProperty().stringProperty().get()),
+                () -> assertEquals(ConwayTransitionRules.parse(expectedRuleString),
+                        viewModel.transitionRulesProperty().get())
         );
     }
 

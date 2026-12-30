@@ -2,6 +2,7 @@ package de.mkalb.etpetssim.simulations.conway.model;
 
 import de.mkalb.etpetssim.engine.CellShape;
 import de.mkalb.etpetssim.engine.GridOffset;
+import de.mkalb.etpetssim.engine.neighborhood.NeighborhoodMode;
 import de.mkalb.etpetssim.engine.support.GridPattern;
 import de.mkalb.etpetssim.engine.support.GridPatterns;
 import de.mkalb.etpetssim.simulations.conway.model.entity.ConwayEntity;
@@ -19,8 +20,8 @@ import java.util.Map;
  * <p>Each pattern is normalized (top-left at offset (0, 0)) and fully filled with {@link ConwayEntity#ALIVE} and
  * {@link ConwayEntity#DEAD} cells, surrounded by a border of dead cells. The patterns are classic configurations of
  * the categories Still Life, Oscillator, Methuselah, Replicator, Spaceship, and Glider Gun; the catalog order follows
- * these categories. A pattern is available only for square cells and the rules it is intended for: the HighLife rules
- * ({@code 23/36}) for the replicator, Conway's Life rules for all other patterns.
+ * these categories. A pattern is available only for square cells with edge and vertex neighbors and the rules it is
+ * intended for: the HighLife rules ({@code 23/36}) for the replicator, Conway's Life rules for all other patterns.
  */
 @SuppressWarnings("SpellCheckingInspection")
 public final class ConwayPatterns {
@@ -165,27 +166,32 @@ public final class ConwayPatterns {
     /**
      * Returns the registered Conway pattern choices available for the specified configuration.
      *
-     * <p>Availability depends on the configured cell shape and transition rules. Unsupported cell shapes and rule sets
-     * return an empty list.
+     * <p>Availability depends on the configured cell shape, neighborhood mode, and transition rules. Unsupported cell
+     * shapes, neighborhood modes, and rule sets return an empty list.
      *
      * @param config the Conway configuration to test against the pattern availability rules
      * @return the pattern choices available for the specified configuration, in stable catalog order
      */
     public static List<ConwayPatternChoice> availableChoices(ConwayConfig config) {
         return CATALOG_CHOICES.stream()
-                .filter(choice -> choice.isAvailableFor(config.cellShape(), config.transitionRules()))
+                .filter(choice -> choice.isAvailableFor(config.cellShape(), config.neighborhoodMode(),
+                        config.transitionRules()))
                 .toList();
     }
 
     private static boolean isAvailableForClassicSquareRules(CellShape cellShape,
+                                                            NeighborhoodMode neighborhoodMode,
                                                             ConwayTransitionRules transitionRules) {
         return (cellShape == CellShape.SQUARE)
+                && (neighborhoodMode == NeighborhoodMode.EDGES_AND_VERTICES)
                 && CONWAYS_LIFE_TRANSITION_RULES.equals(transitionRules);
     }
 
     private static boolean isAvailableForHighLifeSquareRules(CellShape cellShape,
+                                                             NeighborhoodMode neighborhoodMode,
                                                              ConwayTransitionRules transitionRules) {
         return (cellShape == CellShape.SQUARE)
+                && (neighborhoodMode == NeighborhoodMode.EDGES_AND_VERTICES)
                 && HIGHLIFE_TRANSITION_RULES.equals(transitionRules);
     }
 

@@ -9,6 +9,7 @@ import de.mkalb.etpetssim.engine.model.ReadableGridModel;
 import de.mkalb.etpetssim.engine.model.SparseGridModel;
 import de.mkalb.etpetssim.engine.model.WritableGridModel;
 import de.mkalb.etpetssim.engine.neighborhood.CellNeighborhoods;
+import de.mkalb.etpetssim.engine.neighborhood.NeighborhoodMode;
 import de.mkalb.etpetssim.simulations.conway.model.entity.ConwayEntity;
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayPatternChoice;
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayTransitionRules;
@@ -44,6 +45,16 @@ final class ConwayStepLogicTest {
                                              int gridWidth,
                                              int gridHeight,
                                              ConwayTransitionRules transitionRules) {
+        return createConfig(cellShape, gridEdgeBehavior, gridWidth, gridHeight,
+                ConwayConstraints.NEIGHBORHOOD_MODE_DEFAULT, transitionRules);
+    }
+
+    private static ConwayConfig createConfig(CellShape cellShape,
+                                             GridEdgeBehavior gridEdgeBehavior,
+                                             int gridWidth,
+                                             int gridHeight,
+                                             NeighborhoodMode neighborhoodMode,
+                                             ConwayTransitionRules transitionRules) {
         return new ConwayConfig(
                 cellShape,
                 gridEdgeBehavior,
@@ -53,7 +64,7 @@ final class ConwayStepLogicTest {
                 ConwayConstraints.CELL_DISPLAY_MODE_DEFAULT,
                 1L,
                 0.0d,
-                ConwayConstraints.NEIGHBORHOOD_MODE_DEFAULT,
+                neighborhoodMode,
                 transitionRules
         );
     }
@@ -245,6 +256,29 @@ final class ConwayStepLogicTest {
         assertAll(
                 () -> assertEquals(expectedEntities, actualEntities),
                 () -> assertCellCounts(expectedAliveCells, expectedChangedCells, statistics)
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "TRIANGLE, /1,       3,  6",
+            "TRIANGLE, 0123/1,   4, 10",
+            "SQUARE,   /1,       4,  4",
+            "SQUARE,   01234/1,  5,  9"
+    })
+    void testPerformSynchronousStepGrowsFromSingleCellWithEdgesOnly(CellShape cellShape, String ruleString,
+                                                                    int expectedAliveCellsAfterFirstStep,
+                                                                    int expectedAliveCellsAfterSecondStep) {
+        ConwayConfig config = createConfig(cellShape, GridEdgeBehavior.BLOCK_XY, 16, 16,
+                NeighborhoodMode.EDGES_ONLY, ConwayTransitionRules.parse(ruleString));
+        var statistics = new ConwayStatistics(config.createGridStructure());
+
+        var firstGridModel = performStep(config, createGridModel(config, coordinates(8, 8)), statistics);
+        var secondGridModel = performStep(config, firstGridModel, statistics);
+
+        assertAll(
+                () -> assertEquals(expectedAliveCellsAfterFirstStep, firstGridModel.nonDefaultCoordinates().size()),
+                () -> assertEquals(expectedAliveCellsAfterSecondStep, secondGridModel.nonDefaultCoordinates().size())
         );
     }
 

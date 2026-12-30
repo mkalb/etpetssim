@@ -1,7 +1,6 @@
 package de.mkalb.etpetssim.simulations.conway.view;
 
 import de.mkalb.etpetssim.core.AppLocalization;
-import de.mkalb.etpetssim.engine.CellShape;
 import de.mkalb.etpetssim.simulations.conway.model.ConwayConfig;
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayRulePreset;
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayTransitionRules;
@@ -10,12 +9,14 @@ import de.mkalb.etpetssim.simulations.core.view.AbstractConfigView;
 import de.mkalb.etpetssim.simulations.core.view.SimulationLocalizationKeys;
 import de.mkalb.etpetssim.ui.FXComponentFactory;
 import de.mkalb.etpetssim.ui.FXStyleClasses;
+import de.mkalb.etpetssim.ui.InputChoiceProperty;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.geometry.HPos;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.GridPane;
@@ -31,6 +32,8 @@ public final class ConwayConfigView extends AbstractConfigView<ConwayConfig, Con
     // Initialization
     private static final String CONWAY_CONFIG_ALIVE_PERCENT = "conway.config.alivepercent";
     private static final String CONWAY_CONFIG_ALIVE_PERCENT_HINT = "conway.config.alivepercent.hint";
+    private static final String CONWAY_CONFIG_ALIVE_PERCENT_HINT_SINGLE_CELL =
+            "conway.config.alivepercent.hint.singlecell";
     private static final String CONWAY_CONFIG_ALIVE_PERCENT_TOOLTIP = "conway.config.alivepercent.tooltip";
 
     // Rules
@@ -69,26 +72,13 @@ public final class ConwayConfigView extends AbstractConfigView<ConwayConfig, Con
                 FXStyleClasses.CONFIG_SLIDER
         );
 
-        var squarePresetProperty = viewModel.ruleProperty().presetSquareProperty().property();
-        var trianglePresetProperty = viewModel.ruleProperty().presetTriangleProperty().property();
-        var hexagonPresetProperty = viewModel.ruleProperty().presetHexagonProperty().property();
-        var hintBinding = Bindings.createStringBinding(
-                () -> {
-                    var shape = viewModel.cellShapeProperty().property().getValue();
-                    ConwayRulePreset preset = (switch (shape) {
-                        case SQUARE -> squarePresetProperty;
-                        case TRIANGLE -> trianglePresetProperty;
-                        case HEXAGON -> hexagonPresetProperty;
-                    }).getValue();
-                    if ((preset == null) || (preset.recommendedDensityPercent() < 0)) {
-                        return "";
-                    }
-                    return AppLocalization.getFormattedText(CONWAY_CONFIG_ALIVE_PERCENT_HINT,
-                            AppLocalization.formatPercent(preset.recommendedDensityPercent() / 100.0d),
-                            preset.displayName());
-                },
-                squarePresetProperty, trianglePresetProperty, hexagonPresetProperty,
-                viewModel.cellShapeProperty().property()
+        var hintBinding = Bindings.createStringBinding(this::formatPresetHint,
+                viewModel.visiblePresetProperty(),
+                viewModel.ruleProperty().presetTriangleProperty().property(),
+                viewModel.ruleProperty().presetTriangleEdgesProperty().property(),
+                viewModel.ruleProperty().presetSquareProperty().property(),
+                viewModel.ruleProperty().presetSquareEdgesProperty().property(),
+                viewModel.ruleProperty().presetHexagonProperty().property()
         );
         Label densityHintLabel = FXComponentFactory.createLabel("", ConwayStyleClasses.CONWAY_DENSITY_HINT_LABEL);
         densityHintLabel.textProperty().bind(hintBinding);
@@ -104,15 +94,18 @@ public final class ConwayConfigView extends AbstractConfigView<ConwayConfig, Con
                 seedControl, alivePercentControl, densityHintControl);
 
         // Rules
-        var presetTriangleControl = createRulePresetControl(CellShape.TRIANGLE,
-                viewModel.ruleProperty().presetTriangleProperty(),
-                CONWAY_CONFIG_PRESET_TRIANGLE, CONWAY_CONFIG_PRESET_TRIANGLE_TOOLTIP, this::reapplyPreset);
-        var presetSquareControl = createRulePresetControl(CellShape.SQUARE,
-                viewModel.ruleProperty().presetSquareProperty(),
-                CONWAY_CONFIG_PRESET_SQUARE, CONWAY_CONFIG_PRESET_SQUARE_TOOLTIP, this::reapplyPreset);
-        var presetHexagonControl = createRulePresetControl(CellShape.HEXAGON,
-                viewModel.ruleProperty().presetHexagonProperty(),
-                CONWAY_CONFIG_PRESET_HEXAGON, CONWAY_CONFIG_PRESET_HEXAGON_TOOLTIP, this::reapplyPreset);
+        var neighborhoodModeControl = createNeighborhoodModeControl(viewModel.neighborhoodModeProperty());
+
+        var presetTriangleControl = createPresetControl(viewModel.ruleProperty().presetTriangleProperty(),
+                CONWAY_CONFIG_PRESET_TRIANGLE, CONWAY_CONFIG_PRESET_TRIANGLE_TOOLTIP);
+        var presetTriangleEdgesControl = createPresetControl(viewModel.ruleProperty().presetTriangleEdgesProperty(),
+                CONWAY_CONFIG_PRESET_TRIANGLE, CONWAY_CONFIG_PRESET_TRIANGLE_TOOLTIP);
+        var presetSquareControl = createPresetControl(viewModel.ruleProperty().presetSquareProperty(),
+                CONWAY_CONFIG_PRESET_SQUARE, CONWAY_CONFIG_PRESET_SQUARE_TOOLTIP);
+        var presetSquareEdgesControl = createPresetControl(viewModel.ruleProperty().presetSquareEdgesProperty(),
+                CONWAY_CONFIG_PRESET_SQUARE, CONWAY_CONFIG_PRESET_SQUARE_TOOLTIP);
+        var presetHexagonControl = createPresetControl(viewModel.ruleProperty().presetHexagonProperty(),
+                CONWAY_CONFIG_PRESET_HEXAGON, CONWAY_CONFIG_PRESET_HEXAGON_TOOLTIP);
 
         var inputControl = FXComponentFactory.createLabeledStringTextBox(
                 viewModel.ruleProperty().stringProperty(),
@@ -131,9 +124,33 @@ public final class ConwayConfigView extends AbstractConfigView<ConwayConfig, Con
 
         var rulesPane = createConfigTitledPane(
                 AppLocalization.getText(SimulationLocalizationKeys.CONFIG_TITLE_RULES),
-                presetTriangleControl, presetSquareControl, presetHexagonControl, inputControl, rulesControl);
+                neighborhoodModeControl, presetTriangleControl, presetTriangleEdgesControl, presetSquareControl,
+                presetSquareEdgesControl, presetHexagonControl, inputControl, rulesControl);
 
         return createConfigMainBox(structurePane, layoutPane, initializationPane, rulesPane);
+    }
+
+    private String formatPresetHint() {
+        ConwayRulePreset preset = viewModel.visiblePresetProperty().getValue().getValue();
+        if (preset.startsFromSingleCell()) {
+            return AppLocalization.getText(CONWAY_CONFIG_ALIVE_PERCENT_HINT_SINGLE_CELL);
+        }
+        if (preset.recommendedDensityPercent() < 0) {
+            return "";
+        }
+        return AppLocalization.getFormattedText(CONWAY_CONFIG_ALIVE_PERCENT_HINT,
+                AppLocalization.formatPercent(preset.recommendedDensityPercent() / 100.0d),
+                preset.displayName());
+    }
+
+    private <P extends ConwayRulePreset> FXComponentFactory.LabeledControl<ComboBox<P>> createPresetControl(
+            InputChoiceProperty<P> presetProperty,
+            String labelKey,
+            String tooltipKey) {
+        var visible = Bindings.createBooleanBinding(
+                () -> viewModel.visiblePresetProperty().getValue() == presetProperty,
+                viewModel.visiblePresetProperty());
+        return createRulePresetControl(visible, presetProperty, labelKey, tooltipKey, this::reapplyPreset);
     }
 
     private void reapplyPreset(ConwayRulePreset preset) {

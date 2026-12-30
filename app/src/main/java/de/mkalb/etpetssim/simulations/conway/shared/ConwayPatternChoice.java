@@ -1,28 +1,28 @@
 package de.mkalb.etpetssim.simulations.conway.shared;
 
 import de.mkalb.etpetssim.engine.CellShape;
+import de.mkalb.etpetssim.engine.neighborhood.NeighborhoodMode;
 import de.mkalb.etpetssim.engine.support.GridPattern;
 import de.mkalb.etpetssim.simulations.conway.model.entity.ConwayEntity;
 
-import java.util.function.BiPredicate;
 import java.util.function.Supplier;
 
 /**
  * Pattern choice of Conway's Game of Life that the edit toolbar offers for placement on the grid.
  *
- * <p>The pattern is created on demand by the supplier; the availability rule decides for which cell shape and
- * transition rules the pattern is offered.
+ * <p>The pattern is created on demand by the supplier; the availability rule decides for which cell shape,
+ * neighborhood mode, and transition rules the pattern is offered.
  *
  * @param choiceId         stable identifier of the choice, distinct from {@code labelKey}
  * @param labelKey         localization key for the display text of the pattern
  * @param patternSupplier  supplier of the pattern
- * @param availabilityRule rule that decides whether the pattern is offered for a cell shape and transition rules
+ * @param availabilityRule rule that decides whether the pattern is offered for a configuration
  */
 public record ConwayPatternChoice(
         String choiceId,
         String labelKey,
         Supplier<GridPattern<ConwayEntity>> patternSupplier,
-        BiPredicate<CellShape, ConwayTransitionRules> availabilityRule) {
+        AvailabilityRule availabilityRule) {
 
     /**
      * Creates a pattern choice.
@@ -50,8 +50,30 @@ public record ConwayPatternChoice(
         return patternSupplier.get().normalize();
     }
 
-    public boolean isAvailableFor(CellShape cellShape, ConwayTransitionRules transitionRules) {
-        return availabilityRule.test(cellShape, transitionRules);
+    public boolean isAvailableFor(CellShape cellShape,
+                                  NeighborhoodMode neighborhoodMode,
+                                  ConwayTransitionRules transitionRules) {
+        return availabilityRule.isAvailable(cellShape, neighborhoodMode, transitionRules);
+    }
+
+    /**
+     * Availability rule of a pattern choice of Conway's Game of Life.
+     */
+    @FunctionalInterface
+    public interface AvailabilityRule {
+
+        /**
+         * Checks whether the pattern is offered for the given part of a configuration.
+         *
+         * @param cellShape        the cell shape of the grid
+         * @param neighborhoodMode the neighborhood mode used for transition evaluation
+         * @param transitionRules  the survive/birth rule set
+         * @return {@code true} if the pattern is offered, otherwise {@code false}
+         */
+        boolean isAvailable(CellShape cellShape,
+                            NeighborhoodMode neighborhoodMode,
+                            ConwayTransitionRules transitionRules);
+
     }
 
 }

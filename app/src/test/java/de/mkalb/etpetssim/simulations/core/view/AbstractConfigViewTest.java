@@ -393,28 +393,6 @@ final class AbstractConfigViewTest {
     }
 
     @Test
-    void testBindVisibilityToCellShape() {
-        FXTestSupport.runAndWait(() -> {
-            TestConfigView view = createView(true);
-            Label label = new Label();
-            Region controlRegion = new Region();
-            view.bindVisibilityToCellShape(label, controlRegion, CellShape.HEXAGON);
-            boolean visibleForSquare = label.isVisible() || label.isManaged()
-                    || controlRegion.isVisible() || controlRegion.isManaged();
-
-            view.viewModel.cellShapeProperty().setValue(CellShape.HEXAGON);
-
-            assertAll(
-                    () -> assertFalse(visibleForSquare),
-                    () -> assertTrue(label.isVisible()),
-                    () -> assertTrue(label.isManaged()),
-                    () -> assertTrue(controlRegion.isVisible()),
-                    () -> assertTrue(controlRegion.isManaged())
-            );
-        });
-    }
-
-    @Test
     void testCreateRulePresetControl() {
         FXTestSupport.runAndWait(() -> {
             TestConfigView view = createView(true);
@@ -425,8 +403,8 @@ final class AbstractConfigViewTest {
             var presetControl = view.createRulePresetControl(CellShape.HEXAGON, presetProperty,
                     SimulationLocalizationKeys.CONFIG_SEED, SimulationLocalizationKeys.CONFIG_SEED_TOOLTIP,
                     reappliedPresets::add);
-            boolean visibleForSquare = presetControl.label().isVisible()
-                    || presetControl.controlRegion().isVisible();
+            boolean visibleForSquare = presetControl.label().isVisible() || presetControl.label().isManaged()
+                    || presetControl.controlRegion().isVisible() || presetControl.controlRegion().isManaged();
             view.viewModel.cellShapeProperty().setValue(CellShape.HEXAGON);
             var skin = new ComboBoxListViewSkin<>(presetControl.controlRegion());
             presetControl.controlRegion().setSkin(skin);
@@ -436,7 +414,9 @@ final class AbstractConfigViewTest {
                     () -> assertEquals(List.of("first"), reappliedPresets),
                     () -> assertFalse(visibleForSquare),
                     () -> assertTrue(presetControl.label().isVisible()),
+                    () -> assertTrue(presetControl.label().isManaged()),
                     () -> assertTrue(presetControl.controlRegion().isVisible()),
+                    () -> assertTrue(presetControl.controlRegion().isManaged()),
                     () -> assertEquals(List.of("first", "second"), presetControl.controlRegion().getItems()),
                     () -> assertEquals(AppLocalization.getText(SimulationLocalizationKeys.CONFIG_SEED_TOOLTIP),
                             tooltipText(presetControl))
