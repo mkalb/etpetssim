@@ -54,11 +54,11 @@ An ant and a terrain color can share a cell; the ant is drawn on top of the terr
 ## Interactive editing
 
 - **Remove ant:** removes the ant from the selected cell, if there is one.
-- **Add ant:** adds an ant to the selected cell, only if the cell is unvisited and holds no ant. The cell becomes
-  black, like the start cell of the first ant. Its **Direction** option sets the direction of the new ant: North,
-  East, South, and West for square cells, and North, Northeast, Southeast, South, Southwest, and Northwest for hexagon
-  cells. For triangle cells, the option is hidden and the direction follows from the selected cell: north for a cell
-  pointing down and south for a cell pointing up.
+- **Add ant:** adds an ant to the selected cell, only if the cell holds no ant. An unvisited cell becomes black, like
+  the start cell of the first ant; a visited cell keeps its color. Its **Direction** option sets the direction of the
+  new ant: North, East, South, and West for square cells, and North, Northeast, Southeast, South, Southwest, and
+  Northwest for hexagon cells. For triangle cells, the option is hidden and the direction follows from the selected
+  cell: north for a cell pointing down and south for a cell pointing up.
 
 ## Configuration
 

@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class LangtonUserActionTest {
@@ -65,8 +66,63 @@ final class LangtonUserActionTest {
                 () -> assertInstanceOf(Ant.class, manager.currentGridModel().antModel().getEntity(coordinate)),
                 () -> assertEquals(CompassDirection.W,
                         ((Ant) manager.currentGridModel().antModel().getEntity(coordinate)).direction()),
-                () -> assertEquals(antCellsBefore + 1, manager.statistics().antCells()),
+                () -> assertEquals(TerrainConstant.COLOR_1,
+                        manager.currentGridModel().terrainModel().getEntity(coordinate)),
+                () -> assertEquals(antCellsBefore + 1,manager.statistics().antCells()),
                 () -> assertEquals(visitedCellsBefore + 1, manager.statistics().visitedCells())
+        );
+    }
+
+    @Test
+    void testApplyAddAntKeepsTerrainColorOnVisitedCell() {
+        LangtonSimulationManager manager = new LangtonSimulationManager(createConfig());
+        LangtonUserAction userAction = new LangtonUserAction();
+        GridCoordinate coordinate = new GridCoordinate(0, 0);
+        manager.currentGridModel().terrainModel().setEntity(coordinate, TerrainConstant.COLOR_0);
+        int antCellsBefore = manager.statistics().antCells();
+        int visitedCellsBefore = manager.statistics().visitedCells();
+
+        userAction.apply(
+                manager,
+                new LangtonUserActionContext.AddAnt(CompassDirection.W),
+                createSelectedCell(manager, coordinate));
+
+        assertAll(
+                () -> assertEquals(CompassDirection.W,
+                        assertInstanceOf(Ant.class, manager.currentGridModel().antModel().getEntity(coordinate))
+                                .direction()),
+                () -> assertEquals(TerrainConstant.COLOR_0,
+                        manager.currentGridModel().terrainModel().getEntity(coordinate)),
+                () -> assertEquals(antCellsBefore + 1, manager.statistics().antCells()),
+                () -> assertEquals(visitedCellsBefore, manager.statistics().visitedCells())
+        );
+    }
+
+    @Test
+    void testApplyAddAntOnCellWithAntDoesNothing() {
+        LangtonSimulationManager manager = new LangtonSimulationManager(createConfig());
+        LangtonUserAction userAction = new LangtonUserAction();
+        GridCoordinate coordinate = manager.currentGridModel()
+                .antModel()
+                .filteredCoordinates(LangtonEntity::isAgent)
+                .stream()
+                .findFirst()
+                .orElseThrow();
+        LangtonEntity antBefore = manager.currentGridModel().antModel().getEntity(coordinate);
+        TerrainConstant terrainBefore = manager.currentGridModel().terrainModel().getEntity(coordinate);
+        int antCellsBefore = manager.statistics().antCells();
+        int visitedCellsBefore = manager.statistics().visitedCells();
+
+        userAction.apply(
+                manager,
+                new LangtonUserActionContext.AddAnt(CompassDirection.W),
+                createSelectedCell(manager, coordinate));
+
+        assertAll(
+                () -> assertSame(antBefore, manager.currentGridModel().antModel().getEntity(coordinate)),
+                () -> assertEquals(terrainBefore, manager.currentGridModel().terrainModel().getEntity(coordinate)),
+                () -> assertEquals(antCellsBefore, manager.statistics().antCells()),
+                () -> assertEquals(visitedCellsBefore, manager.statistics().visitedCells())
         );
     }
 

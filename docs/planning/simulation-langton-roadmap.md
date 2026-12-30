@@ -94,7 +94,7 @@ From #51 and #73.
 
 From #195.
 
-- Add ants to visited cells, which keep their color: #292.
+- Add ants to visited cells, which keep their color: done in #292.
 - Set the color of a cell, e.g., to disturb a highway with a single cell. Ground patterns for the initialization belong
   to `engine-initial-distributions.md`.
 

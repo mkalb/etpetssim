@@ -43,8 +43,7 @@ public final class LangtonUserAction
                 }
             }
             case LangtonUserActionContext.AddAnt addAnt -> {
-                var terrainEntity = model.terrainModel().getEntity(coordinate);
-                if (!terrainEntity.isUnvisited() || antEntity.isAgent()) {
+                if (antEntity.isAgent()) {
                     return;
                 }
                 var direction = addAnt.direction();
@@ -53,9 +52,11 @@ public final class LangtonUserAction
                 }
                 Ant ant = new Ant(direction);
                 model.antModel().setEntity(coordinate, ant);
-                model.terrainModel().setEntity(coordinate, TerrainConstant.COLOR_1);
                 statistics.adjustAntCells(1);
-                statistics.adjustVisitedCells(1);
+                if (model.terrainModel().getEntity(coordinate).isUnvisited()) {
+                    model.terrainModel().setEntity(coordinate, TerrainConstant.COLOR_1);
+                    statistics.adjustVisitedCells(1);
+                }
             }
         }
     }
