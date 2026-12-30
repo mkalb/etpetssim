@@ -4,7 +4,7 @@
 
 **Related issues:** #70 (ET Pets review, done), #124 (configuration presets), #123 (polygon shapes for entities), #122
 (connected-area display mode), #197 (following the selected agent), #240 (insects as a rare but rich food source), #289
-(polygon shapes of ET Pets)
+(polygon shapes of ET Pets), #291 (children and bites of the selected pet)
 
 ## Goal
 
@@ -169,7 +169,7 @@ Open points:
 
 ### 6. Following a pet
 
-- Statistics of the followed pet, such as the number of children and the consumed resources.
+- Statistics of the followed pet: the number of children, plant bites, and insect bites in the observation view (#291).
 - More details for the selected cell in the observation view, beyond N1.
 - F7 More metrics: births, resources, average energy, and trait averages; Topic 3 of `ui-statistics-ideas.md`.
 - Lineage visualization and analytics; may build on the statistics history (`ui-statistics-ideas.md`).
