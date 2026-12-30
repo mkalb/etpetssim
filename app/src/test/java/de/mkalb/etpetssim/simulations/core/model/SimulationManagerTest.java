@@ -529,7 +529,7 @@ final class SimulationManagerTest {
         }
 
         assertAll(
-                () -> assertEquals(3077,
+                () -> assertEquals(3114,
                         batch.statisticsExtrema().minimumValues().get(SugarStatistics.KEY_TOTAL_SUGAR).value(),
                         "batch: minTotalSugar"),
                 () -> assertEquals(4715,
@@ -539,7 +539,7 @@ final class SimulationManagerTest {
                         batch.statisticsExtrema().minimumValues()
                                 .get(SugarStatistics.KEY_AGENT_ENERGY_GINI_PERCENT).value(),
                         "batch: minAgentEnergyGiniPercent"),
-                () -> assertEquals(55,
+                () -> assertEquals(49,
                         batch.statisticsExtrema().maximumValues()
                                 .get(SugarStatistics.KEY_AGENT_ENERGY_GINI_PERCENT).value(),
                         "batch: maxAgentEnergyGiniPercent"),
@@ -547,9 +547,9 @@ final class SimulationManagerTest {
                         batch.statisticsExtrema().maximumValues().get(SugarStatistics.KEY_AGENT_CELLS).value(),
                         "batch: maxAgentCells"),
                 () -> assertEquals(250, batch.statistics().agentCells(), "batch: agentCells"),
-                () -> assertEquals(238, batch.statistics().cumulativeStarvationDeathCount(),
+                () -> assertEquals(251, batch.statistics().cumulativeStarvationDeathCount(),
                         "batch: cumulativeStarvationDeathCount"),
-                () -> assertEquals(201, batch.statistics().cumulativeAgeDeathCount(),
+                () -> assertEquals(248, batch.statistics().cumulativeAgeDeathCount(),
                         "batch: cumulativeAgeDeathCount"),
                 () -> assertEquals(batch.statistics().toString(), singleStep.statistics().toString(),
                         "singleStep: statistics"),

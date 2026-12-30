@@ -47,6 +47,18 @@ final class SugarSimulationManagerTest {
                 .toList();
     }
 
+    private static List<String> describeAgentsWithoutAge(SugarSimulationManager manager) {
+        return manager.currentGridModel().agentModel().nonDefaultCells().stream()
+                .map(cell -> describeAgentWithoutAge(cell.coordinate(), (Agent) cell.entity()))
+                .sorted()
+                .toList();
+    }
+
+    private static String describeAgentWithoutAge(GridCoordinate coordinate, Agent agent) {
+        return coordinate.toDisplayString() + "=" + List.of(agent.visionRange(), agent.metabolismRate(),
+                agent.maxAge(), agent.currentEnergy());
+    }
+
     private static List<String> describeCells(SugarSimulationManager manager) {
         var model = manager.currentGridModel();
         return Stream.concat(model.resourceModel().nonDefaultCells().stream(),
@@ -74,11 +86,32 @@ final class SugarSimulationManagerTest {
                 () -> assertEquals(Math.round(SugarConstraints.AGENT_PERCENT_DEFAULT * manager.structure().cellCount()),
                         agents.size()),
                 () -> assertTrue(agents.stream().allMatch(agent -> hasAttributesWithinRanges(agent, config))),
-                () -> assertTrue(agents.stream().allMatch(agent -> agent.stepIndexOfSpawn() == -1)),
                 () -> assertEquals(model.resourceModel().countEntities(SugarEntity::isNotEmpty),
                         statistics.resourceCells()),
                 () -> assertEquals(agents.size(), statistics.agentCells()),
                 () -> assertEquals(0, statistics.stepCount())
+        );
+    }
+
+    @Test
+    void testConstructorDrawsStartAgesWithReplacement() {
+        List<Agent> agents = agents(createManager(v -> v.deathMode = SugarDeathMode.REPLACEMENT));
+
+        assertAll(
+                () -> assertTrue(agents.stream().allMatch(agent ->
+                        (agent.ageAtStepCount(0) >= 0) && (agent.ageAtStepCount(0) < agent.maxAge()))),
+                () -> assertTrue(agents.stream().mapToInt(agent -> agent.ageAtStepCount(0)).distinct().count() > 1)
+        );
+    }
+
+    @Test
+    void testConstructorIgnoresStartAgesWithPermadeath() {
+        SugarSimulationManager permadeath = createManager(v -> v.deathMode = SugarDeathMode.PERMADEATH);
+        SugarSimulationManager replacement = createManager(v -> v.deathMode = SugarDeathMode.REPLACEMENT);
+
+        assertAll(
+                () -> assertTrue(agents(permadeath).stream().allMatch(agent -> agent.ageAtStepCount(0) == 0)),
+                () -> assertEquals(describeAgentsWithoutAge(replacement), describeAgentsWithoutAge(permadeath))
         );
     }
 

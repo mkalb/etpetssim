@@ -26,6 +26,11 @@ Deliberate deviations from the reference:
 - The replacement of dead agents is an option (death mode). With "Permadeath", agents do not die of old age, only by
   starvation, so that the carrying capacity appears as in the NetLogo model Sugarscape 2 Constant Growback.
 
+With "Replacement", each initial agent starts with a random age from 0 to its own maximum age minus 1, so that deaths by
+old age are spread from the start. With a common start age of 0, the initial agents would die of old age in waves that
+come only from the start, not from the rules. Replacement agents start with age 0, and with "Permadeath", all agents
+start with age 0.
+
 ## References
 
 - Epstein, J. M. and Axtell, R. (1996): *Growing Artificial Societies: Social Science from the Bottom Up*. Brookings

@@ -3,7 +3,7 @@
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
 **Related issues:** #75 (Sugarscape review, done), #155 (performance and stability in the running application), #282
-(round sugar hills, done), #295 (random initial age)
+(round sugar hills, done), #295 (random initial age, done)
 
 ## Goal
 
@@ -13,14 +13,14 @@ dead agents, the landscape decides which agents survive.
 
 ## Current state
 
-State after #282. The knowledge file `docs/development/simulation-docs/sugar.md` describes the rules, the deliberate
+State after #295. The knowledge file `docs/development/simulation-docs/sugar.md` describes the rules, the deliberate
 deviations from the reference, and the references.
 
 - Rules: G (growback), M (movement), and R (replacement), applied in this order in each step; the agents move in
   random order. Each agent has its own vision, metabolism, maximum age, and initial energy, drawn from configurable
   ranges.
 - Death mode: "Replacement" (rule R) or "Permadeath" (no aging, death only by starvation; the population shrinks to
-  the carrying capacity).
+  the carrying capacity). With "Replacement", the initial agents start with a random age (#295).
 - Landscape: up to 5 sugar peaks with bands of falling capacity (band width and maximum capacity configurable). The
   distance to a peak is the Euclidean distance between the cell centers, without wrapping, so the hills are round on
   square and hexagon cells (#282).
@@ -76,7 +76,7 @@ Open points:
 
 From #195.
 
-- Random initial age with "Replacement", so that the initial agents do not die of old age in waves: #295.
+- Random initial age with "Replacement", so that the initial agents do not die of old age in waves: done in #295.
 - Start area: today, the initial agents are always placed uniformly at random on the whole grid. A start in a corner or
   in a block would show how the agents migrate to the sugar and spread over the landscape.
 
