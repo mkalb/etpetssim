@@ -25,7 +25,11 @@ the adjacent cells of the opposite side; these repeated cells cannot be selected
 ## Rules and mechanics
 
 - At the start, the whole grid is water; fish and sharks are placed on random cells in the configured shares. Each
-  creature starts with a random age up to its maximum age, and each shark starts with the birth energy.
+  creature starts with a random age below its maximum age, and each shark with a random energy around the birth energy.
+- The initial creatures start as if the simulation had already been running: those that are old enough count as having
+  reproduced before, so some of them have to wait before their next offspring. These earlier offspring were never on
+  the grid, so every creature starts with 0 offspring. This varied start spreads the first births and the first deaths
+  by starvation over several steps; otherwise, they would come in waves caused only by the start, not by the rules.
 - In every step, all fish and sharks act one after another, row by row from the top left. A creature only looks at
   its neighboring cells; at blocked edges, there are no neighbors beyond the edge.
 - A fish swims to a random neighboring water cell; if there is none, it stays where it is.

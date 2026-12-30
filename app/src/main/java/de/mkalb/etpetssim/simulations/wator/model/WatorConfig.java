@@ -55,7 +55,7 @@ import static de.mkalb.etpetssim.simulations.wator.model.WatorConstraints.SHARK_
  * @param fishMinReproductionAge       the minimum fish age for reproduction
  * @param fishMinReproductionInterval  the minimum number of steps between fish reproductions
  * @param sharkMaxAge                  the maximum shark age
- * @param sharkBirthEnergy             the initial shark energy
+ * @param sharkBirthEnergy             the energy of a newborn shark
  * @param sharkEnergyLossPerStep       the shark energy loss per step
  * @param sharkEnergyGainPerFish       the shark energy gained by eating one fish
  * @param sharkMinReproductionAge      the minimum shark age for reproduction

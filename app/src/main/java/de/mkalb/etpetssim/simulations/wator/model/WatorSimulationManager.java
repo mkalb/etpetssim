@@ -11,6 +11,7 @@ import de.mkalb.etpetssim.engine.support.AgentOrderingStrategies;
 import de.mkalb.etpetssim.engine.support.GridInitializers;
 import de.mkalb.etpetssim.simulations.core.model.AbstractSimulationManager;
 import de.mkalb.etpetssim.simulations.core.model.SimulationInitializationCancellation;
+import de.mkalb.etpetssim.simulations.wator.model.entity.CreatureBase;
 import de.mkalb.etpetssim.simulations.wator.model.entity.CreatureFactory;
 import de.mkalb.etpetssim.simulations.wator.model.entity.Fish;
 import de.mkalb.etpetssim.simulations.wator.model.entity.Shark;
@@ -58,6 +59,23 @@ public final class WatorSimulationManager
         cancellation.checkCanceled();
         initializeStatistics(model);
         recordInitialStatisticsSample();
+    }
+
+    /**
+     * Sets the last reproduction of an initial creature as if it had reproduced at its minimum reproduction age and
+     * then after every reproduction interval. A creature below the minimum reproduction age has not reproduced yet.
+     *
+     * @param creature                the initial creature, born before the first step
+     * @param minReproductionAge      the minimum reproduction age of its species
+     * @param minReproductionInterval the minimum number of steps between two reproductions of its species
+     */
+    private static void initializeLastReproduction(CreatureBase creature, int minReproductionAge,
+                                                   int minReproductionInterval) {
+        int startAge = creature.ageAtStepCount(0);
+        if (startAge >= minReproductionAge) {
+            int stepsSinceLastReproduction = (startAge - minReproductionAge) % minReproductionInterval;
+            creature.setStepIndexOfLastReproduction(-1 - stepsSinceLastReproduction);
+        }
     }
 
     @Override
@@ -122,12 +140,19 @@ public final class WatorSimulationManager
     private Fish createInitialFish(Random random) {
         // The initial creatures are born before the first step, so that they start with a random age.
         int stepIndexOfBirth = -1 - random.nextInt(config().fishMaxAge());
-        return createFish(stepIndexOfBirth);
+        Fish fish = createFish(stepIndexOfBirth);
+        initializeLastReproduction(fish, config().fishMinReproductionAge(), config().fishMinReproductionInterval());
+        return fish;
     }
 
     private Shark createInitialShark(Random random) {
         int stepIndexOfBirth = -1 - random.nextInt(config().sharkMaxAge());
-        return createShark(stepIndexOfBirth);
+        // The random energy from 1 to 2 * birth energy - 1 spreads the first deaths by starvation; its mean is the
+        // birth energy.
+        int energy = 1 + random.nextInt((2 * config().sharkBirthEnergy()) - 1);
+        Shark shark = creatureFactory.createShark(stepIndexOfBirth, energy);
+        initializeLastReproduction(shark, config().sharkMinReproductionAge(), config().sharkMinReproductionInterval());
+        return shark;
     }
 
     private void initializeStatistics(ReadableGridModel<WatorEntity> model) {

@@ -13,8 +13,8 @@ public final class CreatureFactory {
         return fish;
     }
 
-    public Shark createShark(int stepIndexOfBirth, int birthEnergy) {
-        Shark shark = new Shark(sequence, stepIndexOfBirth, birthEnergy);
+    public Shark createShark(int stepIndexOfBirth, int initialEnergy) {
+        Shark shark = new Shark(sequence, stepIndexOfBirth, initialEnergy);
         sequence++;
         return shark;
     }

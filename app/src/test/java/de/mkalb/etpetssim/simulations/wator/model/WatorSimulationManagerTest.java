@@ -3,12 +3,14 @@ package de.mkalb.etpetssim.simulations.wator.model;
 import de.mkalb.etpetssim.engine.CellShape;
 import de.mkalb.etpetssim.engine.model.GridCell;
 import de.mkalb.etpetssim.simulations.wator.model.entity.CreatureBase;
+import de.mkalb.etpetssim.simulations.wator.model.entity.Shark;
 import de.mkalb.etpetssim.simulations.wator.model.entity.WatorEntity;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -52,6 +54,20 @@ final class WatorSimulationManagerTest {
         });
     }
 
+    private static OptionalInt simulateLastReproduction(int startAge, int minAge, int minInterval) {
+        OptionalInt lastReproduction = OptionalInt.empty();
+        for (int age = minAge; age <= startAge; age += minInterval) {
+            lastReproduction = OptionalInt.of(age - startAge - 1);
+        }
+        return lastReproduction;
+    }
+
+    private static void assertLastReproductions(List<CreatureBase> creatures, int minAge, int minInterval) {
+        assertAll(creatures.stream().map(creature -> () ->
+                assertEquals(simulateLastReproduction(creature.ageAtStepCount(0), minAge, minInterval),
+                        creature.stepIndexOfLastReproduction(), creature::toString)));
+    }
+
     @Test
     void testConstructor() {
         WatorSimulationManager manager = createManager(_ -> {
@@ -77,6 +93,36 @@ final class WatorSimulationManagerTest {
                                 && (creature.stepIndexOfBirth() >= -WatorConstraints.SHARK_MAX_AGE_DEFAULT))),
                 () -> assertTrue(Stream.concat(fish.stream(), sharks.stream())
                         .allMatch(creature -> creature.reproductionCount() == 0))
+        );
+    }
+
+    @Test
+    void testConstructorDrawsSharkEnergies() {
+        List<Integer> energies = creatures(createManager(_ -> {
+        }), WatorEntity::isShark).stream()
+                .map(creature -> ((Shark) creature).currentEnergy())
+                .toList();
+
+        assertAll(
+                () -> assertTrue(energies.stream().allMatch(energy ->
+                        (energy >= 1) && (energy <= ((2 * WatorConstraints.SHARK_BIRTH_ENERGY_DEFAULT) - 1)))),
+                () -> assertTrue(energies.stream().distinct().count() > 1)
+        );
+    }
+
+    @Test
+    void testConstructorDerivesLastReproductionFromStartAge() {
+        int sharkMinReproductionInterval = WatorConstraints.FISH_MIN_REPRODUCTION_INTERVAL_DEFAULT + 4;
+        WatorSimulationManager manager = createManager(v ->
+                v.sharkMinReproductionInterval = sharkMinReproductionInterval);
+
+        assertAll(
+                () -> assertLastReproductions(creatures(manager, WatorEntity::isFish),
+                        WatorConstraints.FISH_MIN_REPRODUCTION_AGE_DEFAULT,
+                        WatorConstraints.FISH_MIN_REPRODUCTION_INTERVAL_DEFAULT),
+                () -> assertLastReproductions(creatures(manager, WatorEntity::isShark),
+                        WatorConstraints.SHARK_MIN_REPRODUCTION_AGE_DEFAULT,
+                        sharkMinReproductionInterval)
         );
     }
 
@@ -120,6 +166,7 @@ final class WatorSimulationManagerTest {
 
         CellShape cellShape = WatorConstraints.CELL_SHAPE_DEFAULT;
         long seed = 1L;
+        int sharkMinReproductionInterval = WatorConstraints.SHARK_MIN_REPRODUCTION_INTERVAL_DEFAULT;
 
         WatorConfig toConfig() {
             return new WatorConfig(cellShape, WatorConstraints.GRID_EDGE_BEHAVIOR_DEFAULT,
@@ -133,7 +180,7 @@ final class WatorSimulationManagerTest {
                     WatorConstraints.SHARK_ENERGY_GAIN_PER_FISH_DEFAULT,
                     WatorConstraints.SHARK_MIN_REPRODUCTION_AGE_DEFAULT,
                     WatorConstraints.SHARK_MIN_REPRODUCTION_ENERGY_DEFAULT,
-                    WatorConstraints.SHARK_MIN_REPRODUCTION_INTERVAL_DEFAULT);
+                    sharkMinReproductionInterval);
         }
 
     }
