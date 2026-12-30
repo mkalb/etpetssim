@@ -1,8 +1,7 @@
 ---
 name: per-simulation-docs
-description: 'Generate or refresh the user-facing Markdown page for one named simulation in docs/simulations from its Java implementation and en_US localization bundle. By default it updates an existing page in place; the optional second argument "regenerate" rewrites the page from scratch without reading the existing simulation docs. Invoke explicitly to document a specific simulation, such as Wa-Tor, Conway, Forest-fire, Langton, Sugarscape, Snake, Extraterrestrial pets, Rebounding, or the Simulation lab.'
+description: 'Generate or refresh the user-facing Markdown page for one named simulation in docs/simulations from its Java implementation and en_US localization bundle. By default it updates an existing page in place; the optional second argument "regenerate" rewrites the page from scratch without reading the existing simulation docs. Covers Wa-Tor, Conway, Forest-fire, Langton, Sugarscape, Snake, Extraterrestrial pets, Rebounding, and the Simulation lab. Agents use it only when the maintainer asks for it or when a task or an issue requires a change to a simulation document, and use "regenerate" only on an explicit instruction by the maintainer or an issue.'
 argument-hint: "<simulation-name> [regenerate]"
-disable-model-invocation: true
 context: fork
 effort: high
 background: false

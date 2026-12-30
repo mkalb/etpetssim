@@ -48,6 +48,10 @@ Keep the cross-cutting files in sync, for example:
 | Localization keys                                       | All `messages_*.properties` files (see `i18n.md`)                                               |
 | Factory wiring                                          | `simulations/core/SimulationFactory.java`, `SimulationFactoryTest.java`                         |
 
+Update `docs/simulations/<package>.md` with the update mode of the `per-simulation-docs` skill, not by hand. If the
+skill does not cover a required change, propose the manual edit to the maintainer. New content in `lab.md` is written by
+hand; the skill only checks and corrects its facts.
+
 Add an entry for each new simulation to the `ScreenshotRunner` in the test sources (`docs/development/screenshots.md`).
 After a fundamental change to a simulation (e.g., to its configuration or its display), check its entries and update
 them if needed.
