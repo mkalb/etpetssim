@@ -27,8 +27,13 @@ cells of the opposite side; these repeated cells cannot be selected.
 - In each step, the snakes act one after another in the order in which they were created; a snake can move only to a
   neighboring ground or food cell within the grid, while walls and the bodies and heads of all snakes block it.
 - A snake's strategy rates the possible moves: depending on the strategy, it favors ground or food, keeping its
-  direction or making only a small turn, vertical or horizontal moves, and cells next to or away from its own body;
+  direction or making only a small turn, vertical or sideways moves, and cells next to or away from its own body;
   among equally rated moves it chooses at random.
+- The name of a strategy says what it prefers. A "food hunter" favors food, and a "food avoider" enters a food cell only
+  when no ground cell is free; if the name mentions neither, food has little influence. "Straight" favors keeping the
+  direction, "vertical" favors moves straight up or down, "sideways" favors all other directions, and "roaming" treats
+  moving straight on and small turns alike. "Coiled" snakes stay close to their own body, and "spread out" snakes keep
+  away from it.
 - When a snake moves, its former head cell becomes a body segment and the last segment is freed, unless the snake
   still has growth left, in which case it becomes one segment longer.
 - Eating food gives the snake more growth and points, with a bonus that rises with the snake's length; the eaten food
@@ -66,8 +71,8 @@ that you can tell the whole snake apart from adjacent snakes.
 - **Remove food:** turns the selected food back into ground.
 - **Remove snake:** removes the whole snake, living or dead, whose head or segment is on the selected cell.
 - **Add snake:** places a new snake as a bare head on the selected cell, only on ground cells; it starts with the
-  configured initial growth. The **Strategy** option offers all predefined movement strategies, each a combination of
-  the preferences described under "Rules and mechanics".
+  configured initial growth. The **Strategy** option offers all predefined movement strategies; "Rules and mechanics"
+  explains their names.
 
 ## Configuration
 

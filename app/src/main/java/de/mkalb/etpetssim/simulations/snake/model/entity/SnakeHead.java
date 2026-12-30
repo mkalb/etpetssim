@@ -160,7 +160,7 @@ public final class SnakeHead implements SnakeEntity {
                 (pendingGrowth > 0) ? (snakeSegments.size() + "+" + pendingGrowth)
                         : String.valueOf(snakeSegments.size()),
                 points,
-                strategy.displayName());
+                strategy.code());
     }
 
     @Override
@@ -179,7 +179,7 @@ public final class SnakeHead implements SnakeEntity {
 
         return "SnakeHead{" +
                 "id=" + id +
-                ", strategy=" + strategy.displayName() +
+                ", strategy=" + strategy.code() +
                 ", stepIndexOfSpawn=" + stepIndexOfSpawn +
                 ", direction=" + direction +
                 ", dead=" + dead +

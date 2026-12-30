@@ -3,8 +3,8 @@
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
 **Related issues:** #76 (Snake review, done), #155 (performance and stability in the running application), #266 (shape
-of the snake head), #274 (larger snake head and border of the segments), #293 (clear names for the move strategies),
-#294 (outline of the whole snake, done)
+of the snake head), #274 (larger snake head and border of the segments), #293 (clear names for the move strategies,
+done), #294 (outline of the whole snake, done)
 
 ## Goal
 
@@ -76,7 +76,7 @@ Open points:
 
 From the maintainer during the roadmap update, and from #195.
 
-- Clear names for the strategies instead of codes of abbreviations: #293.
+- Clear names for the strategies instead of codes of abbreviations: done in #293.
 - Clearly better and different strategies: the 15 strategies are variants of one scoring of the neighbors of the head
   and differ only in their weights, so they behave similarly. Add strategies that follow other approaches and survive
   and score clearly better; topic 6 lists examples.

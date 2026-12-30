@@ -16,12 +16,20 @@ public sealed interface SnakeMoveStrategy permits AnonymousMoveStrategy, NamedMo
     Optional<MoveDecision> decideMove(MoveContext context);
 
     /**
-     * Returns the display name of this strategy.
+     * Returns the code of this strategy.
      *
-     * <p>The name is a technical identifier of abbreviations (see {@link SnakeMoveStrategies}) and is not localized.
+     * <p>The code is a technical identifier of abbreviations (see {@link SnakeMoveStrategies}) and is not shown in the
+     * user interface.
      *
-     * @return strategy display name
+     * @return strategy code
      */
-    String displayName();
+    String code();
+
+    /**
+     * Returns the localization key of the name that the user interface shows for this strategy.
+     *
+     * @return localization key of the strategy name
+     */
+    String labelKey();
 
 }

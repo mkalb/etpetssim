@@ -21,6 +21,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.LongStream;
 
+import static de.mkalb.etpetssim.testsupport.LocalizationTestSupport.assertKeysInAllBundles;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -51,10 +52,10 @@ final class SnakeMoveStrategiesTest {
     );
     private static final GridStructure STRUCTURE = CONFIG.createGridStructure();
 
-    private static SnakeMoveStrategy strategy(String displayName) {
+    private static SnakeMoveStrategy strategy(String code) {
         return SnakeMoveStrategies.strategies()
                 .stream()
-                .filter(strategy -> strategy.displayName().equals(displayName))
+                .filter(strategy -> strategy.code().equals(code))
                 .findFirst()
                 .orElseThrow();
     }
@@ -89,16 +90,16 @@ final class SnakeMoveStrategiesTest {
                 new Random(seed));
     }
 
-    private static MoveDecision decideMove(String displayName,
+    private static MoveDecision decideMove(String code,
                                            List<CompassDirection> groundDirections,
                                            List<CompassDirection> foodDirections) {
-        SnakeMoveStrategy strategy = strategy(displayName);
+        SnakeMoveStrategy strategy = strategy(code);
         return strategy.decideMove(createContext(createSnakeHead(strategy), groundDirections, foodDirections, 1L))
                 .orElseThrow();
     }
 
-    private static MoveDecision decideMoveHeadingNorthWithTwoSegments(String displayName) {
-        SnakeMoveStrategy strategy = strategy(displayName);
+    private static MoveDecision decideMoveHeadingNorthWithTwoSegments(String code) {
+        SnakeMoveStrategy strategy = strategy(code);
         SnakeHead snakeHead = createSnakeHead(strategy);
         snakeHead.move(new GridCoordinate(6, 6), CompassDirection.W, 0, 0);
         snakeHead.move(new GridCoordinate(5, 6), CompassDirection.N, 0, 0);
@@ -114,7 +115,8 @@ final class SnakeMoveStrategiesTest {
         assertAll(
                 () -> assertEquals(List.of("M", "V M", "H M", "G", "G M", "F", "F M", "F V C+", "F H C+", "F V C-",
                                 "F H C-", "F V M", "F H M", "F M C+", "F M C-"),
-                        strategies.stream().map(SnakeMoveStrategy::displayName).toList()),
+                        strategies.stream().map(SnakeMoveStrategy::code).toList()),
+                () -> assertKeysInAllBundles(strategies.stream().map(SnakeMoveStrategy::labelKey).toList()),
                 () -> assertSame(strategies, SnakeMoveStrategies.strategies()),
                 () -> assertThrows(UnsupportedOperationException.class, () -> strategies.add(strategies.getFirst()))
         );

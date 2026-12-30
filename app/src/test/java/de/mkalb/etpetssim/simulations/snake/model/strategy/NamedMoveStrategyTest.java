@@ -19,7 +19,7 @@ final class NamedMoveStrategyTest {
         Optional<MoveDecision> decision = Optional.of(
                 new TestMoveDecision(new GridCoordinate(1, 2), CompassDirection.N, false));
         AtomicInteger invocationCount = new AtomicInteger();
-        NamedMoveStrategy strategy = new NamedMoveStrategy("Test", _ -> {
+        NamedMoveStrategy strategy = new NamedMoveStrategy("Test", "test.label", _ -> {
             invocationCount.incrementAndGet();
             return decision;
         });

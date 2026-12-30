@@ -64,7 +64,8 @@ final class SnakeObservationViewTest {
             snakeHead.move(COORDINATE, CompassDirection.E, 0, 1_500);
 
             assertAll(
-                    () -> assertEquals(Optional.of("Head\nSnake ID: #3\nStrategy: " + strategy.displayName()
+                    () -> assertEquals(Optional.of("Head\nSnake ID: #3\nStrategy: "
+                                    + AppLocalization.getText(strategy.labelKey())
                                     + "\nSegment count: 1\nPoints: 1,500"),
                             view.formatCellTooltip(new GridCell<>(COORDINATE, snakeHead))),
                     () -> assertEquals(Optional.empty(),
