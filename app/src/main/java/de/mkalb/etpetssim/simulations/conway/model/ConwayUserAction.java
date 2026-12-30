@@ -36,7 +36,8 @@ public final class ConwayUserAction
                     return;
                 }
                 ConwayConfig config = manager.config();
-                if (!placePattern.patternChoice().isAvailableFor(config.cellShape(), config.transitionRules())) {
+                if (!placePattern.patternChoice().isAvailableFor(config.cellShape(), config.neighborhoodMode(),
+                        config.transitionRules())) {
                     return;
                 }
                 applyPattern(model, statistics, selectedCell.coordinate(), placePattern.patternChoice().pattern());

@@ -2,7 +2,9 @@ package de.mkalb.etpetssim.simulations.conway.viewmodel;
 
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayRulePresetHexagon;
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayRulePresetSquare;
+import de.mkalb.etpetssim.simulations.conway.shared.ConwayRulePresetSquareEdges;
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayRulePresetTriangle;
+import de.mkalb.etpetssim.simulations.conway.shared.ConwayRulePresetTriangleEdges;
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayTransitionRules;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -32,8 +34,12 @@ final class ConwayRulePropertyTest {
                 () -> assertEquals("", ruleProperty.labelProperty().get()),
                 () -> assertEquals(ConwayRulePresetTriangle.EMPTY,
                         ruleProperty.presetTriangleProperty().property().getValue()),
+                () -> assertEquals(ConwayRulePresetTriangleEdges.EMPTY,
+                        ruleProperty.presetTriangleEdgesProperty().property().getValue()),
                 () -> assertEquals(ConwayRulePresetSquare.EMPTY,
                         ruleProperty.presetSquareProperty().property().getValue()),
+                () -> assertEquals(ConwayRulePresetSquareEdges.EMPTY,
+                        ruleProperty.presetSquareEdgesProperty().property().getValue()),
                 () -> assertEquals(ConwayRulePresetHexagon.EMPTY,
                         ruleProperty.presetHexagonProperty().property().getValue())
         );
@@ -88,15 +94,23 @@ final class ConwayRulePropertyTest {
         String hexagonRuleString = ruleProperty.stringProperty().get();
         ruleProperty.presetTriangleProperty().property().setValue(ConwayRulePresetTriangle.TRI_25_3);
         String triangleRuleString = ruleProperty.stringProperty().get();
+        ruleProperty.presetTriangleEdgesProperty().property().setValue(ConwayRulePresetTriangleEdges.TRI_SNOWFLAKE);
+        String triangleEdgesRuleString = ruleProperty.stringProperty().get();
+        ruleProperty.presetSquareEdgesProperty().property().setValue(ConwayRulePresetSquareEdges.ULAM_WARBURTON);
+        String squareEdgesRuleString = ruleProperty.stringProperty().get();
 
         assertAll(
                 () -> assertEquals(ConwayRulePresetSquare.HIGHLIFE.ruleString(), squareRuleString),
                 () -> assertEquals(ConwayRulePresetHexagon.HEX_LIFE.ruleString(), hexagonRuleString),
                 () -> assertEquals(ConwayRulePresetTriangle.TRI_25_3.ruleString(), triangleRuleString),
+                () -> assertEquals(ConwayRulePresetTriangleEdges.TRI_SNOWFLAKE.ruleString(), triangleEdgesRuleString),
+                () -> assertEquals(ConwayRulePresetSquareEdges.ULAM_WARBURTON.ruleString(), squareEdgesRuleString),
                 () -> assertEquals(List.of(
                         ConwayTransitionRules.parse(squareRuleString),
                         ConwayTransitionRules.parse(hexagonRuleString),
-                        ConwayTransitionRules.parse(triangleRuleString)), recordedRules)
+                        ConwayTransitionRules.parse(triangleRuleString),
+                        ConwayTransitionRules.parse(triangleEdgesRuleString),
+                        ConwayTransitionRules.parse(squareEdgesRuleString)), recordedRules)
         );
     }
 

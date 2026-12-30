@@ -39,20 +39,28 @@ final class ConwayConfigTest {
 
     @ParameterizedTest
     @CsvSource({
-            "23/3, SQUARE, true",
-            "8/8, SQUARE, true",
-            "9/3, SQUARE, false",
-            "23/9, SQUARE, false",
-            "23/03, SQUARE, false",
-            "6/6, HEXAGON, true",
-            "7/3, HEXAGON, false",
-            "23/78, HEXAGON, false",
-            "9/9, TRIANGLE, true",
-            "23/03, TRIANGLE, false"
+            "23/3, EDGES_AND_VERTICES, SQUARE, true",
+            "8/8, EDGES_AND_VERTICES, SQUARE, true",
+            "9/3, EDGES_AND_VERTICES, SQUARE, false",
+            "23/9, EDGES_AND_VERTICES, SQUARE, false",
+            "23/03, EDGES_AND_VERTICES, SQUARE, false",
+            "6/6, EDGES_AND_VERTICES, HEXAGON, true",
+            "7/3, EDGES_AND_VERTICES, HEXAGON, false",
+            "23/78, EDGES_AND_VERTICES, HEXAGON, false",
+            "9/9, EDGES_AND_VERTICES, TRIANGLE, true",
+            "23/03, EDGES_AND_VERTICES, TRIANGLE, false",
+            "0123/123, EDGES_ONLY, TRIANGLE, true",
+            "4/3, EDGES_ONLY, TRIANGLE, false",
+            "23/4, EDGES_ONLY, TRIANGLE, false",
+            "4/4, EDGES_ONLY, SQUARE, true",
+            "5/3, EDGES_ONLY, SQUARE, false",
+            "6/6, EDGES_ONLY, HEXAGON, true",
+            "7/3, EDGES_ONLY, HEXAGON, false"
     })
-    void testAreValidTransitionRules(String ruleString, CellShape cellShape, boolean expected) {
+    void testAreValidTransitionRules(String ruleString, NeighborhoodMode neighborhoodMode, CellShape cellShape,
+                                     boolean expected) {
         assertEquals(expected, ConwayConfig.areValidTransitionRules(ConwayTransitionRules.parse(ruleString),
-                NEIGHBORHOOD_MODE_DEFAULT, cellShape));
+                neighborhoodMode, cellShape));
     }
 
     @Test
@@ -66,6 +74,7 @@ final class ConwayConfigTest {
             v.cellShape = CellShape.TRIANGLE;
             v.gridEdgeBehavior = GridEdgeBehavior.BLOCK_XY;
             v.cellDisplayMode = CellDisplayMode.CIRCLE;
+            v.neighborhoodMode = NeighborhoodMode.EDGES_ONLY;
         }));
     }
 
@@ -89,11 +98,6 @@ final class ConwayConfigTest {
                 () -> assertFalse(isValidWith(v -> v.cellDisplayMode = CellDisplayMode.EMOJI)),
                 () -> assertFalse(isValidWith(v -> v.cellDisplayMode = CellDisplayMode.SYMBOL))
         );
-    }
-
-    @Test
-    void testIsValidRejectsUnexpectedNeighborhoodMode() {
-        assertFalse(isValidWith(v -> v.neighborhoodMode = NeighborhoodMode.EDGES_ONLY));
     }
 
     @Test

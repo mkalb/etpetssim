@@ -2,6 +2,7 @@ package de.mkalb.etpetssim.simulations.conway.model;
 
 import de.mkalb.etpetssim.engine.CellShape;
 import de.mkalb.etpetssim.engine.GridOffset;
+import de.mkalb.etpetssim.engine.neighborhood.NeighborhoodMode;
 import de.mkalb.etpetssim.engine.support.GridPattern;
 import de.mkalb.etpetssim.simulations.conway.model.entity.ConwayEntity;
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayPatternChoice;
@@ -49,6 +50,11 @@ final class ConwayPatternsTest {
     }
 
     private static ConwayConfig createConfig(CellShape cellShape, ConwayTransitionRules transitionRules) {
+        return createConfig(cellShape, ConwayConstraints.NEIGHBORHOOD_MODE_DEFAULT, transitionRules);
+    }
+
+    private static ConwayConfig createConfig(CellShape cellShape, NeighborhoodMode neighborhoodMode,
+                                             ConwayTransitionRules transitionRules) {
         return new ConwayConfig(
                 cellShape,
                 ConwayConstraints.GRID_EDGE_BEHAVIOR_DEFAULT,
@@ -58,7 +64,7 @@ final class ConwayPatternsTest {
                 ConwayConstraints.CELL_DISPLAY_MODE_DEFAULT,
                 1L,
                 ConwayConstraints.ALIVE_PERCENT_DEFAULT,
-                ConwayConstraints.NEIGHBORHOOD_MODE_DEFAULT,
+                neighborhoodMode,
                 transitionRules
         );
     }
@@ -140,6 +146,15 @@ final class ConwayPatternsTest {
     @EnumSource(value = CellShape.class, names = {"TRIANGLE", "HEXAGON"})
     void testAvailableChoicesReturnsEmptyForUnsupportedCellShape(CellShape cellShape) {
         assertTrue(ConwayPatterns.availableChoices(createConfig(cellShape)).isEmpty());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = ConwayRulePresetSquare.class, names = {"CONWAYS_LIFE", "HIGHLIFE"})
+    void testAvailableChoicesReturnsEmptyForEdgesOnly(ConwayRulePresetSquare preset) {
+        ConwayConfig config = createConfig(CellShape.SQUARE, NeighborhoodMode.EDGES_ONLY,
+                ConwayTransitionRules.parse(preset.ruleString()));
+
+        assertTrue(ConwayPatterns.availableChoices(config).isEmpty());
     }
 
     @Test

@@ -4,7 +4,7 @@
 
 **Related issues:** #72 (Conway's Game of Life review, done), #158 (former rule ideas, closed; its comments hold the
 prototype images and scripts), #184 (rule input: reapply presets and ignored input), #290 (neighborhood mode and
-triangle growth presets), #124 (configuration presets), #155 (performance and stability in the running application)
+growth presets), #124 (configuration presets), #155 (performance and stability in the running application)
 
 ## Goal
 
@@ -12,20 +12,23 @@ Conway's Game of Life shows how stable shapes, oscillators, gliders, and long ch
 survival and birth rule for cells that are either alive or dead.
 
 Triangle cells are its weakest cell shape today. The direction is to make them a strong cell shape with rules that
-use their geometry: an edges-only neighborhood, weighted neighbor classes, and presets and patterns for them.
+use their geometry: weighted neighbor classes, and presets and patterns for them.
 
 ## Current state
 
-State after #72.
+State after #290.
 
-- Rules: two states, synchronous update, neighbors across edges and vertices (the neighborhood mode is fixed), and
-  the default rule 23/3. The rule input accepts S/B notation (`23/3`) and B/S notation (`B3/S23`); the displayed rule
-  stays in S/B notation. Counts are single digits, so triangle rules are limited to counts up to 9, although triangle
-  cells have 12 neighbors.
+- Rules: two states, synchronous update, a selectable neighborhood mode (edges and vertices by default, or edges only;
+  without effect for hexagon cells), and the default rule 23/3. The rule input accepts S/B notation (`23/3`) and B/S
+  notation (`B3/S23`); the displayed rule stays in S/B notation. Counts are single digits, so triangle rules with edges
+  and vertices are limited to counts up to 9, although the cells have 12 neighbors.
 - Presets: one preset list per cell shape (`ConwayRulePresetTriangle`, `ConwayRulePresetSquare`,
-  `ConwayRulePresetHexagon`); the triangle list includes "Sierpinski" (`/1`).
-- Patterns: the pattern catalog (`ConwayPatterns`) offers patterns only for square cells, among them the Gosper glider
-  gun; the replicator only for HighLife rules.
+  `ConwayRulePresetHexagon`); the triangle list includes "Sierpinski" (`/1`). Triangle and square cells with edges only
+  have their own lists of growth presets, which start from a single living cell: "Tri Fractal" (`/1`) and "Tri
+  Snowflake" (`0123/1`) in `ConwayRulePresetTriangleEdges`, "Square Fractal" (`/1`) and "Ulam-Warburton" (`01234/1`) in
+  `ConwayRulePresetSquareEdges`.
+- Patterns: the pattern catalog (`ConwayPatterns`) offers patterns only for square cells with edges and vertices, among
+  them the Gosper glider gun; the replicator only for HighLife rules.
 - Edge behavior: `BLOCK_XY` and `WRAP_XY`.
 - Termination: the run ends when no cell is alive or no cell changed.
 
@@ -34,12 +37,13 @@ State after #72.
 The measured values below come from a simplified copy of the rules, not from the application: the default configuration
 (200 x 100 square cells, `WRAP_XY`, 30% living cells, rule 23/3) unless stated otherwise.
 
-### 1. Neighborhood mode and growth presets for triangle cells
+### 1. Neighborhood mode and growth presets
 
 From #158 and #195.
 
-Tracked in #290: a selectable neighborhood mode and two growth presets for triangle cells with the edges-only
-neighborhood, started from a single living cell. The images and scripts of the prototype are in the comments of #158.
+Implemented in #290: a selectable neighborhood mode and two growth presets each for triangle and square cells with the
+edges-only neighborhood, started from a single living cell. The images and scripts of the prototype for triangle cells
+are in the comments of #158.
 
 Open points:
 

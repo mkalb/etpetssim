@@ -2,6 +2,7 @@ package de.mkalb.etpetssim.simulations.conway.model;
 
 import de.mkalb.etpetssim.engine.GridCoordinate;
 import de.mkalb.etpetssim.engine.model.GridCell;
+import de.mkalb.etpetssim.engine.neighborhood.NeighborhoodMode;
 import de.mkalb.etpetssim.simulations.conway.model.entity.ConwayEntity;
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayPatternChoice;
 import de.mkalb.etpetssim.simulations.conway.shared.ConwayUserActionContext;
@@ -14,6 +15,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 final class ConwayUserActionTest {
 
     private static ConwayConfig createConfig(double alivePercent) {
+        return createConfig(alivePercent, ConwayConstraints.NEIGHBORHOOD_MODE_DEFAULT);
+    }
+
+    private static ConwayConfig createConfig(double alivePercent, NeighborhoodMode neighborhoodMode) {
         return new ConwayConfig(
                 ConwayConstraints.CELL_SHAPE_DEFAULT,
                 ConwayConstraints.GRID_EDGE_BEHAVIOR_DEFAULT,
@@ -23,7 +28,7 @@ final class ConwayUserActionTest {
                 ConwayConstraints.CELL_DISPLAY_MODE_DEFAULT,
                 1L,
                 alivePercent,
-                ConwayConstraints.NEIGHBORHOOD_MODE_DEFAULT,
+                neighborhoodMode,
                 ConwayConstraints.TRANSITION_RULES_DEFAULT
         );
     }
@@ -92,6 +97,19 @@ final class ConwayUserActionTest {
                 () -> assertEquals(expectedAliveCells, manager.statistics().aliveCells()),
                 () -> assertEquals(expectedAliveCells, manager.statistics().changedCells())
         );
+    }
+
+    @Test
+    void testApplyIgnoresPatternForEdgesOnly() {
+        ConwaySimulationManager manager = new ConwaySimulationManager(createConfig(0.0d, NeighborhoodMode.EDGES_ONLY));
+        ConwayPatternChoice patternChoice = ConwayPatterns.choices().getFirst();
+
+        new ConwayUserAction().apply(
+                manager,
+                new ConwayUserActionContext.PlacePattern(patternChoice),
+                createSelectedCell(manager, 1, 1));
+
+        assertTrue(manager.currentGridModel().nonDefaultCoordinates().isEmpty());
     }
 
 }

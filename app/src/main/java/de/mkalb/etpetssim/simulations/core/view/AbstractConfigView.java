@@ -195,27 +195,7 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
     }
 
     /**
-     * Binds the visibility of a label and its control region to the selected cell shape.
-     * Both nodes are visible and managed only while the cell shape equals the given shape.
-     *
-     * @param label         the label to show or hide
-     * @param controlRegion the control region to show or hide
-     * @param cellShape     the cell shape for which both nodes are visible
-     */
-    protected final void bindVisibilityToCellShape(Label label, Region controlRegion, CellShape cellShape) {
-        label.visibleProperty().bind(viewModel.cellShapeProperty().property().isEqualTo(cellShape));
-        label.managedProperty().bind(label.visibleProperty());
-        controlRegion.visibleProperty().bind(viewModel.cellShapeProperty().property().isEqualTo(cellShape));
-        controlRegion.managedProperty().bind(controlRegion.visibleProperty());
-    }
-
-    /**
      * Creates the rule preset selection of one cell shape, which is visible only while this cell shape is selected.
-     *
-     * <p>Confirming the selected preset again in the popup list (click or Enter) passes it to {@code reapplyPreset}. A
-     * {@link ComboBox} reports only a changed selection, so selecting the preset that is already selected would not
-     * restore its rule after the user changed the rule. Applying a newly selected preset a second time must have no
-     * effect.
      *
      * @param cellShape      the cell shape for which the selection is visible
      * @param presetProperty the preset property of the cell shape
@@ -224,9 +204,36 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
      * @param reapplyPreset  applies the confirmed preset again
      * @param <P>            the preset type of the cell shape
      * @return the labeled preset combo box
+     * @see #createRulePresetControl(ObservableBooleanValue, InputChoiceProperty, String, String, Consumer)
      */
     protected final <P> FXComponentFactory.LabeledControl<ComboBox<P>> createRulePresetControl(
             CellShape cellShape,
+            InputChoiceProperty<P> presetProperty,
+            String labelKey,
+            String tooltipKey,
+            Consumer<? super P> reapplyPreset) {
+        return createRulePresetControl(viewModel.cellShapeProperty().property().isEqualTo(cellShape),
+                presetProperty, labelKey, tooltipKey, reapplyPreset);
+    }
+
+    /**
+     * Creates a rule preset selection that is visible only while the given condition is {@code true}.
+     *
+     * <p>Confirming the selected preset again in the popup list (click or Enter) passes it to {@code reapplyPreset}. A
+     * {@link ComboBox} reports only a changed selection, so selecting the preset that is already selected would not
+     * restore its rule after the user changed the rule. Applying a newly selected preset a second time must have no
+     * effect.
+     *
+     * @param visible        the condition under which the selection is visible
+     * @param presetProperty the preset property
+     * @param labelKey       the localization key of the label
+     * @param tooltipKey     the localization key of the tooltip
+     * @param reapplyPreset  applies the confirmed preset again
+     * @param <P>            the preset type
+     * @return the labeled preset combo box
+     */
+    protected final <P> FXComponentFactory.LabeledControl<ComboBox<P>> createRulePresetControl(
+            ObservableBooleanValue visible,
             InputChoiceProperty<P> presetProperty,
             String labelKey,
             String tooltipKey,
@@ -237,8 +244,12 @@ public abstract class AbstractConfigView<CON extends SimulationConfig, VM extend
                 AppLocalization.getText(tooltipKey),
                 FXStyleClasses.CONFIG_COMBOBOX
         );
+        Label label = presetControl.label();
         ComboBox<P> comboBox = presetControl.controlRegion();
-        bindVisibilityToCellShape(presetControl.label(), comboBox, cellShape);
+        label.visibleProperty().bind(visible);
+        label.managedProperty().bind(label.visibleProperty());
+        comboBox.visibleProperty().bind(visible);
+        comboBox.managedProperty().bind(comboBox.visibleProperty());
         Runnable reapplySelectedPreset = () -> reapplyPreset.accept(comboBox.getValue());
         comboBox.skinProperty().addListener(
                 (_, _, skin) -> registerPresetConfirmationHandlers(skin, reapplySelectedPreset));

@@ -63,7 +63,8 @@ final class ConwayRulePresetTest {
     }
 
     @ParameterizedTest
-    @EnumSource(PresetFamily.class)
+    @EnumSource(value = PresetFamily.class, names = {"SQUARE_EDGES", "TRIANGLE_EDGES"},
+            mode = EnumSource.Mode.EXCLUDE)
     void testRecommendedDensityPercent(PresetFamily family) {
         Stream<Executable> checks = family.selectablePresets().stream()
                 .map(preset -> () -> assertTrue(
@@ -91,8 +92,10 @@ final class ConwayRulePresetTest {
         HEXAGON(ConwayRulePresetHexagon.values(), List.of(ConwayRulePresetHexagon.EMPTY), 6),
         SQUARE(ConwayRulePresetSquare.values(),
                 List.of(ConwayRulePresetSquare.EMPTY, ConwayRulePresetSquare.CONWAYS_LIFE), 8),
+        SQUARE_EDGES(ConwayRulePresetSquareEdges.values(), List.of(ConwayRulePresetSquareEdges.EMPTY), 4),
         TRIANGLE(ConwayRulePresetTriangle.values(), List.of(ConwayRulePresetTriangle.EMPTY),
-                ConwayTransitionRules.MAX_NEIGHBOR_COUNT);
+                ConwayTransitionRules.MAX_NEIGHBOR_COUNT),
+        TRIANGLE_EDGES(ConwayRulePresetTriangleEdges.values(), List.of(ConwayRulePresetTriangleEdges.EMPTY), 3);
 
         private final List<ConwayRulePreset> presets;
         private final List<ConwayRulePreset> leadingPresets;
