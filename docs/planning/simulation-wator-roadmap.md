@@ -3,7 +3,7 @@
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
 **Related issues:** #71 (Wa-Tor review, done), #124 (configuration presets), #155 (performance and stability in the
-running application)
+running application), #296 (varied start state of the creatures)
 
 ## Goal
 
@@ -90,13 +90,8 @@ From #71.
 
 Not from #71; proposed by the agent during the roadmap update.
 
-- Random initial energy of the sharks: today, all initial sharks start with the birth energy, so many of them may
-  starve in the same step early in the run. A random initial energy, like the random initial age, would spread this.
-  With the default configuration, all initial sharks that find no fish starve in step 8.
-- Random time since the last reproduction of the initial creatures: today, they start with a random age, but count as
-  never having reproduced, so the reproduction interval does not delay their first child. With the default
-  configuration, 80% of the initial fish and 65% of the initial sharks are old enough to reproduce in the first step,
-  which causes a wave of births that does not come from the hunting.
+- Random initial energy of the sharks and a last reproduction of the initial creatures that follows from their start
+  age, so that the first deaths by starvation and the first births do not come in waves: #296.
 - Phase plot: a chart of the shark count over the fish count, which shows the predator-prey cycles as a closed curve,
   as known from the Lotka-Volterra equations. `ui-statistics-window.md` lists it as a general chart type (stage 3).
 
