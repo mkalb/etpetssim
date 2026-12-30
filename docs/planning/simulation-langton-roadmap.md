@@ -3,7 +3,7 @@
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
 **Related issues:** #73 (Langton's ant review, done), #51 (former research of extension ideas, closed as not planned),
-#123 (polygon shapes for entities), #266 (ant shape), #124 (configuration presets)
+#123 (polygon shapes for entities), #266 (ant shape), #124 (configuration presets), #292 (adding ants to visited cells)
 
 ## Goal
 
@@ -94,15 +94,12 @@ From #51 and #73.
 
 From #195.
 
-- Add ants to visited cells: today, an ant can be added only to an unvisited cell, so the pattern itself is excluded
-  (with `RL`, 1,379 cells after 10,000 steps). An ant cannot be placed on a highway, and a removed ant cannot be put
-  back on its cell.
+- Add ants to visited cells, which keep their color: #292.
 - Set the color of a cell, e.g., to disturb a highway with a single cell. Ground patterns for the initialization belong
   to `engine-initial-distributions.md`.
 
 Open points:
 
-- Does a visited cell keep its color when an ant is added to it?
 - Can a cell also be set back to unvisited?
 
 ## Maybe in the future
