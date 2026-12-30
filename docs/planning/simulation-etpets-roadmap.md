@@ -16,7 +16,7 @@ topics under "Ideas" are ordered by their dependencies.
 
 ## Current state
 
-State after #291.
+State after #289.
 
 - Rules: `EtpetsConfig` has the fixed `neighborhoodMode` and three configurable rules: the mutation chance per trait,
   the fertility age, and the age from which the aging effects start (N3). All other behavior values (e.g., the
@@ -42,10 +42,13 @@ State after #291.
   plant bites, and insect bites of a selected pet (#291), and the food of a selected plant or insect. For a cell without
   a resource and an agent, `EtpetsCell.entity()` returns the terrain, so that the observation view shows "Ground" or
   "Trail" as its type.
-- Display: pets are circles in `#EC62D2` whose hue shifts with their genome quality (N2); the energy is shown only in
-  the observation view. A dead pet is dark with a border in its own pet color; a gray circle was rejected, because it
-  resembles the rock (#239). The minimum cell edge length is 10 (raised from 5 in #239), the maximum grid size is
-  200 x 200.
+- Display: pets, eggs, plants, and insects are polygon shapes, and rock and water have a subtle pattern (#289). The body
+  of a pet is `#EC62D2`, and its hue shifts with the genome quality (N2); the energy is shown only in the observation
+  view. A dead pet keeps its body and color but has a dark X instead of the eye. Plants and insects have a dark teal
+  background, so that all terrain and food cells that block pets are filled; the ground and the trails have no pattern,
+  because the brightness shows the strength of a trail. The shapes are the only display: the fixed cell display mode of
+  `EtpetsConstraints` does not affect them. The minimum cell edge length is 10 (raised from 5 in #239), the maximum
+  grid size is 200 x 200.
 - Editing: terrain and resources can be set, and pets and eggs can be removed (N4); pets and eggs cannot be placed.
 
 ## Done in #70
@@ -157,8 +160,7 @@ Open points:
 
 ### 5. Display
 
-- Draw living and dead pets, eggs, plants, and insects as polygon shapes, and possibly rock and water with a subtle
-  pattern: #289. The shapes also tell plants and insects apart with a blue-yellow color vision deficiency.
+- #289 added the polygon shapes, which also tell plants and insects apart with a blue-yellow color vision deficiency.
 - The appearance of a pet follows its personality or traits. N2 is the first step; the brightness by energy was
   dropped.
 - Draw rock and water as connected areas (#122).
@@ -190,6 +192,8 @@ Open points:
 
 Not planned; possibly never.
 
+- Footprints on the trails, with more of them on stronger trails. The brightness already shows the strength of a trail,
+  and pets and eggs on it must stay easy to see (#289).
 - Multiple species.
 - Optional sex or gender model.
 - Separate health model in addition to energy.
