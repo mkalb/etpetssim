@@ -3,8 +3,8 @@
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
 **Related issues:** #72 (Conway's Game of Life review, done), #158 (former rule ideas, closed; its comments hold the
-prototype images and scripts), #184 (rule input: reapply presets and ignored input), #124 (configuration
-presets), #155 (performance and stability in the running application)
+prototype images and scripts), #184 (rule input: reapply presets and ignored input), #290 (neighborhood mode and
+triangle growth presets), #124 (configuration presets), #155 (performance and stability in the running application)
 
 ## Goal
 
@@ -38,18 +38,8 @@ The measured values below come from a simplified copy of the rules, not from the
 
 From #158 and #195.
 
-- Add a selectable neighborhood mode (`NeighborhoodMode.EDGES_ONLY` and `EDGES_AND_VERTICES`, both already in
-  `engine.neighborhood`) to the configuration. The maximum neighbor count of the rule input follows the cell shape
-  and the mode.
-- Add presets for triangle cells with the edges-only neighborhood, started from a single living cell (placed today
-  with "Clear grid" and "Toggle cell" in the edit mode):
-    - `B1/S` (no survival): a hexagonal fractal with triangular holes. Because the edge neighbors of a triangle always
-      point in the other direction, only cells of one orientation are alive in each step, alternating between steps.
-    - `B1/S0123` (living cells stay alive): a dense hexagonal "snowflake" with Sierpinski-like triangular holes,
-      similar to the Ulam-Warburton automaton.
-
-  A prototype outside the repository confirmed both shapes after 60 steps; the XOR rule `B13/S02` only produced
-  concentric hexagonal rings. The images and the prototype scripts are in the comments of #158.
+Tracked in #290: a selectable neighborhood mode and two growth presets for triangle cells with the edges-only
+neighborhood, started from a single living cell. The images and scripts of the prototype are in the comments of #158.
 
 Open points:
 
