@@ -3,7 +3,8 @@
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
 **Related issues:** #70 (ET Pets review, done), #124 (configuration presets), #123 (polygon shapes for entities), #122
-(connected-area display mode), #197 (following the selected agent), #240 (insects as a rare but rich food source)
+(connected-area display mode), #197 (following the selected agent), #240 (insects as a rare but rich food source), #289
+(polygon shapes of ET Pets)
 
 ## Goal
 
@@ -155,16 +156,11 @@ Open points:
 
 ### 5. Display
 
-- Draw pets more expressively than a circle, also if drawing gets somewhat slower; build on the polygon shapes of #123.
-- Design one polygon shape per entity instead of a single shape for the pets: pet, egg, plant, and insect, and possibly
-  rock and water. Draft them on a preview page first, as in #247. The shapes must keep the color groups of today (e.g.,
-  genome quality of a pet, amount of a resource), so the color of a shape cannot be fixed.
+- Draw living and dead pets, eggs, plants, and insects as polygon shapes, and possibly rock and water with a subtle
+  pattern: #289. The shapes also tell plants and insects apart with a blue-yellow color vision deficiency.
 - The appearance of a pet follows its personality or traits. N2 is the first step; the brightness by energy was
   dropped.
 - Draw rock and water as connected areas (#122).
-- Tell plants and insects apart by shape, not only by color: with a blue-yellow color vision deficiency (checked with
-  the Windows color filters for #70), the green plant and the yellow insect are hard to tell apart. Both are food,
-  and the observation view names the type, so #70 kept the colors; use the polygon shapes of #123.
 
 Open points:
 

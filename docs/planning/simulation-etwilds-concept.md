@@ -3,7 +3,7 @@
 **Status:** idea (not planned; after the 1.0 release)
 
 **Related issues:** none yet; related: #122 (connected-area display mode), #123 (polygon shapes for entities), #196
-(agent overview in the observation view)
+(agent overview in the observation view), #289 (polygon shapes of ET Pets)
 
 This plan is deliberately vague and will be refined over several months. Nothing in it is final, and nothing is ruled
 out; "Current direction" only records the preferred choices so far.
@@ -207,6 +207,8 @@ starts in a circle on the grid. They face obstacles and dangers, and they can we
 - A smaller circle for an agent in cover, instead of or in addition to the border: `FXGridCanvasPainter.drawCircle(..)`
   accepts any radius.
 - An agent overview in the observation view, as #196 plans it for Snake and ET Pets.
+- The polygon shapes of ET Pets (#289) for the agents and the resources instead of circles. The body of the pet covers
+  the center of the cell, so that the letter of an agent can replace the eye or, for a dead agent, the X.
 
 ## Open points
 
