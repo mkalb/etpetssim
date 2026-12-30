@@ -47,6 +47,8 @@ Give each issue exactly one kind label and any number of area and process labels
 - Until implementation starts, the issue body is the source of truth (for the details of an issue with a working plan,
   see "Planning documents"): merge additions and decisions from comments into the body. Comments stay; never delete
   external comments. From the start of the implementation, "Implementation" applies.
+- Do not add Reformat Code or Inspect Code in IntelliJ as a task or acceptance criterion; the maintainer runs both
+  before a release (see "Creating a Release" in `docs/development/versioning-and-releases.md`).
 - Do not repeat labels in the body (e.g., no "Status: Needs refinement" line).
 - When the scope of an issue changes, update its title. When the title or labels of an issue you work on do not, or no
   longer, match its content, propose a change to the maintainer.

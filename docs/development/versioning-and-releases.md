@@ -49,7 +49,19 @@ only create it for the platform it runs on, so each platform is built in its own
 Windows.
 
 1. Merge all changes into `main` and check out an up-to-date `main` with a clean working tree; with several
-   worktrees, create the release in the main worktree (see "Worktrees" in `AGENTS.md`).
+   worktrees, create the release in the main worktree (see "Worktrees" in `AGENTS.md`). Before the first tag of a
+   version (e.g., `v1.0.0-rc.1`), check the code with IntelliJ IDEA in this order; repeat this before a later tag of
+   the same version only if Java code has changed since the last check. The agent asks the maintainer for the
+   IntelliJ runs and waits for the results:
+    1. The maintainer runs Reformat Code on `app/src/main/java` and `app/src/test/java` with "Optimize imports",
+       "Rearrange code", and "Code cleanup".
+    2. The maintainer runs Inspect Code on the whole project with the profile "Project Default" and exports the results
+       (see [Inspection Results](development-setup.md#inspection-results)).
+    3. The agent goes through all findings with the maintainer and fixes them directly, without creating issues; the
+       maintainer decides whether a finding is kept or suppressed instead.
+    4. The agent reviews the complete `git diff`, including the changes by Reformat Code, because "Code cleanup" also
+       applies quick fixes, and runs the relevant checks.
+    5. After the maintainer has agreed, the agent commits everything in one commit on `main`.
 2. Push `main` as described in the `git-workflow` skill: the CI run and the release workflow use `main` on GitHub.
 3. Start a CI run on `main` (`gh workflow run ci.yml --ref main`) and wait until both jobs pass (see
    [Continuous Integration](continuous-integration.md)). A manually started run also builds the app images, so it finds
@@ -58,7 +70,8 @@ Windows.
 4. Run `git fetch` and check that `git rev-parse HEAD origin/main` prints the same commit twice and that the CI run
    tested it (`gh run view <run-id> --json headSha,conclusion`), because `main` may have advanced during the CI run
    (e.g., from another worktree). If not, stop; the maintainer decides how to proceed, usually by updating `main` and
-   repeating from step 3. Otherwise, create the annotated tag on this commit: `git tag -a v0.1.0 -m "Release 0.1.0"`.
+   repeating from step 3, or from step 1 if Java code has changed. Otherwise, create the annotated tag on this
+   commit: `git tag -a v0.1.0 -m "Release 0.1.0"`.
 5. Optional: run `.\gradlew.bat app:test` and check that `.\gradlew.bat app:appImageZip` produces
    `ExtraterrestrialPetsSimulation-0.1.0-windows-x64.zip`.
 6. Publish the tag: `git push origin v0.1.0`.

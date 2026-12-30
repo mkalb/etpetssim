@@ -41,8 +41,7 @@ branch with `git branch -d direct/<slug>`; the request to push covers both.
 
 ## Work on a feature branch
 
-- Until the maintainer has tested or checked the change and agreed to the commit, the changed files stay uncommitted
-  for the maintainer's work in the IDE (e.g., reformatting and inspections).
+- Until the maintainer has tested or checked the change and agreed to the commit, the changed files stay uncommitted.
 - After self-polish, stage the files of the change with `git add` as a baseline, report that it is ready for testing,
   and propose a review if "Review Tiers" in `AGENTS.md` calls for one.
 - Before each round of fixes, stage the current state of the change, including the maintainer's edits, as the new

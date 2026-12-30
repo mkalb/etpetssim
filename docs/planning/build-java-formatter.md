@@ -14,7 +14,10 @@ in a Claude Code hook, instead of relying on the format rules in `.claude/rules/
 
 #9 decided against mechanical formatting: no Spotless, no IntelliJ command-line formatter, and no manual reformat of
 agent changes in IntelliJ. An analysis on 2026-11-06 found that agents already write code in the IntelliJ format; the
-only deviation (Javadoc tag alignment) is fixed by a rule in `java.md`. This decision still applies.
+only deviation (Javadoc tag alignment) is fixed by a rule in `java.md`. This decision still applies. The maintainer
+reformats all Java sources in `app` once before a release (see "Creating a Release" in
+[Versioning and Releases](../development/versioning-and-releases.md#creating-a-release)); this does not reverse the
+decision, which concerns reformatting each agent change.
 
 ## When to Reconsider
 
