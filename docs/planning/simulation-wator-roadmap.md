@@ -3,7 +3,7 @@
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
 **Related issues:** #71 (Wa-Tor review, done), #124 (configuration presets), #155 (performance and stability in the
-running application), #296 (varied start state of the creatures)
+running application), #296 (varied start state of the creatures, done)
 
 ## Goal
 
@@ -12,14 +12,15 @@ prey, and both populations rise and fall in waves.
 
 ## Current state
 
-State after #71.
+State after #296.
 
 - Rules: a fish swims to a random neighboring free cell and, after its reproduction age and interval, leaves a new
   fish in the cell it came from. A shark moves to a neighboring fish and eats it, or else swims to a free cell; it
   loses energy each step, dies without energy, and reproduces like a fish once it also has the minimum reproduction
   energy. The child shark gets the birth energy, and the parent keeps its energy.
-- Lifespan: fish and sharks have a maximum age of at most 1,000 steps (`WatorConstraints`); the initial creatures start
-  with a random age up to their maximum age. Initial sharks start with the birth energy.
+- Lifespan: fish and sharks have a maximum age of at most 1,000 steps (`WatorConstraints`).
+- Start state: the initial creatures start with a random age below their maximum age and with a last reproduction that
+  follows from this age. Initial sharks start with a random energy from 1 to 2 * birth energy - 1 (#296).
 - Order: the creatures act one after another in the order of their position.
 - Grid: three cell shapes, the edge behaviors `BLOCK_XY`, `WRAP_XY`, `BLOCK_X_WRAP_Y`, and `WRAP_X_BLOCK_Y`, and both
   neighborhood modes. The default rules suit square cells with `EDGES_ONLY` (see #124).
@@ -91,7 +92,7 @@ From #71.
 Not from #71; proposed by the agent during the roadmap update.
 
 - Random initial energy of the sharks and a last reproduction of the initial creatures that follows from their start
-  age, so that the first deaths by starvation and the first births do not come in waves: #296.
+  age, so that the first deaths by starvation and the first births do not come in waves: done in #296.
 - Phase plot: a chart of the shark count over the fish count, which shows the predator-prey cycles as a closed curve,
   as known from the Lotka-Volterra equations. `ui-statistics-window.md` lists it as a general chart type (stage 3).
 

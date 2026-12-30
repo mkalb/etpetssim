@@ -9,9 +9,9 @@ public final class Shark extends CreatureBase {
 
     private int currentEnergy;
 
-    public Shark(long sequenceId, int stepIndexOfBirth, int birthEnergy) {
+    public Shark(long sequenceId, int stepIndexOfBirth, int initialEnergy) {
         super(WatorEntity.DESCRIPTOR_ID_SHARK, sequenceId, stepIndexOfBirth);
-        currentEnergy = birthEnergy;
+        currentEnergy = initialEnergy;
     }
 
     public int currentEnergy() {

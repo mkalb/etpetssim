@@ -48,6 +48,31 @@ final class CreatureBaseTest {
     }
 
     @Test
+    void testSetStepIndexOfLastReproduction() {
+        CreatureBase creature = new Fish(1L, -13);
+
+        creature.setStepIndexOfLastReproduction(-2);
+
+        assertAll(
+                () -> assertEquals(0, creature.reproductionCount()),
+                () -> assertEquals(OptionalInt.of(-2), creature.stepIndexOfLastReproduction())
+        );
+    }
+
+    @Test
+    void testReproduceReplacesInitialLastReproduction() {
+        CreatureBase creature = new Fish(1L, -13);
+        creature.setStepIndexOfLastReproduction(-2);
+
+        creature.reproduce(new Fish(2L, 1));
+
+        assertAll(
+                () -> assertEquals(1, creature.reproductionCount()),
+                () -> assertEquals(OptionalInt.of(1), creature.stepIndexOfLastReproduction())
+        );
+    }
+
+    @Test
     void testReproduce() {
         CreatureBase creature = new Shark(1L, 0, 8);
 
