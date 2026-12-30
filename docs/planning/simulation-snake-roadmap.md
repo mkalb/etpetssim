@@ -3,7 +3,8 @@
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
 **Related issues:** #76 (Snake review, done), #155 (performance and stability in the running application), #266 (shape
-of the snake head), #274 (larger snake head and border of the segments)
+of the snake head), #274 (larger snake head and border of the segments), #293 (clear names for the move strategies),
+#294 (outline of the whole snake)
 
 ## Goal
 
@@ -74,9 +75,7 @@ Open points:
 
 From the maintainer during the roadmap update, and from #195.
 
-- Better names: the strategies are shown by codes of abbreviations (e.g., `F M C+`), which only the Javadoc of
-  `SnakeMoveStrategies` explains; the docs describe the preferences, but not the codes. Give them clear names that say
-  how the snake behaves.
+- Clear names for the strategies instead of codes of abbreviations: #293.
 - Clearly better and different strategies: the 15 strategies are variants of one scoring of the neighbors of the head
   and differ only in their weights, so they behave similarly. Add strategies that follow other approaches and survive
   and score clearly better; topic 6 lists examples.
@@ -86,7 +85,6 @@ From the maintainer during the roadmap update, and from #195.
 
 Open points:
 
-- Are the names localized in English and German, or language-neutral names? Do the codes stay as a short form?
 - Do the new strategies replace some of the current ones, or are they added?
 
 ### 6. Agent proposals
@@ -155,8 +153,7 @@ From the maintainer during #239.
 
 - Give each snake its own color and pattern. Today, all living snakes have the same colors, so snakes next to each other
   are hard to tell apart.
-- Mark the whole snake when one of its segments is selected. Today, only selecting the head outlines all segments;
-  selecting a segment marks only its cell.
+- Outline the whole snake when one of its segments is selected: #294.
 
 Open points:
 
@@ -166,6 +163,9 @@ Open points:
 ## Maybe in the future
 
 Not planned; possibly never.
+
+- Mistakes: with a configurable probability, a snake ignores its strategy and moves to a random neighboring cell, which
+  may be occupied, as a human player might do by mistake. What happens on an occupied cell depends on topic 3.
 
 ## Discarded
 
