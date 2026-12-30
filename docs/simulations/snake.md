@@ -55,6 +55,9 @@ cells of the opposite side; these repeated cells cannot be selected.
 While the simulation is paused or has ended, a tooltip shows a few important values of the snake whose head is under the
 mouse pointer. It is hidden in the edit mode.
 
+Selecting the head or any segment of a snake, living or dead, outlines all its segments and marks its head in pink, so
+that you can tell the whole snake apart from adjacent snakes.
+
 ## Interactive editing
 
 - **Add wall:** places a wall on the selected cell; only on ground cells.

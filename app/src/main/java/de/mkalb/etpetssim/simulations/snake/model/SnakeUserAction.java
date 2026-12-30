@@ -96,12 +96,8 @@ public final class SnakeUserAction
     private void removeSnakeBySegment(WritableGridModel<SnakeEntity> model,
                                       SnakeStatistics statistics,
                                       GridCoordinate segmentCoordinate) {
-        for (var cell : model.filteredCells(SnakeEntity::isAgent)) {
-            if ((cell.entity() instanceof SnakeHead head) && head.currentSegments().contains(segmentCoordinate)) {
-                removeSnake(model, statistics, cell.coordinate(), head);
-                return;
-            }
-        }
+        SnakeLookup.findHeadCellBySegment(model, segmentCoordinate)
+                .ifPresent(headCell -> removeSnake(model, statistics, headCell.coordinate(), headCell.entity()));
     }
 
     private void removeSnake(WritableGridModel<SnakeEntity> model,

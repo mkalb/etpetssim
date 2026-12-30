@@ -13,10 +13,12 @@ import de.mkalb.etpetssim.simulations.core.viewmodel.MainViewModel;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionDescriptor;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionScope;
 import de.mkalb.etpetssim.simulations.snake.model.SnakeConfig;
+import de.mkalb.etpetssim.simulations.snake.model.SnakeLookup;
 import de.mkalb.etpetssim.simulations.snake.model.SnakeSimulationManager;
 import de.mkalb.etpetssim.simulations.snake.model.SnakeStatistics;
 import de.mkalb.etpetssim.simulations.snake.model.entity.SnakeEntity;
 import de.mkalb.etpetssim.simulations.snake.model.entity.SnakeHead;
+import de.mkalb.etpetssim.simulations.snake.model.entity.TerrainConstant;
 import de.mkalb.etpetssim.simulations.snake.shared.SnakeUserActionContext;
 import de.mkalb.etpetssim.simulations.snake.viewmodel.SnakeEditToolBarViewModel;
 import de.mkalb.etpetssim.ui.CellDimension;
@@ -172,6 +174,21 @@ public final class SnakeMainView
         painter.drawScaledCell(coordinate, color, borderColor, strokeLineWidth, scale);
     }
 
+    private static void drawSnakeOutline(FXGridCanvasPainter painter, GridCell<SnakeHead> headCell) {
+        drawSegmentOutlines(painter, headCell.entity());
+        drawCellOutline(painter, headCell.coordinate());
+    }
+
+    private static void drawSegmentOutlines(FXGridCanvasPainter painter, SnakeHead head) {
+        for (GridCoordinate coordinate : head.currentSegments()) {
+            drawCellOutline(painter, coordinate);
+        }
+    }
+
+    private static void drawCellOutline(FXGridCanvasPainter painter, GridCoordinate coordinate) {
+        painter.drawCell(coordinate, null, SELECTED_STROKE_COLOR, SELECTED_STROKE_LINE_WIDTH);
+    }
+
     @Override
     protected void initializeSimulation(CanvasPainters painters, SnakeConfig config, CellDimension cellDimension) {
         Color backgroundColor = renderDescriptorRegistry
@@ -190,10 +207,10 @@ public final class SnakeMainView
         if (newGridCell != null) {
             drawSelectionMarker(painter, newGridCell.coordinate(), SELECTED_STROKE_COLOR);
             if (newGridCell.entity() instanceof SnakeHead head) {
-                for (GridCoordinate coordinate : head.currentSegments()) {
-                    painter.drawCell(coordinate, null,
-                            SELECTED_STROKE_COLOR, SELECTED_STROKE_LINE_WIDTH);
-                }
+                drawSegmentOutlines(painter, head);
+            } else if (newGridCell.entity() == TerrainConstant.SNAKE_SEGMENT) {
+                SnakeLookup.findHeadCellBySegment(viewModel.getCurrentGridModel(), newGridCell.coordinate())
+                        .ifPresent(headCell -> drawSnakeOutline(painter, headCell));
             }
         }
     }
