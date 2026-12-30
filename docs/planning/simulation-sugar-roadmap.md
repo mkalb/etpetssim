@@ -3,7 +3,7 @@
 **Status:** idea (roadmap; turn a topic into an issue when it is planned)
 
 **Related issues:** #75 (Sugarscape review, done), #155 (performance and stability in the running application), #282
-(round sugar hills, done)
+(round sugar hills, done), #295 (random initial age)
 
 ## Goal
 
@@ -76,11 +76,7 @@ Open points:
 
 From #195.
 
-- Random initial age: today, all initial agents start with age 0. With "Replacement" and the default configuration, no
-  agent dies of old age before step 60, and all initial agents that are still alive die by step 100. In a simplified
-  copy of the rules, the mean energy falls from about 65 to about 38 in this time, and a weaker second wave follows
-  around steps 160 to 180 (measured before #282, with the distance in steps and band width 7); a random initial age
-  largely removes both.
+- Random initial age with "Replacement", so that the initial agents do not die of old age in waves: #295.
 - Start area: today, the initial agents are always placed uniformly at random on the whole grid. A start in a corner or
   in a block would show how the agents migrate to the sugar and spread over the landscape.
 
