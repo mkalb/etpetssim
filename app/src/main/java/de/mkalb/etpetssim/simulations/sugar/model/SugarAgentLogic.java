@@ -110,11 +110,13 @@ public final class SugarAgentLogic {
      *
      * <p>The random draws are made in a fixed order: vision range, metabolism rate, maximum age, and initial energy.
      * Each attribute is drawn also if its lower and upper value are equal, so that the random sequence of a seed does
-     * not depend on the intervals.
+     * not depend on the intervals. The start age of an initial agent is not drawn here, but afterward by
+     * {@link SugarSimulationManager}, because it depends on the maximum age.
      *
      * @param config           the configuration with the intervals of the agent attributes
      * @param random           the random source for the attributes
-     * @param stepIndexOfSpawn the index of the step in which the agent spawns, {@code -1} for the initial agents
+     * @param stepIndexOfSpawn the index of the step in which the agent spawns, {@code -1} for an agent that starts the
+     *                         simulation with age 0
      * @return a new agent
      */
     static Agent createAgent(SugarConfig config, Random random, int stepIndexOfSpawn) {

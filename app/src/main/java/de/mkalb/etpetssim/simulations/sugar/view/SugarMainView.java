@@ -145,7 +145,7 @@ public final class SugarMainView
         if (isInnerCircleVisible(cellDimension)) {
             cellAgentDrawer = (descriptor, painter, cell, stepCount) -> {
                 // Newly spawned agents get a border of twice the width, which is also drawn in smaller cells
-                // (not for stepCount == 0, as all agents are new then).
+                // (not for stepCount == 0, as the initial agents are no replacements).
                 boolean newAgent = (stepCount > 0)
                         && (cell.entity() instanceof Agent agent)
                         && (agent.stepIndexOfSpawn() == (stepCount - 1));

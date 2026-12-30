@@ -32,7 +32,9 @@ cells of the opposite side; these repeated cells cannot be selected.
   behavior. Unlike the fixed landscape with two peaks of the reference model, its peaks, band width, and capacity can
   be changed.
 - Agents are placed on random cells. Each agent draws its vision, metabolism, maximum age, and starting energy at
-  random from the configured ranges and keeps them for its life.
+  random from the configured ranges and keeps them for its life. With the death mode Replacement, each agent placed at
+  the start also begins with a random age below its own maximum age, so that deaths by old age are spread from the
+  start instead of coming in waves. Replacement agents, and all agents with Permadeath, start with age 0.
 - Each step follows the rules of the basic model in the order growback, movement, and replacement. First, the sugar
   on every sugar cell grows back by the regeneration amount, up to the capacity of that cell.
 - Then the agents act one after another in a random order. An agent looks in each neighbor direction as far as its

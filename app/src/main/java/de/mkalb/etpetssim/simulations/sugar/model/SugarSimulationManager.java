@@ -11,11 +11,13 @@ import de.mkalb.etpetssim.engine.support.GridInitializer;
 import de.mkalb.etpetssim.engine.support.GridInitializers;
 import de.mkalb.etpetssim.simulations.core.model.AbstractSimulationManager;
 import de.mkalb.etpetssim.simulations.core.model.SimulationInitializationCancellation;
+import de.mkalb.etpetssim.simulations.sugar.model.entity.Agent;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.AgentEntity;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.NoAgent;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.NoResource;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.Sugar;
 import de.mkalb.etpetssim.simulations.sugar.model.entity.SugarEntity;
+import de.mkalb.etpetssim.simulations.sugar.shared.SugarDeathMode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -186,15 +188,26 @@ public final class SugarSimulationManager
     private void initializeGridAgent(SugarGridModel model,
                                      Random random,
                                      SimulationInitializationCancellation cancellation) {
-        int stepIndexOfSpawn = -1;
         GridInitializer<AgentEntity> agentGridInitializer =
                 GridInitializers.fillWithPercent(
                         config().agentPercent(),
-                        () -> SugarAgentLogic.createAgent(config(), random, stepIndexOfSpawn),
+                        () -> createInitialAgent(random),
                         NoAgent.NO_AGENT,
                         random,
                         cancellation::checkCanceled);
         agentGridInitializer.initialize(model.agentModel());
+    }
+
+    private Agent createInitialAgent(Random random) {
+        Agent agent = SugarAgentLogic.createAgent(config(), random, -1);
+        // Drawn in both death modes, so that a seed gives the same initial agents in both.
+        int startAge = random.nextInt(agent.maxAge());
+        if (config().deathMode() == SugarDeathMode.PERMADEATH) {
+            return agent;
+        }
+        // The initial agents spawn before the first step, so that they start with a random age.
+        return new Agent(agent.visionRange(), agent.metabolismRate(), agent.maxAge(), agent.currentEnergy(),
+                -1 - startAge);
     }
 
     private void initializeStatistics(SugarGridModel model) {
