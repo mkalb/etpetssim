@@ -389,6 +389,7 @@ public final class EtpetsAgentLogic {
         }
 
         resource.consume();
+        pet.recordBite(resource);
         pet.adjustEnergy(resource.energyGainPerAct());
         updateTrailAtCoordinate(gridModel, petCoordinate);
 

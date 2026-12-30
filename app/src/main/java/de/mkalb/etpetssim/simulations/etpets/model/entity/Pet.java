@@ -22,6 +22,9 @@ public final class Pet implements AgentEntity {
     private int currentEnergy;
     private @Nullable Integer stepIndexOfLastReproduction;
     private @Nullable PetLastAction lastAction;
+    private int childCount;
+    private int plantBiteCount;
+    private int insectBiteCount;
     private boolean dead;
 
     public Pet(long id,
@@ -129,8 +132,38 @@ public final class Pet implements AgentEntity {
                 && (ageAtStepIndex(stepIndex) >= fertilityAge);
     }
 
+    /**
+     * Records that the pet laid an egg together with a partner, which counts as a child from this point on.
+     *
+     * @param stepIndex the index of the current step
+     */
     public void recordReproduction(int stepIndex) {
         stepIndexOfLastReproduction = stepIndex;
+        childCount++;
+    }
+
+    /**
+     * Returns the number of children, including eggs that have not hatched yet and children that are dead or removed.
+     *
+     * @return the number of eggs that the pet laid together with a partner
+     */
+    public int childCount() {
+        return childCount;
+    }
+
+    public void recordBite(ResourceBase resource) {
+        switch (resource) {
+            case Plant _ -> plantBiteCount++;
+            case Insect _ -> insectBiteCount++;
+        }
+    }
+
+    public int plantBiteCount() {
+        return plantBiteCount;
+    }
+
+    public int insectBiteCount() {
+        return insectBiteCount;
     }
 
     public boolean isDead() {
@@ -170,6 +203,9 @@ public final class Pet implements AgentEntity {
                 ", stepIndexOfLastReproduction=" + stepIndexOfLastReproduction +
                 ", movementHistory=" + movementHistory +
                 ", lastAction=" + lastAction +
+                ", childCount=" + childCount +
+                ", plantBiteCount=" + plantBiteCount +
+                ", insectBiteCount=" + insectBiteCount +
                 ", dead=" + dead +
                 '}';
     }
