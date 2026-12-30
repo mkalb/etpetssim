@@ -72,6 +72,10 @@ it. Pets and eggs never share a cell with food.
 While the simulation is paused or has ended, a tooltip shows a few important values of the pet, egg, plant, or insect
 under the mouse pointer. It is hidden in the edit mode.
 
+When you select a cell with a pet, the observation view shows its details, including what it has done in its life so
+far: the number of its children, which also counts eggs that have not hatched yet, and the number of bites it has taken
+from plants and from insects.
+
 ## Interactive editing
 
 - **Set terrain:** places the terrain selected under **Terrain** (Ground, Rock, Water) on the selected cell, but only

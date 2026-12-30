@@ -27,8 +27,10 @@ import java.util.Optional;
 public final class EtpetsObservationView extends AbstractObservationView<EtpetsEntity, EtpetsCell, EtpetsStatistics> {
 
     private static final String ETPETS_OBSERVATION_AGE = "etpets.observation.age";
+    private static final String ETPETS_OBSERVATION_CHILDREN = "etpets.observation.children";
     private static final String ETPETS_OBSERVATION_CURRENT_ENERGY = "etpets.observation.currentenergy";
     private static final String ETPETS_OBSERVATION_FOOD = "etpets.observation.food";
+    private static final String ETPETS_OBSERVATION_INSECT_BITES = "etpets.observation.insectbites";
     private static final String ETPETS_OBSERVATION_LAST_ACTION = "etpets.observation.lastaction";
     private static final String ETPETS_OBSERVATION_LAST_ACTION_DIED = "etpets.observation.lastaction.died";
     private static final String ETPETS_OBSERVATION_LAST_ACTION_EAT = "etpets.observation.lastaction.eat";
@@ -40,6 +42,7 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
     private static final String ETPETS_OBSERVATION_MOVEMENT_COST_MODIFIER = "etpets.observation.movementcostmodifier";
     private static final String ETPETS_OBSERVATION_PARENTS = "etpets.observation.parents";
     private static final String ETPETS_OBSERVATION_PET_ID = "etpets.observation.petid";
+    private static final String ETPETS_OBSERVATION_PLANT_BITES = "etpets.observation.plantbites";
     private static final String ETPETS_OBSERVATION_REPRODUCTION_COOLDOWN = "etpets.observation.reproductioncooldown";
     private static final String ETPETS_OBSERVATION_REPRODUCTION_MIN_ENERGY =
             "etpets.observation.reproductionminenergy";
@@ -51,6 +54,7 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
     private final NumberFormat movementCostModifierFormat;
     private final Label petIdLabel = new Label();
     private final Label parentsLabel = new Label();
+    private final Label childrenLabel = new Label();
     private final Label ageLabel = new Label();
     private final Label currentEnergyLabel = new Label();
     private final Label maxEnergyLabel = new Label();
@@ -58,6 +62,8 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
     private final Label reproductionMinEnergyLabel = new Label();
     private final Label reproductionCooldownLabel = new Label();
     private final Label lastActionLabel = new Label();
+    private final Label plantBitesLabel = new Label();
+    private final Label insectBitesLabel = new Label();
     private final Label foodLabel = new Label();
     private final Label maxFoodLabel = new Label();
 
@@ -107,6 +113,7 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
         setUnknownValues(
                 petIdLabel,
                 parentsLabel,
+                childrenLabel,
                 ageLabel,
                 currentEnergyLabel,
                 maxEnergyLabel,
@@ -114,6 +121,8 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
                 reproductionMinEnergyLabel,
                 reproductionCooldownLabel,
                 lastActionLabel,
+                plantBitesLabel,
+                insectBitesLabel,
                 foodLabel,
                 maxFoodLabel);
 
@@ -159,6 +168,7 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
                 new String[]{
                         ETPETS_OBSERVATION_PET_ID,
                         ETPETS_OBSERVATION_PARENTS,
+                        ETPETS_OBSERVATION_CHILDREN,
                         ETPETS_OBSERVATION_AGE,
                         ETPETS_OBSERVATION_CURRENT_ENERGY,
                         ETPETS_OBSERVATION_MAX_ENERGY,
@@ -166,12 +176,15 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
                         ETPETS_OBSERVATION_REPRODUCTION_MIN_ENERGY,
                         ETPETS_OBSERVATION_REPRODUCTION_COOLDOWN,
                         ETPETS_OBSERVATION_LAST_ACTION,
+                        ETPETS_OBSERVATION_PLANT_BITES,
+                        ETPETS_OBSERVATION_INSECT_BITES,
                         ETPETS_OBSERVATION_FOOD,
                         ETPETS_OBSERVATION_MAX_FOOD
                 },
                 new Label[]{
                         petIdLabel,
                         parentsLabel,
+                        childrenLabel,
                         ageLabel,
                         currentEnergyLabel,
                         maxEnergyLabel,
@@ -179,6 +192,8 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
                         reproductionMinEnergyLabel,
                         reproductionCooldownLabel,
                         lastActionLabel,
+                        plantBitesLabel,
+                        insectBitesLabel,
                         foodLabel,
                         maxFoodLabel
                 }
@@ -196,10 +211,13 @@ public final class EtpetsObservationView extends AbstractObservationView<EtpetsE
 
     private void updatePetLabels(Pet pet) {
         updateIdLabels(pet.id(), pet.parentAId(), pet.parentBId());
+        setFormattedIntegerValue(childrenLabel, pet.childCount());
         ageLabel.setText(formatAge(pet));
         updateTraitLabels(pet.traits());
         currentEnergyLabel.setText(formatCurrentEnergy(pet));
         lastActionLabel.setText(formatLastAction(pet));
+        setFormattedIntegerValue(plantBitesLabel, pet.plantBiteCount());
+        setFormattedIntegerValue(insectBitesLabel, pet.insectBiteCount());
     }
 
     private void updatePetEggLabels(PetEgg egg) {

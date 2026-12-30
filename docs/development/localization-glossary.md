@@ -231,6 +231,7 @@ LifeWiki names.
 | `died`                 | `gestorben`             | project | last action of a pet that died in this step        |
 | `pet ID`               | `Haustier-ID`           | project | identifier of a pet                                |
 | `parents`              | `Eltern`                | project | the two pets that laid the egg of a pet            |
+| `children`             | `Kinder`                | project | all eggs a pet laid with a partner, hatched or not |
 | `max energy`           | `Max. Energie`          | project | trait: largest energy a pet can hold               |
 | `food`                 | `Nahrung`               | project | current amount of a plant or insect; not `Futter`  |
 | `max food`             | `Max. Nahrung`          | project | amount up to which a plant or insect regrows       |

@@ -70,6 +70,7 @@ final class AbstractObservationViewTest {
     private static final String TOOLTIP_KEY_SUFFIX = ".tooltip";
     private static final List<String> NAME_KEYS_WITH_TOOLTIP = List.of(
             LABEL_KEY_CHANGED_CELLS,
+            "etpets.observation.children",
             "etpets.observation.movementcostmodifier",
             "etpets.observation.reproductioncooldown",
             "etpets.observation.reproductionminenergy",

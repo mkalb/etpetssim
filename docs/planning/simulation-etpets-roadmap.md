@@ -16,7 +16,7 @@ topics under "Ideas" are ordered by their dependencies.
 
 ## Current state
 
-State after #70.
+State after #291.
 
 - Rules: `EtpetsConfig` has the fixed `neighborhoodMode` and three configurable rules: the mutation chance per trait,
   the fertility age, and the age from which the aging effects start (N3). All other behavior values (e.g., the
@@ -38,9 +38,10 @@ State after #70.
   one mutation chance applies to all traits (configurable, default 8% per trait, change of 5% of the value).
 - Statistics: three metrics (active pets, eggs, cumulative deaths); `EtpetsStatistics` already assigns the metric of
   the active pets to the primary chart group (window of 1,000 steps), while `ui-statistics-ideas.md` collects further
-  metrics and charts. The observation view shows the details of the selected pet or egg (N1) and the food of a selected
-  plant or insect. For a cell without a resource and an agent, `EtpetsCell.entity()` returns the terrain, so that the
-  observation view shows "Ground" or "Trail" as its type.
+  metrics and charts. The observation view shows the details of the selected pet or egg (N1), the number of children,
+  plant bites, and insect bites of a selected pet (#291), and the food of a selected plant or insect. For a cell without
+  a resource and an agent, `EtpetsCell.entity()` returns the terrain, so that the observation view shows "Ground" or
+  "Trail" as its type.
 - Display: pets are circles in `#EC62D2` whose hue shifts with their genome quality (N2); the energy is shown only in
   the observation view. A dead pet is dark with a border in its own pet color; a gray circle was rejected, because it
   resembles the rock (#239). The minimum cell edge length is 10 (raised from 5 in #239), the maximum grid size is
@@ -169,7 +170,8 @@ Open points:
 
 ### 6. Following a pet
 
-- Statistics of the followed pet: the number of children, plant bites, and insect bites in the observation view (#291).
+- Statistics of the followed pet: #291 added the number of children, plant bites, and insect bites to the observation
+  view.
 - More details for the selected cell in the observation view, beyond N1.
 - F7 More metrics: births, resources, average energy, and trait averages; Topic 3 of `ui-statistics-ideas.md`.
 - Lineage visualization and analytics; may build on the statistics history (`ui-statistics-ideas.md`).
