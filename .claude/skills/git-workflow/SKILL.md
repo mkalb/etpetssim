@@ -25,6 +25,9 @@ confirmed its direct push (see "Finish a feature branch"):
    it.
 4. Propose the implementation notes for each finished issue and close it once the maintainer confirms (see the
    `issues-and-plans` skill).
+5. If the work is finished, with or without an issue, and has a folder in `.exchange`, propose its deletion, together
+   with the notes if there are any, unless it is already confirmed. Delete the folder only after the cleanup of the
+   branch, as described in "Clean up" of the `work-status` skill.
 
 ## Short-lived branches
 
@@ -67,8 +70,9 @@ defined for self-polish in "Review Tiers" in `AGENTS.md`):
     - **Direct push:** for changes without user-visible effect.
 3. Propose the way to the maintainer, together with the planned combination of commits and, for a pull request, its
    title (the user-visible change, not the review or implementation task), the kind label of its issue, and its
-   description with the implementation notes. Wait for confirmation. It covers all following steps, including those of
-   the sections named there.
+   description with the implementation notes. If the work is finished with this branch and has a folder in `.exchange`
+   (see the `work-status` skill), the proposal also names its deletion. Wait for confirmation. It covers all following
+   steps, including those of the sections named there.
 4. Combine the commits, if agreed, with `git reset --soft $(git merge-base origin/main HEAD)` and a new commit whose
    message describes the whole change.
 5. Follow "Pull request" or "Push to `main`", and then "Clean up a feature branch".
@@ -104,6 +108,8 @@ request to push, then covers pushing it to the branch of the pull request. Conti
 3. After a pull request, delete the remote-tracking reference with `git branch -d -r origin/<branch>`, but only after
    step 2: the rebase merge gives the commits new hashes, so `git branch -d` needs this reference. Do not use
    `git fetch --prune`, because it also removes references that other worktrees still need.
+4. As the last step, delete the folder of the work in `.exchange`, if there is one and its deletion was confirmed. First
+   do the check in "Clean up" of the `work-status` skill.
 
 If `git branch -d` refuses because the reference is already gone (e.g., pruned by an IDE), check that the pull request
 is merged and that its `headRefOid` (`gh pr view <number> --json state,headRefOid`) equals `git rev-parse <branch>`, and
