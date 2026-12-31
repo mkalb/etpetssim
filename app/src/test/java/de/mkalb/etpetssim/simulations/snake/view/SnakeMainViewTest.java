@@ -65,10 +65,10 @@ final class SnakeMainViewTest {
     private static final double PIXEL_HALF_DIAGONAL = Math.sqrt(0.5d);
     private static final GridCoordinate SEGMENT_COORDINATE = new GridCoordinate(3, 3);
     private static final GridCoordinate HEAD_COORDINATE = new GridCoordinate(1, 1);
-    private static final Color HEAD_COLOR = Color.web("#00838f");
+    private static final Color HEAD_COLOR = Color.web("#0097a7");
     private static final Color EYE_COLOR = Color.web("#0b1220");
-    private static final Color SEGMENT_COLOR = Color.web("#4caf50");
-    private static final Color SEGMENT_BORDER_COLOR = Color.web("#2e7d32");
+    private static final Color SEGMENT_COLOR = Color.web("#338637");
+    private static final Color SEGMENT_BORDER_COLOR = Color.web("#1b5e20");
 
     @BeforeAll
     static void setUpBeforeAll() {

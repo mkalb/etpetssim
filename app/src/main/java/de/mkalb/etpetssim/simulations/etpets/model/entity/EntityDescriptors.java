@@ -57,7 +57,7 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "etpets.entity.resource.insect.name",
             "etpets.entity.resource.insect.description",
             null,
-            RgbaColor.parseHex("#B8A000"),
+            RgbaColor.parseHex("#8F7C00"),
             null
     ),
     PET(
