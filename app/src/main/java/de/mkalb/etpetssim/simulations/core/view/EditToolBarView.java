@@ -17,13 +17,12 @@ import javafx.beans.value.ObservableBooleanValue;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
-import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import org.jspecify.annotations.Nullable;
 
@@ -40,32 +39,28 @@ final class EditToolBarView<CTX extends SimulationUserActionContext> {
     private static final String BUTTON_TEXT_SHOW = "▸";
     private static final String LOG_COMPONENT = "EditToolBarView";
 
-    private final ScrollPane editAffordanceScrollPane;
-    private final HBox editAffordanceBox;
+    private final HBox editToolBarBox;
+    private final ArrowScrollPane toolsScrollPane;
+    private final HBox toolsBox;
     private final List<Runnable> editToolBarCleanupActions = new ArrayList<>();
     private @Nullable Button editModeButton;
     private @Nullable ObjectProperty<String> selectedToolIdProperty;
     private @Nullable ChangeListener<String> selectedToolIdListener;
 
     EditToolBarView() {
-        editAffordanceBox = new HBox();
-        editAffordanceBox.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_HBOX);
+        toolsBox = new HBox();
+        toolsBox.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_TOOLS_HBOX);
+        toolsScrollPane = new ArrowScrollPane(toolsBox);
+        HBox.setHgrow(toolsScrollPane, Priority.ALWAYS);
 
-        editAffordanceScrollPane = new ScrollPane();
-        editAffordanceScrollPane.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_SCROLLPANE);
-        editAffordanceScrollPane.setContent(editAffordanceBox);
-        editAffordanceScrollPane.setFitToHeight(true);
-        editAffordanceScrollPane.setFitToWidth(false);
-        editAffordanceScrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        editAffordanceScrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        editAffordanceScrollPane.setPannable(false);
+        editToolBarBox = new HBox(toolsScrollPane);
+        editToolBarBox.getStyleClass().add(FXStyleClasses.SIMULATION_EDIT_TOOLBAR_HBOX);
 
-        registerEditAffordanceWheelScroll();
         clear();
     }
 
     Region getNode() {
-        return editAffordanceScrollPane;
+        return editToolBarBox;
     }
 
     void registerCleanup(Runnable cleanupAction) {
@@ -102,13 +97,11 @@ final class EditToolBarView<CTX extends SimulationUserActionContext> {
         Button editButton = createEditModeButton(editModeProperty, selectedToolId);
         editModeButton = editButton;
 
-        List<Node> toolbarNodes = new ArrayList<>();
-        toolbarNodes.add(editButton);
-        toolbarNodes.addAll(nodes);
-        editAffordanceBox.getChildren().setAll(toolbarNodes);
-        editAffordanceScrollPane.disableProperty().bind(simulationState.isNotEqualTo(SimulationState.PAUSED));
-        editAffordanceScrollPane.setVisible(true);
-        editAffordanceScrollPane.setManaged(true);
+        toolsBox.getChildren().setAll(nodes);
+        editToolBarBox.getChildren().setAll(editButton, toolsScrollPane);
+        editToolBarBox.disableProperty().bind(simulationState.isNotEqualTo(SimulationState.PAUSED));
+        editToolBarBox.setVisible(true);
+        editToolBarBox.setManaged(true);
     }
 
     /**
@@ -135,6 +128,7 @@ final class EditToolBarView<CTX extends SimulationUserActionContext> {
                 .otherwise(BUTTON_TEXT_SHOW));
         button.accessibleTextProperty().bind(actionText);
         button.setTooltip(tooltip);
+        button.setMinWidth(Region.USE_PREF_SIZE);
         button.setOnAction(_ -> toggleEditMode(editModeProperty, selectedToolId));
         return button;
     }
@@ -144,31 +138,6 @@ final class EditToolBarView<CTX extends SimulationUserActionContext> {
             selectedToolId.set(SimulationUserActionDescriptor.SELECT_TOOL_ID);
         }
         editModeProperty.set(!editModeProperty.get());
-    }
-
-    private void registerEditAffordanceWheelScroll() {
-        editAffordanceScrollPane.addEventFilter(ScrollEvent.SCROLL, event -> {
-            double delta = (Math.abs(event.getDeltaX()) > 0.0d)
-                    ? event.getDeltaX()
-                    : -event.getDeltaY();
-            if (delta == 0.0d) {
-                return;
-            }
-
-            Node content = editAffordanceScrollPane.getContent();
-            if (content == null) {
-                return;
-            }
-            double viewportWidth = editAffordanceScrollPane.getViewportBounds().getWidth();
-            double maxX = content.getLayoutBounds().getWidth() - viewportWidth;
-            if (maxX <= 0.0d) {
-                return;
-            }
-
-            double nextHValue = Math.clamp(editAffordanceScrollPane.getHvalue() + (delta / maxX), 0.0d, 1.0d);
-            editAffordanceScrollPane.setHvalue(nextHValue);
-            event.consume();
-        });
     }
 
     private List<Node> createEditToolBarNodes(
@@ -241,6 +210,9 @@ final class EditToolBarView<CTX extends SimulationUserActionContext> {
                     (descriptor != null)
                             ? descriptor.toolId()
                             : SimulationUserActionDescriptor.SELECT_TOOL_ID);
+            if (selectedToggle instanceof Node toolNode) {
+                toolsScrollPane.scrollToNode(toolNode);
+            }
         });
 
         return nodes;
@@ -295,18 +267,17 @@ final class EditToolBarView<CTX extends SimulationUserActionContext> {
         }
         editModeButton = null;
 
-        for (Node item : editAffordanceBox.getChildren()) {
+        for (Node item : toolsBox.getChildren()) {
             item.visibleProperty().unbind();
             item.managedProperty().unbind();
         }
-        editAffordanceBox.getChildren().clear();
+        toolsBox.getChildren().clear();
+        editToolBarBox.getChildren().setAll(toolsScrollPane);
 
-        editAffordanceScrollPane.disableProperty().unbind();
-        editAffordanceScrollPane.visibleProperty().unbind();
-        editAffordanceScrollPane.managedProperty().unbind();
-        editAffordanceScrollPane.setDisable(true);
-        editAffordanceScrollPane.setVisible(false);
-        editAffordanceScrollPane.setManaged(false);
+        editToolBarBox.disableProperty().unbind();
+        editToolBarBox.setDisable(true);
+        editToolBarBox.setVisible(false);
+        editToolBarBox.setManaged(false);
     }
 
 }

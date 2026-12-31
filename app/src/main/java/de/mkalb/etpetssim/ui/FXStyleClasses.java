@@ -71,6 +71,7 @@ public final class FXStyleClasses {
     public static final String SIMULATION_EDIT_TOOLBAR_OPTION_LABEL = "simulation-edit-toolbar-option-label";
     public static final String SIMULATION_EDIT_TOOLBAR_OPTION_PANEL_HBOX = "simulation-edit-toolbar-option-panel-hbox";
     public static final String SIMULATION_EDIT_TOOLBAR_SCROLLPANE = "simulation-edit-toolbar-scrollpane";
+    public static final String SIMULATION_EDIT_TOOLBAR_TOOLS_HBOX = "simulation-edit-toolbar-tools-hbox";
     public static final String SIMULATION_NOTIFICATION_LABEL = "simulation-notification-label";
     public static final String SIMULATION_SCROLLPANE = "simulation-scrollpane";
     public static final String START_CARD_BUTTON = "start-card-button";

@@ -861,18 +861,31 @@
     -fx-text-fill: -app-text;
 }
 
-.simulation-edit-toolbar-scrollpane {
-    -fx-background: -app-background;
+.simulation-edit-toolbar-hbox {
+    -fx-alignment: center-left;
+    -fx-spacing: 5;
+    -fx-padding: 5 10 4 10;
     -fx-background-color: -app-background;
     -fx-border-color: -app-accent;
     -fx-border-width: 1 0 0 0;
 }
 
-.simulation-edit-toolbar-hbox {
-    -fx-alignment: center-left;
-    -fx-spacing: 6;
-    -fx-padding: 4 8 3 8;
+.simulation-edit-toolbar-scrollpane {
+    -fx-background: -app-background;
+    -fx-padding: 0;
     -fx-background-color: -app-background;
+}
+
+/*
+ * The padding reserves the space of the focus border, which the scroll pane would otherwise cut off. The height is
+ * that of a button with this padding and also applies while all tools are hidden, so that the edit mode does not move
+ * the grid.
+ */
+.simulation-edit-toolbar-tools-hbox {
+    -fx-alignment: center-left;
+    -fx-pref-height: 26;
+    -fx-spacing: 6;
+    -fx-padding: 1;
 }
 
 .simulation-edit-toolbar-button {
