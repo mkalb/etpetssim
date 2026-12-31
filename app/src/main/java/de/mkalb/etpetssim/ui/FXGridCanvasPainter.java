@@ -54,8 +54,9 @@ public final class FXGridCanvasPainter {
 
     /**
      * The maximum number of shapes with a mask (filled polygons, polygon borders, and polylines) that are drawn between
-     * two invisible rectangles. The rectangles work around a bug in the hardware rendering of JavaFX, checked with
-     * JavaFX 27.0.1.1, that draws single shapes with a wrong form, so that small holes appear between cells.
+     * two invisible rectangles. The rectangles work around a bug in the hardware rendering of JavaFX (JDK-8401231),
+     * checked with JavaFX 27.0.1.1, that draws single shapes with a wrong form, so that small holes appear between
+     * cells.
      *
      * <p>JavaFX stores the anti-aliasing mask of each of these shapes in a shared buffer and adds a quad that refers to
      * the position of the mask. When the vertex buffer is full, JavaFX draws the stored quads and starts again at the
