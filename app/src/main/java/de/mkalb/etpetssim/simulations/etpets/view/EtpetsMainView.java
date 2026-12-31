@@ -65,9 +65,9 @@ public final class EtpetsMainView extends AbstractMainView<
     private static final int TRAIL_GROUP_COUNT = 5;
     private static final double TRAIL_MAX_FACTOR_DELTA = 0.20d;
     private static final int PLANT_GROUP_COUNT = 6;
-    private static final double PLANT_MAX_FACTOR_DELTA = 0.55d;
+    private static final double PLANT_MAX_FACTOR_DELTA = 0.40d;
     private static final int INSECT_GROUP_COUNT = 7;
-    private static final double INSECT_MAX_FACTOR_DELTA = 0.40d;
+    private static final double INSECT_MAX_FACTOR_DELTA = 0.50d;
     private static final int PET_HUE_GROUP_COUNT = 9;
     private static final double PET_MAX_HUE_SHIFT_DEGREES = 50.0d;
     private static final int PET_EGG_GROUP_COUNT = 5;

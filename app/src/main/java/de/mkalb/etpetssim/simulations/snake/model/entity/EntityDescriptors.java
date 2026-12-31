@@ -40,15 +40,15 @@ public enum EntityDescriptors implements SpecBackedGridEntityDescriptorProvider 
             "snake.entity.snakesegment.name",
             "snake.entity.snakesegment.description",
             null,
-            RgbaColor.parseHex("#4caf50"),
-            RgbaColor.parseHex("#2e7d32")
+            RgbaColor.parseHex("#338637"),
+            RgbaColor.parseHex("#1b5e20")
     ),
     SNAKE_HEAD(
             SnakeEntity.DESCRIPTOR_ID_SNAKE_HEAD,
             "snake.entity.snakehead.name",
             "snake.entity.snakehead.description",
             null,
-            RgbaColor.parseHex("#00838f"),
+            RgbaColor.parseHex("#0097a7"),
             null
     );
 
