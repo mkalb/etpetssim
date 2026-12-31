@@ -126,6 +126,14 @@ update it and the test when these rules change.
 - May read `model.entity` types directly for labels or display strings.
 - Main views read entity colors only from `renderDescriptorRegistry` of `AbstractMainView`, which converts them once
   (`EntityRenderDescriptorRegistry`); do not convert `RgbaColor` values elsewhere.
+- Define the fill and border color of an entity in its descriptor. Derive further colors of its drawing from them where
+  possible (e.g., with `FXPaintFactory.adjustBrightness(..)`), or read them from the descriptor of another entity
+  (e.g., the ground color for the eyes of a snake). Define the color of a detail that cannot be derived (e.g., the eye
+  of a pet) as a constant in the main view; do not repeat a descriptor color there.
+- Define colors that belong to no entity (e.g., the selection marker or the additional cell background below the food
+  of ET Pets) as constants in the main view, or in `AbstractMainView` when all simulations share them. The Simulation
+  lab defines all its drawing colors in its main view, including the color of its highlighted cells, because they only
+  serve its test display.
 - Must access non-rendering domain data through ViewModel accessors.
 
 ### ViewModel
