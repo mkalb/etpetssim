@@ -2,6 +2,7 @@ package de.mkalb.etpetssim.simulations.core.view;
 
 import de.mkalb.etpetssim.core.AppLocalization;
 import de.mkalb.etpetssim.core.AppLogger;
+import de.mkalb.etpetssim.core.AppResources;
 import de.mkalb.etpetssim.simulations.core.shared.NoUserActionContext;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationState;
 import de.mkalb.etpetssim.simulations.core.viewmodel.SimulationUserActionDescriptor;
@@ -12,13 +13,20 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ObservableBooleanValue;
+import javafx.event.Event;
+import javafx.geometry.Bounds;
 import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
@@ -49,6 +57,7 @@ final class EditToolBarViewTest {
     private static final String TOOLTIP_KEY_CELL = "conway.toolbar.togglecell.tooltip";
     private static final String LABEL_KEY_GLOBAL = "conway.toolbar.cleargrid";
     private static final String TOOLTIP_KEY_GLOBAL = "conway.toolbar.cleargrid.tooltip";
+    private static final double TOOLBAR_HEIGHT = 36.0d;
 
     private static final SimulationUserActionDescriptor<NoUserActionContext> CELL_DESCRIPTOR =
             new SimulationUserActionDescriptor<>(TOOL_ID_CELL, NoUserActionContext.NO_CONTEXT,
@@ -66,8 +75,19 @@ final class EditToolBarViewTest {
         FXTestSupport.ensureStarted();
     }
 
-    private static HBox toolbarBox(EditToolBarView<NoUserActionContext> view) {
-        return assertInstanceOf(HBox.class, assertInstanceOf(ScrollPane.class, view.getNode()).getContent());
+    private static List<Node> toolbarNodes(EditToolBarView<NoUserActionContext> view) {
+        List<Node> nodes = new ArrayList<>();
+        Button editModeButton = view.editModeButton();
+        if (editModeButton != null) {
+            nodes.add(editModeButton);
+        }
+        nodes.addAll(assertInstanceOf(HBox.class, toolsScrollPane(view).scrollPane().getContent()).getChildren());
+        return nodes;
+    }
+
+    private static ArrowScrollPane toolsScrollPane(EditToolBarView<NoUserActionContext> view) {
+        return assertInstanceOf(ArrowScrollPane.class,
+                assertInstanceOf(HBox.class, view.getNode()).getChildren().getLast());
     }
 
     private static Fixture createRebuiltFixture(Node optionPanel) {
@@ -75,6 +95,17 @@ final class EditToolBarViewTest {
                 new SimpleObjectProperty<>(SimulationUserActionDescriptor.SELECT_TOOL_ID),
                 new SimpleObjectProperty<>(SimulationState.PAUSED), new ArrayList<>());
         fixture.rebuild(List.of(CELL_DESCRIPTOR, GLOBAL_DESCRIPTOR), optionPanel);
+        return fixture;
+    }
+
+    private static Fixture createFixtureWithHiddenTool() {
+        Fixture fixture = createRebuiltFixture(new Label());
+        fixture.rebuild(List.of(CELL_DESCRIPTOR, createDescriptor(TOOL_ID_OTHER_CELL,
+                SimulationUserActionScope.SELECTED_CELL, new SimpleBooleanProperty(true))), new Label());
+        Scene scene = new Scene(new StackPane(fixture.view().getNode()), 300.0d, 100.0d);
+        scene.getStylesheets().add(AppResources.getCssUrl("scene.css").orElseThrow());
+        fixture.editMode().set(true);
+        fixture.layout();
         return fixture;
     }
 
@@ -101,7 +132,7 @@ final class EditToolBarViewTest {
                     () -> assertFalse(view.getNode().isVisible()),
                     () -> assertFalse(view.getNode().isManaged()),
                     () -> assertTrue(view.getNode().isDisabled()),
-                    () -> assertTrue(toolbarBox(view).getChildren().isEmpty())
+                    () -> assertTrue(toolbarNodes(view).isEmpty())
             );
         });
     }
@@ -149,7 +180,7 @@ final class EditToolBarViewTest {
                     () -> assertFalse(fixture.view().getNode().isVisible()),
                     () -> assertFalse(fixture.view().getNode().isManaged()),
                     () -> assertTrue(fixture.view().getNode().isDisabled()),
-                    () -> assertTrue(toolbarBox(fixture.view()).getChildren().isEmpty()),
+                    () -> assertTrue(toolbarNodes(fixture.view()).isEmpty()),
                     () -> assertFalse(cellButton.isSelected(), "listener of the selected tool id must be removed")
             );
         });
@@ -176,7 +207,7 @@ final class EditToolBarViewTest {
         FXTestSupport.runAndWait(() -> {
             Label optionPanel = new Label();
             Fixture fixture = createRebuiltFixture(optionPanel);
-            List<Node> nodes = toolbarBox(fixture.view()).getChildren();
+            List<Node> nodes = toolbarNodes(fixture.view());
 
             assertAll(
                     () -> assertEquals(5, nodes.size()),
@@ -206,7 +237,7 @@ final class EditToolBarViewTest {
 
             assertAll(
                     () -> assertFalse(fixture.view().getNode().isVisible()),
-                    () -> assertTrue(toolbarBox(fixture.view()).getChildren().isEmpty())
+                    () -> assertTrue(toolbarNodes(fixture.view()).isEmpty())
             );
         });
     }
@@ -218,7 +249,7 @@ final class EditToolBarViewTest {
 
             fixture.rebuild(List.of(CELL_DESCRIPTOR, GLOBAL_DESCRIPTOR), null);
 
-            assertEquals(4, toolbarBox(fixture.view()).getChildren().size());
+            assertEquals(4, toolbarNodes(fixture.view()).size());
         });
     }
 
@@ -233,7 +264,7 @@ final class EditToolBarViewTest {
 
             assertAll(
                     () -> assertEquals(1, cleanupCount.get()),
-                    () -> assertEquals(4, toolbarBox(fixture.view()).getChildren().size())
+                    () -> assertEquals(4, toolbarNodes(fixture.view()).size())
             );
         });
     }
@@ -257,7 +288,7 @@ final class EditToolBarViewTest {
     void testRebuildBindsVisibilityToEditMode() {
         FXTestSupport.runAndWait(() -> {
             Fixture fixture = createRebuiltFixture(new Label());
-            List<Node> nodes = toolbarBox(fixture.view()).getChildren();
+            List<Node> nodes = toolbarNodes(fixture.view());
             List<Boolean> visibleBeforeEdit = nodes.stream().map(Node::isVisible).toList();
 
             fixture.button(0).fire();
@@ -281,7 +312,7 @@ final class EditToolBarViewTest {
             fixture.rebuild(List.of(
                     createDescriptor(TOOL_ID_CELL, SimulationUserActionScope.SELECTED_CELL, available),
                     createDescriptor(TOOL_ID_GLOBAL, SimulationUserActionScope.GLOBAL, available)), new Label());
-            List<Node> nodes = toolbarBox(fixture.view()).getChildren();
+            List<Node> nodes = toolbarNodes(fixture.view());
 
             fixture.editMode().set(true);
             List<Boolean> visibleWhenUnavailable = nodes.stream().map(Node::isVisible).toList();
@@ -392,6 +423,68 @@ final class EditToolBarViewTest {
     }
 
     @Test
+    void testRebuildKeepsHeightInEditMode() {
+        FXTestSupport.runAndWait(() -> {
+            Fixture fixture = createRebuiltFixture(new Label());
+            Scene scene = new Scene(new StackPane(fixture.view().getNode()), 200.0d, 100.0d);
+            scene.getStylesheets().add(AppResources.getCssUrl("scene.css").orElseThrow());
+            fixture.layout();
+            double heightBeforeEdit = fixture.computePrefHeight();
+
+            fixture.editMode().set(true);
+            fixture.layout();
+            double heightInEditMode = fixture.computePrefHeight();
+            ArrowScrollPane toolsScrollPane = toolsScrollPane(fixture.view());
+            double overlap = toolsScrollPane.scrollPane().getHeight() - toolsScrollPane.getHeight();
+            fixture.editMode().set(false);
+            fixture.simulationState().set(SimulationState.RUNNING_TIMED);
+            fixture.layout();
+
+            assertAll(
+                    () -> assertEquals(TOOLBAR_HEIGHT, heightBeforeEdit, 0.0d),
+                    () -> assertEquals(TOOLBAR_HEIGHT, heightInEditMode, 0.0d),
+                    () -> assertEquals(0.0d, overlap, 0.0d),
+                    () -> assertEquals(TOOLBAR_HEIGHT, fixture.computePrefHeight(), 0.0d)
+            );
+        });
+    }
+
+    @Test
+    void testRebuildScrollsToToolSelectedWithArrowKey() {
+        FXTestSupport.runAndWait(() -> {
+            Fixture fixture = createFixtureWithHiddenTool();
+            fixture.toggleButton(2).requestFocus();
+            boolean visibleBefore = fixture.isToolCompletelyVisible(3);
+
+            Event.fireEvent(fixture.toggleButton(2), new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.RIGHT,
+                    false, false, false, false));
+
+            assertAll(
+                    () -> assertFalse(visibleBefore),
+                    () -> assertEquals(TOOL_ID_OTHER_CELL, fixture.selectedToolId().get()),
+                    () -> assertTrue(fixture.isToolCompletelyVisible(3))
+            );
+        });
+    }
+
+    @Test
+    void testRebuildScrollsToSelectedToolWithoutFocus() {
+        FXTestSupport.runAndWait(() -> {
+            Fixture fixture = createFixtureWithHiddenTool();
+            fixture.toggleButton(1).requestFocus();
+            boolean visibleBefore = fixture.isToolCompletelyVisible(3);
+
+            fixture.selectedToolId().set(TOOL_ID_OTHER_CELL);
+
+            assertAll(
+                    () -> assertFalse(visibleBefore),
+                    () -> assertSame(fixture.toggleButton(1), fixture.view().getNode().getScene().getFocusOwner()),
+                    () -> assertTrue(fixture.isToolCompletelyVisible(3))
+            );
+        });
+    }
+
+    @Test
     void testRebuildForwardsGlobalAction() {
         FXTestSupport.runAndWait(() -> {
             Fixture fixture = createRebuiltFixture(new Label());
@@ -470,12 +563,30 @@ final class EditToolBarViewTest {
                     globalActions::add);
         }
 
+        void layout() {
+            Parent root = view.getNode().getScene().getRoot();
+            root.applyCss();
+            root.layout();
+        }
+
+        double computePrefHeight() {
+            return view.getNode().prefHeight(-1);
+        }
+
+        boolean isToolCompletelyVisible(int index) {
+            ScrollPane scrollPane = toolsScrollPane(view).scrollPane();
+            Bounds toolBounds = toolbarNodes(view).get(index).getBoundsInParent();
+            return AbstractMainView.isRangeVisible(toolBounds.getMinX(), toolBounds.getMaxX(),
+                    scrollPane.getHvalue(), scrollPane.getViewportBounds().getWidth(),
+                    scrollPane.getContent().getLayoutBounds().getWidth());
+        }
+
         Button button(int index) {
-            return assertInstanceOf(Button.class, toolbarBox(view).getChildren().get(index));
+            return assertInstanceOf(Button.class, toolbarNodes(view).get(index));
         }
 
         ToggleButton toggleButton(int index) {
-            return assertInstanceOf(ToggleButton.class, toolbarBox(view).getChildren().get(index));
+            return assertInstanceOf(ToggleButton.class, toolbarNodes(view).get(index));
         }
 
     }

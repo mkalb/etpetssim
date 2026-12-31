@@ -18,7 +18,7 @@ Editing tools of a single simulation belong to its roadmap; see "Covered Elsewhe
 ## Current State
 
 - An edit toolbar above the canvas (`EditToolBarView`) offers the tools of a simulation. It is enabled only while the
-  simulation is `PAUSED`; its arrow button and `F2` switch the edit mode on and off (#218, #258).
+  simulation is `PAUSED`; the button at its left end and `F2` switch the edit mode on and off (#218, #258).
 - `SimulationUserActionDescriptor` describes a tool: its ID, its scope (`SELECTED_CELL` or `GLOBAL`), its label and
   tooltip, its context, and whether it is available for the current config. The toolbar hides an unavailable tool.
 - A tool with the scope `SELECTED_CELL` is applied by a click on a cell, a `GLOBAL` tool by its button.

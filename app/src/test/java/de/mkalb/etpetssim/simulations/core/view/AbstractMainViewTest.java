@@ -194,10 +194,11 @@ final class AbstractMainViewTest {
         return assertInstanceOf(VBox.class, centerSplitPane.getItems().getFirst());
     }
 
-    private static HBox editToolBarBox(Region mainRegion) {
-        ScrollPane editToolBarScrollPane = assertInstanceOf(ScrollPane.class,
-                simulationRegion(mainRegion).getChildren().get(1));
-        return assertInstanceOf(HBox.class, editToolBarScrollPane.getContent());
+    private static HBox editToolBarToolsBox(Region mainRegion) {
+        HBox editToolBarBox = assertInstanceOf(HBox.class, simulationRegion(mainRegion).getChildren().get(1));
+        ArrowScrollPane toolsScrollPane = assertInstanceOf(ArrowScrollPane.class,
+                editToolBarBox.getChildren().getLast());
+        return assertInstanceOf(HBox.class, toolsScrollPane.scrollPane().getContent());
     }
 
     private static HBox controlHBox(Region mainRegion) {
@@ -1152,7 +1153,7 @@ final class AbstractMainViewTest {
 
         FXTestSupport.runAndWait(() -> {
             Button globalButton = assertInstanceOf(Button.class,
-                    editToolBarBox(view.buildMainRegion()).getChildren().get(2));
+                    editToolBarToolsBox(view.buildMainRegion()).getChildren().get(1));
 
             globalButton.fire();
 
@@ -1183,7 +1184,7 @@ final class AbstractMainViewTest {
                             view.overlayCanvas().getWidth(), 0.0d),
                     () -> assertEquals(Math.ceil(basePainter.gridDimension2D().getHeight()),
                             view.overlayCanvas().getHeight(), 0.0d),
-                    () -> assertEquals(3, editToolBarBox(mainRegion).getChildren().size()),
+                    () -> assertEquals(2, editToolBarToolsBox(mainRegion).getChildren().size()),
                     () -> assertTrue(simulationRegion(mainRegion).getChildren().get(1).isVisible())
             );
             view.shutdownSimulation();
@@ -1568,7 +1569,7 @@ final class AbstractMainViewTest {
         }),
         EDIT_MODE_ACTIVATED(view -> view.viewModel.editModeActiveProperty().set(true)),
         USER_ACTION_APPLIED(view -> assertInstanceOf(Button.class,
-                editToolBarBox(view.buildMainRegion()).getChildren().get(2)).fire()),
+                editToolBarToolsBox(view.buildMainRegion()).getChildren().get(1)).fire()),
         SHUT_DOWN(RecordingMainView::shutdownSimulation);
 
         private final Consumer<RecordingMainView> action;
